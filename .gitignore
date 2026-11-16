@@ -1,0 +1,22 @@
+# Local environment and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Local build and generated files
+dist/
+build/
+coverage/
+tmp/
+temp/
+*.log
+
+# Local tooling and OS files
+.DS_Store
+.idea/
+.vscode/
