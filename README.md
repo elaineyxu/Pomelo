@@ -7,10 +7,11 @@ TODO: Describe the project in a few sentences.
 ## Documentation
 
 - [Product](docs/PRODUCT.md)
-- [Architecture](docs/ARCHITECTURE.md)
+- [Project-wide development guidance](AGENTS.md)
 - [Voice capture product design](docs/features/voice-capture/product-design.md)
 - [Voice capture development design](docs/features/voice-capture/development-design.md)
-- [Decisions](docs/decisions/)
+
+Each feature keeps its product and development design under `docs/features/<feature>/`.
 
 ## Getting started
 
