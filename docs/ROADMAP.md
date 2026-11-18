@@ -1,0 +1,44 @@
+# Pomelo — V1 Roadmap
+
+> 状态：规划中  
+> 对应产品定义：[PRODUCT.md](../PRODUCT.md)  
+> 范围：V1（包含首个可运行 MVP）
+
+## Goal
+
+构建一款 **macOS 原生的轻量级 Thought Capture 工具**：用户通过一个全局快捷键唤起统一的文字／语音输入入口，将想法和待办 **Direct Send** 至已有应用，随后立即回到原本的工作中。
+
+**MVP 里程碑：** 跑通「快捷键唤起 → 文字或语音输入 → Obsidian Direct Send」的端到端流程；先使用一个经过验证的 ASR Provider。  
+**V1 交付目标：** 在 MVP 基础上支持 Apple Notes、Obsidian、Todoist，以及默认目的地、`@destination`、BYOK、可选 Polish 和必要的异常恢复。
+
+## V1 验收标准
+
+1. **功能正确性：** 一个可自定义的全局快捷键能够稳定唤起悬浮输入框；文字与语音共用输入入口；明确指定目的地时按指定目标发送，否则按默认目的地发送；成功交付后自动收起。
+2. **语音识别质量：** 支持可用的流式 ASR，能在输入框中显示并最终确认转录文字；对中文、英文和中英混说建立固定样本集，以识别准确率、关键术语和延迟评测结果作为验收依据。
+3. **文本处理质量：** 默认尊重 ASR 原文；可选 Polish 不得无依据地添加或改变日期、人名、任务意图等关键信息；使用固定测试集、自动评分和人工复核验证。
+4. **真实应用体验：** 能在实际 macOS 使用场景中向 Apple Notes、Obsidian、Todoist 完成交付，无需手动切换到目标应用；基础快捷键、输入焦点、权限、取消及重复操作经实机验证。
+5. **可靠性：** ASR 处理或发送失败时不静默丢失用户内容；通过隐藏的本地 Backup Inbox 保留可恢复的文字或音频，并提供恢复／重试途径。Backup Inbox 不作为日常使用路径。
+
+## Feature Roadmap
+
+| ID | Feature | Scope / Deliverable | Milestone | Status | Design Docs |
+| --- | --- | --- | --- | --- | --- |
+| F0 | Project Foundation | 初始化 macOS 工程、基本开发环境与测试入口 | MVP | Planned | — |
+| F1 | Quick Capture | 全局快捷键、Liquid Glass 悬浮输入框、文字输入与键盘交互 | MVP | Planned | 待创建 |
+| F2 | Direct Send Core | 默认目的地、Obsidian Markdown 写入、交付反馈和最小失败恢复 | MVP | Planned | 待创建 |
+| F3 | Audio Capture & Streaming ASR | 麦克风采集、增量转录、可编辑结果；先接一个参考 Provider | MVP | Planned | 待创建 |
+| F4 | Destination Integrations | Apple Notes、Todoist 集成；`@destination` 与 Send to 目标选择 | V1 | Planned | 待创建 |
+| F5 | Settings & BYOK | 快捷键、默认目的地、Provider／模型选择、API Key 安全配置 | V1 | Planned | 待创建 |
+| F6 | Optional Polish & Destination Profiles | 可选文本清理、按目标格式化、基础目标偏好与自定义 Instructions | V1 | Planned | 待创建 |
+| F7 | Reliability & Release | Backup Inbox、端到端测试、权限体验与发布打包 | V1 | Planned | 待创建 |
+
+> 开发顺序体现主要依赖关系，不要求严格串行：F3 接入服务时可先实现最小 API Key 配置；F2 起就必须处理失败保留内容，F7 负责完善与回归验证。
+
+## 表格规范
+
+- **一行一个可交付 Feature：** Feature 按用户能力或独立交付范围划分，不强制与代码模块一一对应。保持 ID 稳定（`F0`、`F1`……），不因调整顺序而重编号。
+- **Scope / Deliverable：** 只写这一阶段交付的核心能力；具体用户流程、非目标与验收案例放入该 Feature 的 Product Design，不在 Roadmap 重复。
+- **Milestone：** 仅标记 `MVP` 或 `V1`；MVP 属于 V1 的第一个可运行里程碑。暂不按日期承诺进度。
+- **Status：** 统一使用 `Planned → Designed → In Development → Testing → Done`。只有产品验收标准满足、相关测试通过、必要实机验证完成，才标记 `Done`。
+- **Design Docs：** 文档创建后，将「待创建」替换成指向 `features/<feature>/product-design.md` 和 `features/<feature>/development-design.md` 的相对链接；F0 可按需要仅写开发设计。不要添加尚不存在的链接。
+- **更新规则：** Feature 的 Scope、Milestone 或状态变化时更新本表；具体技术实现与实验记录写入对应 Development Design，不在 Roadmap 维护第二套细节。开发设计在该 Feature 开始前、基于当时真实代码编写。
