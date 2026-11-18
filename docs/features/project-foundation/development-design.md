@@ -1,7 +1,7 @@
 # Project Foundation — 开发设计
 
-> 文档类型：开发设计  
-> 文档状态：设计中  
+> 文档类型：开发设计<br>
+> 文档状态：已实现（待验收）<br>
 > 设计日期：2026-11-19
 
 ## 设计摘要与关键决策
@@ -19,18 +19,17 @@ F0 建立可重复构建、启动和测试的 macOS 原生应用工程，为后�
 
 ## 模块职责与接口边界
 
-工程包含一个 macOS App target 和一个测试 target，使用同一共享 Xcode scheme 供本地与 CI 执行。拟采用以下目录组织；后续功能的目录只在有实际代码时创建：
+工程包含一个 macOS App target 和一个托管在 App 内运行的 XCTest target，使用同一共享 Xcode scheme 供本地与 CI 执行：
 
 ```text
-Pomelo.xcodeproj/                 # 拟新增：原生 Xcode 工程与共享 scheme
-Pomelo/                           # 拟新增：App target
+Pomelo.xcodeproj/                 # 原生 Xcode 工程与共享 scheme
+Pomelo/                           # App target
   App/                            # 应用入口、生命周期与依赖装配
   UI/                             # SwiftUI 视图；F0 只放启动所需的最小界面
-  Domain/                         # 拟新增：纯业务规则；有实际规则时创建
-  Platform/                       # 拟新增：macOS 系统适配；有实际适配时创建
-  Resources/                      # 资源与应用配置
-PomeloTests/                      # 拟新增：测试 target
+PomeloTests/                      # 测试 target
 ```
+
+Domain、Platform 和 Resources 目录在需要对应业务规则、系统适配或资源时创建。
 
 依赖方向为 UI 调用 Domain 的业务接口，Platform 实现系统能力并由 App 入口装配；Domain 不依赖 SwiftUI 或 AppKit。跨边界接口应以业务输入、结果和错误表达能力，而不暴露窗口、文件句柄或服务商 SDK 类型。具体协议、数据类型和状态转换由使用它们的 Feature 定义，F0 不创建空抽象。F0 只需最小可启动界面及一项有实际断言的测试，避免空测试成为虚假的测试入口。
 
@@ -38,7 +37,7 @@ PomeloTests/                      # 拟新增：测试 target
 
 使用 Xcode 的 macOS App 模板建立 Swift 工程，部署目标设为 macOS 15，创建共享 `Pomelo` scheme 和测试 target。Debug 构建使用本机开发签名；Release 分发签名、公证及 entitlements 在 F7 决定并验证。项目配置应可在干净检出后打开、构建和测试，不依赖开发者个人路径或提交的凭据。
 
-开发环境需要 macOS、Xcode 与 Command Line Tools。工程应记录可复现的 Xcode 版本，CI 使用相同主版本；升级须通过构建和测试。Swift language mode、严格并发检查级别、Bundle ID、Team ID 和最低可用 Xcode 版本尚未确定，应在工程配置确定后记录其取值与依据。
+本地与 CI 使用 Xcode 27.2（27B52）。工程采用 Swift 6 语言模式及其并发检查。应用 Bundle ID 为 `com.elaineyxu.Pomelo`，使用仓库所有者命名空间。本地构建使用 ad hoc 签名，无需 Team ID。分发 Team ID 由 F7 确定。
 
 以下为共享 scheme 的构建与测试接口；工程中的实际名称须与命令一致，并在 README 记录：
 

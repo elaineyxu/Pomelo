@@ -23,7 +23,7 @@
 
 | ID | Feature | Scope / Deliverable | Milestone | Status | Design Docs |
 | --- | --- | --- | --- | --- | --- |
-| F0 | Project Foundation | 初始化 macOS 工程、基本开发环境与测试入口 | MVP | Planned | — |
+| F0 | Project Foundation | 初始化 macOS 工程、基本开发环境与测试入口 | MVP | Testing | [开发设计](features/project-foundation/development-design.md) |
 | F1 | Quick Capture | 全局快捷键、Liquid Glass 悬浮输入框、文字输入与键盘交互 | MVP | Planned | 待创建 |
 | F2 | Direct Send Core | 默认目的地、Obsidian Markdown 写入、交付反馈和最小失败恢复 | MVP | Planned | 待创建 |
 | F3 | Audio Capture & Streaming ASR | 麦克风采集、增量转录、可编辑结果；先接一个参考 Provider | MVP | Planned | 待创建 |

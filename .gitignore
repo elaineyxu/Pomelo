@@ -20,3 +20,5 @@ temp/
 .DS_Store
 .idea/
 .vscode/
+xcuserdata/
+*.xcuserstate
