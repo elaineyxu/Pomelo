@@ -1,0 +1,24 @@
+name: macOS
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify Xcode version
+        run: |
+          xcodebuild -version | tee /tmp/pomelo-xcode-version
+          grep -Fx 'Xcode 27.2' /tmp/pomelo-xcode-version
+          grep -Fx 'Build version 27B52' /tmp/pomelo-xcode-version
+      - name: Build
+        run: xcodebuild -project Pomelo.xcodeproj -scheme Pomelo -configuration Debug -destination 'platform=macOS' -derivedDataPath build/DerivedData build
+      - name: Test
+        run: xcodebuild -project Pomelo.xcodeproj -scheme Pomelo -configuration Debug -destination 'platform=macOS' -derivedDataPath build/DerivedData test

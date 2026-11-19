@@ -9,3 +9,10 @@
 - 编写 Feature Design Docs 时遵循 `docs/DESIGN_GUIDELINES.md`。
 - Keep feature-specific design documents in their corresponding feature directory.
 - Do not create additional planning documents unless explicitly requested.
+
+## Git Branches
+
+- Branch 命名格式：`<type>/<short-description>`，使用小写 kebab-case。
+- 允许的 type：`feat`、`fix`、`docs`、`refactor`、`test`、`chore`。
+- 每个 Branch 对应一个独立、可审查的变更。
+- 未经明确授权，不直接修改或推送到 `main`。
