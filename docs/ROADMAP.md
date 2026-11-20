@@ -26,7 +26,7 @@
 | F0 | Project Foundation | 初始化 macOS 工程、基本开发环境与测试入口 | MVP | Testing | [开发设计](features/project-foundation/development-design.md) |
 | F1 | Quick Capture | 全局快捷键、Liquid Glass 悬浮输入框、文字输入与键盘交互；UI/UX 初版 | MVP | Planned | 待创建 |
 | F2 | Direct Send Core | 默认目的地、Obsidian Markdown 写入、交付反馈和最小失败恢复 | MVP | Planned | 待创建 |
-| F3 | Audio Capture & Streaming ASR | 麦克风采集、增量转录、可编辑结果；先接一个参考 Provider | MVP | Planned | 待创建 |
+| F3 | Audio Capture & Streaming ASR | 麦克风采集、增量转录、可编辑结果；先接一个参考 Provider | MVP | Planned | [产品设计](features/streaming-asr/product-design.md) |
 | F4 | Destination Integrations | Apple Notes、Todoist 集成；`@destination` 与 Send to 目标选择 | V1 | Planned | 待创建 |
 | F5 | Settings & BYOK | 快捷键、默认目的地、Provider／模型选择、API Key 安全配置 | V1 | Planned | 待创建 |
 | F6 | Optional Polish & Destination Profiles | 可选文本清理、按目标格式化、基础目标偏好与自定义 Instructions | V1 | Planned | 待创建 |
