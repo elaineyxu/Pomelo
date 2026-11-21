@@ -1,4 +1,5 @@
 import AppKit
+import OSLog
 import SwiftUI
 
 enum CapturePanelLayout {
@@ -19,6 +20,9 @@ final class CapturePanelController: NSObject {
   private weak var coordinator: CaptureCoordinator?
   private var previousApplication: NSRunningApplication?
   private var resizing = false
+  private var resizeGeneration: UInt64 = 0
+  private var focusGeneration: UInt64 = 0
+  private let focusLog = Logger(subsystem: "com.elaineyxu.Pomelo", category: "CaptureFocus")
   let formatting: FormattingPanelController
 
   init(editor: CaptureEditorController) {
@@ -54,15 +58,50 @@ final class CapturePanelController: NSObject {
       panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
       panel.contentView = NSHostingView(rootView: CapturePanelView(coordinator: coordinator))
       self.panel = panel
+      NotificationCenter.default.addObserver(
+        self, selector: #selector(resignedKey), name: NSWindow.didResignKeyNotification,
+        object: panel)
     }
     resize()
-    panel?.makeKeyAndOrderFront(nil)
-    panel?.makeFirstResponder(coordinator.editor.textView)
+    focusGeneration &+= 1
+    let generation = focusGeneration
+    let application = NSWorkspace.shared.frontmostApplication?.processIdentifier
+    if let panel, !focusEditor(in: panel) {
+      // SwiftUI can finish attaching its native view after the first layout pass.
+      // Retry once; hiding, resigning key, or switching apps cancels this request.
+      DispatchQueue.main.async { [weak self, weak panel] in
+        guard let self, let panel, generation == self.focusGeneration, panel.isVisible,
+          NSWorkspace.shared.frontmostApplication?.processIdentifier == application
+        else { return }
+        _ = self.focusEditor(in: panel)
+      }
+    }
     coordinator.editor.textView.scrollRangeToVisible(coordinator.editor.textView.selectedRange())
     formatting.schedule()
   }
 
+  @discardableResult
+  private func focusEditor(in panel: CaptureFloatingPanel) -> Bool {
+    guard let editor = coordinator?.editor else { return false }
+    panel.contentView?.layoutSubtreeIfNeeded()
+    panel.initialFirstResponder = editor.textView
+    // Prepare the responder before asking an inactive app's nonactivating panel to become key.
+    if editor.textView.window === panel { panel.makeFirstResponder(editor.textView) }
+    panel.makeKeyAndOrderFront(nil)
+    if editor.textView.window === panel, panel.firstResponder !== editor.textView {
+      panel.makeFirstResponder(editor.textView)
+    }
+    let attached = editor.textView.window === panel
+    let focused = panel.firstResponder === editor.textView
+    focusLog.debug("Capture focus: attached=\(attached), key=\(panel.isKeyWindow), editor=\(focused), active=\(NSApp.isActive)")
+    return attached && panel.isKeyWindow && focused
+  }
+
+  @objc private func resignedKey() { focusGeneration &+= 1 }
+
   func hide() {
+    focusGeneration &+= 1
+    resizeGeneration &+= 1
     let ownedFocus =
       panel?.isKeyWindow == true || panel?.childWindows?.contains(where: \.isKeyWindow) == true
     formatting.hide()
@@ -76,11 +115,30 @@ final class CapturePanelController: NSObject {
     pinnedScreenID = nil
   }
   func shutdown() {
+    focusGeneration &+= 1
+    resizeGeneration &+= 1
+    if let panel {
+      NotificationCenter.default.removeObserver(
+        self, name: NSWindow.didResignKeyNotification, object: panel)
+    }
     formatting.shutdown()
     panel?.orderOut(nil)
     panel = nil
   }
-  @objc private func screenChanged() { resize() }
+  @objc private func screenChanged() { scheduleResize() }
+
+  func scheduleResize() {
+    resizeGeneration &+= 1
+    let generation = resizeGeneration
+    // TextKit measurements can arrive from a SwiftUI/Core Animation layout commit.
+    // Change the window frame after that commit, and coalesce obsolete measurements.
+    DispatchQueue.main.async { [weak self] in
+      guard let self, generation == self.resizeGeneration, self.panel?.isVisible == true else {
+        return
+      }
+      self.resize()
+    }
+  }
 
   func resize() {
     guard !resizing, let coordinator, let panel else { return }

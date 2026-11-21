@@ -5,6 +5,22 @@ import XCTest
 
 @MainActor
 final class CaptureEditorTests: XCTestCase {
+  func testEmptyAndTrailingLineAreMeasuredWithoutDoubleCountingCaretLine() async {
+    let editor = CaptureEditorController()
+    editor.scrollView.frame = NSRect(x: 0, y: 0, width: 280, height: 20)
+    editor.scrollView.tile()
+    var measured: CGFloat = 0
+    editor.onMeasure = { measured = $0 }
+    for text in ["", "Ag", "中文", "Ag 中文", "Ag\n", "\n"] {
+      editor.replaceDocument(MarkdownCodec.decode(text))
+      editor.measure(width: 280)
+      let layout = editor.textView.layoutManager!
+      let container = editor.textView.textContainer!
+      let extent = max(layout.usedRect(for: container).maxY, layout.extraLineFragmentRect.maxY)
+      XCTAssertEqual(measured, ceil(max(20, extent + 2)), "text: \(text.debugDescription)")
+      if text.isEmpty { XCTAssertEqual(measured, 20) }
+    }
+  }
   func testUnicodeTypingSharesUndoHistoryWithFormatting() async {
     let editor = CaptureEditorController()
     let text = "中文 👩🏽‍💻 e\u{301}"

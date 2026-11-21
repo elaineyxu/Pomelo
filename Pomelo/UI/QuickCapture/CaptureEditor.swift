@@ -205,7 +205,8 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     textView.isVerticallyResizable = true
     textView.isHorizontallyResizable = false
     textView.autoresizingMask = [.width]
-    textView.textContainerInset = .zero
+    // A 15 pt system line is 18 pt high; keep it centered in the 20 pt minimum editor.
+    textView.textContainerInset = NSSize(width: 0, height: 1)
     container.lineFragmentPadding = 0
     container.widthTracksTextView = true
     textView.setAccessibilityLabel("想法输入")
@@ -595,9 +596,11 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
       return
     }
     layout.ensureLayout(for: container)
-    let used = layout.usedRect(for: container).height
-    let extra = layout.extraLineFragmentRect.height
-    let height = ceil(max(20, used + extra))
+    // The extra fragment can overlap usedRect (including the entire empty document).
+    // Measure their extent, rather than adding the same caret line twice.
+    let used = layout.usedRect(for: container)
+    let extra = layout.extraLineFragmentRect
+    let height = ceil(max(20, max(used.maxY, extra.maxY) + textView.textContainerInset.height * 2))
     textView.setFrameSize(
       NSSize(
         width: max(1, scrollView.contentSize.width),

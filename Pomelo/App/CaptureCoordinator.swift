@@ -23,7 +23,7 @@ final class CaptureCoordinator: ObservableObject {
   @Published private(set) var isStarting = true
   @Published private(set) var saveError: String?
   @Published var feedback: String? {
-    didSet { if usesWindows && isVisible { panelController.resize() } }
+    didSet { if usesWindows && isVisible { panelController.scheduleResize() } }
   }
   @Published var panelSize = CGSize(width: 400, height: 56)
   @Published private(set) var measuredHeight: CGFloat = 20
@@ -82,7 +82,7 @@ final class CaptureCoordinator: ObservableObject {
     editor.onMeasure = { [weak self] height in
       guard let self, abs(self.measuredHeight - height) > 0.5 else { return }
       self.measuredHeight = height
-      if self.usesWindows && self.isVisible { self.panelController.resize() }
+      if self.usesWindows && self.isVisible { self.panelController.scheduleResize() }
     }
     editor.onSelection = { [weak self] in
       guard let self, self.usesWindows, self.isVisible else { return }

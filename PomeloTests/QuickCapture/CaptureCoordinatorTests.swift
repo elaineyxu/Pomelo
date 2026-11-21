@@ -60,6 +60,35 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertFalse(
       NSApplication.shared.windows.contains { $0.title == "Quick Capture 实验" && $0.isVisible })
   }
+  func testFirstShowAttachesEditorBeforeFocusing() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    coordinator.show()
+    defer { coordinator.shutdown() }
+    let panel = try XCTUnwrap(coordinator.panelController.panel)
+    XCTAssertTrue(panel.initialFirstResponder === coordinator.editor.textView)
+    XCTAssertTrue(coordinator.editor.textView.window === panel)
+    XCTAssertTrue(panel.firstResponder === coordinator.editor.textView)
+    XCTAssertTrue(panel.isKeyWindow)
+    coordinator.panelController.hide()
+    coordinator.show()
+    XCTAssertTrue(coordinator.panelController.panel === panel)
+    XCTAssertTrue(panel.firstResponder === coordinator.editor.textView)
+    XCTAssertTrue(panel.isKeyWindow)
+  }
+  func testHidingCancelsDeferredFocusAttempt() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.editor.textView.isEditable = false
+    coordinator.editor.textView.isSelectable = false
+    coordinator.show()
+    let panel = try XCTUnwrap(coordinator.panelController.panel)
+    coordinator.panelController.hide()
+    await settle()
+    XCTAssertFalse(panel.isVisible)
+    XCTAssertFalse(panel.isKeyWindow)
+  }
   func testTextWorksWithoutVoiceOrDeliveryAndClearSurvivesRestart() async throws {
     let directory = try root()
     let coordinator = CaptureCoordinator(
