@@ -1,0 +1,321 @@
+import AppKit
+import XCTest
+
+@testable import Pomelo
+
+@MainActor
+private final class TestShortcutService: CaptureShortcutService {
+  var onKey: ((Bool, TimeInterval) -> Void)?
+  var onReset: (() -> Void)?
+  var registered: CaptureShortcut?
+  var rejected: Set<UInt32> = []
+  func register(_ shortcut: CaptureShortcut) throws {
+    if rejected.contains(shortcut.keyCode) { throw CocoaError(.featureUnsupported) }
+    registered = shortcut
+  }
+  func unregister() {
+    registered = nil
+    onReset?()
+  }
+}
+
+@MainActor
+private final class TestDelivery: CaptureDeliveryAdapter {
+  var requests: [CaptureSendRequest] = []
+  var continuation: CheckedContinuation<Void, Error>?
+  func send(_ request: CaptureSendRequest) async throws {
+    requests.append(request)
+    try await withCheckedThrowingContinuation { continuation = $0 }
+  }
+  func finish(_ result: Result<Void, Error> = .success(())) {
+    continuation?.resume(with: result)
+    continuation = nil
+  }
+}
+
+@MainActor
+private final class TestRecording: CaptureRecordingAdapter {
+  var availability: CaptureVoiceAvailability = .ready
+  var onEvent: ((CaptureRecordingEvent) -> Void)?
+  var started: [UUID] = [], stopped: [UUID] = [], discarded: [UUID] = []
+  func start(id: UUID, mode: CaptureRecordingMode) throws { started.append(id) }
+  func stop(id: UUID) { stopped.append(id) }
+  func discard(id: UUID) { discarded.append(id) }
+}
+
+@MainActor
+final class CaptureCoordinatorTests: XCTestCase {
+  private func root() throws -> URL {
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(
+      "PomeloCoordinatorTests-\(UUID())")
+    try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+    addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+    return url
+  }
+  private func settle() async { for _ in 0..<30 { await Task.yield() } }
+
+  func testTestHostDoesNotConstructProductionServices() async {
+    XCTAssertTrue(PomeloRuntime.isTesting)
+    XCTAssertNil(PomeloRuntime().coordinator)
+    XCTAssertFalse(
+      NSApplication.shared.windows.contains { $0.title == "Quick Capture 实验" && $0.isVisible })
+  }
+  func testTextWorksWithoutVoiceOrDeliveryAndClearSurvivesRestart() async throws {
+    let directory = try root()
+    let coordinator = CaptureCoordinator(
+      root: directory, shortcutService: TestShortcutService(), usesWindows: false)
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("**文字**"))
+    coordinator.submit()
+    XCTAssertEqual(coordinator.document.text, "文字")
+    XCTAssertNotNil(coordinator.feedback)
+    coordinator.microphone()
+    XCTAssertEqual(coordinator.phase, .editing)
+    XCTAssertEqual(coordinator.document.text, "文字")
+    coordinator.editor.textView.setSelectedRange(
+      NSRange(location: 0, length: coordinator.editor.textView.string.utf16.count))
+    coordinator.editor.textView.insertText(
+      "", replacementRange: coordinator.editor.textView.selectedRange())
+    let saved = await coordinator.flush()
+    XCTAssertTrue(saved)
+    let restored = try await CaptureDraftStore(root: directory).load()
+    XCTAssertTrue(restored.snapshot.document.isEmpty)
+    coordinator.editor.history.undo()
+    XCTAssertEqual(coordinator.document.text, "文字")
+    let undoneSaved = await coordinator.flush()
+    XCTAssertTrue(undoneSaved)
+    coordinator.shutdown()
+  }
+
+  func testVoiceNeedsConfigurationPreservesTextAndConsumesGesture() async throws {
+    let recording = TestRecording()
+    recording.availability = .needsConfiguration
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), recording: recording,
+      usesWindows: false)
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("已有文字"))
+    let time = ProcessInfo.processInfo.systemUptime
+    coordinator.handleKey(down: true, at: time)
+    coordinator.handleKey(down: false, at: time + 0.01)
+    coordinator.handleKey(down: true, at: time + 0.05)
+    coordinator.handleKey(down: false, at: time + 0.07)
+    XCTAssertTrue(coordinator.isVisible)
+    XCTAssertEqual(coordinator.phase, .editing)
+    XCTAssertTrue(recording.started.isEmpty)
+    XCTAssertTrue(coordinator.feedback?.contains("配置语音识别服务") == true)
+    XCTAssertEqual(coordinator.document.text, "已有文字")
+    _ = await coordinator.flush()
+    coordinator.shutdown()
+  }
+  func testClosingRecordingDiscardsOnlySessionAndRejectsLateFinal() async throws {
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), recording: recording,
+      usesWindows: false)
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("保留文字"))
+    coordinator.microphone()
+    let id = recording.started[0]
+    coordinator.close()
+    recording.onEvent?(.final(id, "不应恢复"))
+    XCTAssertEqual(recording.discarded, [id])
+    XCTAssertEqual(coordinator.document.text, "保留文字")
+    XCTAssertEqual(coordinator.phase, .editing)
+    _ = await coordinator.flush()
+    coordinator.shutdown()
+  }
+  func testReturnStopsThenWaitsForFinalBeforeSending() async throws {
+    let recording = TestRecording()
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), delivery: delivery,
+      recording: recording, usesWindows: false)
+    await coordinator.start()
+    coordinator.microphone()
+    let id = recording.started[0]
+    coordinator.submit()
+    coordinator.submit()
+    XCTAssertEqual(recording.stopped, [id])
+    XCTAssertTrue(delivery.requests.isEmpty)
+    recording.onEvent?(.final(id, "最终文字"))
+    XCTAssertEqual(coordinator.document.text, "最终文字")
+    XCTAssertTrue(delivery.requests.isEmpty)
+    coordinator.submit()
+    coordinator.submit()
+    await settle()
+    XCTAssertEqual(delivery.requests.count, 1)
+    delivery.finish()
+    await settle()
+    let saved = await coordinator.flush()
+    XCTAssertTrue(saved)
+    XCTAssertTrue(coordinator.document.isEmpty)
+    coordinator.shutdown()
+  }
+  func testSuccessfulOldSendCannotClearNewEditsAndASRIsNotRequired() async throws {
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), delivery: delivery,
+      usesWindows: false)
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("原内容"))
+    XCTAssertTrue(coordinator.canSend)
+    coordinator.submit()
+    await settle()
+    coordinator.setDocument(MarkdownCodec.decode("新内容"))
+    delivery.finish()
+    await settle()
+    XCTAssertEqual(coordinator.document.text, "新内容")
+    XCTAssertEqual(coordinator.phase, .editing)
+    _ = await coordinator.flush()
+    coordinator.shutdown()
+  }
+  func testShortcutSaveFailureRestoresOriginalRegistrationAndDisk() async throws {
+    let directory = try root()
+    let service = TestShortcutService()
+    try await ShortcutPreferencesStore(root: directory).save(.default)
+    let failing = ShortcutPreferencesStore(
+      root: directory, failSave: { throw CocoaError(.fileWriteUnknown) })
+    let coordinator = CaptureCoordinator(
+      root: directory, shortcutService: service, usesWindows: false, preferences: failing)
+    await coordinator.start()
+    coordinator.beginShortcutRecording()
+    await coordinator.changeShortcut(
+      CaptureShortcut(keyCode: 40, modifiers: CaptureShortcut.control))
+    XCTAssertEqual(service.registered, .default)
+    let saved = try await ShortcutPreferencesStore(root: directory).load()
+    XCTAssertEqual(saved, .default)
+    XCTAssertTrue(coordinator.shortcutStatus.contains("已恢复"))
+    coordinator.shutdown()
+  }
+  func testShortcutChangeRestartAndCancel() async throws {
+    let directory = try root()
+    let service = TestShortcutService()
+    let coordinator = CaptureCoordinator(
+      root: directory, shortcutService: service, usesWindows: false)
+    await coordinator.start()
+    coordinator.beginShortcutRecording()
+    coordinator.cancelShortcutRecording()
+    XCTAssertEqual(service.registered, .default)
+    coordinator.beginShortcutRecording()
+    let candidate = CaptureShortcut(
+      keyCode: 40, modifiers: CaptureShortcut.control | CaptureShortcut.option)
+    await coordinator.changeShortcut(candidate)
+    coordinator.shutdown()
+    let second = TestShortcutService()
+    let restarted = CaptureCoordinator(root: directory, shortcutService: second, usesWindows: false)
+    await restarted.start()
+    XCTAssertEqual(second.registered, candidate)
+    restarted.shutdown()
+  }
+  func testGeometryStaysInsideNegativeAndNarrowDisplays() async {
+    for area in [
+      CGRect(x: -1920, y: 0, width: 1920, height: 1080),
+      CGRect(x: 0, y: -1200, width: 800, height: 1200),
+      CGRect(x: -60, y: -80, width: 180, height: 150),
+    ] {
+      let frame = CapturePanelLayout.frame(in: area, contentHeight: 10000)
+      XCTAssertTrue(area.contains(frame))
+      XCTAssertEqual(frame.midX, area.midX, accuracy: 0.1)
+      XCTAssertLessThanOrEqual(frame.height, min(280, area.height / 3))
+    }
+    XCTAssertEqual(
+      CapturePanelLayout.frame(in: CGRect(x: 0, y: 0, width: 1440, height: 900), contentHeight: 20)
+        .size, CGSize(width: 400, height: 56))
+  }
+
+  func testCancelledShortcutRecordingCannotApplyToANewSession() async throws {
+    let service = TestShortcutService()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: service, usesWindows: false)
+    await coordinator.start()
+    coordinator.beginShortcutRecording()
+    let cancelled = coordinator.shortcutRecordingID
+    coordinator.cancelShortcutRecording()
+    coordinator.beginShortcutRecording()
+    await coordinator.changeShortcut(
+      CaptureShortcut(keyCode: 40, modifiers: CaptureShortcut.control), recordingID: cancelled)
+    XCTAssertTrue(coordinator.isRecordingShortcut)
+    XCTAssertEqual(coordinator.shortcut, .default)
+    XCTAssertNil(service.registered)
+    coordinator.cancelShortcutRecording()
+    XCTAssertEqual(service.registered, .default)
+    coordinator.shutdown()
+  }
+
+  func testShortcutConflictPreservesConfigurationWhenRestoreAlsoFails() async throws {
+    let directory = try root()
+    let service = TestShortcutService()
+    let coordinator = CaptureCoordinator(
+      root: directory, shortcutService: service, usesWindows: false)
+    await coordinator.start()
+    coordinator.beginShortcutRecording()
+    service.rejected = [40]
+    let candidate = CaptureShortcut(keyCode: 40, modifiers: CaptureShortcut.control)
+    await coordinator.changeShortcut(candidate)
+    XCTAssertEqual(service.registered, .default)
+    coordinator.beginShortcutRecording()
+    service.rejected = [12, 40]
+    await coordinator.changeShortcut(candidate)
+    XCTAssertNil(service.registered)
+    XCTAssertTrue(coordinator.shortcutStatus.contains("原快捷键也无法恢复"))
+    let saved = try await ShortcutPreferencesStore(root: directory).load()
+    XCTAssertEqual(saved, .default)
+    coordinator.show()
+    XCTAssertTrue(coordinator.isVisible)
+    XCTAssertTrue(coordinator.editor.textView.isEditable)
+    coordinator.shutdown()
+  }
+
+  func testSendFailureKeepsDraftAndAllowsRetry() async throws {
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), delivery: delivery,
+      usesWindows: false)
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("保留的想法"))
+    coordinator.submit()
+    await settle()
+    delivery.finish(.failure(CocoaError(.fileWriteUnknown)))
+    await settle()
+    XCTAssertEqual(coordinator.document.text, "保留的想法")
+    XCTAssertEqual(coordinator.phase, .editing)
+    XCTAssertTrue(coordinator.canSend)
+    XCTAssertTrue(coordinator.feedback?.contains("发送失败") == true)
+    coordinator.submit()
+    await settle()
+    XCTAssertEqual(delivery.requests.count, 2)
+    XCTAssertNotEqual(delivery.requests.first?.id, delivery.requests.last?.id)
+    delivery.finish()
+    await settle()
+    _ = await coordinator.flush()
+    coordinator.shutdown()
+  }
+
+  func testSendReceiptCannotEraseUncommittedInputMethodText() async throws {
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), delivery: delivery,
+      usesWindows: false)
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("原内容"))
+    coordinator.submit()
+    await settle()
+    let view = coordinator.editor.textView
+    view.setMarkedText(
+      "ni", selectedRange: NSRange(location: 2, length: 0),
+      replacementRange: NSRange(location: view.string.utf16.count, length: 0))
+    XCTAssertTrue(view.hasMarkedText())
+    delivery.finish()
+    await settle()
+    XCTAssertTrue(view.hasMarkedText())
+    XCTAssertEqual(coordinator.document.text, "原内容")
+    view.setMarkedText(
+      "你", selectedRange: NSRange(location: 1, length: 0),
+      replacementRange: NSRange(location: NSNotFound, length: 0))
+    view.unmarkText()
+    XCTAssertEqual(coordinator.document.text, "原内容你")
+    _ = await coordinator.flush()
+    coordinator.shutdown()
+  }
+}

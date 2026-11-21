@@ -1,0 +1,186 @@
+import AppKit
+import XCTest
+
+@testable import Pomelo
+
+@MainActor
+final class CaptureEditorTests: XCTestCase {
+  func testUnicodeTypingSharesUndoHistoryWithFormatting() async {
+    let editor = CaptureEditorController()
+    let text = "中文 👩🏽‍💻 e\u{301}"
+    editor.textView.insertText(text, replacementRange: NSRange(location: 0, length: 0))
+    XCTAssertEqual(editor.document.text, text)
+    editor.textView.setSelectedRange(NSRange(location: 0, length: 2))
+    editor.apply("bold")
+    XCTAssertTrue(editor.document.blocks[0].runs[0].marks.contains(.bold))
+    editor.history.undo()
+    XCTAssertEqual(editor.document.blocks[0].runs, [CaptureRun(text: text)])
+    editor.history.undo()
+    XCTAssertTrue(editor.document.isEmpty)
+    editor.history.redo()
+    editor.history.redo()
+    XCTAssertEqual(editor.document.text, text)
+    XCTAssertTrue(editor.document.blocks[0].runs[0].marks.contains(.bold))
+  }
+  func testTypedMarkdownRendersAndMapsUnicodeCaret() async {
+    let editor = CaptureEditorController()
+    let source = "**中文👩🏽‍💻**"
+    editor.textView.insertText(source, replacementRange: NSRange(location: 0, length: 0))
+    XCTAssertEqual(editor.textView.string, "中文👩🏽‍💻")
+    XCTAssertEqual(editor.textView.selectedRange().location, ("中文👩🏽‍💻" as NSString).length)
+    XCTAssertTrue(editor.document.blocks[0].runs[0].marks.contains(.bold))
+    editor.history.undo()
+    XCTAssertTrue(editor.document.isEmpty)
+  }
+  func testRepeatedWordsKeepExactSelectionWhenApplyingHeading() async {
+    let editor = CaptureEditorController(document: MarkdownCodec.decode("重复 重复 重复"))
+    editor.textView.setSelectedRange(NSRange(location: 3, length: 2))
+    editor.apply("h1")
+    XCTAssertEqual(editor.textView.selectedRange(), NSRange(location: 3, length: 2))
+    XCTAssertEqual(editor.document.blocks[0].kind, .h1)
+    editor.textView.attributedString().enumerateAttribute(
+      .font, in: NSRange(location: 0, length: editor.textView.string.utf16.count)
+    ) { value, _, _ in
+      XCTAssertLessThanOrEqual((value as? NSFont)?.pointSize ?? 100, 15)
+    }
+  }
+  func testChecklistNewItemExitAndUndo() async {
+    let editor = CaptureEditorController(document: MarkdownCodec.decode("- [x] 第一项"))
+    let first = editor.document.blocks[0].id
+    editor.toggleChecklist(first)
+    XCTAssertFalse(editor.document.blocks[0].checked)
+    editor.history.undo()
+    XCTAssertTrue(editor.document.blocks[0].checked)
+    editor.textView.setSelectedRange(
+      NSRange(location: editor.textView.string.utf16.count, length: 0))
+    editor.insertParagraph()
+    XCTAssertEqual(editor.document.blocks.count, 2)
+    XCTAssertEqual(editor.document.blocks[1].kind, .checklist)
+    XCTAssertFalse(editor.document.blocks[1].checked)
+    editor.insertParagraph()
+    XCTAssertEqual(editor.document.blocks[1].kind, .body)
+    editor.history.undo()
+    XCTAssertEqual(editor.document.blocks[1].kind, .checklist)
+  }
+  func testInputMethodCompositionDoesNotSubmitOrPersistUntilCommit() async {
+    let editor = CaptureEditorController()
+    var commits = 0
+    var sends = 0
+    editor.onChange = { _ in commits += 1 }
+    editor.onSubmit = { sends += 1 }
+    editor.textView.setMarkedText(
+      "ni", selectedRange: NSRange(location: 2, length: 0),
+      replacementRange: NSRange(location: NSNotFound, length: 0))
+    XCTAssertTrue(editor.textView.hasMarkedText())
+    editor.commitNativeEdit()
+    XCTAssertTrue(editor.document.isEmpty)
+    XCTAssertFalse(
+      editor.textView(editor.textView, doCommandBy: #selector(NSResponder.insertNewline(_:))))
+    XCTAssertEqual(sends, 0)
+    editor.textView.setMarkedText(
+      "你", selectedRange: NSRange(location: 1, length: 0),
+      replacementRange: NSRange(location: NSNotFound, length: 0))
+    editor.textView.unmarkText()
+    XCTAssertEqual(editor.document.text, "你")
+    XCTAssertEqual(commits, 1)
+    XCTAssertTrue(
+      editor.textView(editor.textView, doCommandBy: #selector(NSResponder.insertNewline(_:))))
+    XCTAssertEqual(sends, 1)
+  }
+  func testDeletingAllIsUndoableAndDoesNotRetainListStructure() async {
+    let editor = CaptureEditorController(document: MarkdownCodec.decode("- [x] 内容"))
+    editor.textView.setSelectedRange(
+      NSRange(location: 0, length: editor.textView.string.utf16.count))
+    editor.textView.insertText("", replacementRange: editor.textView.selectedRange())
+    XCTAssertTrue(editor.document.isEmpty)
+    editor.history.undo()
+    XCTAssertEqual(editor.document.blocks[0].kind, .checklist)
+    XCTAssertTrue(editor.document.blocks[0].checked)
+    editor.history.redo()
+    XCTAssertTrue(editor.document.isEmpty)
+  }
+  func testRichPasteNormalizesFontsAndKeepsBold() async {
+    let editor = CaptureEditorController()
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    let rich = NSAttributedString(
+      string: "大字", attributes: [.font: NSFont.boldSystemFont(ofSize: 42)])
+    let data = rich.rtf(from: NSRange(location: 0, length: rich.length), documentAttributes: [:])!
+    board.setData(data, forType: .rtf)
+    editor.paste(board)
+    XCTAssertEqual(editor.document.text, "大字")
+    XCTAssertTrue(editor.document.blocks[0].runs[0].marks.contains(.bold))
+    XCTAssertEqual(
+      (editor.textView.attributedString().attribute(.font, at: 0, effectiveRange: nil) as? NSFont)?
+        .pointSize, 15)
+  }
+  func testParagraphEditPreservesOtherNodeIDsAndFormatting() async {
+    let editor = CaptureEditorController(document: MarkdownCodec.decode("**第一段**\n\n第二段\n\n第三段"))
+    let ids = editor.document.blocks.map(\.id)
+    let range = editor.projection.segments[1].text
+    editor.textView.insertText("👩🏽‍💻 修改", replacementRange: range)
+    XCTAssertEqual(editor.document.blocks.map(\.id), ids)
+    XCTAssertTrue(editor.document.blocks[0].runs[0].marks.contains(.bold))
+    XCTAssertEqual(editor.document.blocks[2].text, "第三段")
+  }
+  func testChecklistExposesAccessibleNativeCheckboxes() async {
+    let editor = CaptureEditorController(document: MarkdownCodec.decode("- [ ] 待办\n- [x] 完成"))
+    let buttons = editor.textView.accessibilityChildren()?.compactMap { $0 as? NSButton } ?? []
+    XCTAssertEqual(buttons.count, 2)
+    XCTAssertEqual(buttons.first?.accessibilityRole(), .checkBox)
+    XCTAssertEqual(buttons.first?.state, .off)
+    buttons.first?.performClick(nil)
+    XCTAssertTrue(editor.document.blocks[0].checked)
+    editor.history.undo()
+    XCTAssertFalse(editor.document.blocks[0].checked)
+  }
+  func testInlinePasteAtHeadingStartKeepsParagraphStyle() async {
+    let editor = CaptureEditorController(document: MarkdownCodec.decode("# 原标题"))
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    board.setString("添加", forType: .string)
+    editor.textView.setSelectedRange(NSRange(location: 0, length: 0))
+    editor.paste(board)
+    XCTAssertEqual(editor.document.blocks[0].kind, .h1)
+    XCTAssertEqual(editor.document.text, "添加原标题")
+  }
+  func testUnsupportedAttachmentDoesNotReplaceSelectedDraft() async {
+    let editor = CaptureEditorController(document: MarkdownCodec.decode("保留文字"))
+    let board = NSPasteboard.withUniqueName()
+    defer { board.releaseGlobally() }
+    board.setData(Data([0, 1, 2]), forType: .tiff)
+    editor.textView.setSelectedRange(NSRange(location: 0, length: 4))
+    var feedback: String?
+    editor.onFeedback = { feedback = $0 }
+    editor.paste(board)
+    XCTAssertEqual(editor.document.text, "保留文字")
+    XCTAssertNotNil(feedback)
+  }
+
+  func testLongTextUsesRealLayoutAndRemainsScrollableToEnd() async {
+    let source = Array(repeating: "中文与 English 👩🏽‍💻 长文本输入", count: 80).joined(separator: "\n\n")
+    let editor = CaptureEditorController(document: MarkdownCodec.decode(source))
+    editor.scrollView.frame = NSRect(x: 0, y: 0, width: 260, height: 200)
+    editor.scrollView.tile()
+    var measured: CGFloat = 0
+    editor.onMeasure = { measured = $0 }
+    editor.measure(width: editor.scrollView.contentSize.width)
+    XCTAssertGreaterThan(measured, 280)
+    XCTAssertGreaterThan(editor.textView.frame.height, editor.scrollView.contentSize.height)
+    let end = editor.textView.string.utf16.count
+    editor.textView.setSelectedRange(NSRange(location: end, length: 0))
+    editor.textView.scrollRangeToVisible(NSRange(location: end, length: 0))
+    XCTAssertGreaterThan(editor.scrollView.contentView.bounds.origin.y, 0)
+    XCTAssertEqual(editor.document.blocks.count, 80)
+  }
+
+  func testApplyingNumberedFormatInsideListKeepsContinuousNumbering() async {
+    let editor = CaptureEditorController(document: MarkdownCodec.decode("1. 第一项\n2. 第二项\n3. 第三项"))
+    editor.textView.setSelectedRange(editor.projection.segments[1].text)
+    editor.apply("numbered")
+    XCTAssertEqual(editor.document.blocks.map(\.ordinal), [1, 2, 3])
+    XCTAssertTrue(
+      editor.document.semanticallyEquals(
+        MarkdownCodec.decode(MarkdownCodec.encode(editor.document))))
+  }
+}
