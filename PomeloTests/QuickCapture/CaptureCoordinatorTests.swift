@@ -89,6 +89,44 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertFalse(panel.isVisible)
     XCTAssertFalse(panel.isKeyWindow)
   }
+  func testFormattingTabVisitsEveryControlAndReturnsToEditor() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.setDocument(MarkdownCodec.decode("键盘格式"))
+    _ = await coordinator.flush()
+    coordinator.show()
+    let editor = coordinator.editor.textView
+    let selection = NSRange(location: 0, length: editor.string.utf16.count)
+    editor.setSelectedRange(selection)
+    let formatting = coordinator.panelController.formatting
+    formatting.focus()
+    let controls = formatting.controls
+    XCTAssertEqual(controls.count, 6)
+    let window = try XCTUnwrap(controls.first?.window)
+    func tab(_ control: NSControl, backwards: Bool = false) throws {
+      let event = try XCTUnwrap(NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: backwards ? .shift : [],
+        timestamp: 0, windowNumber: window.windowNumber, context: nil,
+        characters: "\t", charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48))
+      control.keyDown(with: event)
+    }
+    for index in 0..<5 {
+      XCTAssertTrue(window.firstResponder === controls[index])
+      try tab(controls[index])
+    }
+    XCTAssertTrue(window.firstResponder === controls[5])
+    try tab(controls[5])
+    XCTAssertTrue(editor.window?.firstResponder === editor)
+    formatting.focus()
+    try tab(controls[0])
+    try tab(controls[1], backwards: true)
+    XCTAssertTrue(window.firstResponder === controls[0])
+    try tab(controls[0], backwards: true)
+    XCTAssertTrue(editor.window?.firstResponder === editor)
+    XCTAssertEqual(editor.selectedRange(), selection)
+    XCTAssertEqual(coordinator.document.text, "键盘格式")
+  }
   func testTextWorksWithoutVoiceOrDeliveryAndClearSurvivesRestart() async throws {
     let directory = try root()
     let coordinator = CaptureCoordinator(

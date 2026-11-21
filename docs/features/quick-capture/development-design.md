@@ -136,7 +136,7 @@ F1 定义以下业务边界，由 App 装配，不绑定具体 Provider 或目�
 `CapturePanelController` 使用可成为 key、不可成为 main 的 `NSPanel`，采用 `.borderless`、`.nonactivatingPanel`，关闭自动释放。气泡明确设置 `hidesOnDeactivate = false`；系统默认的 NSPanel 会在应用失活时隐藏。[Apple 说明](https://developer.apple.com/documentation/appkit/nswindow/hidesondeactivate)。
 
 - 唤起时记录原前台应用，先完成原生视图布局、设置 `initialFirstResponder` 并聚焦编辑区，再让非激活面板成为 key window；显示后核对编辑器已挂载、key window 和 first responder，而不把“气泡可见”等同于获得键盘焦点。若首次未成功，在下一轮主队列中补试一次；隐藏、失去 key、切换前台应用或新一轮唤起后，旧请求失效。点击其他应用不收起、不重新抢焦点。收起时仅在焦点仍属于气泡／格式工具且原应用仍存在时尝试恢复；用户已切走时不做激活操作。[初始焦点](https://developer.apple.com/documentation/appkit/nswindow/initialfirstresponder)、[焦点切换](https://developer.apple.com/documentation/appkit/nswindow/makefirstresponder(_:))。
-- 气泡使用 floating 层级与 `canJoinAllSpaces / fullScreenAuxiliary` 方向；不提升到系统菜单或安全界面的层级。普通应用、全屏、Space、Stage Manager 的实际表现列入实机矩阵，不把窗口 flag 当作验证结果。
+- 气泡使用 floating 层级，主气泡与格式工具均设置 `canJoinAllSpaces / fullScreenAuxiliary / canJoinAllApplications`；后者明确将浮窗用于跨应用的全屏空间与 Stage Manager（macOS 13 起可用，符合项目 macOS 15 基线）。不提升到系统菜单或安全界面的层级。普通应用、全屏、Space、Stage Manager 的实际表现列入实机矩阵，不把窗口 flag 当作验证结果。[Apple 说明](https://developer.apple.com/documentation/appkit/nswindow/collectionbehavior-swift.struct/canjoinallapplications)。
 - 从隐藏状态唤起时，以 `NSEvent.mouseLocation` 在全局屏幕坐标中选择 `NSScreen`，保存显示器标识；本次显示期间不随鼠标或前台窗口迁移。使用屏幕标识重新获取当前几何数据，避免缓存已断开的屏幕对象。
 - 监听显示器配置变化；所在屏幕断开则回退到可用主屏，再回退任一可用屏幕，文档不变。无可用屏幕时保留草稿、停止显示，下一次有效唤起再布局。
 - 使用 `visibleFrame` 的 point 坐标，默认 400 × 56 pt；底部约 24 pt，向上增长。先按可用宽高约束再布局，不强制小屏仍有 400 pt。最大高度按产品设计计算；只有编辑区滚动。跨缩放比例重新测量，不将 point 当作物理像素。
@@ -146,6 +146,8 @@ F1 定义以下业务边界，由 App 装配，不绑定具体 Provider 或目�
 格式工具由独立控制器复用一个子面板，层级高于气泡一层，显示时不依赖气泡恰好是 key window。有效选区是 `documentRevision + block/range bookmark`，点击按钮和标题菜单使用同一快照；修订已变化则重新验证或取消，不靠 `range(of: 选中文字)` 恢复。
 
 选区／焦点通知在一次主线程布局完成后合并，旧代次不能反向隐藏新工具。子窗口同样不随应用失活自动隐藏，原生标题菜单按需获取焦点，应用格式后返回编辑器。锚定实际可见选区，约束到所在屏幕，必要时翻转到选区下方；无有效可见选区、继续输入或隐藏主气泡时收起。主窗口回收时移除子窗口与监听，不能残留孤立工具条。
+
+选区内 Tab 进入格式工具后，工具控件显式处理 Tab／Shift-Tab，依次遍历粗体、斜体、有序列表、无序列表、Checklist 和标题菜单。越过首尾返回编辑器，保留原选区；其余按键仍交给原生按钮或菜单，不新增全局快捷键，也不修改系统键盘导航偏好。
 
 ## Markdown 文档与编辑事务
 
@@ -319,5 +321,15 @@ Debug／Release 构建、两架构及实验／测试入口隔离按 CI 中同样
 用户在重新启动的 Release 中使用真实键盘复验外接屏、VS Code 前台首次 Control-Q 唤起及重复隐藏／唤起，反馈输入与光标位置均正常，本轮故障场景复验通过。这一结果不替代全屏／Space、显示器热插拔、主屏变化、其他缩放配置、VoiceOver 和 macOS 15／Intel 设备等尚未完成的验收，也不代表偶发问题已在所有环境下排除。
 
 新增回归后自动化为 **53 项通过、0 项失败、0 项跳过**；Debug／Release 双架构构建与实验隔离检查通过。原生窗口测试日志仍出现系统 CA transaction 警告，测试未失败，尚不能断定其与实机输入故障有关，继续跟踪。焦点诊断只记录挂载、key window、编辑器 first responder 及应用激活的布尔状态，不记录正文或按键；同环境旧实验程序同时运行是后续复现需控制的变量，未将其认定为根因。
+
+### 2026-11-22 长文本与格式工具继续验收
+
+使用最新 Release 重启后，原草稿恢复正常。临时粘贴 30 项中英文／emoji 列表，面板限制在 400 × 280 pt，Command-Up／Down 可到达首尾，滚动条值分别到达 0／1，录音与发送操作区固定。通过一次 Undo 恢复原文和原有格式，面板收回单行尺寸；未将用户正文写入验收记录。
+
+原生 UI 检查发现 Tab 进入格式工具后停在粗体按钮，无法遍历其余控件；Space 可以应用粗体，Undo 可恢复。已增加上述显式焦点遍历及回归测试，覆盖六类控件、反向遍历、返回编辑区和选区保留；Release UI 复验已通过正反向 Tab、标题菜单的 Space 打开／原生菜单关闭，以及越过末项返回编辑区保留选区。
+
+真实键盘全屏验收发现气泡仍可见但无法正常输入，鼠标点击文字区也无效，退出全屏后仍无法输入；该场景验收失败。中文候选确认与 Shift-Return 因输入故障无法验证，不记为通过。正常退出并重启 App 后，原草稿及格式恢复，输入再次可用。当前保留非激活面板策略，补齐上述跨应用窗口配置，并记录 key／Space 转换的窗口状态以辅助复现；是否排除故障须以实机复验为准，不能把重启恢复算作稳定性通过。
+
+本轮新增格式导航测试单项通过，包含该修复及跨应用窗口配置的 Release 双架构构建通过；新增用例尚未与全套合跑，最近一次完整回归仍为上一轮 53 项通过。全屏候选配置的真实键盘复验尚未获得结果，保留为未解决项。
 
 F1 保持 **Testing／已实现（待验收）**；必要实机项目完成前不标为 Done。UI 视觉精修继续按产品设计留待后续优化。

@@ -31,8 +31,14 @@ final class CapturePanelController: NSObject {
     NotificationCenter.default.addObserver(
       self, selector: #selector(screenChanged),
       name: NSApplication.didChangeScreenParametersNotification, object: nil)
+    NSWorkspace.shared.notificationCenter.addObserver(
+      self, selector: #selector(activeSpaceChanged),
+      name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
   }
-  deinit { NotificationCenter.default.removeObserver(self) }
+  deinit {
+    NotificationCenter.default.removeObserver(self)
+    NSWorkspace.shared.notificationCenter.removeObserver(self)
+  }
 
   func show(_ coordinator: CaptureCoordinator) {
     self.coordinator = coordinator
@@ -55,11 +61,14 @@ final class CapturePanelController: NSObject {
       panel.level = .floating
       panel.hidesOnDeactivate = false
       panel.isReleasedWhenClosed = false
-      panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+      panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .canJoinAllApplications]
       panel.contentView = NSHostingView(rootView: CapturePanelView(coordinator: coordinator))
       self.panel = panel
       NotificationCenter.default.addObserver(
         self, selector: #selector(resignedKey), name: NSWindow.didResignKeyNotification,
+        object: panel)
+      NotificationCenter.default.addObserver(
+        self, selector: #selector(becameKey), name: NSWindow.didBecomeKeyNotification,
         object: panel)
     }
     resize()
@@ -93,11 +102,22 @@ final class CapturePanelController: NSObject {
     }
     let attached = editor.textView.window === panel
     let focused = panel.firstResponder === editor.textView
-    focusLog.debug("Capture focus: attached=\(attached), key=\(panel.isKeyWindow), editor=\(focused), active=\(NSApp.isActive)")
+    logFocus("show")
     return attached && panel.isKeyWindow && focused
   }
 
-  @objc private func resignedKey() { focusGeneration &+= 1 }
+  private func logFocus(_ source: String) {
+    guard let panel, let editor = coordinator?.editor else { return }
+    let attached = editor.textView.window === panel
+    let focused = panel.firstResponder === editor.textView
+    focusLog.debug("Capture focus \(source, privacy: .public): attached=\(attached), key=\(panel.isKeyWindow), editor=\(focused), active=\(NSApp.isActive), space=\(panel.isOnActiveSpace)")
+  }
+  @objc private func resignedKey() {
+    focusGeneration &+= 1
+    logFocus("resigned-key")
+  }
+  @objc private func becameKey() { logFocus("became-key") }
+  @objc private func activeSpaceChanged() { logFocus("space-changed") }
 
   func hide() {
     focusGeneration &+= 1
@@ -120,6 +140,8 @@ final class CapturePanelController: NSObject {
     if let panel {
       NotificationCenter.default.removeObserver(
         self, name: NSWindow.didResignKeyNotification, object: panel)
+      NotificationCenter.default.removeObserver(
+        self, name: NSWindow.didBecomeKeyNotification, object: panel)
     }
     formatting.shutdown()
     panel?.orderOut(nil)

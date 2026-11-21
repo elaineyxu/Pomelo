@@ -7,13 +7,40 @@ final class CaptureFloatingPanel: NSPanel {
 }
 
 @MainActor
+private func formattingTabDirection(_ event: NSEvent) -> Bool? {
+  let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
+  guard event.keyCode == 48, flags.subtracting(.shift).isEmpty else { return nil }
+  return flags.contains(.shift)
+}
+
+@MainActor
+private final class FormattingButton: NSButton {
+  var moveFocus: ((Bool) -> Void)?
+  override var acceptsFirstResponder: Bool { isEnabled }
+  override func keyDown(with event: NSEvent) {
+    if let backwards = formattingTabDirection(event) { moveFocus?(backwards) }
+    else { super.keyDown(with: event) }
+  }
+}
+
+@MainActor
+private final class FormattingHeadingButton: NSPopUpButton {
+  var moveFocus: ((Bool) -> Void)?
+  override var acceptsFirstResponder: Bool { isEnabled }
+  override func keyDown(with event: NSEvent) {
+    if let backwards = formattingTabDirection(event) { moveFocus?(backwards) }
+    else { super.keyDown(with: event) }
+  }
+}
+
+@MainActor
 final class FormattingPanelController: NSObject {
   private weak var editor: CaptureEditorController?
   private var panel: CaptureFloatingPanel?
   private var generation: UInt64 = 0
   private var selectionRevision: UInt64 = 0
   private var selection = NSRange(location: 0, length: 0)
-  private var firstButton: NSButton?
+  private(set) var controls: [NSControl] = []
   private(set) var isVisible = false
 
   init(editor: CaptureEditorController) { self.editor = editor }
@@ -36,13 +63,14 @@ final class FormattingPanelController: NSObject {
     update()
     if let panel, isVisible {
       panel.makeKey()
-      panel.makeFirstResponder(firstButton)
+      panel.makeFirstResponder(controls.first)
     }
   }
   func shutdown() {
     hide()
     if let panel { panel.parent?.removeChildWindow(panel) }
     panel = nil
+    controls.removeAll()
   }
 
   private func update() {
@@ -98,7 +126,7 @@ final class FormattingPanelController: NSObject {
     window.hasShadow = true
     window.isFloatingPanel = true
     window.becomesKeyOnlyIfNeeded = false
-    window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+    window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .canJoinAllApplications]
     let material = NSVisualEffectView()
     material.material = .popover
     material.blendingMode = .behindWindow
@@ -114,7 +142,7 @@ final class FormattingPanelController: NSObject {
       ("numbered", "list.number", "有序列表"), ("bullet", "list.bullet", "无序列表"),
       ("checklist", "checklist", "待办清单"),
     ] {
-      let button = NSButton(
+      let button = FormattingButton(
         image: NSImage(systemSymbolName: symbol, accessibilityDescription: title)!, target: self,
         action: #selector(applyButton(_:)))
       button.identifier = NSUserInterfaceItemIdentifier(action)
@@ -125,9 +153,13 @@ final class FormattingPanelController: NSObject {
       button.widthAnchor.constraint(equalToConstant: 28).isActive = true
       button.heightAnchor.constraint(equalToConstant: 28).isActive = true
       stack.addArrangedSubview(button)
-      if firstButton == nil { firstButton = button }
+      controls.append(button)
+      button.moveFocus = { [weak self, weak button] backwards in
+        guard let button else { return }
+        self?.moveFocus(from: button, backwards: backwards)
+      }
     }
-    let heading = NSPopUpButton(frame: .zero, pullsDown: true)
+    let heading = FormattingHeadingButton(frame: .zero, pullsDown: true)
     heading.isBordered = false
     heading.refusesFirstResponder = false
     heading.addItem(withTitle: "H ⌄")
@@ -141,6 +173,11 @@ final class FormattingPanelController: NSObject {
     heading.toolTip = "正文、标题 H1、标题 H2"
     heading.widthAnchor.constraint(equalToConstant: 40).isActive = true
     stack.addArrangedSubview(heading)
+    controls.append(heading)
+    heading.moveFocus = { [weak self, weak heading] backwards in
+      guard let heading else { return }
+      self?.moveFocus(from: heading, backwards: backwards)
+    }
     stack.translatesAutoresizingMaskIntoConstraints = false
     material.addSubview(stack)
     NSLayoutConstraint.activate([
@@ -149,6 +186,17 @@ final class FormattingPanelController: NSObject {
     ])
     window.contentView = material
     return window
+  }
+
+  private func moveFocus(from control: NSControl, backwards: Bool) {
+    guard let index = controls.firstIndex(where: { $0 === control }) else { return }
+    let next = index + (backwards ? -1 : 1)
+    if controls.indices.contains(next) {
+      panel?.makeFirstResponder(controls[next])
+    } else if let editor, let parent = editor.textView.window {
+      parent.makeKey()
+      parent.makeFirstResponder(editor.textView)
+    }
   }
 
   @objc private func applyButton(_ sender: NSButton) { apply(sender.identifier?.rawValue) }
