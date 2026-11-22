@@ -162,7 +162,7 @@ final class FormattingPanelController: NSObject {
     let heading = FormattingHeadingButton(frame: .zero, pullsDown: true)
     heading.isBordered = false
     heading.refusesFirstResponder = false
-    heading.addItem(withTitle: "H ⌄")
+    heading.addItem(withTitle: "H")
     for (title, action) in [("正文", "body"), ("标题 H1", "h1"), ("标题 H2", "h2")] {
       let item = NSMenuItem(title: title, action: #selector(applyMenu(_:)), keyEquivalent: "")
       item.target = self
