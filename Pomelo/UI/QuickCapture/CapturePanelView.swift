@@ -8,6 +8,12 @@ struct CapturePanelView: View {
 
   var body: some View {
     surface.frame(width: coordinator.panelSize.width, height: coordinator.panelSize.height)
+      .overlay {
+        if contrast == .increased {
+          RoundedRectangle(cornerRadius: 22).strokeBorder(Color.primary, lineWidth: 1)
+            .allowsHitTesting(false).accessibilityHidden(true)
+        }
+      }
   }
   @ViewBuilder private var surface: some View {
     if reduceTransparency {
@@ -77,12 +83,14 @@ struct CapturePanelView: View {
       Button {
         coordinator.close()
       } label: {
-        Circle().fill(.secondary.opacity(hoveredClose ? 0.28 : 0.16))
+        Circle().fill(
+          contrast == .increased ? Color.primary : Color.secondary.opacity(hoveredClose ? 0.28 : 0.16))
           .frame(width: 10, height: 10)
           .overlay {
             if hoveredClose {
-              Image(systemName: "xmark").font(.system(size: 6, weight: .bold)).foregroundStyle(
-                .secondary)
+              Image(systemName: "xmark").font(.system(size: 6, weight: .bold))
+                .foregroundStyle(
+                  contrast == .increased ? Color(nsColor: .windowBackgroundColor) : .secondary)
             }
           }
           .frame(width: 24, height: 24).contentShape(Rectangle())
