@@ -163,7 +163,7 @@ final class FormattingPanelController: NSObject {
     heading.isBordered = false
     heading.refusesFirstResponder = false
     heading.font = .systemFont(ofSize: 12)
-    heading.addItem(withTitle: "标题")
+    heading.addItem(withTitle: "H")
     for (title, action) in [("正文", "body"), ("标题 H1", "h1"), ("标题 H2", "h2")] {
       let item = NSMenuItem(title: title, action: #selector(applyMenu(_:)), keyEquivalent: "")
       item.target = self
@@ -172,7 +172,7 @@ final class FormattingPanelController: NSObject {
     }
     heading.setAccessibilityLabel("标题格式")
     heading.toolTip = "正文、标题 H1、标题 H2"
-    heading.widthAnchor.constraint(equalToConstant: 48).isActive = true
+    heading.widthAnchor.constraint(equalToConstant: 28).isActive = true
     stack.addArrangedSubview(heading)
     controls.append(heading)
     heading.moveFocus = { [weak self, weak heading] backwards in
