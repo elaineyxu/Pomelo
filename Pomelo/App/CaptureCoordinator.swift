@@ -51,9 +51,6 @@ final class CaptureCoordinator: ObservableObject {
   var canSend: Bool {
     isLoaded && phase == .editing && document.hasSendableContent && delivery != nil
   }
-  var editorHeight: CGFloat {
-    max(20, min(measuredHeight, panelSize.height - 24 - (feedback == nil ? 0 : 36)))
-  }
 
   init(
     root: URL, shortcutService: any CaptureShortcutService,

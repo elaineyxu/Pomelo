@@ -7,25 +7,30 @@ struct CapturePanelView: View {
   @Environment(\.colorSchemeContrast) private var contrast
 
   var body: some View {
-    surface.frame(width: coordinator.panelSize.width, height: coordinator.panelSize.height)
-      .overlay {
-        if contrast == .increased {
-          RoundedRectangle(cornerRadius: 22).strokeBorder(Color.primary, lineWidth: 1)
-            .allowsHitTesting(false).accessibilityHidden(true)
+    GeometryReader { geometry in
+      let available = max(20, geometry.size.height - 24 - (coordinator.feedback == nil ? 0 : 36))
+      surface(editorHeight: min(coordinator.measuredHeight, available))
+        .overlay {
+          if contrast == .increased {
+            RoundedRectangle(cornerRadius: 22).strokeBorder(Color.primary, lineWidth: 1)
+              .allowsHitTesting(false).accessibilityHidden(true)
+          }
         }
-      }
-  }
-  @ViewBuilder private var surface: some View {
-    if reduceTransparency {
-      contents.background(
-        Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 22))
-    } else if #available(macOS 26.0, *) {
-      contents.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22))
-    } else {
-      contents.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22))
     }
   }
-  private var contents: some View {
+  @ViewBuilder private func surface(editorHeight: CGFloat) -> some View {
+    if reduceTransparency {
+      contents(editorHeight: editorHeight).background(
+        Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 22))
+    } else if #available(macOS 26.0, *) {
+      contents(editorHeight: editorHeight)
+        .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22))
+    } else {
+      contents(editorHeight: editorHeight)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22))
+    }
+  }
+  private func contents(editorHeight: CGFloat) -> some View {
     VStack(spacing: 4) {
       HStack(spacing: 12) {
         ZStack(alignment: .leading) {
@@ -36,7 +41,7 @@ struct CapturePanelView: View {
           }
           CaptureEditor(controller: coordinator.editor)
         }
-        .frame(maxWidth: .infinity).frame(height: coordinator.editorHeight)
+        .frame(maxWidth: .infinity).frame(height: editorHeight)
         HStack(spacing: 4) {
           Button {
             coordinator.microphone()
@@ -78,7 +83,7 @@ struct CapturePanelView: View {
       }
     }
     .padding(.leading, 32).padding(.trailing, 16).padding(.vertical, 12)
-    .frame(width: coordinator.panelSize.width, height: coordinator.panelSize.height)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
     .overlay(alignment: .topLeading) {
       Button {
         coordinator.close()

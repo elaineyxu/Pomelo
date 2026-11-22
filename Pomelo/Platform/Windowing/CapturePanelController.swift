@@ -1,5 +1,6 @@
 import AppKit
 import OSLog
+import QuartzCore
 import SwiftUI
 
 enum CapturePanelLayout {
@@ -7,7 +8,7 @@ enum CapturePanelLayout {
   {
     let width = min(400, max(1, area.width - 48))
     let limit = max(1, min(280, area.height / 3))
-    let height = min(limit, max(56, contentHeight + 24 + feedbackHeight))
+    let height = min(limit, max(56, max(28, contentHeight) + 24 + feedbackHeight))
     let bottom = min(24, max(0, area.height - height))
     return CGRect(x: area.midX - width / 2, y: area.minY + bottom, width: width, height: height)
   }
@@ -20,6 +21,8 @@ final class CapturePanelController: NSObject {
   private weak var coordinator: CaptureCoordinator?
   private var previousApplication: NSRunningApplication?
   private var resizing = false
+  private var targetFrame: CGRect?
+  private var lastScreenFrame: CGRect?
   private var resizeGeneration: UInt64 = 0
   private var focusGeneration: UInt64 = 0
   private let focusLog = Logger(subsystem: "com.elaineyxu.Pomelo", category: "CaptureFocus")
@@ -146,6 +149,8 @@ final class CapturePanelController: NSObject {
     formatting.shutdown()
     panel?.orderOut(nil)
     panel = nil
+    targetFrame = nil
+    lastScreenFrame = nil
   }
   @objc private func screenChanged() { scheduleResize() }
 
@@ -178,12 +183,30 @@ final class CapturePanelController: NSObject {
     resizing = true
     defer { resizing = false }
     pinnedScreenID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
+    let feedbackHeight: CGFloat = coordinator.feedback == nil ? 0 : 36
+    let maximum = CapturePanelLayout.frame(
+      in: screen.visibleFrame, contentHeight: .greatestFiniteMagnitude, feedbackHeight: feedbackHeight)
+    // Measure at the final width before choosing a height. Old clip widths must not reflow text.
+    coordinator.editor.measure(
+      width: max(1, maximum.width - 120),
+      maximumViewportHeight: max(1, maximum.height - 24 - feedbackHeight))
     let frame = CapturePanelLayout.frame(
       in: screen.visibleFrame, contentHeight: coordinator.measuredHeight,
-      feedbackHeight: coordinator.feedback == nil ? 0 : 36)
+      feedbackHeight: feedbackHeight)
+    let shouldMove = targetFrame != frame || !panel.isVisible
+    let animate = panel.isVisible && lastScreenFrame == screen.visibleFrame
+      && targetFrame?.width == frame.width
+      && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    targetFrame = frame
+    lastScreenFrame = screen.visibleFrame
     if coordinator.panelSize != frame.size { coordinator.panelSize = frame.size }
-    if panel.frame != frame { panel.setFrame(frame, display: true) }
-    coordinator.editor.measure(width: max(1, frame.width - 120))
+    if shouldMove {
+      NSAnimationContext.runAnimationGroup { context in
+        context.duration = animate ? 0.12 : 0
+        context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        panel.animator().setFrame(frame, display: true)
+      }
+    }
     formatting.schedule()
   }
 }

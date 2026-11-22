@@ -76,6 +76,25 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertTrue(panel.firstResponder === coordinator.editor.textView)
     XCTAssertTrue(panel.isKeyWindow)
   }
+  func testVisibleEditorMouseHitsAcceptKeyboardFocus() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.show()
+    let panel = try XCTUnwrap(coordinator.panelController.panel)
+    let content = try XCTUnwrap(panel.contentView)
+    content.layoutSubtreeIfNeeded()
+    let editor = coordinator.editor.textView
+    let visible = editor.visibleRect
+    for point in [CGPoint(x: visible.midX, y: visible.midY), CGPoint(x: visible.minX + 2, y: visible.minY + 2)] {
+      let windowPoint = editor.convert(point, to: content.superview)
+      let hit = try XCTUnwrap(content.hitTest(windowPoint))
+      XCTAssertTrue(hit === editor)
+      XCTAssertTrue(hit.needsPanelToBecomeKey)
+      XCTAssertTrue(hit.acceptsFirstResponder)
+      XCTAssertTrue(editor.isEditable)
+    }
+  }
   func testHidingCancelsDeferredFocusAttempt() async throws {
     let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
     await coordinator.start()

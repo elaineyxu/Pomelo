@@ -1,6 +1,19 @@
 import AppKit
 import SwiftUI
 
+@MainActor
+private final class CaptureClipView: NSClipView {
+  var locksToTop = true
+  override func constrainBoundsRect(_ proposedBounds: NSRect) -> NSRect {
+    var bounds = super.constrainBoundsRect(proposedBounds)
+    if locksToTop { bounds.origin.y = 0 }
+    return bounds
+  }
+  override func scroll(to newOrigin: NSPoint) {
+    super.scroll(to: locksToTop ? .zero : newOrigin)
+  }
+}
+
 extension NSAttributedString.Key {
   static let captureNode = Self("Pomelo.node")
   static let captureKind = Self("Pomelo.kind")
@@ -165,6 +178,7 @@ final class CaptureTextView: NSTextView {
 @MainActor
 final class CaptureEditorController: NSObject, NSTextViewDelegate {
   let scrollView = NSScrollView()
+  private let clipView = CaptureClipView()
   let textView: CaptureTextView
   let history = UndoManager()
   private(set) var document: CaptureDocument
@@ -176,6 +190,9 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
   var onSelection: (() -> Void)?
   var onMoveFocus: (() -> Void)?
   var isRendering = false
+  private var isMeasuring = false
+  private var layoutWidth: CGFloat = 240
+  private var maximumViewportHeight: CGFloat = 256
   private var beforeSelection = NSRange(location: 0, length: 0)
   private var checkboxButtons: [UUID: NSButton] = [:]
   var accessibilityCheckboxes: [NSButton] { document.blocks.compactMap { checkboxButtons[$0.id] } }
@@ -211,7 +228,13 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     container.widthTracksTextView = true
     textView.setAccessibilityLabel("想法输入")
     scrollView.drawsBackground = false
-    scrollView.hasVerticalScroller = true
+    clipView.drawsBackground = false
+    scrollView.contentView = clipView
+    scrollView.borderType = .noBorder
+    scrollView.scrollerStyle = .overlay
+    scrollView.hasVerticalScroller = false
+    scrollView.hasHorizontalScroller = false
+    scrollView.horizontalScrollElasticity = .none
     scrollView.autohidesScrollers = true
     scrollView.documentView = textView
     scrollView.contentView.postsBoundsChangedNotifications = true
@@ -223,6 +246,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
 
   deinit { NotificationCenter.default.removeObserver(self) }
   @objc private func scrolled() {
+    resetScrollPositionIfContentFits()
     updateCheckboxes()
     onSelection?()
   }
@@ -587,11 +611,20 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     textView.typingAttributes = attributes
   }
 
-  func measure(width: CGFloat? = nil) {
-    if let width {
-      textView.frame.size.width = max(1, width)
-      textView.textContainer?.containerSize.width = max(1, width)
+  func measure(width: CGFloat? = nil, maximumViewportHeight: CGFloat? = nil) {
+    guard !isMeasuring else { return }
+    isMeasuring = true
+    defer { isMeasuring = false }
+    if let maximumViewportHeight { self.maximumViewportHeight = max(1, maximumViewportHeight) }
+    // Overlay scrollers never take width from the editor while the window is growing.
+    scrollView.scrollerStyle = .overlay
+    if let width, width.isFinite, width > 0 {
+      layoutWidth = width
+    } else if scrollView.bounds.width > 0 {
+      layoutWidth = scrollView.bounds.width
     }
+    textView.frame.size.width = layoutWidth
+    textView.textContainer?.containerSize.width = layoutWidth
     guard let layout = textView.layoutManager, let container = textView.textContainer else {
       return
     }
@@ -601,12 +634,30 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     let used = layout.usedRect(for: container)
     let extra = layout.extraLineFragmentRect
     let height = ceil(max(20, max(used.maxY, extra.maxY) + textView.textContainerInset.height * 2))
+    // Gate on the final expansion limit, not the previous frame's transient clip height.
+    let needsScrolling = height > self.maximumViewportHeight + 0.5
+    let wasLocked = clipView.locksToTop
+    clipView.locksToTop = !needsScrolling
+    scrollView.hasVerticalScroller = needsScrolling
+    scrollView.verticalScroller?.controlSize = .small
     textView.setFrameSize(
       NSSize(
-        width: max(1, scrollView.contentSize.width),
+        width: layoutWidth,
         height: max(height, scrollView.contentSize.height)))
+    resetScrollPositionIfContentFits()
+    if wasLocked && needsScrolling {
+      textView.scrollRangeToVisible(textView.selectedRange())
+    }
     onMeasure?(height)
     updateCheckboxes()
+  }
+
+  private func resetScrollPositionIfContentFits() {
+    let clip = scrollView.contentView
+    if clipView.locksToTop, clip.bounds.origin != .zero {
+      clip.scroll(to: .zero)
+      scrollView.reflectScrolledClipView(clip)
+    }
   }
 
   private func updateCheckboxes() {
@@ -662,6 +713,6 @@ struct CaptureEditor: NSViewRepresentable {
   let controller: CaptureEditorController
   func makeNSView(context: Context) -> NSScrollView { controller.scrollView }
   func updateNSView(_ view: NSScrollView, context: Context) {
-    controller.measure(width: view.contentSize.width)
+    controller.measure(width: view.bounds.width)
   }
 }

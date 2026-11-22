@@ -21,6 +21,72 @@ final class CaptureEditorTests: XCTestCase {
       if text.isEmpty { XCTAssertEqual(measured, 20) }
     }
   }
+  func testGrowingTextDoesNotEnableScrollerBeforeExpansionLimit() async {
+    let editor = CaptureEditorController()
+    editor.scrollView.frame = NSRect(x: 0, y: 0, width: 280, height: 20)
+    editor.scrollView.tile()
+    for index in 0..<5 {
+      editor.textView.insertText("第\(index)行", replacementRange: editor.textView.selectedRange())
+      editor.insertParagraph()
+      editor.measure(width: 280, maximumViewportHeight: 256)
+      XCTAssertEqual(editor.scrollView.scrollerStyle, .overlay)
+      XCTAssertFalse(editor.scrollView.hasVerticalScroller)
+      XCTAssertEqual(editor.scrollView.contentSize.width, 280, accuracy: 0.5)
+      XCTAssertEqual(editor.textView.frame.width, 280, accuracy: 0.5)
+    }
+  }
+
+  func testCaretAutoScrollCannotClipFirstLineWhileWindowExpands() async {
+    let editor = CaptureEditorController()
+    editor.scrollView.frame = NSRect(x: 0, y: 0, width: 280, height: 20)
+    editor.scrollView.tile()
+    editor.textView.insertText("首行", replacementRange: NSRange(location: 0, length: 0))
+    editor.insertParagraph()
+    editor.measure(width: 280, maximumViewportHeight: 256)
+    let end = NSRange(location: editor.textView.string.utf16.count, length: 0)
+    for height: CGFloat in [20, 24, 30, 40] {
+      editor.scrollView.setFrameSize(NSSize(width: 280, height: height))
+      editor.scrollView.tile()
+      editor.textView.scrollRangeToVisible(end)
+      XCTAssertEqual(editor.scrollView.contentView.bounds.origin.y, 0, accuracy: 0.5)
+      XCTAssertFalse(editor.scrollView.hasVerticalScroller)
+    }
+    editor.insertParagraph()
+    editor.measure(width: 280, maximumViewportHeight: 20)
+    editor.textView.scrollRangeToVisible(NSRange(location: editor.textView.string.utf16.count, length: 0))
+    XCTAssertGreaterThan(editor.scrollView.contentView.bounds.origin.y, 0)
+  }
+
+  func testOverflowUsesSmallOverlayAndShrinkingRestoresTop() async {
+    let source = Array(repeating: "中文 English 长文本", count: 40).joined(separator: "\n\n")
+    let editor = CaptureEditorController(document: MarkdownCodec.decode(source))
+    editor.scrollView.frame = NSRect(x: 0, y: 0, width: 280, height: 100)
+    editor.scrollView.tile()
+    editor.measure(width: 280, maximumViewportHeight: 100)
+    XCTAssertTrue(editor.scrollView.hasVerticalScroller)
+    XCTAssertEqual(editor.scrollView.scrollerStyle, .overlay)
+    XCTAssertEqual(editor.scrollView.verticalScroller?.controlSize, .small)
+    editor.textView.scrollRangeToVisible(NSRange(location: editor.textView.string.utf16.count, length: 0))
+    XCTAssertGreaterThan(editor.scrollView.contentView.bounds.origin.y, 0)
+    editor.replaceDocument(MarkdownCodec.decode("短句"))
+    editor.measure(width: 280, maximumViewportHeight: 100)
+    XCTAssertFalse(editor.scrollView.hasVerticalScroller)
+    XCTAssertEqual(editor.scrollView.contentSize.width, 280, accuracy: 0.5)
+    XCTAssertEqual(editor.scrollView.contentView.bounds.origin.y, 0, accuracy: 0.5)
+  }
+
+  func testViewportHeightChangesDoNotReflowMeasuredContent() async {
+    let editor = CaptureEditorController(document: MarkdownCodec.decode("第一行\n\n第二行\n\n第三行"))
+    var heights: [CGFloat] = []
+    editor.onMeasure = { heights.append($0) }
+    for height: CGFloat in [20, 32, 60, 200, 60, 20] {
+      editor.scrollView.frame = NSRect(x: 0, y: 0, width: 280, height: height)
+      editor.scrollView.tile()
+      editor.measure(width: 280, maximumViewportHeight: 256)
+    }
+    XCTAssertEqual(Set(heights).count, 1)
+    XCTAssertFalse(editor.scrollView.hasVerticalScroller)
+  }
   func testUnicodeTypingSharesUndoHistoryWithFormatting() async {
     let editor = CaptureEditorController()
     let text = "中文 👩🏽‍💻 e\u{301}"
