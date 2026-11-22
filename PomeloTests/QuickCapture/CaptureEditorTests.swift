@@ -5,6 +5,77 @@ import XCTest
 
 @MainActor
 final class CaptureEditorTests: XCTestCase {
+  private func formattingKey(
+    _ key: String, modifiers: NSEvent.ModifierFlags = .command, repeatKey: Bool = false
+  ) -> NSEvent {
+    NSEvent.keyEvent(
+      with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0,
+      windowNumber: 0, context: nil, characters: key, charactersIgnoringModifiers: key,
+      isARepeat: repeatKey, keyCode: key.lowercased() == "b" ? 11 : 34)!
+  }
+
+  func testFormattingShortcutsToggleSelectionAndShareUndoHistory() async {
+    let editor = CaptureEditorController(document: MarkdownCodec.decode("中文 👩🏽‍💻"))
+    let selection = NSRange(location: 0, length: editor.textView.string.utf16.count)
+    editor.textView.setSelectedRange(selection)
+    editor.textView.keyDown(with: formattingKey("b"))
+    editor.textView.keyDown(with: formattingKey("i"))
+    XCTAssertEqual(editor.document.blocks[0].runs[0].marks, [.bold, .italic])
+    XCTAssertEqual(editor.textView.selectedRange(), selection)
+    editor.history.undo()
+    XCTAssertEqual(editor.document.blocks[0].runs[0].marks, .bold)
+    editor.history.redo()
+    editor.textView.keyDown(with: formattingKey("b"))
+    XCTAssertEqual(editor.document.blocks[0].runs[0].marks, .italic)
+    XCTAssertTrue(editor.document.semanticallyEquals(MarkdownCodec.decode(MarkdownCodec.encode(editor.document))))
+  }
+
+  func testFormattingShortcutsWithoutSelectionStyleSubsequentTyping() async {
+    let editor = CaptureEditorController()
+    editor.textView.keyDown(with: formattingKey("b"))
+    editor.textView.keyDown(with: formattingKey("i"))
+    XCTAssertTrue(editor.document.isEmpty)
+    XCTAssertFalse(editor.history.canUndo)
+    editor.textView.insertText("强调", replacementRange: editor.textView.selectedRange())
+    XCTAssertEqual(editor.document.blocks[0].runs[0].marks, [.bold, .italic])
+    editor.textView.keyDown(with: formattingKey("b"))
+    editor.textView.keyDown(with: formattingKey("i"))
+    editor.textView.insertText("正文", replacementRange: editor.textView.selectedRange())
+    XCTAssertEqual(editor.document.blocks[0].runs, [
+      CaptureRun(text: "强调", marks: [.bold, .italic]), CaptureRun(text: "正文"),
+    ])
+    editor.history.undo()
+    XCTAssertEqual(editor.document.text, "强调")
+    editor.history.redo()
+    XCTAssertEqual(editor.document.text, "强调正文")
+  }
+
+  func testFormattingShortcutDoesNotChangeMarkedTextOrRepeatToggle() async {
+    let editor = CaptureEditorController()
+    editor.textView.setMarkedText(
+      "ni", selectedRange: NSRange(location: 2, length: 0),
+      replacementRange: NSRange(location: NSNotFound, length: 0))
+    editor.textView.keyDown(with: formattingKey("b"))
+    editor.textView.keyDown(with: formattingKey("i"))
+    XCTAssertTrue(editor.textView.hasMarkedText())
+    XCTAssertTrue(editor.document.isEmpty)
+    editor.textView.unmarkText()
+    XCTAssertTrue(editor.document.blocks[0].runs[0].marks.isEmpty)
+    editor.textView.setSelectedRange(NSRange(location: 0, length: 2))
+    editor.textView.keyDown(with: formattingKey("b"))
+    editor.textView.keyDown(with: formattingKey("b", repeatKey: true))
+    XCTAssertEqual(editor.document.blocks[0].runs[0].marks, .bold)
+  }
+
+  func testTypingFormatResetsWhenCaretMoves() async {
+    let editor = CaptureEditorController(document: MarkdownCodec.decode("普通文字"))
+    editor.textView.setSelectedRange(NSRange(location: 4, length: 0))
+    editor.textView.keyDown(with: formattingKey("b"))
+    editor.textView.setSelectedRange(NSRange(location: 0, length: 0))
+    editor.textView.insertText("新", replacementRange: editor.textView.selectedRange())
+    XCTAssertEqual(editor.document.blocks[0].runs, [CaptureRun(text: "新普通文字")])
+  }
+
   func testEmptyAndTrailingLineAreMeasuredWithoutDoubleCountingCaretLine() async {
     let editor = CaptureEditorController()
     editor.scrollView.frame = NSRect(x: 0, y: 0, width: 280, height: 20)

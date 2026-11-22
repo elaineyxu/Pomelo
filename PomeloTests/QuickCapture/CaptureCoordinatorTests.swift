@@ -108,6 +108,35 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertFalse(panel.isVisible)
     XCTAssertFalse(panel.isKeyWindow)
   }
+  func testFormattingKeyEquivalentsApplyOnlyInFocusedCaptureEditor() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.setDocument(MarkdownCodec.decode("快捷格式"))
+    coordinator.show()
+    let editor = coordinator.editor.textView
+    let panel = try XCTUnwrap(editor.window)
+    editor.setSelectedRange(NSRange(location: 0, length: 4))
+    func event(_ key: String, modifiers: NSEvent.ModifierFlags = .command) throws -> NSEvent {
+      try XCTUnwrap(NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0,
+        windowNumber: panel.windowNumber, context: nil, characters: key,
+        charactersIgnoringModifiers: key, isARepeat: false, keyCode: key == "b" ? 11 : 34))
+    }
+    XCTAssertTrue(panel.performKeyEquivalent(with: try event("b")))
+    XCTAssertTrue(panel.performKeyEquivalent(with: try event("i")))
+    XCTAssertEqual(coordinator.document.blocks[0].runs[0].marks, [.bold, .italic])
+    XCTAssertFalse(editor.performKeyEquivalent(with: try event("b", modifiers: [.command, .option])))
+    let otherInput = NSTextField(frame: .zero)
+    editor.addSubview(otherInput)
+    XCTAssertTrue(panel.makeFirstResponder(otherInput))
+    _ = editor.performKeyEquivalent(with: try event("b"))
+    XCTAssertEqual(coordinator.document.blocks[0].runs[0].marks, [.bold, .italic])
+    coordinator.panelController.hide()
+    _ = editor.performKeyEquivalent(with: try event("i"))
+    XCTAssertEqual(coordinator.document.blocks[0].runs[0].marks, [.bold, .italic])
+  }
+
   func testFormattingTabVisitsEveryControlAndReturnsToEditor() async throws {
     let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
     await coordinator.start()

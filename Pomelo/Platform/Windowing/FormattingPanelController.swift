@@ -147,7 +147,7 @@ final class FormattingPanelController: NSObject {
         action: #selector(applyButton(_:)))
       button.identifier = NSUserInterfaceItemIdentifier(action)
       button.isBordered = false
-      button.toolTip = title
+      button.toolTip = action == "bold" ? "粗体（⌘B）" : action == "italic" ? "斜体（⌘I）" : title
       button.setAccessibilityLabel(title)
       button.refusesFirstResponder = false
       button.widthAnchor.constraint(equalToConstant: 28).isActive = true

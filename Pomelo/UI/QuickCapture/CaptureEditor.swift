@@ -130,7 +130,29 @@ final class CaptureTextView: NSTextView {
   // Undo/Redo responder actions below route to the document transaction manager.
   override var undoManager: UndoManager? { nil }
 
+  override func performKeyEquivalent(with event: NSEvent) -> Bool {
+    if window?.isKeyWindow == true, window?.firstResponder === self,
+      handleFormattingShortcut(event)
+    { return true }
+    return super.performKeyEquivalent(with: event)
+  }
+
+  private func handleFormattingShortcut(_ event: NSEvent) -> Bool {
+    guard event.type == .keyDown,
+      event.modifierFlags.intersection([.command, .shift, .control, .option]) == .command,
+      let key = event.charactersIgnoringModifiers?.lowercased(),
+      key == "b" || key == "i", let captureEditor
+    else { return false }
+    // Consume composition-time shortcuts without letting native font conversion
+    // bypass the semantic document or disturb the input method's marked text.
+    if !hasMarkedText(), !event.isARepeat {
+      captureEditor.apply(key == "b" ? "bold" : "italic")
+    }
+    return true
+  }
+
   override func keyDown(with event: NSEvent) {
+    if handleFormattingShortcut(event) { return }
     let modifiers = event.modifierFlags.intersection([.command, .shift, .control, .option])
     if !hasMarkedText(), modifiers == .command, event.charactersIgnoringModifiers == "z" {
       undo(nil)
@@ -417,7 +439,19 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
       return
     }
     let range = textView.selectedRange()
-    guard range.length > 0 else { return }
+    if range.length == 0 {
+      guard action == "bold" || action == "italic" else { return }
+      let mark: CaptureMarks = action == "bold" ? .bold : .italic
+      var attributes = textView.typingAttributes
+      var marks = CaptureMarks(rawValue: attributes[.captureMarks] as? Int ?? 0)
+      if marks.contains(mark) { marks.remove(mark) } else { marks.insert(mark) }
+      attributes[.captureMarks] = marks.rawValue
+      let kind = projection.segment(at: range.location)
+        .flatMap { segment in document.blocks.first { $0.id == segment.id } }?.kind ?? .body
+      attributes[.font] = CaptureProjection.font(kind, marks: marks)
+      textView.typingAttributes = attributes
+      return
+    }
     let oldProjection = projection
     let start = oldProjection.bookmark(range.location)
     let end = oldProjection.bookmark(NSMaxRange(range))
@@ -426,9 +460,13 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
       let mark: CaptureMarks = action == "bold" ? .bold : .italic
       let selected = NSMutableAttributedString(attributedString: oldProjection.attributed)
       var allSet = true
-      selected.enumerateAttributes(in: range) { attrs, _, _ in
-        if attrs[.captureMarker] as? Bool != true
-          && !CaptureMarks(rawValue: attrs[.captureMarks] as? Int ?? 0).contains(mark)
+      let selectedString = selected.string as NSString
+      selected.enumerateAttributes(in: range) { attrs, part, _ in
+        // Markdown normalization deliberately leaves boundary whitespace unmarked.
+        // It must not make an otherwise fully styled selection impossible to toggle off.
+        if attrs[.captureMarker] as? Bool != true,
+          !selectedString.substring(with: part).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+          !CaptureMarks(rawValue: attrs[.captureMarks] as? Int ?? 0).contains(mark)
         {
           allSet = false
         }
