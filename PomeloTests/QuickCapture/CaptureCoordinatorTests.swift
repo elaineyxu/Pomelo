@@ -53,6 +53,12 @@ final class CaptureCoordinatorTests: XCTestCase {
     return url
   }
   private func settle() async { for _ in 0..<30 { await Task.yield() } }
+  private func waitUntil(_ condition: () -> Bool) async {
+    for _ in 0..<100 {
+      if condition() { return }
+      try? await Task.sleep(for: .milliseconds(10))
+    }
+  }
 
   func testTestHostDoesNotConstructProductionServices() async {
     XCTAssertTrue(PomeloRuntime.isTesting)
@@ -60,6 +66,28 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertFalse(
       NSApplication.shared.windows.contains { $0.title == "Quick Capture 实验" && $0.isVisible })
   }
+  #if DEBUG
+    func testInvalidTestRootDoesNotConstructProductionServices() throws {
+      let temporary = URL(fileURLWithPath: "/private/tmp", isDirectory: true)
+      let folder = temporary.appendingPathComponent("PomeloRuntimeTests-\(UUID())")
+      let file = folder.appendingPathComponent("file")
+      let symlink = folder.appendingPathComponent("outside")
+      let files = FileManager.default
+      try files.createDirectory(at: folder, withIntermediateDirectories: false)
+      defer { try? files.removeItem(at: folder) }
+      try Data().write(to: file)
+      try files.createSymbolicLink(at: symlink, withDestinationURL: temporary.deletingLastPathComponent())
+
+      XCTAssertEqual(PomeloRuntime.testDataRoot(folder.path)?.path, folder.path)
+      XCTAssertEqual(PomeloRuntime.testDataRoot("/tmp/\(folder.lastPathComponent)")?.path, folder.path)
+      for path in ["", ".", temporary.path, file.path, symlink.path, folder.path + "/missing"] {
+        let runtime = PomeloRuntime(environment: ["POMELO_F2_TEST_ROOT": path])
+        XCTAssertNil(runtime.coordinator, "Invalid test root: \(path)")
+        XCTAssertNotNil(runtime.startupError)
+      }
+    }
+  #endif
+
   func testFirstShowAttachesEditorBeforeFocusing() async throws {
     let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
     await coordinator.start()
@@ -406,13 +434,16 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertTrue(delivery.requests.isEmpty)
     coordinator.submit()
     coordinator.submit()
-    await settle()
+    await waitUntil { delivery.requests.count == 1 }
     XCTAssertEqual(delivery.requests.count, 1)
     delivery.finish()
-    await settle()
+    await waitUntil { coordinator.phase == .editing }
     let saved = await coordinator.flush()
     XCTAssertTrue(saved)
     XCTAssertTrue(coordinator.document.isEmpty)
+    XCTAssertEqual(coordinator.feedback, L10n.text("obsidian.sent"))
+    coordinator.show()
+    XCTAssertNil(coordinator.feedback, "A new empty capture must not show the previous send result")
     coordinator.shutdown()
   }
   func testSuccessfulOldSendCannotClearNewEditsAndASRIsNotRequired() async throws {
@@ -424,10 +455,10 @@ final class CaptureCoordinatorTests: XCTestCase {
     coordinator.setDocument(MarkdownCodec.decode("原内容"))
     XCTAssertTrue(coordinator.canSend)
     coordinator.submit()
-    await settle()
+    await waitUntil { delivery.requests.count == 1 }
     coordinator.setDocument(MarkdownCodec.decode("新内容"))
     delivery.finish()
-    await settle()
+    await waitUntil { coordinator.phase == .editing }
     XCTAssertEqual(coordinator.document.text, "新内容")
     XCTAssertEqual(coordinator.phase, .editing)
     _ = await coordinator.flush()
@@ -573,16 +604,19 @@ final class CaptureCoordinatorTests: XCTestCase {
       usesWindows: false)
     await coordinator.start()
     coordinator.setDocument(MarkdownCodec.decode("保留的想法"))
+    coordinator.show()
     coordinator.submit()
-    await settle()
+    await waitUntil { delivery.requests.count == 1 }
+    coordinator.close()
+    XCTAssertTrue(coordinator.isVisible)
     delivery.finish(.failure(CocoaError(.fileWriteUnknown)))
-    await settle()
+    await waitUntil { coordinator.phase == .editing }
     XCTAssertEqual(coordinator.document.text, "保留的想法")
     XCTAssertEqual(coordinator.phase, .editing)
     XCTAssertTrue(coordinator.canSend)
     XCTAssertTrue(coordinator.feedback?.contains(L10n.format("send.failed", "")) == true)
     coordinator.submit()
-    await settle()
+    await waitUntil { delivery.requests.count == 2 }
     XCTAssertEqual(delivery.requests.count, 2)
     XCTAssertNotEqual(delivery.requests.first?.id, delivery.requests.last?.id)
     delivery.finish()

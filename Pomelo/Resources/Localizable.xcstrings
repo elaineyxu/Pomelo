@@ -76,19 +76,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Press once to show or hide · Shift-Return for a new line\nVoice and sending are not available yet. Text is saved on this Mac."
+            "value": "Press once to show or hide · Shift-Return for a new line\nVoice is not available yet. Drafts are saved on this Mac."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "单按显示或收起 · Shift-Return 换行\n语音和发送暂不可用，文字会保存在本机。"
+            "value": "单按显示或收起 · Shift-Return 换行\n语音暂不可用，草稿会保存在本机。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "按一下顯示或收起 · Shift-Return 換行\n語音和傳送暫不可用，文字會儲存在此 Mac。"
+            "value": "按一下顯示或收起 · Shift-Return 換行\n語音暫不可用，草稿會儲存在此 Mac。"
           }
         }
       }
@@ -367,6 +367,62 @@
             "value": "錄音已中斷，請檢查辨識結果。"
           }
         }
+      }
+    },
+    "obsidian.select": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose folder" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "选择文件夹" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "選擇資料夾" } }
+      }
+    },
+    "obsidian.select_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose a folder inside your Obsidian vault." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "选择 Obsidian 仓库内的文件夹。" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "選擇 Obsidian 儲存庫內的資料夾。" } }
+      }
+    },
+    "obsidian.choose_destination": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose an Obsidian folder before sending." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "发送前请选择 Obsidian 文件夹。" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "傳送前請選擇 Obsidian 資料夾。" } }
+      }
+    },
+    "obsidian.invalid_vault": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose a folder inside an Obsidian vault." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "请选择 Obsidian 仓库内的文件夹。" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "請選擇 Obsidian 儲存庫內的資料夾。" } }
+      }
+    },
+    "obsidian.destination_unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The Obsidian folder is unavailable. Choose it again." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "Obsidian 文件夹不可用，请重新选择。" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "Obsidian 資料夾無法使用，請重新選擇。" } }
+      }
+    },
+    "obsidian.sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Saved to Obsidian." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "已存入 Obsidian。" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "已存入 Obsidian。" } }
+      }
+    },
+    "obsidian.no_destination": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No Obsidian folder selected" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "尚未选择 Obsidian 文件夹" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "尚未選擇 Obsidian 資料夾" } }
       }
     },
     "send.title": {

@@ -8,7 +8,9 @@ struct CapturePanelView: View {
 
   var body: some View {
     GeometryReader { geometry in
-      let available = max(20, geometry.size.height - 24 - (coordinator.feedback == nil ? 0 : 36))
+      let feedbackHeight = CapturePanelLayout.feedbackHeight(
+        hasFeedback: coordinator.feedback != nil, sendFailed: coordinator.showsSendFailureActions)
+      let available = max(20, geometry.size.height - 24 - feedbackHeight)
       surface(editorHeight: min(coordinator.measuredHeight, available))
         .overlay {
           if contrast == .increased {
@@ -70,7 +72,20 @@ struct CapturePanelView: View {
         }
         .frame(width: 60, height: 28)
       }
-      if let feedback = coordinator.feedback {
+      if let feedback = coordinator.feedback, coordinator.showsSendFailureActions {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(feedback).font(.system(size: 11)).foregroundStyle(.secondary)
+            .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+            .help(feedback)
+          HStack(spacing: 6) {
+            Button(L10n.text("common.retry")) { coordinator.submit() }
+            Button(L10n.text("obsidian.select")) { coordinator.chooseObsidianDestination() }
+          }
+          .controlSize(.mini)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: CapturePanelLayout.feedbackHeight(hasFeedback: true, sendFailed: true) - 4)
+      } else if let feedback = coordinator.feedback {
         HStack(spacing: 6) {
           Text(feedback).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(2)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -101,7 +116,8 @@ struct CapturePanelView: View {
           }
           .frame(width: 24, height: 24).contentShape(Rectangle())
       }
-      .buttonStyle(.plain).onHover { hoveredClose = $0 }.padding(.leading, 7).padding(.top, 5)
+      .buttonStyle(.plain).disabled({ if case .sending = coordinator.phase { true } else { false } }())
+      .onHover { hoveredClose = $0 }.padding(.leading, 7).padding(.top, 5)
       .accessibilityLabel(coordinator.isRecording ? L10n.text("capture.discard") : L10n.text("capture.close"))
       .help(coordinator.isRecording ? L10n.text("capture.discard") : L10n.text("capture.close_help"))
     }

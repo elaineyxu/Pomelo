@@ -8,6 +8,13 @@ struct ContentView: View {
       Text(L10n.text("capture.intro"))
         .foregroundStyle(.secondary)
       ShortcutStatusView(coordinator: coordinator)
+      if coordinator.delivery is ObsidianDeliveryAdapter {
+        HStack {
+          Text(coordinator.destinationPath ?? L10n.text("obsidian.no_destination"))
+            .font(.caption).lineLimit(1).truncationMode(.middle)
+          Button(L10n.text("obsidian.select")) { coordinator.chooseObsidianDestination() }
+        }
+      }
       HStack {
         Button(L10n.text("capture.open")) { coordinator.show() }.buttonStyle(.borderedProminent)
         if coordinator.saveError != nil || coordinator.cleanupPending {
