@@ -16,4 +16,5 @@
 - 允许的 type：`feat`、`fix`、`docs`、`refactor`、`test`、`chore`。
 - 每个 Branch 对应一个独立、可审查的变更。
 - 同一 Feature 的产品设计、开发设计与实现沿用一个 `feat/<short-description>` Branch，不因先写文档另建 `docs/` Branch。
+- 未经明确授权，不创建或切换 Branch，不执行 Commit、Push、Merge、Rebase 或其他可能改变 Git 历史的操作。
 - 未经明确授权，不直接修改或推送到 `main`。
