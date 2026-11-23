@@ -28,7 +28,7 @@
 | F2 | Direct Send Core | 默认目的地、Obsidian Markdown 写入、交付反馈和最小失败恢复 | MVP | Planned | 待创建 |
 | F3 | Audio Capture & Streaming ASR | 麦克风采集、增量转录、可编辑结果；先接一个参考 Provider | MVP | Planned | 待创建 |
 | F4 | Destination Integrations | Apple Notes、Todoist 集成；`@destination` 与 Send to 目标选择 | V1 | Planned | 待创建 |
-| F5 | Settings & BYOK | 快捷键、默认目的地、Provider／模型选择、API Key 安全配置 | V1 | Planned | 待创建 |
+| F5 | Settings & BYOK | 快捷键、默认目的地、Provider／模型选择、API Key 安全配置、语言切换及多语言界面实机验收 | V1 | Planned | 待创建 |
 | F6 | Optional Polish & Destination Profiles | 可选文本清理、按目标格式化、基础目标偏好与自定义 Instructions | V1 | Planned | 待创建 |
 | F7 | Reliability & Release | Backup Inbox、端到端测试、权限体验、UI/UX 与品牌视觉收敛、发布打包 | V1 | Planned | 待创建 |
 

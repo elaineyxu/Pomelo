@@ -42,6 +42,7 @@ struct CapturePanelView: View {
           CaptureEditor(controller: coordinator.editor)
         }
         .frame(maxWidth: .infinity).frame(height: editorHeight)
+        .accessibilitySortPriority(1)
         HStack(spacing: 4) {
           Button {
             coordinator.microphone()

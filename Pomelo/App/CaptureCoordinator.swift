@@ -28,7 +28,10 @@ final class CaptureCoordinator: ObservableObject {
   @Published var feedback: String? {
     didSet {
       feedbackSource = .other
-      if usesWindows && isVisible { panelController.scheduleResize() }
+      if usesWindows && isVisible {
+        panelController.scheduleResize()
+        panelController.announceFeedback(feedback)
+      }
     }
   }
   @Published var panelSize = CGSize(width: 400, height: 56)

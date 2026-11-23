@@ -25,6 +25,20 @@ final class CapturePanelController: NSObject {
   private var lastScreenFrame: CGRect?
   private var resizeGeneration: UInt64 = 0
   private var focusGeneration: UInt64 = 0
+  private var announcementGeneration: UInt64 = 0
+  private var lastAnnouncement: (text: String, time: TimeInterval)?
+  var accessibilityEnabled: () -> Bool = {
+    !PomeloRuntime.isTesting && NSWorkspace.shared.isVoiceOverEnabled
+  }
+  var accessibilityTime: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+  var notifyAccessibilityFocus: (NSTextView) -> Void = { editor in
+    NSAccessibility.post(element: editor, notification: .focusedUIElementChanged)
+  }
+  var postAccessibilityAnnouncement: (String) -> Void = { message in
+    NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
+                         userInfo: [.announcement: message,
+                                    .priority: NSAccessibilityPriorityLevel.high.rawValue])
+  }
   private let focusLog = Logger(subsystem: "com.elaineyxu.Pomelo", category: "CaptureFocus")
   let formatting: FormattingPanelController
 
@@ -90,6 +104,7 @@ final class CapturePanelController: NSObject {
     }
     coordinator.editor.textView.scrollRangeToVisible(coordinator.editor.textView.selectedRange())
     formatting.schedule()
+    announceFeedback(coordinator.feedback)
   }
 
   @discardableResult
@@ -106,7 +121,33 @@ final class CapturePanelController: NSObject {
     let attached = editor.textView.window === panel
     let focused = panel.firstResponder === editor.textView
     logFocus("show")
+    if attached && panel.isKeyWindow && focused && accessibilityEnabled() {
+      let generation = focusGeneration
+      DispatchQueue.main.async { [weak self, weak panel] in
+        guard let self, let panel, generation == self.focusGeneration,
+          panel.isVisible, panel.isKeyWindow, panel.firstResponder === editor.textView,
+          self.accessibilityEnabled()
+        else { return }
+        self.notifyAccessibilityFocus(editor.textView)
+      }
+    }
     return attached && panel.isKeyWindow && focused
+  }
+
+  func announceFeedback(_ message: String?) {
+    announcementGeneration &+= 1
+    let generation = announcementGeneration
+    guard let message, !message.isEmpty, accessibilityEnabled() else { return }
+    DispatchQueue.main.async { [weak self] in
+      guard let self, generation == self.announcementGeneration,
+        let panel = self.panel, panel.isVisible, self.accessibilityEnabled(),
+        panel.isKeyWindow || panel.childWindows?.contains(where: \.isKeyWindow) == true
+      else { return }
+      let now = self.accessibilityTime()
+      if let last = self.lastAnnouncement, last.text == message, now - last.time < 0.75 { return }
+      self.lastAnnouncement = (message, now)
+      self.postAccessibilityAnnouncement(message)
+    }
   }
 
   private func logFocus(_ source: String) {
@@ -117,6 +158,7 @@ final class CapturePanelController: NSObject {
   }
   @objc private func resignedKey() {
     focusGeneration &+= 1
+    announcementGeneration &+= 1
     logFocus("resigned-key")
   }
   @objc private func becameKey() { logFocus("became-key") }
@@ -124,6 +166,8 @@ final class CapturePanelController: NSObject {
 
   func hide() {
     focusGeneration &+= 1
+    announcementGeneration &+= 1
+    lastAnnouncement = nil
     resizeGeneration &+= 1
     let ownedFocus =
       panel?.isKeyWindow == true || panel?.childWindows?.contains(where: \.isKeyWindow) == true
@@ -139,6 +183,8 @@ final class CapturePanelController: NSObject {
   }
   func shutdown() {
     focusGeneration &+= 1
+    announcementGeneration &+= 1
+    lastAnnouncement = nil
     resizeGeneration &+= 1
     if let panel {
       NotificationCenter.default.removeObserver(

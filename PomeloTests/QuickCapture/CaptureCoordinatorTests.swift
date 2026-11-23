@@ -125,6 +125,81 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertTrue(saved)
   }
 
+  func testAccessibilityFocusTargetsEditorAndCancelsAfterHiding() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    let controller = coordinator.panelController
+    controller.accessibilityEnabled = { true }
+    var focused: [NSTextView] = []
+    controller.notifyAccessibilityFocus = { focused.append($0) }
+    controller.postAccessibilityAnnouncement = { _ in XCTFail("Unexpected announcement") }
+    coordinator.show()
+    await settle()
+    XCTAssertTrue(focused.last === coordinator.editor.textView)
+    let count = focused.count
+    coordinator.show()
+    controller.hide()
+    await settle()
+    XCTAssertEqual(focused.count, count)
+    controller.accessibilityEnabled = { false }
+    coordinator.show()
+    await settle()
+    XCTAssertEqual(focused.count, count)
+  }
+
+  func testAccessibilityFeedbackCoalescesAndRejectsStaleOrBackgroundMessages() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    let controller = coordinator.panelController
+    controller.accessibilityEnabled = { true }
+    controller.notifyAccessibilityFocus = { _ in }
+    var now: TimeInterval = 0
+    controller.accessibilityTime = { now }
+    var spoken: [String] = []
+    controller.postAccessibilityAnnouncement = { spoken.append($0) }
+    coordinator.show()
+    coordinator.feedback = "outdated"
+    coordinator.feedback = L10n.text("send.unavailable")
+    await settle()
+    XCTAssertEqual(spoken, [L10n.text("send.unavailable")])
+    coordinator.feedback = L10n.text("send.unavailable")
+    await settle()
+    XCTAssertEqual(spoken.count, 1)
+    now = 1
+    coordinator.feedback = L10n.text("send.unavailable")
+    await settle()
+    XCTAssertEqual(spoken.count, 2)
+    coordinator.feedback = "cancelled"
+    coordinator.feedback = nil
+    await settle()
+    XCTAssertEqual(spoken.count, 2)
+    let otherWindow = CaptureFloatingPanel(
+      contentRect: NSRect(x: 0, y: 0, width: 100, height: 50),
+      styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    otherWindow.isReleasedWhenClosed = false
+    defer { otherWindow.orderOut(nil) }
+    otherWindow.makeKeyAndOrderFront(nil)
+    await settle()
+    coordinator.feedback = "background"
+    await settle()
+    XCTAssertEqual(spoken.count, 2)
+    coordinator.feedback = nil
+    otherWindow.orderOut(nil)
+    coordinator.show()
+    coordinator.feedback = "hidden"
+    controller.hide()
+    await settle()
+    XCTAssertEqual(spoken.count, 2)
+    coordinator.feedback = nil
+    controller.accessibilityEnabled = { false }
+    coordinator.show()
+    coordinator.feedback = "disabled"
+    await settle()
+    XCTAssertEqual(spoken.count, 2)
+  }
+
   func testVisibleEditorMouseHitsAcceptKeyboardFocus() async throws {
     let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
     await coordinator.start()
