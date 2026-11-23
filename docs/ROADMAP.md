@@ -32,7 +32,7 @@
 | F6 | Optional Polish & Destination Profiles | 可选文本清理、按目标格式化、基础目标偏好与自定义 Instructions | V1 | Planned | 待创建 |
 | F7 | Reliability & Release | Backup Inbox、端到端测试、权限体验、UI/UX 与品牌视觉收敛、发布打包 | V1 | Planned | 待创建 |
 
-> F1 按初版范围完成验收；偶发键盘焦点失效、VoiceOver 选区问题及剩余系统兼容性回归随 F7 跟进，其他语言界面验收随 F5。已知限制及后续 Release smoke test 见[交付结论](features/quick-capture/development-design.md#交付结论与后续回归)，Done 不表示这些问题已修复或通过发布验收。
+> F1 按初版范围完成验收；偶发键盘焦点失效、VoiceOver 选区焦点衔接优化及剩余系统兼容性回归随 F7 跟进，其他语言界面验收随 F5。已知限制及后续 Release smoke test 见[交付结论](features/quick-capture/development-design.md#交付结论与后续回归)，Done 不表示这些问题已修复或通过发布验收。
 
 > 开发顺序体现主要依赖关系，不要求严格串行：F3 接入服务时可先实现最小 API Key 配置；F2 起就必须处理失败保留内容，F7 负责完善与回归验证。
 
