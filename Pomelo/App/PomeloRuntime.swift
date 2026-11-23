@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import Darwin
 
 @MainActor
 final class PomeloRuntime: ObservableObject {
@@ -11,25 +12,50 @@ final class PomeloRuntime: ObservableObject {
     #endif
   }
   let coordinator: CaptureCoordinator?
-  init() {
-    // Test host exits composition before constructing any production service or data path.
-    if Self.isTesting {
-      coordinator = nil
-      return
-    }
-    var root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-      .appendingPathComponent("com.elaineyxu.Pomelo")
+  #if DEBUG
+    private(set) var startupError: String?
+  #endif
+
+  init(environment: [String: String]? = nil) {
     #if DEBUG
-      if let path = ProcessInfo.processInfo.environment["POMELO_F2_TEST_ROOT"] {
-        let candidate = URL(fileURLWithPath: path, isDirectory: true).resolvingSymlinksInPath()
-        let testParent = URL(fileURLWithPath: "/private/tmp", isDirectory: true)
-          .resolvingSymlinksInPath().path
-        if candidate.path.hasPrefix(testParent + "/") {
-          root = candidate
+      let environment = environment ?? ProcessInfo.processInfo.environment
+      // The XCTest host does not construct production services.
+      if environment["POMELO_TESTING"] == "1" {
+        coordinator = nil
+        return
+      }
+      if let path = environment["POMELO_F2_TEST_ROOT"] {
+        guard let root = Self.testDataRoot(path) else {
+          startupError = "POMELO_F2_TEST_ROOT must point to an existing, writable directory under /private/tmp."
+          coordinator = nil
+          return
         }
+        coordinator = Self.makeCoordinator(root: root)
+        return
       }
     #endif
-    coordinator = CaptureCoordinator(
+    let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+      .appendingPathComponent("com.elaineyxu.Pomelo")
+    coordinator = Self.makeCoordinator(root: root)
+  }
+
+  #if DEBUG
+    static func testDataRoot(_ path: String) -> URL? {
+      guard path.hasPrefix("/"), let resolved = realpath(path, nil) else { return nil }
+      defer { free(resolved) }
+      let candidate = String(cString: resolved)
+      let files = FileManager.default
+      var isDirectory: ObjCBool = false
+      guard candidate.hasPrefix("/private/tmp/"),
+        files.fileExists(atPath: candidate, isDirectory: &isDirectory), isDirectory.boolValue,
+        files.isWritableFile(atPath: candidate)
+      else { return nil }
+      return URL(fileURLWithPath: candidate, isDirectory: true)
+    }
+  #endif
+
+  private static func makeCoordinator(root: URL) -> CaptureCoordinator {
+    CaptureCoordinator(
       root: root, shortcutService: GlobalShortcutService(),
       delivery: ObsidianDeliveryAdapter(root: root))
   }

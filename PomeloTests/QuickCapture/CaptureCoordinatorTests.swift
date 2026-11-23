@@ -66,6 +66,28 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertFalse(
       NSApplication.shared.windows.contains { $0.title == "Quick Capture 实验" && $0.isVisible })
   }
+  #if DEBUG
+    func testInvalidTestRootDoesNotConstructProductionServices() throws {
+      let temporary = URL(fileURLWithPath: "/private/tmp", isDirectory: true)
+      let folder = temporary.appendingPathComponent("PomeloRuntimeTests-\(UUID())")
+      let file = folder.appendingPathComponent("file")
+      let symlink = folder.appendingPathComponent("outside")
+      let files = FileManager.default
+      try files.createDirectory(at: folder, withIntermediateDirectories: false)
+      defer { try? files.removeItem(at: folder) }
+      try Data().write(to: file)
+      try files.createSymbolicLink(at: symlink, withDestinationURL: temporary.deletingLastPathComponent())
+
+      XCTAssertEqual(PomeloRuntime.testDataRoot(folder.path)?.path, folder.path)
+      XCTAssertEqual(PomeloRuntime.testDataRoot("/tmp/\(folder.lastPathComponent)")?.path, folder.path)
+      for path in ["", ".", temporary.path, file.path, symlink.path, folder.path + "/missing"] {
+        let runtime = PomeloRuntime(environment: ["POMELO_F2_TEST_ROOT": path])
+        XCTAssertNil(runtime.coordinator, "Invalid test root: \(path)")
+        XCTAssertNotNil(runtime.startupError)
+      }
+    }
+  #endif
+
   func testFirstShowAttachesEditorBeforeFocusing() async throws {
     let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
     await coordinator.start()

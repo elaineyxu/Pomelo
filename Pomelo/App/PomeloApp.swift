@@ -11,7 +11,11 @@ struct PomeloApp: App {
           ContentView(coordinator: coordinator)
         } else {
           #if DEBUG
-            Text("Pomelo Test Host")
+            if let error = runtime.startupError {
+              Text(verbatim: error).padding()
+            } else {
+              Text("Pomelo Test Host")
+            }
           #else
             EmptyView()
           #endif
