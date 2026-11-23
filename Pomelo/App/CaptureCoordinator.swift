@@ -21,6 +21,8 @@ final class CaptureCoordinator: ObservableObject {
   private(set) var shortcutRecordingID = UUID()
   @Published private(set) var isSavingShortcut = false
   @Published private(set) var isStarting = true
+  @Published private(set) var destinationPath: String?
+  @Published private(set) var sendFailed = false
   @Published private(set) var saveError: String?
   @Published private(set) var cleanupPending = false
   private enum FeedbackSource { case other, saveError, cleanup }
@@ -77,6 +79,7 @@ final class CaptureCoordinator: ObservableObject {
     }
     self.shortcutService = shortcutService
     self.delivery = delivery
+    self.destinationPath = (delivery as? ObsidianDeliveryAdapter)?.destination?.path
     self.recording = recording
     self.usesWindows = usesWindows
     self.preferences = preferences ?? ShortcutPreferencesStore(root: root)
@@ -172,6 +175,7 @@ final class CaptureCoordinator: ObservableObject {
     if hideTask != nil { show() } else if isVisible { close() } else { show() }
   }
   func close() {
+    if case .sending = phase { return }
     if case .recording(let id) = phase {
       phase = .editing  // Invalidate before the adapter can synchronously call back.
       recording?.discard(id: id)
@@ -259,6 +263,17 @@ final class CaptureCoordinator: ObservableObject {
     NSPasteboard.general.setString(MarkdownCodec.encode(document), forType: .string)
   }
 
+  func chooseObsidianDestination() {
+    guard let adapter = delivery as? ObsidianDeliveryAdapter else { return }
+    do {
+      if try adapter.chooseDestination() {
+        destinationPath = adapter.destination?.path
+        sendFailed = false
+        feedback = nil
+      }
+    } catch { feedback = error.localizedDescription }
+  }
+
   func submit() {
     guard !editor.textView.hasMarkedText() else { return }
     if case .recording = phase {
@@ -274,23 +289,34 @@ final class CaptureCoordinator: ObservableObject {
     let request = CaptureSendRequest(
       draftID: draftID, sourceRevision: revision, markdown: MarkdownCodec.encode(document))
     activeSend = request
+    sendFailed = false
     phase = .sending(request.id)
     Task { [weak self] in
+      guard let self else { return }
+      guard await self.flush() else {
+        self.activeSend = nil
+        self.phase = .editing
+        return
+      }
       do {
         try await delivery.send(request)
-        guard let self, self.activeSend?.id == request.id else { return }
+        guard self.activeSend?.id == request.id else { return }
+        self.destinationPath = (delivery as? ObsidianDeliveryAdapter)?.destination?.path
         self.activeSend = nil
         self.phase = .editing
         if self.draftID == request.draftID && self.revision == request.sourceRevision
           && !self.editor.textView.hasMarkedText()
         {
           self.setDocument(CaptureDocument(), resetHistory: true)
-          self.close()
+          self.feedback = L10n.text("obsidian.sent")
+          try? await Task.sleep(for: .milliseconds(500))
+          if self.document.isEmpty { self.close() }
         }
       } catch {
-        guard let self, self.activeSend?.id == request.id else { return }
+        guard self.activeSend?.id == request.id else { return }
         self.activeSend = nil
         self.phase = .editing
+        self.sendFailed = true
         self.feedback = L10n.format("send.failed", error.localizedDescription)
       }
     }

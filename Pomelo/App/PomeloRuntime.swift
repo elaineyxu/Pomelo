@@ -17,9 +17,18 @@ final class PomeloRuntime: ObservableObject {
       coordinator = nil
       return
     }
-    let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    var root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
       .appendingPathComponent("com.elaineyxu.Pomelo")
-    coordinator = CaptureCoordinator(root: root, shortcutService: GlobalShortcutService())
+    #if DEBUG
+      if let path = ProcessInfo.processInfo.environment["POMELO_F2_TEST_ROOT"],
+        URL(fileURLWithPath: path).standardizedFileURL.path.hasPrefix("/private/tmp/")
+      {
+        root = URL(fileURLWithPath: path, isDirectory: true)
+      }
+    #endif
+    coordinator = CaptureCoordinator(
+      root: root, shortcutService: GlobalShortcutService(),
+      delivery: ObsidianDeliveryAdapter(root: root))
   }
 }
 

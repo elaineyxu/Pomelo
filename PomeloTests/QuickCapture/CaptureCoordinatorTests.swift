@@ -53,6 +53,12 @@ final class CaptureCoordinatorTests: XCTestCase {
     return url
   }
   private func settle() async { for _ in 0..<30 { await Task.yield() } }
+  private func waitUntil(_ condition: () -> Bool) async {
+    for _ in 0..<100 {
+      if condition() { return }
+      try? await Task.sleep(for: .milliseconds(10))
+    }
+  }
 
   func testTestHostDoesNotConstructProductionServices() async {
     XCTAssertTrue(PomeloRuntime.isTesting)
@@ -406,10 +412,10 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertTrue(delivery.requests.isEmpty)
     coordinator.submit()
     coordinator.submit()
-    await settle()
+    await waitUntil { delivery.requests.count == 1 }
     XCTAssertEqual(delivery.requests.count, 1)
     delivery.finish()
-    await settle()
+    await waitUntil { coordinator.phase == .editing }
     let saved = await coordinator.flush()
     XCTAssertTrue(saved)
     XCTAssertTrue(coordinator.document.isEmpty)
@@ -424,10 +430,10 @@ final class CaptureCoordinatorTests: XCTestCase {
     coordinator.setDocument(MarkdownCodec.decode("原内容"))
     XCTAssertTrue(coordinator.canSend)
     coordinator.submit()
-    await settle()
+    await waitUntil { delivery.requests.count == 1 }
     coordinator.setDocument(MarkdownCodec.decode("新内容"))
     delivery.finish()
-    await settle()
+    await waitUntil { coordinator.phase == .editing }
     XCTAssertEqual(coordinator.document.text, "新内容")
     XCTAssertEqual(coordinator.phase, .editing)
     _ = await coordinator.flush()
@@ -573,16 +579,19 @@ final class CaptureCoordinatorTests: XCTestCase {
       usesWindows: false)
     await coordinator.start()
     coordinator.setDocument(MarkdownCodec.decode("保留的想法"))
+    coordinator.show()
     coordinator.submit()
-    await settle()
+    await waitUntil { delivery.requests.count == 1 }
+    coordinator.close()
+    XCTAssertTrue(coordinator.isVisible)
     delivery.finish(.failure(CocoaError(.fileWriteUnknown)))
-    await settle()
+    await waitUntil { coordinator.phase == .editing }
     XCTAssertEqual(coordinator.document.text, "保留的想法")
     XCTAssertEqual(coordinator.phase, .editing)
     XCTAssertTrue(coordinator.canSend)
     XCTAssertTrue(coordinator.feedback?.contains(L10n.format("send.failed", "")) == true)
     coordinator.submit()
-    await settle()
+    await waitUntil { delivery.requests.count == 2 }
     XCTAssertEqual(delivery.requests.count, 2)
     XCTAssertNotEqual(delivery.requests.first?.id, delivery.requests.last?.id)
     delivery.finish()

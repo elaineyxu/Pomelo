@@ -78,6 +78,10 @@ struct CapturePanelView: View {
             Button(L10n.text("common.retry")) { Task { await coordinator.retry() } }.controlSize(.mini)
             Button(L10n.text("common.copy")) { coordinator.copyDraft() }.controlSize(.mini).disabled(
               !coordinator.canCopyDraft)
+          } else if coordinator.sendFailed {
+            Button(L10n.text("common.retry")) { coordinator.submit() }.controlSize(.mini)
+            Button(L10n.text("obsidian.select")) { coordinator.chooseObsidianDestination() }
+              .controlSize(.mini)
           }
         }
         .frame(height: 32)
@@ -101,7 +105,8 @@ struct CapturePanelView: View {
           }
           .frame(width: 24, height: 24).contentShape(Rectangle())
       }
-      .buttonStyle(.plain).onHover { hoveredClose = $0 }.padding(.leading, 7).padding(.top, 5)
+      .buttonStyle(.plain).disabled({ if case .sending = coordinator.phase { true } else { false } }())
+      .onHover { hoveredClose = $0 }.padding(.leading, 7).padding(.top, 5)
       .accessibilityLabel(coordinator.isRecording ? L10n.text("capture.discard") : L10n.text("capture.close"))
       .help(coordinator.isRecording ? L10n.text("capture.discard") : L10n.text("capture.close_help"))
     }
