@@ -19,7 +19,9 @@ Debug 构建使用本地 ad hoc 签名，无需 Apple Developer Team。构建后
 
 ```sh
 xcodebuild -project Pomelo.xcodeproj -scheme Pomelo -configuration Release -destination 'generic/platform=macOS' -derivedDataPath build/DerivedData build
-xcrun lipo -verify_arch arm64 x86_64 build/DerivedData/Build/Products/Release/Pomelo.app/Contents/MacOS/Pomelo
+xcrun lipo -archs build/DerivedData/Build/Products/Release/Pomelo.app/Contents/MacOS/Pomelo
 ```
 
 Release 命令生成供本地验证的构建。官网分发所需的签名与公证由发布流程处理。
+
+`lipo -archs` 的结果应同时包含 `arm64` 和 `x86_64`。CI 通过 `scripts/verify-release-isolation.py` 对架构及实验入口隔离作实际断言。

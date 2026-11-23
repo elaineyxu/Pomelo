@@ -1,0 +1,654 @@
+import AppKit
+import XCTest
+
+@testable import Pomelo
+
+@MainActor
+private final class TestShortcutService: CaptureShortcutService {
+  var onKey: ((Bool, TimeInterval) -> Void)?
+  var onReset: (() -> Void)?
+  var registered: CaptureShortcut?
+  var rejected: Set<UInt32> = []
+  func register(_ shortcut: CaptureShortcut) throws {
+    if rejected.contains(shortcut.keyCode) { throw CocoaError(.featureUnsupported) }
+    registered = shortcut
+  }
+  func unregister() {
+    registered = nil
+    onReset?()
+  }
+}
+
+@MainActor
+private final class TestDelivery: CaptureDeliveryAdapter {
+  var requests: [CaptureSendRequest] = []
+  var continuation: CheckedContinuation<Void, Error>?
+  func send(_ request: CaptureSendRequest) async throws {
+    requests.append(request)
+    try await withCheckedThrowingContinuation { continuation = $0 }
+  }
+  func finish(_ result: Result<Void, Error> = .success(())) {
+    continuation?.resume(with: result)
+    continuation = nil
+  }
+}
+
+@MainActor
+private final class TestRecording: CaptureRecordingAdapter {
+  var availability: CaptureVoiceAvailability = .ready
+  var onEvent: ((CaptureRecordingEvent) -> Void)?
+  var started: [UUID] = [], stopped: [UUID] = [], discarded: [UUID] = []
+  func start(id: UUID, mode: CaptureRecordingMode) throws { started.append(id) }
+  func stop(id: UUID) { stopped.append(id) }
+  func discard(id: UUID) { discarded.append(id) }
+}
+
+@MainActor
+final class CaptureCoordinatorTests: XCTestCase {
+  private func root() throws -> URL {
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(
+      "PomeloCoordinatorTests-\(UUID())")
+    try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+    addTeardownBlock { try? FileManager.default.removeItem(at: url) }
+    return url
+  }
+  private func settle() async { for _ in 0..<30 { await Task.yield() } }
+  private func waitUntil(_ condition: () -> Bool) async {
+    for _ in 0..<100 {
+      if condition() { return }
+      try? await Task.sleep(for: .milliseconds(10))
+    }
+  }
+
+  func testTestHostDoesNotConstructProductionServices() async {
+    XCTAssertTrue(PomeloRuntime.isTesting)
+    XCTAssertNil(PomeloRuntime().coordinator)
+    XCTAssertFalse(
+      NSApplication.shared.windows.contains { $0.title == "Quick Capture 实验" && $0.isVisible })
+  }
+  #if DEBUG
+    func testInvalidTestRootDoesNotConstructProductionServices() throws {
+      let temporary = URL(fileURLWithPath: "/private/tmp", isDirectory: true)
+      let folder = temporary.appendingPathComponent("PomeloRuntimeTests-\(UUID())")
+      let file = folder.appendingPathComponent("file")
+      let symlink = folder.appendingPathComponent("outside")
+      let files = FileManager.default
+      try files.createDirectory(at: folder, withIntermediateDirectories: false)
+      defer { try? files.removeItem(at: folder) }
+      try Data().write(to: file)
+      try files.createSymbolicLink(at: symlink, withDestinationURL: temporary.deletingLastPathComponent())
+
+      XCTAssertEqual(PomeloRuntime.testDataRoot(folder.path)?.path, folder.path)
+      XCTAssertEqual(PomeloRuntime.testDataRoot("/tmp/\(folder.lastPathComponent)")?.path, folder.path)
+      for path in ["", ".", temporary.path, file.path, symlink.path, folder.path + "/missing"] {
+        let runtime = PomeloRuntime(environment: ["POMELO_F2_TEST_ROOT": path])
+        XCTAssertNil(runtime.coordinator, "Invalid test root: \(path)")
+        XCTAssertNotNil(runtime.startupError)
+      }
+    }
+  #endif
+
+  func testFirstShowAttachesEditorBeforeFocusing() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    coordinator.show()
+    defer { coordinator.shutdown() }
+    let panel = try XCTUnwrap(coordinator.panelController.panel)
+    XCTAssertTrue(panel.initialFirstResponder === coordinator.editor.textView)
+    XCTAssertTrue(coordinator.editor.textView.window === panel)
+    XCTAssertTrue(panel.firstResponder === coordinator.editor.textView)
+    XCTAssertTrue(panel.isKeyWindow)
+    coordinator.panelController.hide()
+    coordinator.show()
+    XCTAssertTrue(coordinator.panelController.panel === panel)
+    XCTAssertTrue(panel.firstResponder === coordinator.editor.textView)
+    XCTAssertTrue(panel.isKeyWindow)
+  }
+  func testRepeatedPanelFocusTransfersPreserveDraftAndWindowIdentity() async throws {
+    executionTimeAllowance = 60
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.setDocument(MarkdownCodec.decode("**保留格式**\n\n- [x] 保留勾选"))
+    let original = coordinator.document
+    coordinator.show()
+    let panel = try XCTUnwrap(coordinator.panelController.panel)
+    // The test host may be inactive; use a nonactivating peer window so taking
+    // native keyboard focus does not depend on activating the entire test app.
+    let otherWindow = CaptureFloatingPanel(
+      contentRect: NSRect(x: 0, y: 0, width: 200, height: 100),
+      styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    otherWindow.isReleasedWhenClosed = false
+    let otherEditor = NSTextView(frame: otherWindow.contentRect(forFrameRect: otherWindow.frame))
+    otherWindow.contentView = otherEditor
+    defer { otherWindow.orderOut(nil) }
+    for cycle in 0..<40 {
+      let editor = coordinator.editor.textView
+      editor.setSelectedRange(NSRange(location: 0, length: 4))
+      coordinator.panelController.formatting.focus()
+      otherWindow.makeKeyAndOrderFront(nil)
+      XCTAssertTrue(otherWindow.makeFirstResponder(otherEditor))
+      await settle()
+      XCTAssertTrue(panel.isVisible, "cycle \(cycle)")
+      XCTAssertFalse(panel.isKeyWindow, "cycle \(cycle)")
+      XCTAssertTrue(otherWindow.isKeyWindow, "cycle \(cycle)")
+      otherEditor.insertText("外部窗口", replacementRange: NSRange(location: 0, length: otherEditor.string.utf16.count))
+      XCTAssertEqual(coordinator.document, original)
+      coordinator.show()
+      await settle()
+      XCTAssertTrue(coordinator.panelController.panel === panel)
+      XCTAssertTrue(panel.isKeyWindow)
+      XCTAssertTrue(panel.firstResponder === editor)
+      editor.setSelectedRange(NSRange(location: editor.string.utf16.count, length: 0))
+      editor.insertText("临时编辑", replacementRange: editor.selectedRange())
+      coordinator.editor.history.undo()
+      XCTAssertEqual(coordinator.document, original)
+      coordinator.panelController.hide()
+      await settle()
+      XCTAssertFalse(panel.isVisible)
+      XCTAssertFalse(coordinator.panelController.formatting.isVisible)
+      coordinator.show()
+    }
+    let saved = await coordinator.flush()
+    XCTAssertTrue(saved)
+  }
+
+  func testAccessibilityFocusTargetsEditorAndCancelsAfterHiding() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    let controller = coordinator.panelController
+    controller.accessibilityEnabled = { true }
+    var focused: [NSTextView] = []
+    controller.notifyAccessibilityFocus = { focused.append($0) }
+    controller.postAccessibilityAnnouncement = { _ in XCTFail("Unexpected announcement") }
+    coordinator.show()
+    await settle()
+    XCTAssertTrue(focused.last === coordinator.editor.textView)
+    let count = focused.count
+    coordinator.show()
+    controller.hide()
+    await settle()
+    XCTAssertEqual(focused.count, count)
+    controller.accessibilityEnabled = { false }
+    coordinator.show()
+    await settle()
+    XCTAssertEqual(focused.count, count)
+  }
+
+  func testAccessibilityFeedbackCoalescesAndRejectsStaleOrBackgroundMessages() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    let controller = coordinator.panelController
+    controller.accessibilityEnabled = { true }
+    controller.notifyAccessibilityFocus = { _ in }
+    var now: TimeInterval = 0
+    controller.accessibilityTime = { now }
+    var spoken: [String] = []
+    controller.postAccessibilityAnnouncement = { spoken.append($0) }
+    coordinator.show()
+    coordinator.feedback = "outdated"
+    coordinator.feedback = L10n.text("send.unavailable")
+    await settle()
+    XCTAssertEqual(spoken, [L10n.text("send.unavailable")])
+    coordinator.feedback = L10n.text("send.unavailable")
+    await settle()
+    XCTAssertEqual(spoken.count, 1)
+    now = 1
+    coordinator.feedback = L10n.text("send.unavailable")
+    await settle()
+    XCTAssertEqual(spoken.count, 2)
+    coordinator.feedback = "cancelled"
+    coordinator.feedback = nil
+    await settle()
+    XCTAssertEqual(spoken.count, 2)
+    let otherWindow = CaptureFloatingPanel(
+      contentRect: NSRect(x: 0, y: 0, width: 100, height: 50),
+      styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    otherWindow.isReleasedWhenClosed = false
+    defer { otherWindow.orderOut(nil) }
+    otherWindow.makeKeyAndOrderFront(nil)
+    await settle()
+    coordinator.feedback = "background"
+    await settle()
+    XCTAssertEqual(spoken.count, 2)
+    coordinator.feedback = nil
+    otherWindow.orderOut(nil)
+    coordinator.show()
+    coordinator.feedback = "hidden"
+    controller.hide()
+    await settle()
+    XCTAssertEqual(spoken.count, 2)
+    coordinator.feedback = nil
+    controller.accessibilityEnabled = { false }
+    coordinator.show()
+    coordinator.feedback = "disabled"
+    await settle()
+    XCTAssertEqual(spoken.count, 2)
+  }
+
+  func testReachingHeightCapRetainsAnimationAndEndsWithVisibleCaret() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.show()
+    let panel = try XCTUnwrap(coordinator.panelController.panel)
+    let initialHeight = panel.frame.height
+    coordinator.editor.textView.insertText(
+      Array(repeating: "word word word 中文", count: 80).joined(separator: " "),
+      replacementRange: NSRange(location: 0, length: 0))
+    coordinator.panelController.resize()
+    XCTAssertGreaterThan(coordinator.panelSize.height, initialHeight)
+    if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+      XCTAssertLessThan(panel.frame.height, coordinator.panelSize.height)
+    }
+    try await Task.sleep(for: .milliseconds(250))
+    XCTAssertEqual(panel.frame.height, coordinator.panelSize.height, accuracy: 0.5)
+    panel.contentView?.layoutSubtreeIfNeeded()
+    await settle()
+    let editor = coordinator.editor
+    XCTAssertTrue(editor.scrollView.hasVerticalScroller)
+    XCTAssertGreaterThan(editor.scrollView.contentView.bounds.origin.y, 0)
+  }
+
+  func testVisibleEditorMouseHitsAcceptKeyboardFocus() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.show()
+    let panel = try XCTUnwrap(coordinator.panelController.panel)
+    let content = try XCTUnwrap(panel.contentView)
+    content.layoutSubtreeIfNeeded()
+    let editor = coordinator.editor.textView
+    let visible = editor.visibleRect
+    for point in [CGPoint(x: visible.midX, y: visible.midY), CGPoint(x: visible.minX + 2, y: visible.minY + 2)] {
+      let windowPoint = editor.convert(point, to: content.superview)
+      let hit = try XCTUnwrap(content.hitTest(windowPoint))
+      XCTAssertTrue(hit === editor)
+      XCTAssertTrue(hit.needsPanelToBecomeKey)
+      XCTAssertTrue(hit.acceptsFirstResponder)
+      XCTAssertTrue(editor.isEditable)
+    }
+  }
+  func testHidingCancelsDeferredFocusAttempt() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.editor.textView.isEditable = false
+    coordinator.editor.textView.isSelectable = false
+    coordinator.show()
+    let panel = try XCTUnwrap(coordinator.panelController.panel)
+    coordinator.panelController.hide()
+    await settle()
+    XCTAssertFalse(panel.isVisible)
+    XCTAssertFalse(panel.isKeyWindow)
+  }
+  func testFormattingKeyEquivalentsApplyOnlyInFocusedCaptureEditor() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.setDocument(MarkdownCodec.decode("快捷格式"))
+    coordinator.show()
+    let editor = coordinator.editor.textView
+    let panel = try XCTUnwrap(editor.window)
+    editor.setSelectedRange(NSRange(location: 0, length: 4))
+    func event(_ key: String, modifiers: NSEvent.ModifierFlags = .command) throws -> NSEvent {
+      try XCTUnwrap(NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: modifiers, timestamp: 0,
+        windowNumber: panel.windowNumber, context: nil, characters: key,
+        charactersIgnoringModifiers: key, isARepeat: false, keyCode: key == "b" ? 11 : 34))
+    }
+    XCTAssertTrue(panel.performKeyEquivalent(with: try event("b")))
+    XCTAssertTrue(panel.performKeyEquivalent(with: try event("i")))
+    XCTAssertEqual(coordinator.document.blocks[0].runs[0].marks, [.bold, .italic])
+    XCTAssertFalse(editor.performKeyEquivalent(with: try event("b", modifiers: [.command, .option])))
+    let otherInput = NSTextField(frame: .zero)
+    editor.addSubview(otherInput)
+    XCTAssertTrue(panel.makeFirstResponder(otherInput))
+    _ = editor.performKeyEquivalent(with: try event("b"))
+    XCTAssertEqual(coordinator.document.blocks[0].runs[0].marks, [.bold, .italic])
+    coordinator.panelController.hide()
+    _ = editor.performKeyEquivalent(with: try event("i"))
+    XCTAssertEqual(coordinator.document.blocks[0].runs[0].marks, [.bold, .italic])
+  }
+
+  func testFormattingTabVisitsEveryControlAndReturnsToEditor() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.setDocument(MarkdownCodec.decode("键盘格式"))
+    _ = await coordinator.flush()
+    coordinator.show()
+    let editor = coordinator.editor.textView
+    let selection = NSRange(location: 0, length: editor.string.utf16.count)
+    editor.setSelectedRange(selection)
+    let formatting = coordinator.panelController.formatting
+    formatting.focus()
+    let controls = formatting.controls
+    XCTAssertEqual(controls.count, 6)
+    let window = try XCTUnwrap(controls.first?.window)
+    func tab(_ control: NSControl, backwards: Bool = false) throws {
+      let event = try XCTUnwrap(NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: backwards ? .shift : [],
+        timestamp: 0, windowNumber: window.windowNumber, context: nil,
+        characters: "\t", charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48))
+      control.keyDown(with: event)
+    }
+    for index in 0..<5 {
+      XCTAssertTrue(window.firstResponder === controls[index])
+      try tab(controls[index])
+    }
+    XCTAssertTrue(window.firstResponder === controls[5])
+    try tab(controls[5])
+    XCTAssertTrue(editor.window?.firstResponder === editor)
+    formatting.focus()
+    try tab(controls[0])
+    try tab(controls[1], backwards: true)
+    XCTAssertTrue(window.firstResponder === controls[0])
+    try tab(controls[0], backwards: true)
+    XCTAssertTrue(editor.window?.firstResponder === editor)
+    XCTAssertEqual(editor.selectedRange(), selection)
+    XCTAssertEqual(coordinator.document.text, "键盘格式")
+  }
+  func testTextWorksWithoutVoiceOrDeliveryAndClearSurvivesRestart() async throws {
+    let directory = try root()
+    let coordinator = CaptureCoordinator(
+      root: directory, shortcutService: TestShortcutService(), usesWindows: false)
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("**文字**"))
+    coordinator.submit()
+    XCTAssertEqual(coordinator.document.text, "文字")
+    XCTAssertNotNil(coordinator.feedback)
+    coordinator.microphone()
+    XCTAssertEqual(coordinator.phase, .editing)
+    XCTAssertEqual(coordinator.document.text, "文字")
+    coordinator.editor.textView.setSelectedRange(
+      NSRange(location: 0, length: coordinator.editor.textView.string.utf16.count))
+    coordinator.editor.textView.insertText(
+      "", replacementRange: coordinator.editor.textView.selectedRange())
+    let saved = await coordinator.flush()
+    XCTAssertTrue(saved)
+    let restored = try await CaptureDraftStore(root: directory).load()
+    XCTAssertTrue(restored.snapshot.document.isEmpty)
+    coordinator.editor.history.undo()
+    XCTAssertEqual(coordinator.document.text, "文字")
+    let undoneSaved = await coordinator.flush()
+    XCTAssertTrue(undoneSaved)
+    coordinator.shutdown()
+  }
+
+  func testVoiceNeedsConfigurationPreservesTextAndConsumesGesture() async throws {
+    let recording = TestRecording()
+    recording.availability = .needsConfiguration
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), recording: recording,
+      usesWindows: false)
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("已有文字"))
+    let time = ProcessInfo.processInfo.systemUptime
+    coordinator.handleKey(down: true, at: time)
+    coordinator.handleKey(down: false, at: time + 0.01)
+    coordinator.handleKey(down: true, at: time + 0.05)
+    coordinator.handleKey(down: false, at: time + 0.07)
+    XCTAssertTrue(coordinator.isVisible)
+    XCTAssertEqual(coordinator.phase, .editing)
+    XCTAssertTrue(recording.started.isEmpty)
+    XCTAssertTrue(coordinator.feedback?.contains(L10n.text("voice.configure")) == true)
+    XCTAssertEqual(coordinator.document.text, "已有文字")
+    _ = await coordinator.flush()
+    coordinator.shutdown()
+  }
+  func testClosingRecordingDiscardsOnlySessionAndRejectsLateFinal() async throws {
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), recording: recording,
+      usesWindows: false)
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("保留文字"))
+    coordinator.microphone()
+    let id = recording.started[0]
+    coordinator.close()
+    recording.onEvent?(.final(id, "不应恢复"))
+    XCTAssertEqual(recording.discarded, [id])
+    XCTAssertEqual(coordinator.document.text, "保留文字")
+    XCTAssertEqual(coordinator.phase, .editing)
+    _ = await coordinator.flush()
+    coordinator.shutdown()
+  }
+  func testReturnStopsThenWaitsForFinalBeforeSending() async throws {
+    let recording = TestRecording()
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), delivery: delivery,
+      recording: recording, usesWindows: false)
+    await coordinator.start()
+    coordinator.microphone()
+    let id = recording.started[0]
+    coordinator.submit()
+    coordinator.submit()
+    XCTAssertEqual(recording.stopped, [id])
+    XCTAssertTrue(delivery.requests.isEmpty)
+    recording.onEvent?(.final(id, "最终文字"))
+    XCTAssertEqual(coordinator.document.text, "最终文字")
+    XCTAssertTrue(delivery.requests.isEmpty)
+    coordinator.submit()
+    coordinator.submit()
+    await waitUntil { delivery.requests.count == 1 }
+    XCTAssertEqual(delivery.requests.count, 1)
+    delivery.finish()
+    await waitUntil { coordinator.phase == .editing }
+    let saved = await coordinator.flush()
+    XCTAssertTrue(saved)
+    XCTAssertTrue(coordinator.document.isEmpty)
+    XCTAssertEqual(coordinator.feedback, L10n.text("obsidian.sent"))
+    coordinator.show()
+    XCTAssertNil(coordinator.feedback, "A new empty capture must not show the previous send result")
+    coordinator.shutdown()
+  }
+  func testSuccessfulOldSendCannotClearNewEditsAndASRIsNotRequired() async throws {
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), delivery: delivery,
+      usesWindows: false)
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("原内容"))
+    XCTAssertTrue(coordinator.canSend)
+    coordinator.submit()
+    await waitUntil { delivery.requests.count == 1 }
+    coordinator.setDocument(MarkdownCodec.decode("新内容"))
+    delivery.finish()
+    await waitUntil { coordinator.phase == .editing }
+    XCTAssertEqual(coordinator.document.text, "新内容")
+    XCTAssertEqual(coordinator.phase, .editing)
+    _ = await coordinator.flush()
+    coordinator.shutdown()
+  }
+  func testCleanupRetryUsesStateRatherThanTranslatedFeedback() async throws {
+    let directory = try root()
+    let blocker = directory.appendingPathComponent("fail-cleanup")
+    let store = CaptureDraftStore(root: directory, fault: { stage in
+      if stage == .cleanup, FileManager.default.fileExists(atPath: blocker.path) {
+        throw CocoaError(.fileWriteUnknown)
+      }
+    })
+    let coordinator = CaptureCoordinator(
+      root: directory, shortcutService: TestShortcutService(), usesWindows: false, draftStore: store)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    try Data().write(to: blocker)
+    coordinator.setDocument(MarkdownCodec.decode("**保留格式**\n\n- [x] English 原文"))
+    let saved = await coordinator.flush()
+    XCTAssertTrue(saved)
+    XCTAssertTrue(coordinator.cleanupPending)
+    XCTAssertEqual(coordinator.feedback, L10n.text("draft.cleanup_pending"))
+    // A different message must neither block cleanup nor be erased by a successful retry.
+    coordinator.feedback = "Unrelated feedback"
+    try FileManager.default.removeItem(at: blocker)
+    await coordinator.retry()
+    XCTAssertFalse(coordinator.cleanupPending)
+    XCTAssertEqual(coordinator.feedback, "Unrelated feedback")
+    try Data().write(to: blocker)
+    coordinator.setDocument(MarkdownCodec.decode("新的文字"))
+    _ = await coordinator.flush()
+    XCTAssertTrue(coordinator.cleanupPending)
+    try FileManager.default.removeItem(at: blocker)
+    await coordinator.retry()
+    XCTAssertFalse(coordinator.cleanupPending)
+    XCTAssertNil(coordinator.feedback)
+    let restored = try await CaptureDraftStore(root: directory).load().snapshot.document
+    XCTAssertEqual(restored, coordinator.document)
+  }
+
+  func testShortcutSaveFailureRestoresOriginalRegistrationAndDisk() async throws {
+    let directory = try root()
+    let service = TestShortcutService()
+    try await ShortcutPreferencesStore(root: directory).save(.default)
+    let failing = ShortcutPreferencesStore(
+      root: directory, failSave: { throw CocoaError(.fileWriteUnknown) })
+    let coordinator = CaptureCoordinator(
+      root: directory, shortcutService: service, usesWindows: false, preferences: failing)
+    await coordinator.start()
+    coordinator.beginShortcutRecording()
+    await coordinator.changeShortcut(
+      CaptureShortcut(keyCode: 40, modifiers: CaptureShortcut.control))
+    XCTAssertEqual(service.registered, .default)
+    let saved = try await ShortcutPreferencesStore(root: directory).load()
+    XCTAssertEqual(saved, .default)
+    XCTAssertTrue(coordinator.shortcutStatus.contains(L10n.format("shortcut.restored", GlobalShortcutService.label(.default))))
+    coordinator.shutdown()
+  }
+  func testShortcutChangeRestartAndCancel() async throws {
+    let directory = try root()
+    let service = TestShortcutService()
+    let coordinator = CaptureCoordinator(
+      root: directory, shortcutService: service, usesWindows: false)
+    await coordinator.start()
+    coordinator.beginShortcutRecording()
+    coordinator.cancelShortcutRecording()
+    XCTAssertEqual(service.registered, .default)
+    coordinator.beginShortcutRecording()
+    let candidate = CaptureShortcut(
+      keyCode: 40, modifiers: CaptureShortcut.control | CaptureShortcut.option)
+    await coordinator.changeShortcut(candidate)
+    coordinator.shutdown()
+    let second = TestShortcutService()
+    let restarted = CaptureCoordinator(root: directory, shortcutService: second, usesWindows: false)
+    await restarted.start()
+    XCTAssertEqual(second.registered, candidate)
+    restarted.shutdown()
+  }
+  func testGeometryStaysInsideNegativeAndNarrowDisplays() async {
+    for area in [
+      CGRect(x: -1920, y: 0, width: 1920, height: 1080),
+      CGRect(x: 0, y: -1200, width: 800, height: 1200),
+      CGRect(x: -60, y: -80, width: 180, height: 150),
+    ] {
+      let frame = CapturePanelLayout.frame(in: area, contentHeight: 10000)
+      XCTAssertTrue(area.contains(frame))
+      XCTAssertEqual(frame.midX, area.midX, accuracy: 0.1)
+      XCTAssertLessThanOrEqual(frame.height, min(280, area.height / 3))
+    }
+    XCTAssertEqual(
+      CapturePanelLayout.frame(in: CGRect(x: 0, y: 0, width: 1440, height: 900), contentHeight: 20)
+        .size, CGSize(width: 400, height: 56))
+  }
+
+  func testCancelledShortcutRecordingCannotApplyToANewSession() async throws {
+    let service = TestShortcutService()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: service, usesWindows: false)
+    await coordinator.start()
+    coordinator.beginShortcutRecording()
+    let cancelled = coordinator.shortcutRecordingID
+    coordinator.cancelShortcutRecording()
+    coordinator.beginShortcutRecording()
+    await coordinator.changeShortcut(
+      CaptureShortcut(keyCode: 40, modifiers: CaptureShortcut.control), recordingID: cancelled)
+    XCTAssertTrue(coordinator.isRecordingShortcut)
+    XCTAssertEqual(coordinator.shortcut, .default)
+    XCTAssertNil(service.registered)
+    coordinator.cancelShortcutRecording()
+    XCTAssertEqual(service.registered, .default)
+    coordinator.shutdown()
+  }
+
+  func testShortcutConflictPreservesConfigurationWhenRestoreAlsoFails() async throws {
+    let directory = try root()
+    let service = TestShortcutService()
+    let coordinator = CaptureCoordinator(
+      root: directory, shortcutService: service, usesWindows: false)
+    await coordinator.start()
+    coordinator.beginShortcutRecording()
+    service.rejected = [40]
+    let candidate = CaptureShortcut(keyCode: 40, modifiers: CaptureShortcut.control)
+    await coordinator.changeShortcut(candidate)
+    XCTAssertEqual(service.registered, .default)
+    coordinator.beginShortcutRecording()
+    service.rejected = [12, 40]
+    await coordinator.changeShortcut(candidate)
+    XCTAssertNil(service.registered)
+    XCTAssertTrue(coordinator.shortcutStatus.contains(L10n.text("shortcut.restore_failed")))
+    let saved = try await ShortcutPreferencesStore(root: directory).load()
+    XCTAssertEqual(saved, .default)
+    coordinator.show()
+    XCTAssertTrue(coordinator.isVisible)
+    XCTAssertTrue(coordinator.editor.textView.isEditable)
+    coordinator.shutdown()
+  }
+
+  func testSendFailureKeepsDraftAndAllowsRetry() async throws {
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), delivery: delivery,
+      usesWindows: false)
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("保留的想法"))
+    coordinator.show()
+    coordinator.submit()
+    await waitUntil { delivery.requests.count == 1 }
+    coordinator.close()
+    XCTAssertTrue(coordinator.isVisible)
+    delivery.finish(.failure(CocoaError(.fileWriteUnknown)))
+    await waitUntil { coordinator.phase == .editing }
+    XCTAssertEqual(coordinator.document.text, "保留的想法")
+    XCTAssertEqual(coordinator.phase, .editing)
+    XCTAssertTrue(coordinator.canSend)
+    XCTAssertTrue(coordinator.feedback?.contains(L10n.format("send.failed", "")) == true)
+    coordinator.submit()
+    await waitUntil { delivery.requests.count == 2 }
+    XCTAssertEqual(delivery.requests.count, 2)
+    XCTAssertNotEqual(delivery.requests.first?.id, delivery.requests.last?.id)
+    delivery.finish()
+    await settle()
+    _ = await coordinator.flush()
+    coordinator.shutdown()
+  }
+
+  func testSendReceiptCannotEraseUncommittedInputMethodText() async throws {
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), delivery: delivery,
+      usesWindows: false)
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("原内容"))
+    coordinator.submit()
+    await settle()
+    let view = coordinator.editor.textView
+    view.setMarkedText(
+      "ni", selectedRange: NSRange(location: 2, length: 0),
+      replacementRange: NSRange(location: view.string.utf16.count, length: 0))
+    XCTAssertTrue(view.hasMarkedText())
+    delivery.finish()
+    await settle()
+    XCTAssertTrue(view.hasMarkedText())
+    XCTAssertEqual(coordinator.document.text, "原内容")
+    view.setMarkedText(
+      "你", selectedRange: NSRange(location: 1, length: 0),
+      replacementRange: NSRange(location: NSNotFound, length: 0))
+    view.unmarkText()
+    XCTAssertEqual(coordinator.document.text, "原内容你")
+    _ = await coordinator.flush()
+    coordinator.shutdown()
+  }
+}

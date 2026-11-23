@@ -1,8 +1,9 @@
 # Project Foundation — 开发设计
 
-> 文档类型：开发设计  
-> 文档状态：已实现（待验收）  
-> 设计日期：2026-11-19
+> 文档类型：开发设计<br>
+> 文档状态：已验收<br>
+> 设计日期：2026-11-19<br>
+> 实现基线：`d5cd547`（PR #1 合并提交）
 
 ## 设计摘要与关键决策
 
@@ -72,3 +73,13 @@ F1 的全局快捷键、输入焦点和悬浮窗口，F2/F4 的真实目标应�
 实现顺序为：创建最小工程与共享 scheme → 设置部署目标和构建配置 → 加入测试 target 与实际断言 → 建立 CI → 在目标系统与处理器环境中验证。各阶段保持工程可构建。
 
 ASR Provider、流式接口与 BYOK 细节由 F3/F5 决定；Obsidian、Apple Notes、Todoist 的接入机制由 F2/F4 决定；Backup Inbox 的存储与恢复策略由 F2/F7 决定。上述事项尚未确定，F0 仅保留工程扩展空间。
+
+## 实现验收记录
+
+### 2026-11-19 工程构建、启动与测试入口
+
+- **本地构建与启动。** 使用共享 `Pomelo` scheme 完成 Debug 和 Release 构建，Debug 应用可启动并显示最小界面。通过 `lipo -archs` 确认 Release 包含 `arm64` 与 `x86_64`。
+- **测试入口。** 托管 XCTest 执行 **1 项通过、0 失败**，核对宿主 App 的 Bundle ID 和 macOS 15.0 部署目标。首次执行受命令沙盒限制，无法连接 `testmanagerd`；解除命令沙盒限制后复跑通过（`Test-Pomelo-2026.11.19_15-59-01-+0800.xcresult`）。
+- **CI 与集成。** [macOS CI](https://github.com/elaineyxu/Pomelo/actions/runs/44484756794) 通过，[PR #1](https://github.com/elaineyxu/Pomelo/pull/1) 于当天合入 `main`。
+
+F0 按初版工程基础范围收为 Done。macOS 15 与 Intel 设备的实际启动兼容性尚未完成，随 F7 的系统兼容性回归验证；部署目标及双架构构建不替代实机结果。官网签名、公证和发布配置仍由 F7 落地。

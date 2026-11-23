@@ -23,16 +23,20 @@
 
 | ID | Feature | Scope / Deliverable | Milestone | Status | Design Docs |
 | --- | --- | --- | --- | --- | --- |
-| F0 | Project Foundation | 初始化 macOS 工程、基本开发环境与测试入口 | MVP | Testing | [开发设计](features/project-foundation/development-design.md) |
-| F1 | Quick Capture | 全局快捷键、Liquid Glass 悬浮输入框、文字输入与键盘交互；UI/UX 初版 | MVP | Planned | 待创建 |
-| F2 | Direct Send Core | 默认目的地、Obsidian Markdown 写入、交付反馈和最小失败恢复 | MVP | Planned | 待创建 |
+| F0 | Project Foundation | 初始化 macOS 工程、基本开发环境与测试入口 | MVP | Done | [开发设计](features/project-foundation/development-design.md) |
+| F1 | Quick Capture | 全局快捷键、Liquid Glass 悬浮输入框、文字输入与键盘交互；UI/UX 初版 | MVP | Done | [产品设计](features/quick-capture/product-design.md) · [开发设计](features/quick-capture/development-design.md) |
+| F2 | Direct Send Core | Obsidian 默认目的地、Markdown 写入、交付反馈与失败草稿保留 | MVP | Done | [产品设计](features/direct-send-core/product-design.md) · [开发设计](features/direct-send-core/development-design.md) |
 | F3 | Audio Capture & Streaming ASR | 麦克风采集、增量转录、可编辑结果；先接一个参考 Provider | MVP | Planned | [产品设计](features/streaming-asr/product-design.md) |
 | F4 | Destination Integrations | Apple Notes、Todoist 集成；`@destination` 与 Send to 目标选择 | V1 | Planned | 待创建 |
-| F5 | Settings & BYOK | 快捷键、默认目的地、Provider／模型选择、API Key 安全配置 | V1 | Planned | 待创建 |
+| F5 | Settings & BYOK | 快捷键、默认目的地、Provider／模型选择、API Key 安全配置、语言切换及多语言界面实机验收 | V1 | Planned | 待创建 |
 | F6 | Optional Polish & Destination Profiles | 可选文本清理、按目标格式化、基础目标偏好与自定义 Instructions | V1 | Planned | 待创建 |
 | F7 | Reliability & Release | Backup Inbox、端到端测试、权限体验、UI/UX 与品牌视觉收敛、发布打包 | V1 | Planned | 待创建 |
 
-> 开发顺序体现主要依赖关系，不要求严格串行：F3 接入服务时可先实现最小 API Key 配置；F2 起就必须处理失败保留内容，F7 负责完善与回归验证。
+> F1 按初版范围完成验收；偶发键盘焦点失效、VoiceOver 选区焦点衔接优化及剩余系统兼容性回归随 F7 跟进，其他语言界面验收随 F5。已知限制及后续 Release smoke test 见[交付结论](features/quick-capture/development-design.md#交付结论与后续回归)，Done 不表示这些问题已修复或通过发布验收。
+
+> F2 按初版范围完成验收。跨设备同步、VoiceOver 实际播报和发布签名复验见 [F2 交付结论](features/direct-send-core/development-design.md#交付结论与后续回归)。
+
+> 开发顺序体现主要依赖关系，不要求严格串行：F3 接入服务时可先实现最小 API Key 配置；F2 失败时沿用 F1 草稿保存并给出提示，F7 负责持久化交付状态、Backup Inbox 与完整异常恢复。
 
 > 品牌设计与 UI/UX 分开推进；品牌设计资产位于 `docs/design/assets/brand/`，在 F7 一并验收收敛。
 

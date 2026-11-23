@@ -6,6 +6,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+        F10000000000000000000001 /* Markdown in Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000002; };
+        000000000000000000000024 /* CaptureMarkdownPreview.swift in Sources */ = {
+            isa = PBXBuildFile;
+            fileRef = 000000000000000000000016 /* CaptureMarkdownPreview.swift */;
+        };
+        000000000000000000000023 /* CaptureLayoutPreview.swift in Sources */ = {
+            isa = PBXBuildFile;
+            fileRef = 000000000000000000000015 /* CaptureLayoutPreview.swift */;
+        };
 		000000000000000000000020 /* PomeloApp.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = 000000000000000000000012 /* PomeloApp.swift */;
@@ -18,6 +27,30 @@
 			isa = PBXBuildFile;
 			fileRef = 000000000000000000000014 /* AppBundleTests.swift */;
 		};
+        35FE83F6B6A7BDAF2EB957CC /* CaptureDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = F79CBD25827130B2CE7595A0; };
+        0EAEB277414FBF16E5E45581 /* CaptureState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0036DA2D0708705F5094BF9C; };
+        BB21ED53DB92A8E1D239400B /* MarkdownCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB425499A7951C759938AAED; };
+        79D598162FB3B0DE1B1E9736 /* ShortcutGestureMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F839C270442ACC7E21DFD3A; };
+        1734DCAB4C587E39F035E87A /* CaptureDraftStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A2E09128C734069A9AA356; };
+        C84298F8D853BDA5C4BC2658 /* ShortcutPreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AE685EEFDDF931B995888A7; };
+        0ADF6B7E3E5E42EBD2B71FC6 /* CaptureDomainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B206FD8458840318EE4906C2; };
+        2FAD0874FE26CC6602C0C330 /* CaptureStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CC8C7FD077837B278A7D4BB; };
+        2A5FBA763842DEA213E4CD26 /* CaptureEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A4D9D97B564FB2D8163C49; };
+        FE1ED7A827BF8C426A4A6A69 /* CaptureEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC90C87C60D9B87336DABD9E; };
+        AAC7E6B44319DBCD1557812E /* GlobalShortcutService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8311BAFDAB92D54B0782ACD8; };
+        EB6DF31C3B5073FDF20F9B93 /* CaptureCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6666EB4DB1D7BA2FEF07E31A; };
+        4688254927BB08C1DD636F37 /* PomeloRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7DF458395513EBA999CB949; };
+        338F7E2AA6F3BAB47C7CB770 /* CapturePanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 933B2EF4E376C18E177A17EC; };
+        05F2B48A95823C127838EE1D /* FormattingPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC18D847940D771FEBD2059F; };
+        B538300F837768D5B9E58B91 /* CapturePanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 820A099771FF7D53C2C8F558; };
+        593CBDBE42BA7409418D277C /* ShortcutStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC11EC674A84FFC6C640CA37; };
+        48999101D04FA0E3F54DC411 /* CaptureCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80BDF2743EC2C13F74DDE31B; };
+        F10000000000000000000006 = {isa = PBXBuildFile; fileRef = F10000000000000000000005; };
+        F20000000000000000000002 /* L10n.swift */ = {isa = PBXBuildFile; fileRef = F20000000000000000000001; };
+        F20000000000000000000004 /* Localizable.xcstrings */ = {isa = PBXBuildFile; fileRef = F20000000000000000000003; };
+        F20000000000000000000006 /* LocalizationTests.swift */ = {isa = PBXBuildFile; fileRef = F20000000000000000000005; };
+        F30000000000000000000002 /* ObsidianDeliveryAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000001; };
+        F30000000000000000000004 /* ObsidianDeliveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000003; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -31,6 +64,18 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+        000000000000000000000016 /* CaptureMarkdownPreview.swift */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = CaptureMarkdownPreview.swift;
+            sourceTree = "<group>";
+        };
+        000000000000000000000015 /* CaptureLayoutPreview.swift */ = {
+            isa = PBXFileReference;
+            lastKnownFileType = sourcecode.swift;
+            path = CaptureLayoutPreview.swift;
+            sourceTree = "<group>";
+        };
 		000000000000000000000012 /* PomeloApp.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -61,9 +106,54 @@
 			path = PomeloTests.xctest;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
+        F79CBD25827130B2CE7595A0 /* CaptureDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Domain/Capture/CaptureDocument.swift"; sourceTree = "<group>"; };
+        0036DA2D0708705F5094BF9C /* CaptureState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Domain/Capture/CaptureState.swift"; sourceTree = "<group>"; };
+        DB425499A7951C759938AAED /* MarkdownCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Domain/Capture/MarkdownCodec.swift"; sourceTree = "<group>"; };
+        9F839C270442ACC7E21DFD3A /* ShortcutGestureMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Domain/Capture/ShortcutGestureMachine.swift"; sourceTree = "<group>"; };
+        A1A2E09128C734069A9AA356 /* CaptureDraftStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Storage/CaptureDraftStore.swift"; sourceTree = "<group>"; };
+        0AE685EEFDDF931B995888A7 /* ShortcutPreferencesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Storage/ShortcutPreferencesStore.swift"; sourceTree = "<group>"; };
+        B206FD8458840318EE4906C2 /* CaptureDomainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuickCapture/CaptureDomainTests.swift"; sourceTree = "<group>"; };
+        7CC8C7FD077837B278A7D4BB /* CaptureStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuickCapture/CaptureStorageTests.swift"; sourceTree = "<group>"; };
+        C4A4D9D97B564FB2D8163C49 /* CaptureEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UI/QuickCapture/CaptureEditor.swift"; sourceTree = "<group>"; };
+        CC90C87C60D9B87336DABD9E /* CaptureEditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuickCapture/CaptureEditorTests.swift"; sourceTree = "<group>"; };
+        8311BAFDAB92D54B0782ACD8 /* GlobalShortcutService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Keyboard/GlobalShortcutService.swift"; sourceTree = "<group>"; };
+        6666EB4DB1D7BA2FEF07E31A /* CaptureCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/CaptureCoordinator.swift"; sourceTree = "<group>"; };
+        B7DF458395513EBA999CB949 /* PomeloRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "App/PomeloRuntime.swift"; sourceTree = "<group>"; };
+        933B2EF4E376C18E177A17EC /* CapturePanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Windowing/CapturePanelController.swift"; sourceTree = "<group>"; };
+        DC18D847940D771FEBD2059F /* FormattingPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Windowing/FormattingPanelController.swift"; sourceTree = "<group>"; };
+        820A099771FF7D53C2C8F558 /* CapturePanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UI/QuickCapture/CapturePanelView.swift"; sourceTree = "<group>"; };
+        EC11EC674A84FFC6C640CA37 /* ShortcutStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UI/QuickCapture/ShortcutStatusView.swift"; sourceTree = "<group>"; };
+        80BDF2743EC2C13F74DDE31B /* CaptureCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuickCapture/CaptureCoordinatorTests.swift"; sourceTree = "<group>"; };
+        F10000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = text; path = Resources/ThirdPartyNotices.txt; sourceTree = "<group>"; };
+        F20000000000000000000001 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/L10n.swift; sourceTree = "<group>"; };
+        F20000000000000000000003 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Resources/Localizable.xcstrings; sourceTree = "<group>"; };
+        F20000000000000000000005 /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickCapture/LocalizationTests.swift; sourceTree = "<group>"; };
+        F30000000000000000000001 /* ObsidianDeliveryAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Delivery/ObsidianDeliveryAdapter.swift"; sourceTree = "<group>"; };
+        F30000000000000000000003 /* ObsidianDeliveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DirectSend/ObsidianDeliveryTests.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFrameworksBuildPhase section */
+        F10000000000000000000003 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (F10000000000000000000001,); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
 /* Begin PBXGroup section */
+        000000000000000000000060 /* Experiments */ = {
+            isa = PBXGroup;
+            children = (
+                000000000000000000000061 /* QuickCapture */,
+            );
+            path = Experiments;
+            sourceTree = "<group>";
+        };
+        000000000000000000000061 /* QuickCapture */ = {
+            isa = PBXGroup;
+            children = (
+                000000000000000000000015 /* CaptureLayoutPreview.swift */,
+                000000000000000000000016 /* CaptureMarkdownPreview.swift */,
+            );
+            path = QuickCapture;
+            sourceTree = "<group>";
+        };
 		000000000000000000000004 /* Main Group */ = {
 			isa = PBXGroup;
 			children = (
@@ -76,8 +166,27 @@
 		000000000000000000000005 /* Pomelo */ = {
 			isa = PBXGroup;
 			children = (
+                F20000000000000000000003 /* Localizable.xcstrings */,
+                F20000000000000000000001 /* L10n.swift */,
+                F30000000000000000000001 /* ObsidianDeliveryAdapter.swift */,
+                F10000000000000000000005 /* ThirdPartyNotices.txt */,
+                EC11EC674A84FFC6C640CA37 /* ShortcutStatusView.swift */,
+                820A099771FF7D53C2C8F558 /* CapturePanelView.swift */,
+                DC18D847940D771FEBD2059F /* FormattingPanelController.swift */,
+                933B2EF4E376C18E177A17EC /* CapturePanelController.swift */,
+                B7DF458395513EBA999CB949 /* PomeloRuntime.swift */,
+                6666EB4DB1D7BA2FEF07E31A /* CaptureCoordinator.swift */,
+                8311BAFDAB92D54B0782ACD8 /* GlobalShortcutService.swift */,
+                C4A4D9D97B564FB2D8163C49 /* CaptureEditor.swift */,
+                0AE685EEFDDF931B995888A7 /* ShortcutPreferencesStore.swift */,
+                A1A2E09128C734069A9AA356 /* CaptureDraftStore.swift */,
+                9F839C270442ACC7E21DFD3A /* ShortcutGestureMachine.swift */,
+                DB425499A7951C759938AAED /* MarkdownCodec.swift */,
+                0036DA2D0708705F5094BF9C /* CaptureState.swift */,
+                F79CBD25827130B2CE7595A0 /* CaptureDocument.swift */,
 				000000000000000000000012 /* PomeloApp.swift */,
 				000000000000000000000013 /* ContentView.swift */,
+                000000000000000000000060 /* Experiments */,
 			);
 			path = Pomelo;
 			sourceTree = "<group>";
@@ -85,6 +194,12 @@
 		000000000000000000000006 /* PomeloTests */ = {
 			isa = PBXGroup;
 			children = (
+                F20000000000000000000005 /* LocalizationTests.swift */,
+                F30000000000000000000003 /* ObsidianDeliveryTests.swift */,
+                80BDF2743EC2C13F74DDE31B /* CaptureCoordinatorTests.swift */,
+                CC90C87C60D9B87336DABD9E /* CaptureEditorTests.swift */,
+                B206FD8458840318EE4906C2 /* CaptureDomainTests.swift */,
+                7CC8C7FD077837B278A7D4BB /* CaptureStorageTests.swift */,
 				000000000000000000000014 /* AppBundleTests.swift */,
 			);
 			path = PomeloTests;
@@ -107,10 +222,13 @@
 			buildConfigurationList = 000000000000000000000041 /* Build configuration list for Pomelo */;
 			buildPhases = (
 				000000000000000000000030 /* Sources */,
+                F10000000000000000000003 /* Frameworks */,
+                F10000000000000000000007 /* Resources */,
 			);
 			buildRules = ();
 			dependencies = ();
-			name = Pomelo;
+			packageProductDependencies = (F10000000000000000000002,);
+            name = Pomelo;
 			productName = Pomelo;
 			productReference = 000000000000000000000010 /* Pomelo.app */;
 			productType = "com.apple.product-type.application";
@@ -147,11 +265,14 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+                "zh-Hans",
+                "zh-Hant",
 				Base,
 			);
 			mainGroup = 000000000000000000000004 /* Main Group */;
 			productRefGroup = 000000000000000000000007 /* Products */;
-			projectDirPath = "";
+			packageReferences = (F10000000000000000000004,);
+            projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				000000000000000000000002 /* Pomelo */,
@@ -165,8 +286,26 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                F20000000000000000000002 /* L10n.swift in Sources */,
+                F30000000000000000000002 /* ObsidianDeliveryAdapter.swift in Sources */,
+                593CBDBE42BA7409418D277C /* ShortcutStatusView.swift in Sources */,
+                B538300F837768D5B9E58B91 /* CapturePanelView.swift in Sources */,
+                05F2B48A95823C127838EE1D /* FormattingPanelController.swift in Sources */,
+                338F7E2AA6F3BAB47C7CB770 /* CapturePanelController.swift in Sources */,
+                4688254927BB08C1DD636F37 /* PomeloRuntime.swift in Sources */,
+                EB6DF31C3B5073FDF20F9B93 /* CaptureCoordinator.swift in Sources */,
+                AAC7E6B44319DBCD1557812E /* GlobalShortcutService.swift in Sources */,
+                2A5FBA763842DEA213E4CD26 /* CaptureEditor.swift in Sources */,
+                C84298F8D853BDA5C4BC2658 /* ShortcutPreferencesStore.swift in Sources */,
+                1734DCAB4C587E39F035E87A /* CaptureDraftStore.swift in Sources */,
+                79D598162FB3B0DE1B1E9736 /* ShortcutGestureMachine.swift in Sources */,
+                BB21ED53DB92A8E1D239400B /* MarkdownCodec.swift in Sources */,
+                0EAEB277414FBF16E5E45581 /* CaptureState.swift in Sources */,
+                35FE83F6B6A7BDAF2EB957CC /* CaptureDocument.swift in Sources */,
 				000000000000000000000020 /* PomeloApp.swift in Sources */,
 				000000000000000000000021 /* ContentView.swift in Sources */,
+                000000000000000000000023 /* CaptureLayoutPreview.swift in Sources */,
+                000000000000000000000024 /* CaptureMarkdownPreview.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -174,6 +313,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                F20000000000000000000006 /* LocalizationTests.swift in Sources */,
+                F30000000000000000000004 /* ObsidianDeliveryTests.swift in Sources */,
+                48999101D04FA0E3F54DC411 /* CaptureCoordinatorTests.swift in Sources */,
+                FE1ED7A827BF8C426A4A6A69 /* CaptureEditorTests.swift in Sources */,
+                2FAD0874FE26CC6602C0C330 /* CaptureStorageTests.swift in Sources */,
+                0ADF6B7E3E5E42EBD2B71FC6 /* CaptureDomainTests.swift in Sources */,
 				000000000000000000000022 /* AppBundleTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -188,6 +333,17 @@
 		};
 /* End PBXTargetDependency section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+        F10000000000000000000004 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/swiftlang/swift-markdown.git"; requirement = {kind = exactVersion; version = 0.9.0; }; };
+/* End XCRemoteSwiftPackageReference section */
+/* Begin XCSwiftPackageProductDependency section */
+        F10000000000000000000002 = {isa = XCSwiftPackageProductDependency; package = F10000000000000000000004; productName = Markdown; };
+/* End XCSwiftPackageProductDependency section */
+
+/* Begin PBXResourcesBuildPhase section */
+        F10000000000000000000007 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (F10000000000000000000006, F20000000000000000000004,); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
 /* Begin XCBuildConfiguration section */
 		000000000000000000000050 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -201,6 +357,7 @@
 				ENABLE_TESTABILITY = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+                SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 			};
 			name = Debug;
 		};
