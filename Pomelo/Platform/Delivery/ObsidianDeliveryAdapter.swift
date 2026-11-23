@@ -16,6 +16,7 @@ enum ObsidianDeliveryError: LocalizedError {
 
 private struct ObsidianDestination: Codable {
   let path: String
+  let bookmark: Data?
 }
 
 @MainActor
@@ -35,7 +36,22 @@ final class ObsidianDeliveryAdapter: CaptureDeliveryAdapter {
     if let data = try? Data(contentsOf: file),
       let saved = try? JSONDecoder().decode(ObsidianDestination.self, from: data)
     {
-      destination = URL(fileURLWithPath: saved.path, isDirectory: true)
+      if let bookmark = saved.bookmark {
+        var stale = false
+        let resolved = try? URL(
+          resolvingBookmarkData: bookmark, options: .withSecurityScope,
+          relativeTo: nil, bookmarkDataIsStale: &stale)
+        destination = resolved
+        if stale, let resolved,
+          let renewed = try? resolved.bookmarkData(
+            options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
+        {
+          try? CaptureAtomicFile.write(
+            ObsidianDestination(path: resolved.path, bookmark: renewed), to: file)
+        }
+      } else {
+        destination = URL(fileURLWithPath: saved.path, isDirectory: true)
+      }
     }
   }
 
@@ -48,8 +64,10 @@ final class ObsidianDeliveryAdapter: CaptureDeliveryAdapter {
     panel.message = L10n.text("obsidian.select_message")
     guard panel.runModal() == .OK, let selected = panel.url else { return false }
     guard Self.isInsideVault(selected) else { throw ObsidianDeliveryError.invalidVault }
+    let bookmark = try selected.bookmarkData(
+      options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
     try CaptureAtomicFile.write(
-      ObsidianDestination(path: selected.standardizedFileURL.path),
+      ObsidianDestination(path: selected.standardizedFileURL.path, bookmark: bookmark),
       to: root.appendingPathComponent("obsidian-destination.json"))
     destination = selected.standardizedFileURL
     return true
@@ -72,6 +90,8 @@ final class ObsidianDeliveryAdapter: CaptureDeliveryAdapter {
       guard try chooseDestination() else { throw ObsidianDeliveryError.destinationMissing }
     }
     guard let destination else { throw ObsidianDeliveryError.destinationMissing }
+    let scoped = destination.startAccessingSecurityScopedResource()
+    defer { if scoped { destination.stopAccessingSecurityScopedResource() } }
     guard Self.isInsideVault(destination) else { throw ObsidianDeliveryError.destinationUnavailable }
     var isDirectory: ObjCBool = false
     guard FileManager.default.fileExists(atPath: destination.path, isDirectory: &isDirectory),

@@ -48,4 +48,17 @@ final class ObsidianDeliveryTests: XCTestCase {
     } catch ObsidianDeliveryError.destinationUnavailable {}
     XCTAssertFalse(FileManager.default.fileExists(atPath: outside.path))
   }
+
+  func testExistingPathOnlyDestinationStillLoads() async throws {
+    let root = try vault()
+    let data = try JSONSerialization.data(withJSONObject: ["path": root.path])
+    try data.write(to: root.appendingPathComponent("obsidian-destination.json"))
+    let adapter = ObsidianDeliveryAdapter(root: root)
+    XCTAssertEqual(adapter.destination?.path, root.path)
+    try await adapter.send(CaptureSendRequest(
+      draftID: UUID(), sourceRevision: 1, markdown: "旧配置仍可写入"))
+    let notes = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)
+      .filter { $0.pathExtension == "md" }
+    XCTAssertEqual(notes.count, 1)
+  }
 }

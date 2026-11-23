@@ -1,7 +1,7 @@
 # F2 Direct Send Core — 开发设计
 
 > 文档类型：开发设计  
-> 文档状态：实现中
+> 文档状态：已实现（待验收）
 > 设计日期：2026-11-23  
 > 对应文档：[产品设计](product-design.md)
 
@@ -29,9 +29,9 @@ Return 与发送按钮都只负责发送。F1 已自动保存草稿，关闭气�
 
 ## 数据与发送流程
 
-用户通过 `NSOpenPanel` 选择 Obsidian vault 内的目标文件夹；当前以 App Support 内的 JSON 保存标准化路径，重启后重新验证，界面展示目标路径。若路径不存在或权限失效，要求重新选择，不自动改写到其他目录。当前工程未配置 App Sandbox entitlement；若发布包开启 Sandbox，目标配置需升级为 security-scoped bookmark。已在新建的本地 vault 实测选择与写入；签名／沙盒及同步目录仍需后续验证。
+用户通过 `NSOpenPanel` 选择 Obsidian vault 内的目标文件夹；App Support 的 JSON 保存路径与 security-scoped bookmark。重启后优先解析书签，访问期间调用 `startAccessingSecurityScopedResource()`，完成后调用 `stopAccessingSecurityScopedResource()`；旧的仅路径配置仍可读取，书签失效时需重新选择。若路径不存在或权限失效，不自动改写到其他目录。正式工程尚未启用 App Sandbox；使用独立 Bundle ID、ad hoc 签名且带 user-selected read-write entitlement 的沙盒测试副本验证了首次授权及重启后写入。发布签名配置仍需回归。
 
-协调器提交时冻结 `CaptureSendRequest` 的 Markdown 和修订号，先等待 `CaptureDraftStore.flush()`。若草稿未能保存，则不开始外部写入，沿用 F1 的保存错误、复制与退出保护。适配器在目标目录内创建隐藏临时文件、写入并同步 UTF-8 内容，再用 `link(2)` 以不覆盖旧文件的方式提交时间命名的文件；遇到 `EEXIST` 时递增冲突序号，最后移除临时文件。写入中阻止重复发送；同步目录仍待测。
+协调器提交时冻结 `CaptureSendRequest` 的 Markdown 和修订号，先等待 `CaptureDraftStore.flush()`。若草稿未能保存，则不开始外部写入，沿用 F1 的保存错误、复制与退出保护。适配器在目标目录内创建隐藏临时文件、写入并同步 UTF-8 内容，再用 `link(2)` 以不覆盖旧文件的方式提交时间命名的文件；遇到 `EEXIST` 时递增冲突序号，最后移除临时文件。写入中阻止重复发送；iCloud 同步目录的本机写入和上传状态已验证，跨设备下载仍待测。
 
 确认文件已写入后，协调器只清空与请求草稿 ID 和修订号匹配的当前草稿，显示简短成功反馈并收起气泡。若写入明确失败，保持草稿和气泡，显示原因与再次发送／重新选择目录的操作。F2 不跨重启保存交付状态；如果进程在写入后、清空草稿前中断，重启后仅能恢复 F1 草稿，用户再次发送前需检查目标文件夹。这一限制在 F7 加入持久化交付状态时解决。
 
@@ -49,10 +49,10 @@ Return 与发送按钮都只负责发送。F1 已自动保存草稿，关闭气�
 | 键盘、输入法与辅助功能 | 实机检查 Return、Shift-Return、中文候选、VoiceOver 反馈，以及关闭后恢复草稿是否清楚。 |
 | 权限与隐私 | 测试仅使用隔离临时 vault；真实 vault 验收不覆盖既有文件。日志不写正文，路径只在目标位置界面显示。 |
 
-自动化测试在隔离临时 vault 中验证 UTF-8 Markdown、重复发送不覆盖及无效目录拒绝；完整 Debug 测试套件 75 项通过。实机以 Obsidian 1.14.4 新建 `/private/tmp/Pomelo F2 Test Vault`，确认新文件在应用中出现，标题与 Checklist 正确显示，原有 vault 未参与测试。签名／沙盒、同步目录、权限撤销及 VoiceOver 仍需验证；F7 再补交付状态持久化、Backup Inbox 和中断后的完整恢复。
+自动化测试在隔离临时 vault 中验证 UTF-8 Markdown、重复发送不覆盖及无效目录拒绝；完整 Debug 测试套件 76 项通过。实机在 macOS 26.6.2、Obsidian 1.14.4 使用新建的本地 vault 与 iCloud Obsidian vault：文件在本机目录生成，Obsidian 能读取标题和 Checklist；macOS 将测试笔记标记为 ubiquitous 且 uploaded，未验证另一台设备的下载。沙盒副本首次选择目录后写入成功，重启时旧版仅路径配置写入失败且草稿保留；改用书签、重新授权后，重启无需再选目录即可写入。VoiceOver 开启时，输入区获焦，Return 发送成功；目录不可用时错误文字、Retry 与重新选择按钮出现在无障碍树中，恢复目录后 Retry 成功。未通过人工听辨核对实际朗读内容或顺序；测试后 VoiceOver 已恢复关闭。F7 再补交付状态持久化、Backup Inbox 和中断后的完整恢复。
 
 ## 实现顺序
 
 1. 已完成目标选择、正式适配器、F1 草稿保存屏障及本地 vault 写入。
 2. 已完成隔离临时 vault 自动化测试和新建 Obsidian vault 的实际读取检查。
-3. 待验证重启后的目录授权、失败交互、同步目录、输入法与 VoiceOver；必要时修正配置或反馈实现。
+3. 已完成沙盒重启授权、失败／重试、iCloud 本地目录及 VoiceOver 控件可达性检查。发布签名、远端同步、实际朗读与其他系统配置仍待最终验收。

@@ -419,6 +419,9 @@ final class CaptureCoordinatorTests: XCTestCase {
     let saved = await coordinator.flush()
     XCTAssertTrue(saved)
     XCTAssertTrue(coordinator.document.isEmpty)
+    XCTAssertEqual(coordinator.feedback, L10n.text("obsidian.sent"))
+    coordinator.show()
+    XCTAssertNil(coordinator.feedback, "A new empty capture must not show the previous send result")
     coordinator.shutdown()
   }
   func testSuccessfulOldSendCannotClearNewEditsAndASRIsNotRequired() async throws {

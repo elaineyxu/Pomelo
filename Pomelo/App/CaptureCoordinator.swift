@@ -53,6 +53,7 @@ final class CaptureCoordinator: ObservableObject {
   private var hideTask: Task<Void, Never>?
   private var oldShortcut: CaptureShortcut?
   private var activeSend: CaptureSendRequest?
+  private var successFeedbackPendingClear = false
   private var pendingFinal: CaptureRecordingEvent?
   lazy var panelController = CapturePanelController(editor: editor)
 
@@ -168,6 +169,10 @@ final class CaptureCoordinator: ObservableObject {
       pendingShow = true
       return
     }
+    if successFeedbackPendingClear {
+      successFeedbackPendingClear = false
+      feedback = nil
+    }
     isVisible = true
     if usesWindows { panelController.show(self) }
   }
@@ -200,6 +205,7 @@ final class CaptureCoordinator: ObservableObject {
   }
   private func didEdit() {
     guard isLoaded else { return }
+    successFeedbackPendingClear = false
     if document.isEmpty && !wasEmpty { generationID = UUID() }
     wasEmpty = document.isEmpty
     revision += 1
@@ -309,6 +315,7 @@ final class CaptureCoordinator: ObservableObject {
         {
           self.setDocument(CaptureDocument(), resetHistory: true)
           self.feedback = L10n.text("obsidian.sent")
+          self.successFeedbackPendingClear = true
           try? await Task.sleep(for: .milliseconds(500))
           if self.document.isEmpty { self.close() }
         }
