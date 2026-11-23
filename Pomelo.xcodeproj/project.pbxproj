@@ -46,6 +46,9 @@
         593CBDBE42BA7409418D277C /* ShortcutStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC11EC674A84FFC6C640CA37; };
         48999101D04FA0E3F54DC411 /* CaptureCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80BDF2743EC2C13F74DDE31B; };
         F10000000000000000000006 = {isa = PBXBuildFile; fileRef = F10000000000000000000005; };
+        F20000000000000000000002 /* L10n.swift */ = {isa = PBXBuildFile; fileRef = F20000000000000000000001; };
+        F20000000000000000000004 /* Localizable.xcstrings */ = {isa = PBXBuildFile; fileRef = F20000000000000000000003; };
+        F20000000000000000000006 /* LocalizationTests.swift */ = {isa = PBXBuildFile; fileRef = F20000000000000000000005; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -120,6 +123,9 @@
         EC11EC674A84FFC6C640CA37 /* ShortcutStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UI/QuickCapture/ShortcutStatusView.swift"; sourceTree = "<group>"; };
         80BDF2743EC2C13F74DDE31B /* CaptureCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuickCapture/CaptureCoordinatorTests.swift"; sourceTree = "<group>"; };
         F10000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = text; path = Resources/ThirdPartyNotices.txt; sourceTree = "<group>"; };
+        F20000000000000000000001 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/L10n.swift; sourceTree = "<group>"; };
+        F20000000000000000000003 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Resources/Localizable.xcstrings; sourceTree = "<group>"; };
+        F20000000000000000000005 /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickCapture/LocalizationTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -156,6 +162,8 @@
 		000000000000000000000005 /* Pomelo */ = {
 			isa = PBXGroup;
 			children = (
+                F20000000000000000000003 /* Localizable.xcstrings */,
+                F20000000000000000000001 /* L10n.swift */,
                 F10000000000000000000005 /* ThirdPartyNotices.txt */,
                 EC11EC674A84FFC6C640CA37 /* ShortcutStatusView.swift */,
                 820A099771FF7D53C2C8F558 /* CapturePanelView.swift */,
@@ -181,6 +189,7 @@
 		000000000000000000000006 /* PomeloTests */ = {
 			isa = PBXGroup;
 			children = (
+                F20000000000000000000005 /* LocalizationTests.swift */,
                 80BDF2743EC2C13F74DDE31B /* CaptureCoordinatorTests.swift */,
                 CC90C87C60D9B87336DABD9E /* CaptureEditorTests.swift */,
                 B206FD8458840318EE4906C2 /* CaptureDomainTests.swift */,
@@ -250,6 +259,8 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+                "zh-Hans",
+                "zh-Hant",
 				Base,
 			);
 			mainGroup = 000000000000000000000004 /* Main Group */;
@@ -269,6 +280,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                F20000000000000000000002 /* L10n.swift in Sources */,
                 593CBDBE42BA7409418D277C /* ShortcutStatusView.swift in Sources */,
                 B538300F837768D5B9E58B91 /* CapturePanelView.swift in Sources */,
                 05F2B48A95823C127838EE1D /* FormattingPanelController.swift in Sources */,
@@ -294,6 +306,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                F20000000000000000000006 /* LocalizationTests.swift in Sources */,
                 48999101D04FA0E3F54DC411 /* CaptureCoordinatorTests.swift in Sources */,
                 FE1ED7A827BF8C426A4A6A69 /* CaptureEditorTests.swift in Sources */,
                 2FAD0874FE26CC6602C0C330 /* CaptureStorageTests.swift in Sources */,
@@ -320,7 +333,7 @@
 /* End XCSwiftPackageProductDependency section */
 
 /* Begin PBXResourcesBuildPhase section */
-        F10000000000000000000007 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (F10000000000000000000006,); runOnlyForDeploymentPostprocessing = 0; };
+        F10000000000000000000007 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (F10000000000000000000006, F20000000000000000000004,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */

@@ -118,7 +118,7 @@ final class FormattingPanelController: NSObject {
     let window = CaptureFloatingPanel(
       contentRect: NSRect(x: 0, y: 0, width: 232, height: 40),
       styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-    window.title = "文本格式"
+    window.title = L10n.text("format.title")
     window.hidesOnDeactivate = false
     window.isReleasedWhenClosed = false
     window.isOpaque = false
@@ -138,16 +138,16 @@ final class FormattingPanelController: NSObject {
     stack.spacing = 4
     stack.alignment = .centerY
     for (action, symbol, title) in [
-      ("bold", "bold", "粗体"), ("italic", "italic", "斜体"),
-      ("numbered", "list.number", "有序列表"), ("bullet", "list.bullet", "无序列表"),
-      ("checklist", "checklist", "待办清单"),
+      ("bold", "bold", L10n.text("format.bold")), ("italic", "italic", L10n.text("format.italic")),
+      ("numbered", "list.number", L10n.text("format.numbered")), ("bullet", "list.bullet", L10n.text("format.bullet")),
+      ("checklist", "checklist", L10n.text("format.checklist")),
     ] {
       let button = FormattingButton(
         image: NSImage(systemSymbolName: symbol, accessibilityDescription: title)!, target: self,
         action: #selector(applyButton(_:)))
       button.identifier = NSUserInterfaceItemIdentifier(action)
       button.isBordered = false
-      button.toolTip = action == "bold" ? "粗体（⌘B）" : action == "italic" ? "斜体（⌘I）" : title
+      button.toolTip = action == "bold" ? L10n.text("format.bold_help") : action == "italic" ? L10n.text("format.italic_help") : title
       button.setAccessibilityLabel(title)
       button.refusesFirstResponder = false
       button.widthAnchor.constraint(equalToConstant: 28).isActive = true
@@ -164,14 +164,14 @@ final class FormattingPanelController: NSObject {
     heading.refusesFirstResponder = false
     heading.font = .systemFont(ofSize: 12)
     heading.addItem(withTitle: "H")
-    for (title, action) in [("正文", "body"), ("标题 H1", "h1"), ("标题 H2", "h2")] {
+    for (title, action) in [(L10n.text("format.body"), "body"), (L10n.text("format.h1"), "h1"), (L10n.text("format.h2"), "h2")] {
       let item = NSMenuItem(title: title, action: #selector(applyMenu(_:)), keyEquivalent: "")
       item.target = self
       item.representedObject = action
       heading.menu?.addItem(item)
     }
-    heading.setAccessibilityLabel("标题格式")
-    heading.toolTip = "正文、标题 H1、标题 H2"
+    heading.setAccessibilityLabel(L10n.text("format.heading"))
+    heading.toolTip = L10n.text("format.heading_help")
     heading.widthAnchor.constraint(equalToConstant: 28).isActive = true
     stack.addArrangedSubview(heading)
     controls.append(heading)

@@ -35,7 +35,7 @@ struct CapturePanelView: View {
       HStack(spacing: 12) {
         ZStack(alignment: .leading) {
           if coordinator.document.isEmpty {
-            Text("记下此刻的想法…").font(.system(size: 15))
+            Text(L10n.text("capture.placeholder")).font(.system(size: 15))
               .foregroundStyle(contrast == .increased ? .secondary : .tertiary)
               .allowsHitTesting(false).accessibilityHidden(true)
           }
@@ -51,8 +51,8 @@ struct CapturePanelView: View {
               .foregroundStyle(coordinator.isRecording ? .red : Color.secondary)
           }
           .buttonStyle(.plain)
-          .accessibilityLabel(coordinator.isRecording ? "停止录音" : "语音输入")
-          .help(coordinator.isRecording ? "停止并检查转录" : "开始语音输入")
+          .accessibilityLabel(coordinator.isRecording ? L10n.text("voice.stop") : L10n.text("voice.input"))
+          .help(coordinator.isRecording ? L10n.text("voice.review") : L10n.text("voice.start"))
           Button {
             coordinator.submit()
           } label: {
@@ -64,8 +64,8 @@ struct CapturePanelView: View {
             }
           }
           .buttonStyle(.plain).disabled(!coordinator.canSend)
-          .accessibilityLabel("发送")
-          .help(coordinator.delivery == nil ? "发送暂不可用，草稿会保留" : "发送（Return）")
+          .accessibilityLabel(L10n.text("send.title"))
+          .help(coordinator.delivery == nil ? L10n.text("send.unavailable_help") : L10n.text("send.help"))
         }
         .frame(width: 60, height: 28)
       }
@@ -73,9 +73,9 @@ struct CapturePanelView: View {
         HStack(spacing: 6) {
           Text(feedback).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(2)
             .frame(maxWidth: .infinity, alignment: .leading)
-          if coordinator.saveError != nil {
-            Button("重试") { Task { await coordinator.retry() } }.controlSize(.mini)
-            Button("复制") { coordinator.copyDraft() }.controlSize(.mini).disabled(
+          if coordinator.saveError != nil || coordinator.cleanupPending {
+            Button(L10n.text("common.retry")) { Task { await coordinator.retry() } }.controlSize(.mini)
+            Button(L10n.text("common.copy")) { coordinator.copyDraft() }.controlSize(.mini).disabled(
               !coordinator.canCopyDraft)
           }
         }
@@ -101,8 +101,8 @@ struct CapturePanelView: View {
           .frame(width: 24, height: 24).contentShape(Rectangle())
       }
       .buttonStyle(.plain).onHover { hoveredClose = $0 }.padding(.leading, 7).padding(.top, 5)
-      .accessibilityLabel(coordinator.isRecording ? "放弃本次录音并收起" : "收起气泡，保留草稿")
-      .help(coordinator.isRecording ? "放弃本次录音并收起" : "收起，保留草稿")
+      .accessibilityLabel(coordinator.isRecording ? L10n.text("capture.discard") : L10n.text("capture.close"))
+      .help(coordinator.isRecording ? L10n.text("capture.discard") : L10n.text("capture.close_help"))
     }
   }
 }

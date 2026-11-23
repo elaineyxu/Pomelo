@@ -248,7 +248,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     textView.textContainerInset = NSSize(width: 0, height: 1)
     container.lineFragmentPadding = 0
     container.widthTracksTextView = true
-    textView.setAccessibilityLabel("想法输入")
+    textView.setAccessibilityLabel(L10n.text("capture.input"))
     scrollView.drawsBackground = false
     clipView.drawsBackground = false
     scrollView.contentView = clipView
@@ -536,11 +536,11 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
       }
       for range in attachments.reversed() { normalized.deleteCharacters(in: range) }
       if !attachments.isEmpty && normalized.length == 0 {
-        onFeedback?("目前仅支持文字内容，附件未加入草稿。")
+        onFeedback?(L10n.text("paste.no_attachments"))
         return
       }
       textView.insertText(normalized, replacementRange: textView.selectedRange())
-      if !attachments.isEmpty { onFeedback?("已粘贴文字，附件未加入草稿。") }
+      if !attachments.isEmpty { onFeedback?(L10n.text("paste.attachments_removed")) }
     } else if let source = board.string(forType: .string) {
       let imported = MarkdownCodec.decode(source)
       let fragment = NSMutableAttributedString(
@@ -556,7 +556,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
       }
       textView.insertText(fragment, replacementRange: textView.selectedRange())
     } else {
-      onFeedback?("目前仅支持文字内容。")
+      onFeedback?(L10n.text("paste.text_only"))
     }
   }
 
@@ -731,7 +731,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
       button.frame = NSRect(x: rect.minX, y: rect.minY, width: 18, height: max(18, rect.height))
       button.state = block.checked ? .on : .off
       button.setAccessibilityValue(block.checked ? 1 : 0)
-      button.setAccessibilityLabel("清单：\(block.text.isEmpty ? "未命名项目" : block.text)")
+      button.setAccessibilityLabel(L10n.format("checklist.item", block.text.isEmpty ? L10n.text("checklist.untitled") : block.text))
     }
   }
   @objc private func checkClicked(_ sender: NSButton) {

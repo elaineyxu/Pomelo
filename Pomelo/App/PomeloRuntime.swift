@@ -32,11 +32,11 @@ final class PomeloAppDelegate: NSObject, NSApplicationDelegate {
     Task {
       while !(await coordinator.flush()) {
         let alert = NSAlert()
-        alert.messageText = "草稿尚未保存"
-        alert.informativeText = "可以重试保存、复制文字，或仍然退出。未保存的更改可能无法恢复。"
-        alert.addButton(withTitle: "重试")
-        alert.addButton(withTitle: coordinator.canCopyDraft ? "复制并取消退出" : "取消退出")
-        alert.addButton(withTitle: "仍然退出")
+        alert.messageText = L10n.text("draft.unsaved")
+        alert.informativeText = L10n.text("draft.quit_message")
+        alert.addButton(withTitle: L10n.text("common.retry"))
+        alert.addButton(withTitle: coordinator.canCopyDraft ? L10n.text("draft.copy_cancel_quit") : L10n.text("draft.cancel_quit"))
+        alert.addButton(withTitle: L10n.text("draft.quit_anyway"))
         switch alert.runModal() {
         case .alertSecondButtonReturn:
           coordinator.copyDraft()

@@ -4,8 +4,8 @@ enum ShortcutPreferencesError: LocalizedError {
   case unreadable, invalid
   var errorDescription: String? {
     switch self {
-    case .unreadable: "快捷键配置无法读取，原文件已保留。请重新设置。"
-    case .invalid: "快捷键组合无效，请重新设置。"
+    case .unreadable: L10n.text("shortcut.unreadable")
+    case .invalid: L10n.text("shortcut.invalid")
     }
   }
 }

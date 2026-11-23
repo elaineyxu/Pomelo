@@ -5,10 +5,10 @@ enum CaptureStorageError: LocalizedError, Equatable {
   case unreadable, unsupportedVersion, stale, invalidSnapshot
   var errorDescription: String? {
     switch self {
-    case .unreadable: "草稿无法恢复，原文件已保留。请重试或复制可恢复内容。"
-    case .unsupportedVersion: "草稿来自较新的版本，原文件已保留。"
-    case .stale: "已忽略过期的草稿保存请求。"
-    case .invalidSnapshot: "草稿格式无效，未覆盖已有内容。"
+    case .unreadable: L10n.text("draft.unreadable")
+    case .unsupportedVersion: L10n.text("draft.newer_version")
+    case .stale: L10n.text("draft.stale")
+    case .invalidSnapshot: L10n.text("draft.invalid")
     }
   }
 }

@@ -16,14 +16,20 @@ final class CaptureCoordinator: ObservableObject {
   @Published private(set) var persistedRevision: UInt64 = 0
   @Published private(set) var phase: CaptureInputPhase = .editing
   @Published private(set) var shortcut: CaptureShortcut?
-  @Published private(set) var shortcutStatus = "正在载入快捷键…"
+  @Published private(set) var shortcutStatus = L10n.text("shortcut.loading")
   @Published private(set) var isRecordingShortcut = false
   private(set) var shortcutRecordingID = UUID()
   @Published private(set) var isSavingShortcut = false
   @Published private(set) var isStarting = true
   @Published private(set) var saveError: String?
+  @Published private(set) var cleanupPending = false
+  private enum FeedbackSource { case other, saveError, cleanup }
+  private var feedbackSource = FeedbackSource.other
   @Published var feedback: String? {
-    didSet { if usesWindows && isVisible { panelController.scheduleResize() } }
+    didSet {
+      feedbackSource = .other
+      if usesWindows && isVisible { panelController.scheduleResize() }
+    }
   }
   @Published var panelSize = CGSize(width: 400, height: 56)
   @Published private(set) var measuredHeight: CGFloat = 20
@@ -109,7 +115,7 @@ final class CaptureCoordinator: ObservableObject {
       shortcut = desired
       try shortcutService.register(desired)
       if saved == nil { try await preferences.save(desired) }
-      shortcutStatus = "\(GlobalShortcutService.label(desired)) 已启用"
+      shortcutStatus = L10n.format("shortcut.enabled", GlobalShortcutService.label(desired))
     } catch { shortcutStatus = error.localizedDescription }
   }
 
@@ -119,6 +125,7 @@ final class CaptureCoordinator: ObservableObject {
     defer { loading = false }
     do {
       let loaded = try await draftStore.load()
+      cleanupPending = loaded.cleanupPending
       let snapshot = loaded.snapshot
       draftID = snapshot.draftID
       generationID = snapshot.generationID
@@ -130,14 +137,16 @@ final class CaptureCoordinator: ObservableObject {
       editor.textView.isEditable = true
       saveError = nil
       if loaded.recovered {
-        feedback = "已恢复上一完整版本，请检查内容。"
+        feedback = L10n.text("draft.recovered")
         didEdit()  // Commit recovered content above the stored high-water revision.
       } else {
-        feedback = loaded.cleanupPending ? "草稿已保存，旧文件清理失败，将在重试时继续。" : nil
+        feedback = loaded.cleanupPending ? L10n.text("draft.cleanup_pending") : nil
+        if loaded.cleanupPending { feedbackSource = .cleanup }
       }
     } catch {
       saveError = error.localizedDescription
       feedback = error.localizedDescription
+      feedbackSource = .saveError
     }
     loadAttempted = true
     if pendingShow {
@@ -206,13 +215,19 @@ final class CaptureCoordinator: ObservableObject {
           let receipt = try await self.draftStore.save(snapshot)
           self.persistedRevision = max(self.persistedRevision, receipt.revision)
           self.saveQueue.removeFirst()
-          let previousError = self.saveError
           self.saveError = nil
-          if self.feedback == previousError { self.feedback = nil }
-          if receipt.cleanupPending { self.feedback = "草稿已保存，旧文件清理失败，将在重试时继续。" }
+          self.cleanupPending = receipt.cleanupPending
+          if self.feedbackSource == .saveError || self.feedbackSource == .cleanup {
+            self.feedback = nil
+          }
+          if receipt.cleanupPending {
+            self.feedback = L10n.text("draft.cleanup_pending")
+            self.feedbackSource = .cleanup
+          }
         } catch {
-          self.saveError = "草稿尚未保存：\(error.localizedDescription)"
+          self.saveError = L10n.format("draft.save_failed", error.localizedDescription)
           self.feedback = self.saveError
+          self.feedbackSource = .saveError
           break  // Keep the failed barrier and following edits in order for retry.
         }
       }
@@ -228,9 +243,11 @@ final class CaptureCoordinator: ObservableObject {
   func retry() async {
     if !isLoaded {
       await loadDraft()
-    } else if await flush(), await draftStore.retryCleanup(), feedback?.contains("旧文件清理失败") == true
-    {
-      feedback = nil
+    } else if await flush(), cleanupPending {
+      if await draftStore.retryCleanup() {
+        cleanupPending = false
+        if feedbackSource == .cleanup { feedback = nil }
+      }
     }
   }
   func copyDraft() {
@@ -248,7 +265,7 @@ final class CaptureCoordinator: ObservableObject {
     guard phase == .editing else { return }
     guard isLoaded, document.hasSendableContent else { return }
     guard let delivery else {
-      feedback = "发送暂不可用，文字已保留在草稿中。"
+      feedback = L10n.text("send.unavailable")
       return
     }
     let request = CaptureSendRequest(
@@ -271,7 +288,7 @@ final class CaptureCoordinator: ObservableObject {
         guard let self, self.activeSend?.id == request.id else { return }
         self.activeSend = nil
         self.phase = .editing
-        self.feedback = "发送失败，草稿已保留：\(error.localizedDescription)"
+        self.feedback = L10n.format("send.failed", error.localizedDescription)
       }
     }
   }
@@ -287,10 +304,10 @@ final class CaptureCoordinator: ObservableObject {
     show()
     switch recording?.availability ?? .unavailable {
     case .unavailable:
-      feedback = "语音输入暂不可用，文字输入仍可使用。"
+      feedback = L10n.text("voice.unavailable")
       machine.rejectRecording()
     case .needsConfiguration:
-      feedback = "请先配置语音识别服务，文字输入仍可使用。"
+      feedback = L10n.text("voice.configure")
       machine.rejectRecording()
     case .ready:
       let id = UUID()
@@ -371,7 +388,7 @@ final class CaptureCoordinator: ObservableObject {
     machine.reset()
     if isRecording {
       stopRecording()
-      feedback = "录音已中断，请检查识别结果。"
+      feedback = L10n.text("voice.interrupted")
     }
   }
 
@@ -382,7 +399,7 @@ final class CaptureCoordinator: ObservableObject {
     isRecordingShortcut = true
     shortcutService.unregister()
     resetGesture()
-    shortcutStatus = "请按新的组合快捷键"
+    shortcutStatus = L10n.text("shortcut.record_prompt")
   }
   func cancelShortcutRecording() {
     guard isRecordingShortcut, !isSavingShortcut else { return }
@@ -394,7 +411,7 @@ final class CaptureCoordinator: ObservableObject {
     guard isRecordingShortcut, !isSavingShortcut else { return }
     guard recordingID == nil || recordingID == shortcutRecordingID else { return }
     guard candidate.isValid else {
-      shortcutStatus = "请使用 Control、Option 或 Command 加一个按键。"
+      shortcutStatus = L10n.text("shortcut.invalid_modifiers")
       return
     }
     isSavingShortcut = true
@@ -404,7 +421,7 @@ final class CaptureCoordinator: ObservableObject {
       try await preferences.save(candidate)
       shortcut = candidate
       isRecordingShortcut = false
-      shortcutStatus = "\(GlobalShortcutService.label(candidate)) 已启用"
+      shortcutStatus = L10n.format("shortcut.enabled", GlobalShortcutService.label(candidate))
     } catch {
       let message = error.localizedDescription
       shortcutService.unregister()
@@ -414,15 +431,15 @@ final class CaptureCoordinator: ObservableObject {
   }
   private func restoreShortcut(prefix: String? = nil) {
     guard let oldShortcut else {
-      shortcutStatus = prefix ?? "尚未设置快捷键"
+      shortcutStatus = prefix ?? L10n.text("shortcut.not_set")
       return
     }
     do {
       try shortcutService.register(oldShortcut)
-      shortcutStatus = [prefix, "\(GlobalShortcutService.label(oldShortcut)) 已恢复"].compactMap { $0 }
+      shortcutStatus = [prefix, L10n.format("shortcut.restored", GlobalShortcutService.label(oldShortcut))].compactMap { $0 }
         .joined(separator: "\n")
     } catch {
-      shortcutStatus = [prefix, "原快捷键也无法恢复，请重新设置。"].compactMap { $0 }.joined(separator: "\n")
+      shortcutStatus = [prefix, L10n.text("shortcut.restore_failed")].compactMap { $0 }.joined(separator: "\n")
     }
   }
   func shutdown() {

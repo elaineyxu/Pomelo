@@ -33,7 +33,7 @@ F1 交付一套能在正式 App 中运行的文字捕捉入口：
 | 快捷键配置 | 版本化 JSON，注册与保存均成功才提交修改 | 已实现保存、重启恢复及失败回退 |
 | 草稿存储 | 按代次隔离的 JSON 快照，原子控制记录提交当前版本 | 已实现清空边界、主动 Undo 与故障恢复 |
 | 实验隔离 | `Experiments/` + `#if DEBUG`，正式模块独立 | 正式启动独立，构建与产物隔离检查已接入 |
-| 多语言 | String Catalog + Bundle 本地化 | 语言资源尚未接入；切换与朗读待验证 |
+| 多语言 | String Catalog + Bundle 本地化 | 三种语言资源已接入；实际朗读及系统场景按验收记录核对 |
 
 `swift-markdown` 基于 cmark-gfm，提供语法树与 Checklist 状态；它提供解析能力，不提供所需的可编辑 UI。[项目说明](https://github.com/swiftlang/swift-markdown)、[0.9.0 的 Checklist 类型](https://github.com/swiftlang/swift-markdown/blob/0.9.0/Sources/Markdown/Block%20Nodes/Block%20Container%20Blocks/ListItem.swift)。该版本的 [Package.swift](https://github.com/swiftlang/swift-markdown/blob/0.9.0/Package.swift) 使用 Swift tools 6.2；已完成实际包解析和 macOS 15 部署目标的双架构构建。`Package.resolved` 锁定解析器及 swift-cmark 0.9.0，App 资源包含两者的许可声明，不跟随 `main`。
 
@@ -75,14 +75,14 @@ App 层注入存储、快捷键及能力适配器；手势状态机显式接受�
 
 ## 多语言与本地化
 
-拟新增 `Pomelo/Resources/Localizable.xcstrings`，集中管理稳定语义键及 `en`、`zh-Hans`、`zh-Hant` 译文，英文为开发语言。沿用 Bundle 的首选本地化匹配，尊重 macOS 的 App 语言设置；无支持语言匹配时回落英文，重启生效，不增加独立语言配置或依赖。SwiftUI 和 AppKit 均使用本地化资源，动态字符串通过 `String(localized:)` 等原生 API 解析，插值使用完整的带参数译文。[Apple 本地化说明](https://developer.apple.com/localization/)。
+[Localizable.xcstrings](../../../Pomelo/Resources/Localizable.xcstrings) 集中管理稳定语义键及 `en`、`zh-Hans`、`zh-Hant` 译文，英文为开发语言。沿用 Bundle 的首选本地化匹配，尊重 macOS 的 App 语言设置；无支持语言匹配时回落英文，重启生效。Settings 的语言切换接口与入口后续接入，本阶段不持久化独立语言偏好。SwiftUI 和 AppKit 共用 [L10n.swift](../../../Pomelo/App/L10n.swift)，通过 `String(localized:)` 解析资源，带参数的完整译文使用原生字符串格式化插入用户文字。[Apple 本地化说明](https://developer.apple.com/localization/)。
 
 | 位置 | 职责 |
 | --- | --- |
-| `Pomelo.xcodeproj/project.pbxproj`、拟新增 String Catalog | 注册三种本地化并将资源加入正式 App；Debug 实验界面不纳入首版翻译范围。 |
+| `Pomelo.xcodeproj/project.pbxproj`、`Localizable.xcstrings`、`L10n.swift` | 注册三种本地化，将资源加入正式 App 并统一文案解析；Debug 实验界面不纳入首版翻译范围。 |
 | `PomeloApp.swift`、`ContentView.swift`、`ShortcutStatusView.swift`、`CapturePanelView.swift` | 本地化正式菜单、按钮、占位、帮助、动态状态及无障碍名称；保留图标和快捷键行为。 |
 | `CaptureEditor.swift`、`FormattingPanelController.swift` | 本地化文本区名称、格式菜单、悬停提示、粘贴反馈及清单标签；用户内容原样插入。控件类型交由系统播报，不强制改变 VoiceOver 声音。 |
-| `CaptureCoordinator.swift`、`PomeloRuntime.swift`、存储及快捷键服务 | 本地化保存／恢复、退出确认、能力不可用及错误说明。移除 `retry()` 对中文“旧文件清理失败”的字符串判断，改用明确状态；语言只影响展示。底层系统错误仍遵循系统语言。 |
+| `CaptureCoordinator.swift`、`PomeloRuntime.swift`、存储及快捷键服务 | 本地化保存／恢复、退出确认、能力不可用及错误说明。`cleanupPending` 记录清理待重试状态，反馈来源区分清理／保存失败与其他提示，重试不再匹配展示文字；成功清理不抹掉其他反馈。底层系统错误仍遵循系统语言。 |
 
 ## 快捷键、状态与能力协作
 
@@ -395,5 +395,11 @@ Debug／Release 构建、两架构及实验／测试入口隔离按 CI 中同样
 多屏剩余实机清单：隐藏后分别在两屏唤起；显示期间跨屏移动鼠标与切 App；分别在气泡显示／隐藏时断开并重连所在显示器；切换主屏；改变所在屏缩放／分辨率；混合 1×／2× 缩放、负坐标或竖屏排列；在外接屏全屏／其他 Space 中唤起和返回。每项检查气泡仍在可用区域内、当前草稿与勾选状态保留、可直接输入且只有一个气泡。跨屏移动鼠标本身不迁移已显示气泡；屏幕消失时允许回退到剩余屏幕。
 
 新增 40 轮原生窗口焦点切换回归，每轮覆盖选区工具、焦点转至同进程另一非激活测试窗口、气泡持续可见、返回编辑、编辑／撤销、隐藏／再唤起；验证复用同一面板、格式与 Checklist 草稿不变、隐藏后工具窗不残留。测试使用隔离草稿与假快捷键服务，单用例超时上限为 60 秒。完整回归 **65 项通过、0 项失败、0 项跳过**（`F1-focus-repeat-fixed.xcresult`），结果无 runtime warning；这不是跨应用／Space 自动化，也不验证真实全局快捷键或 VoiceOver，不能替代相应实机验收。
+
+### 2026-11-23 多语言验证
+
+正式文案及无障碍名称已接入 70 个资源键的英文、简体／繁体中文译文。英文完整回归 **69 项通过、0 失败、0 跳过**（`F1-localization-en.xcresult`）；简体、繁体各 **29 项定向回归通过、0 失败、0 跳过**（`F1-localization-hans.xcresult`、`F1-localization-hant.xcresult`），三组结果均无 runtime warning。新增覆盖资源键／插值完整性、原生语言匹配与英文回落、无障碍名称与用户内容分离，以及反馈变化不阻止清理重试、不误清其他反馈；编辑和草稿恢复回归均通过。
+
+Debug／Release 构建通过，Release 同时包含 arm64／x86_64 及三种语言资源，实验／测试入口隔离复核通过。当前英文系统下正常重启 Release 后，主窗口、气泡、状态提示及输入区／清单无障碍名称显示英文，中文草稿原文保留；主窗口及气泡布局已目视检查。简繁中文实际界面、单独 App 语言设置与 VoiceOver 完整朗读／导航仍需实机补验，不以语言资源测试替代。Settings 语言切换接口和入口未接入；既有 VoiceOver 初始焦点问题未在本次修改中修复。
 
 F1 保持 **Testing／已实现（待验收）**；必要实机项目完成前不标为 Done。UI 视觉精修继续按产品设计留待后续优化。

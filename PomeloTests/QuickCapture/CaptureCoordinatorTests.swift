@@ -267,7 +267,7 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertTrue(coordinator.isVisible)
     XCTAssertEqual(coordinator.phase, .editing)
     XCTAssertTrue(recording.started.isEmpty)
-    XCTAssertTrue(coordinator.feedback?.contains("配置语音识别服务") == true)
+    XCTAssertTrue(coordinator.feedback?.contains(L10n.text("voice.configure")) == true)
     XCTAssertEqual(coordinator.document.text, "已有文字")
     _ = await coordinator.flush()
     coordinator.shutdown()
@@ -334,6 +334,42 @@ final class CaptureCoordinatorTests: XCTestCase {
     _ = await coordinator.flush()
     coordinator.shutdown()
   }
+  func testCleanupRetryUsesStateRatherThanTranslatedFeedback() async throws {
+    let directory = try root()
+    let blocker = directory.appendingPathComponent("fail-cleanup")
+    let store = CaptureDraftStore(root: directory, fault: { stage in
+      if stage == .cleanup, FileManager.default.fileExists(atPath: blocker.path) {
+        throw CocoaError(.fileWriteUnknown)
+      }
+    })
+    let coordinator = CaptureCoordinator(
+      root: directory, shortcutService: TestShortcutService(), usesWindows: false, draftStore: store)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    try Data().write(to: blocker)
+    coordinator.setDocument(MarkdownCodec.decode("**保留格式**\n\n- [x] English 原文"))
+    let saved = await coordinator.flush()
+    XCTAssertTrue(saved)
+    XCTAssertTrue(coordinator.cleanupPending)
+    XCTAssertEqual(coordinator.feedback, L10n.text("draft.cleanup_pending"))
+    // A different message must neither block cleanup nor be erased by a successful retry.
+    coordinator.feedback = "Unrelated feedback"
+    try FileManager.default.removeItem(at: blocker)
+    await coordinator.retry()
+    XCTAssertFalse(coordinator.cleanupPending)
+    XCTAssertEqual(coordinator.feedback, "Unrelated feedback")
+    try Data().write(to: blocker)
+    coordinator.setDocument(MarkdownCodec.decode("新的文字"))
+    _ = await coordinator.flush()
+    XCTAssertTrue(coordinator.cleanupPending)
+    try FileManager.default.removeItem(at: blocker)
+    await coordinator.retry()
+    XCTAssertFalse(coordinator.cleanupPending)
+    XCTAssertNil(coordinator.feedback)
+    let restored = try await CaptureDraftStore(root: directory).load().snapshot.document
+    XCTAssertEqual(restored, coordinator.document)
+  }
+
   func testShortcutSaveFailureRestoresOriginalRegistrationAndDisk() async throws {
     let directory = try root()
     let service = TestShortcutService()
@@ -349,7 +385,7 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertEqual(service.registered, .default)
     let saved = try await ShortcutPreferencesStore(root: directory).load()
     XCTAssertEqual(saved, .default)
-    XCTAssertTrue(coordinator.shortcutStatus.contains("已恢复"))
+    XCTAssertTrue(coordinator.shortcutStatus.contains(L10n.format("shortcut.restored", GlobalShortcutService.label(.default))))
     coordinator.shutdown()
   }
   func testShortcutChangeRestartAndCancel() async throws {
@@ -422,7 +458,7 @@ final class CaptureCoordinatorTests: XCTestCase {
     service.rejected = [12, 40]
     await coordinator.changeShortcut(candidate)
     XCTAssertNil(service.registered)
-    XCTAssertTrue(coordinator.shortcutStatus.contains("原快捷键也无法恢复"))
+    XCTAssertTrue(coordinator.shortcutStatus.contains(L10n.text("shortcut.restore_failed")))
     let saved = try await ShortcutPreferencesStore(root: directory).load()
     XCTAssertEqual(saved, .default)
     coordinator.show()
@@ -445,7 +481,7 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertEqual(coordinator.document.text, "保留的想法")
     XCTAssertEqual(coordinator.phase, .editing)
     XCTAssertTrue(coordinator.canSend)
-    XCTAssertTrue(coordinator.feedback?.contains("发送失败") == true)
+    XCTAssertTrue(coordinator.feedback?.contains(L10n.format("send.failed", "")) == true)
     coordinator.submit()
     await settle()
     XCTAssertEqual(delivery.requests.count, 2)

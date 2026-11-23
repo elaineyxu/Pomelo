@@ -46,9 +46,21 @@ with (args.release_app / "Contents/Info.plist").open("rb") as file:
 assert info["LSMinimumSystemVersion"] == "15.0"
 assert info["CFBundleIdentifier"] == "com.elaineyxu.Pomelo"
 assert (args.release_app / "Contents/Resources/ThirdPartyNotices.txt").is_file()
+language_keys = None
+for language in ["en", "zh-Hans", "zh-Hant"]:
+    path = args.release_app / "Contents/Resources" / f"{language}.lproj/Localizable.strings"
+    # Compiled .strings may use encodings/OpenStep forms that plistlib cannot read.
+    translations = json.loads(subprocess.check_output(
+        ["plutil", "-convert", "json", "-o", "-", str(path)], text=True))
+    assert len(translations) >= 70, f"Incomplete language bundle: {language}"
+    if language_keys is None:
+        language_keys = set(translations)
+    assert set(translations) == language_keys, f"Missing translations: {language}"
+    assert all(value and key != value for key, value in translations.items())
 if args.release_settings:
     settings = json.loads(args.release_settings.read_text())
     main = next(item["buildSettings"] for item in settings if item["target"] == "Pomelo")
     assert "DEBUG" not in main.get("SWIFT_ACTIVE_COMPILATION_CONDITIONS", "").split()
 print(json.dumps({"releaseArchitectures": sorted(architectures), "debugPositiveControls": markers,
-                  "experimentAndTestMarkersAbsent": True, "bundledLicenses": True}, ensure_ascii=False, indent=2))
+                  "experimentAndTestMarkersAbsent": True, "bundledLicenses": True,
+                  "bundledLanguages": ["en", "zh-Hans", "zh-Hant"]}, ensure_ascii=False, indent=2))

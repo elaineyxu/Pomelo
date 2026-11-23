@@ -25,7 +25,7 @@ private struct ShortcutRecorder: NSViewRepresentable {
     view.onCandidate = onCandidate
     view.setAccessibilityElement(true)
     view.setAccessibilityRole(.textField)
-    view.setAccessibilityLabel("按下新的组合快捷键")
+    view.setAccessibilityLabel(L10n.text("shortcut.record_label"))
     return view
   }
   func updateNSView(_ view: NSView, context: Context) {
@@ -38,13 +38,13 @@ struct ShortcutStatusView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       HStack {
-        Text("快捷键").font(.headline)
+        Text(L10n.text("shortcut.title")).font(.headline)
         Spacer()
         if coordinator.isRecordingShortcut {
-          Button("取消") { coordinator.cancelShortcutRecording() }.disabled(
+          Button(L10n.text("common.cancel")) { coordinator.cancelShortcutRecording() }.disabled(
             coordinator.isSavingShortcut)
         } else {
-          Button("修改") { coordinator.beginShortcutRecording() }.disabled(coordinator.isStarting)
+          Button(L10n.text("shortcut.change")) { coordinator.beginShortcutRecording() }.disabled(coordinator.isStarting)
         }
       }
       Text(coordinator.shortcutStatus).font(.callout).foregroundStyle(.secondary).textSelection(
@@ -53,7 +53,7 @@ struct ShortcutStatusView: View {
         let recordingID = coordinator.shortcutRecordingID
         ZStack {
           RoundedRectangle(cornerRadius: 8).stroke(.secondary.opacity(0.3))
-          Text(coordinator.isSavingShortcut ? "正在保存…" : "按下组合快捷键").foregroundStyle(.secondary)
+          Text(coordinator.isSavingShortcut ? L10n.text("shortcut.saving") : L10n.text("shortcut.press")).foregroundStyle(.secondary)
           ShortcutRecorder { candidate in
             Task { await coordinator.changeShortcut(candidate, recordingID: recordingID) }
           }

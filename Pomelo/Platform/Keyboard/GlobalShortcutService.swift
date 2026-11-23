@@ -11,7 +11,7 @@ protocol CaptureShortcutService: AnyObject {
 
 struct CaptureShortcutError: LocalizedError {
   var status: OSStatus
-  var errorDescription: String? { "快捷键暂不可用，可能已被其他应用占用。请重新设置。" }
+  var errorDescription: String? { L10n.text("shortcut.unavailable") }
 }
 
 @MainActor

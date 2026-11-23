@@ -25,7 +25,7 @@ struct PomeloApp: App {
     .defaultSize(width: 420, height: 300)
     .commands {
       CommandGroup(after: .newItem) {
-        Button("打开 Quick Capture") { runtime.coordinator?.show() }
+        Button(L10n.text("capture.open_menu")) { runtime.coordinator?.show() }
           .disabled(runtime.coordinator == nil)
       }
       #if DEBUG
