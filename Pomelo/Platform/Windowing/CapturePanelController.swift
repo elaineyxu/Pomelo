@@ -1,0 +1,258 @@
+import AppKit
+import OSLog
+import QuartzCore
+import SwiftUI
+
+enum CapturePanelLayout {
+  static func frame(in area: CGRect, contentHeight: CGFloat, feedbackHeight: CGFloat = 0) -> CGRect
+  {
+    let width = min(400, max(1, area.width - 48))
+    let limit = max(1, min(280, area.height / 3))
+    let height = min(limit, max(56, max(28, contentHeight) + 24 + feedbackHeight))
+    let bottom = min(24, max(0, area.height - height))
+    return CGRect(x: area.midX - width / 2, y: area.minY + bottom, width: width, height: height)
+  }
+}
+
+@MainActor
+final class CapturePanelController: NSObject {
+  private(set) var panel: CaptureFloatingPanel?
+  private(set) var pinnedScreenID: NSNumber?
+  private weak var coordinator: CaptureCoordinator?
+  private var previousApplication: NSRunningApplication?
+  private var resizing = false
+  private var targetFrame: CGRect?
+  private var lastScreenFrame: CGRect?
+  private var resizeGeneration: UInt64 = 0
+  private var focusGeneration: UInt64 = 0
+  private var announcementGeneration: UInt64 = 0
+  private var lastAnnouncement: (text: String, time: TimeInterval)?
+  var accessibilityEnabled: () -> Bool = {
+    !PomeloRuntime.isTesting && NSWorkspace.shared.isVoiceOverEnabled
+  }
+  var accessibilityTime: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+  var notifyAccessibilityFocus: (NSTextView) -> Void = { editor in
+    NSAccessibility.post(element: editor, notification: .focusedUIElementChanged)
+  }
+  var postAccessibilityAnnouncement: (String) -> Void = { message in
+    NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
+                         userInfo: [.announcement: message,
+                                    .priority: NSAccessibilityPriorityLevel.high.rawValue])
+  }
+  private let focusLog = Logger(subsystem: "com.elaineyxu.Pomelo", category: "CaptureFocus")
+  let formatting: FormattingPanelController
+
+  init(editor: CaptureEditorController) {
+    formatting = FormattingPanelController(editor: editor)
+    super.init()
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(screenChanged),
+      name: NSApplication.didChangeScreenParametersNotification, object: nil)
+    NSWorkspace.shared.notificationCenter.addObserver(
+      self, selector: #selector(activeSpaceChanged),
+      name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+  }
+  deinit {
+    NotificationCenter.default.removeObserver(self)
+    NSWorkspace.shared.notificationCenter.removeObserver(self)
+  }
+
+  func show(_ coordinator: CaptureCoordinator) {
+    self.coordinator = coordinator
+    if panel?.isVisible != true {
+      previousApplication = NSWorkspace.shared.frontmostApplication
+      let screen =
+        NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) } ?? NSScreen
+        .main ?? NSScreen.screens.first
+      pinnedScreenID =
+        screen?.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
+    }
+    if panel == nil {
+      let panel = CaptureFloatingPanel(
+        contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
+        defer: false)
+      panel.title = "Quick Capture"
+      panel.isOpaque = false
+      panel.backgroundColor = .clear
+      panel.hasShadow = true
+      panel.level = .floating
+      panel.hidesOnDeactivate = false
+      panel.isReleasedWhenClosed = false
+      panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .canJoinAllApplications]
+      panel.contentView = NSHostingView(rootView: CapturePanelView(coordinator: coordinator))
+      self.panel = panel
+      NotificationCenter.default.addObserver(
+        self, selector: #selector(resignedKey), name: NSWindow.didResignKeyNotification,
+        object: panel)
+      NotificationCenter.default.addObserver(
+        self, selector: #selector(becameKey), name: NSWindow.didBecomeKeyNotification,
+        object: panel)
+    }
+    resize()
+    focusGeneration &+= 1
+    let generation = focusGeneration
+    let application = NSWorkspace.shared.frontmostApplication?.processIdentifier
+    if let panel, !focusEditor(in: panel) {
+      // SwiftUI can finish attaching its native view after the first layout pass.
+      // Retry once; hiding, resigning key, or switching apps cancels this request.
+      DispatchQueue.main.async { [weak self, weak panel] in
+        guard let self, let panel, generation == self.focusGeneration, panel.isVisible,
+          NSWorkspace.shared.frontmostApplication?.processIdentifier == application
+        else { return }
+        _ = self.focusEditor(in: panel)
+      }
+    }
+    coordinator.editor.textView.scrollRangeToVisible(coordinator.editor.textView.selectedRange())
+    formatting.schedule()
+    announceFeedback(coordinator.feedback)
+  }
+
+  @discardableResult
+  private func focusEditor(in panel: CaptureFloatingPanel) -> Bool {
+    guard let editor = coordinator?.editor else { return false }
+    panel.contentView?.layoutSubtreeIfNeeded()
+    panel.initialFirstResponder = editor.textView
+    // Prepare the responder before asking an inactive app's nonactivating panel to become key.
+    if editor.textView.window === panel { panel.makeFirstResponder(editor.textView) }
+    panel.makeKeyAndOrderFront(nil)
+    if editor.textView.window === panel, panel.firstResponder !== editor.textView {
+      panel.makeFirstResponder(editor.textView)
+    }
+    let attached = editor.textView.window === panel
+    let focused = panel.firstResponder === editor.textView
+    logFocus("show")
+    if attached && panel.isKeyWindow && focused && accessibilityEnabled() {
+      let generation = focusGeneration
+      DispatchQueue.main.async { [weak self, weak panel] in
+        guard let self, let panel, generation == self.focusGeneration,
+          panel.isVisible, panel.isKeyWindow, panel.firstResponder === editor.textView,
+          self.accessibilityEnabled()
+        else { return }
+        self.notifyAccessibilityFocus(editor.textView)
+      }
+    }
+    return attached && panel.isKeyWindow && focused
+  }
+
+  func announceFeedback(_ message: String?) {
+    announcementGeneration &+= 1
+    let generation = announcementGeneration
+    guard let message, !message.isEmpty, accessibilityEnabled() else { return }
+    DispatchQueue.main.async { [weak self] in
+      guard let self, generation == self.announcementGeneration,
+        let panel = self.panel, panel.isVisible, self.accessibilityEnabled(),
+        panel.isKeyWindow || panel.childWindows?.contains(where: \.isKeyWindow) == true
+      else { return }
+      let now = self.accessibilityTime()
+      if let last = self.lastAnnouncement, last.text == message, now - last.time < 0.75 { return }
+      self.lastAnnouncement = (message, now)
+      self.postAccessibilityAnnouncement(message)
+    }
+  }
+
+  private func logFocus(_ source: String) {
+    guard let panel, let editor = coordinator?.editor else { return }
+    let attached = editor.textView.window === panel
+    let focused = panel.firstResponder === editor.textView
+    focusLog.debug("Capture focus \(source, privacy: .public): attached=\(attached), key=\(panel.isKeyWindow), editor=\(focused), active=\(NSApp.isActive), space=\(panel.isOnActiveSpace)")
+  }
+  @objc private func resignedKey() {
+    focusGeneration &+= 1
+    announcementGeneration &+= 1
+    logFocus("resigned-key")
+  }
+  @objc private func becameKey() { logFocus("became-key") }
+  @objc private func activeSpaceChanged() { logFocus("space-changed") }
+
+  func hide() {
+    focusGeneration &+= 1
+    announcementGeneration &+= 1
+    lastAnnouncement = nil
+    resizeGeneration &+= 1
+    let ownedFocus =
+      panel?.isKeyWindow == true || panel?.childWindows?.contains(where: \.isKeyWindow) == true
+    formatting.hide()
+    panel?.orderOut(nil)
+    if ownedFocus, let previousApplication, !previousApplication.isTerminated,
+      previousApplication.processIdentifier != ProcessInfo.processInfo.processIdentifier
+    {
+      previousApplication.activate()
+    }
+    self.previousApplication = nil
+    pinnedScreenID = nil
+  }
+  func shutdown() {
+    focusGeneration &+= 1
+    announcementGeneration &+= 1
+    lastAnnouncement = nil
+    resizeGeneration &+= 1
+    if let panel {
+      NotificationCenter.default.removeObserver(
+        self, name: NSWindow.didResignKeyNotification, object: panel)
+      NotificationCenter.default.removeObserver(
+        self, name: NSWindow.didBecomeKeyNotification, object: panel)
+    }
+    formatting.shutdown()
+    panel?.orderOut(nil)
+    panel = nil
+    targetFrame = nil
+    lastScreenFrame = nil
+  }
+  @objc private func screenChanged() { scheduleResize() }
+
+  func scheduleResize() {
+    resizeGeneration &+= 1
+    let generation = resizeGeneration
+    // TextKit measurements can arrive from a SwiftUI/Core Animation layout commit.
+    // Change the window frame after that commit, and coalesce obsolete measurements.
+    DispatchQueue.main.async { [weak self] in
+      guard let self, generation == self.resizeGeneration, self.panel?.isVisible == true else {
+        return
+      }
+      self.resize()
+    }
+  }
+
+  func resize() {
+    guard !resizing, let coordinator, let panel else { return }
+    guard
+      let screen = NSScreen.screens.first(where: {
+        $0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
+          == pinnedScreenID
+      }) ?? NSScreen.main ?? NSScreen.screens.first
+    else {
+      formatting.hide()
+      panel.orderOut(nil)
+      coordinator.screenUnavailable()
+      return
+    }
+    resizing = true
+    defer { resizing = false }
+    pinnedScreenID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
+    let feedbackHeight: CGFloat = coordinator.feedback == nil ? 0 : 36
+    let maximum = CapturePanelLayout.frame(
+      in: screen.visibleFrame, contentHeight: .greatestFiniteMagnitude, feedbackHeight: feedbackHeight)
+    // Measure at the final width before choosing a height. Old clip widths must not reflow text.
+    coordinator.editor.measure(
+      width: max(1, maximum.width - 120),
+      maximumViewportHeight: max(1, maximum.height - 24 - feedbackHeight))
+    let frame = CapturePanelLayout.frame(
+      in: screen.visibleFrame, contentHeight: coordinator.measuredHeight,
+      feedbackHeight: feedbackHeight)
+    let shouldMove = targetFrame != frame || !panel.isVisible
+    let animate = panel.isVisible && lastScreenFrame == screen.visibleFrame
+      && targetFrame?.width == frame.width
+      && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    targetFrame = frame
+    lastScreenFrame = screen.visibleFrame
+    if coordinator.panelSize != frame.size { coordinator.panelSize = frame.size }
+    if shouldMove {
+      NSAnimationContext.runAnimationGroup { context in
+        context.duration = animate ? 0.12 : 0
+        context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        panel.animator().setFrame(frame, display: true)
+      }
+    }
+    formatting.schedule()
+  }
+}

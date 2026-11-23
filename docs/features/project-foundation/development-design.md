@@ -1,7 +1,7 @@
 # Project Foundation — 开发设计
 
 > 文档类型：开发设计  
-> 文档状态：已实现（待验收）  
+> 文档状态：已验收<br>
 > 设计日期：2026-11-19
 
 ## 设计摘要与关键决策
@@ -72,3 +72,9 @@ F1 的全局快捷键、输入焦点和悬浮窗口，F2/F4 的真实目标应�
 实现顺序为：创建最小工程与共享 scheme → 设置部署目标和构建配置 → 加入测试 target 与实际断言 → 建立 CI → 在目标系统与处理器环境中验证。各阶段保持工程可构建。
 
 ASR Provider、流式接口与 BYOK 细节由 F3/F5 决定；Obsidian、Apple Notes、Todoist 的接入机制由 F2/F4 决定；Backup Inbox 的存储与恢复策略由 F2/F7 决定。上述事项尚未确定，F0 仅保留工程扩展空间。
+
+## 实现验收记录
+
+F0 已通过 [PR #1](https://github.com/elaineyxu/Pomelo/pull/1) 于 2026-11-19 合入 main，合并提交为 `d5cd547`。该 PR 的 [macOS CI](https://github.com/elaineyxu/Pomelo/actions/runs/44484756794) 已成功完成；本地 Debug／Release 构建、原生启动与测试入口亦已验证。后续 F1 在同一工程基础上完成了 73 项测试、双架构 Release 和实验／测试入口隔离检查。
+
+F0 按初版工程基础范围收为 Done。macOS 15 与 Intel 设备的实际启动兼容性尚未完成，随 F7 的系统兼容性回归验证；部署目标及双架构构建不替代实机结果。官网签名、公证和发布配置仍由 F7 落地。
