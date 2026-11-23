@@ -20,10 +20,13 @@ final class PomeloRuntime: ObservableObject {
     var root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
       .appendingPathComponent("com.elaineyxu.Pomelo")
     #if DEBUG
-      if let path = ProcessInfo.processInfo.environment["POMELO_F2_TEST_ROOT"],
-        URL(fileURLWithPath: path).standardizedFileURL.path.hasPrefix("/private/tmp/")
-      {
-        root = URL(fileURLWithPath: path, isDirectory: true)
+      if let path = ProcessInfo.processInfo.environment["POMELO_F2_TEST_ROOT"] {
+        let candidate = URL(fileURLWithPath: path, isDirectory: true).resolvingSymlinksInPath()
+        let testParent = URL(fileURLWithPath: "/private/tmp", isDirectory: true)
+          .resolvingSymlinksInPath().path
+        if candidate.path.hasPrefix(testParent + "/") {
+          root = candidate
+        }
       }
     #endif
     coordinator = CaptureCoordinator(

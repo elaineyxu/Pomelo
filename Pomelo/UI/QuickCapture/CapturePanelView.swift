@@ -8,7 +8,9 @@ struct CapturePanelView: View {
 
   var body: some View {
     GeometryReader { geometry in
-      let available = max(20, geometry.size.height - 24 - (coordinator.feedback == nil ? 0 : 36))
+      let feedbackHeight = CapturePanelLayout.feedbackHeight(
+        hasFeedback: coordinator.feedback != nil, sendFailed: coordinator.showsSendFailureActions)
+      let available = max(20, geometry.size.height - 24 - feedbackHeight)
       surface(editorHeight: min(coordinator.measuredHeight, available))
         .overlay {
           if contrast == .increased {
@@ -70,7 +72,20 @@ struct CapturePanelView: View {
         }
         .frame(width: 60, height: 28)
       }
-      if let feedback = coordinator.feedback {
+      if let feedback = coordinator.feedback, coordinator.showsSendFailureActions {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(feedback).font(.system(size: 11)).foregroundStyle(.secondary)
+            .lineLimit(3).fixedSize(horizontal: false, vertical: true)
+            .help(feedback)
+          HStack(spacing: 6) {
+            Button(L10n.text("common.retry")) { coordinator.submit() }
+            Button(L10n.text("obsidian.select")) { coordinator.chooseObsidianDestination() }
+          }
+          .controlSize(.mini)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: CapturePanelLayout.feedbackHeight(hasFeedback: true, sendFailed: true) - 4)
+      } else if let feedback = coordinator.feedback {
         HStack(spacing: 6) {
           Text(feedback).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(2)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -78,10 +93,6 @@ struct CapturePanelView: View {
             Button(L10n.text("common.retry")) { Task { await coordinator.retry() } }.controlSize(.mini)
             Button(L10n.text("common.copy")) { coordinator.copyDraft() }.controlSize(.mini).disabled(
               !coordinator.canCopyDraft)
-          } else if coordinator.sendFailed {
-            Button(L10n.text("common.retry")) { coordinator.submit() }.controlSize(.mini)
-            Button(L10n.text("obsidian.select")) { coordinator.chooseObsidianDestination() }
-              .controlSize(.mini)
           }
         }
         .frame(height: 32)

@@ -23,6 +23,7 @@ final class CaptureCoordinator: ObservableObject {
   @Published private(set) var isStarting = true
   @Published private(set) var destinationPath: String?
   @Published private(set) var sendFailed = false
+  var showsSendFailureActions: Bool { sendFailed && saveError == nil && !cleanupPending }
   @Published private(set) var saveError: String?
   @Published private(set) var cleanupPending = false
   private enum FeedbackSource { case other, saveError, cleanup }

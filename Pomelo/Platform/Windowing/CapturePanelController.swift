@@ -4,6 +4,11 @@ import QuartzCore
 import SwiftUI
 
 enum CapturePanelLayout {
+  static func feedbackHeight(hasFeedback: Bool, sendFailed: Bool) -> CGFloat {
+    guard hasFeedback else { return 0 }
+    return sendFailed ? 64 : 36
+  }
+
   static func frame(in area: CGRect, contentHeight: CGFloat, feedbackHeight: CGFloat = 0) -> CGRect
   {
     let width = min(400, max(1, area.width - 48))
@@ -229,7 +234,8 @@ final class CapturePanelController: NSObject {
     resizing = true
     defer { resizing = false }
     pinnedScreenID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
-    let feedbackHeight: CGFloat = coordinator.feedback == nil ? 0 : 36
+    let feedbackHeight = CapturePanelLayout.feedbackHeight(
+      hasFeedback: coordinator.feedback != nil, sendFailed: coordinator.showsSendFailureActions)
     let maximum = CapturePanelLayout.frame(
       in: screen.visibleFrame, contentHeight: .greatestFiniteMagnitude, feedbackHeight: feedbackHeight)
     // Measure at the final width before choosing a height. Old clip widths must not reflow text.
