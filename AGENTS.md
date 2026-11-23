@@ -9,8 +9,6 @@
 - 编写 Feature Design Docs 时遵循 `docs/DESIGN_GUIDELINES.md`。
 - Keep feature-specific design documents in their corresponding feature directory.
 - Do not create additional planning documents unless explicitly requested.
-- Feature Design 页首只使用 `docs/DESIGN_GUIDELINES.md` 规定的元信息字段；`对应文档` 仅在同一 Feature 的 `product-design.md` 与 `development-design.md` 之间互链，不加入全局规范、其他 Feature 或 commit 基线。
-- Product Design 只写本 Feature 必需的用户行为和验收；不要重复 Roadmap、另设冗长的范围／非目标章节，或未经确认替用户定下文件名、数据管理等产品规则。Development Design 以已确认的 Product Design 和真实代码为依据，不扩大本 Feature 范围。
 
 ## Git Branches
 
