@@ -21,10 +21,12 @@ private struct ObsidianDestination: Codable {
 @MainActor
 final class ObsidianDeliveryAdapter: CaptureDeliveryAdapter {
   private let root: URL
+  private let now: () -> Date
   private(set) var destination: URL?
 
-  init(root: URL, destination override: URL? = nil) {
+  init(root: URL, destination override: URL? = nil, now: @escaping () -> Date = Date.init) {
     self.root = root
+    self.now = now
     if let override {
       destination = override
       return
@@ -75,12 +77,12 @@ final class ObsidianDeliveryAdapter: CaptureDeliveryAdapter {
     guard FileManager.default.fileExists(atPath: destination.path, isDirectory: &isDirectory),
       isDirectory.boolValue
     else { throw ObsidianDeliveryError.destinationUnavailable }
-    try ObsidianFileWriter.write(request.markdown, to: destination)
+    try ObsidianFileWriter.write(request.markdown, to: destination, at: now())
   }
 }
 
 private enum ObsidianFileWriter {
-  static func write(_ markdown: String, to directory: URL) throws {
+  static func write(_ markdown: String, to directory: URL, at date: Date) throws {
     let fm = FileManager.default
     let temporary = directory.appendingPathComponent(".pomelo-\(UUID().uuidString).tmp")
     guard fm.createFile(atPath: temporary.path, contents: nil) else {
@@ -96,9 +98,16 @@ private enum ObsidianFileWriter {
       try? handle.close()
       throw error
     }
+    let formatter = DateFormatter()
+    formatter.calendar = Calendar(identifier: .gregorian)
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.timeZone = .current
+    formatter.dateFormat = "yyyy-MM-dd HH-mm"
+    let baseName = formatter.string(from: date)
     // Hard-link the complete file into place. link(2) fails if the target already exists.
-    for _ in 0..<3 {
-      let target = directory.appendingPathComponent("Capture \(UUID().uuidString).md")
+    for number in 1...10_000 {
+      let suffix = number == 1 ? "" : " (\(number))"
+      let target = directory.appendingPathComponent("\(baseName)\(suffix).md")
       if Darwin.link(temporary.path, target.path) == 0 { return }
       if errno != EEXIST { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
     }

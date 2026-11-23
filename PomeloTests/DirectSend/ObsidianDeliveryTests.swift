@@ -17,7 +17,11 @@ final class ObsidianDeliveryTests: XCTestCase {
 
   func testWritesUTF8MarkdownWithoutOverwritingPreviousCapture() async throws {
     let root = try vault()
-    let adapter = ObsidianDeliveryAdapter(root: root, destination: root)
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = .current
+    let sentAt = try XCTUnwrap(calendar.date(
+      from: DateComponents(year: 2026, month: 11, day: 23, hour: 18, minute: 52)))
+    let adapter = ObsidianDeliveryAdapter(root: root, destination: root, now: { sentAt })
     let markdown = "# 周末计划\n\n- [ ] 买水果\n- [x] 整理笔记\n\n**重要**"
     let request = CaptureSendRequest(draftID: UUID(), sourceRevision: 1, markdown: markdown)
     try await adapter.send(request)
@@ -25,7 +29,9 @@ final class ObsidianDeliveryTests: XCTestCase {
     let notes = try FileManager.default.contentsOfDirectory(
       at: root, includingPropertiesForKeys: nil).filter { $0.pathExtension == "md" }
     XCTAssertEqual(notes.count, 2)
-    XCTAssertNotEqual(notes[0].lastPathComponent, notes[1].lastPathComponent)
+    XCTAssertEqual(Set(notes.map(\.lastPathComponent)), Set([
+      "2026-11-23 18-52.md", "2026-11-23 18-52 (2).md"
+    ]))
     for note in notes {
       XCTAssertEqual(try String(contentsOf: note, encoding: .utf8), markdown)
     }
