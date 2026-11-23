@@ -200,6 +200,30 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertEqual(spoken.count, 2)
   }
 
+  func testReachingHeightCapRetainsAnimationAndEndsWithVisibleCaret() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.show()
+    let panel = try XCTUnwrap(coordinator.panelController.panel)
+    let initialHeight = panel.frame.height
+    coordinator.editor.textView.insertText(
+      Array(repeating: "word word word 中文", count: 80).joined(separator: " "),
+      replacementRange: NSRange(location: 0, length: 0))
+    coordinator.panelController.resize()
+    XCTAssertGreaterThan(coordinator.panelSize.height, initialHeight)
+    if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+      XCTAssertLessThan(panel.frame.height, coordinator.panelSize.height)
+    }
+    try await Task.sleep(for: .milliseconds(250))
+    XCTAssertEqual(panel.frame.height, coordinator.panelSize.height, accuracy: 0.5)
+    panel.contentView?.layoutSubtreeIfNeeded()
+    await settle()
+    let editor = coordinator.editor
+    XCTAssertTrue(editor.scrollView.hasVerticalScroller)
+    XCTAssertGreaterThan(editor.scrollView.contentView.bounds.origin.y, 0)
+  }
+
   func testVisibleEditorMouseHitsAcceptKeyboardFocus() async throws {
     let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
     await coordinator.start()

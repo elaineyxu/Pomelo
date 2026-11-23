@@ -128,6 +128,45 @@ final class CaptureEditorTests: XCTestCase {
     XCTAssertGreaterThan(editor.scrollView.contentView.bounds.origin.y, 0)
   }
 
+  func testWordWrappingAtHeightLimitKeepsCaretAtBottomThroughoutExpansion() async {
+    let editor = CaptureEditorController()
+    let limit: CGFloat = 65
+    editor.scrollView.frame = NSRect(x: 0, y: 0, width: 140, height: 20)
+    editor.scrollView.tile()
+    var measured: CGFloat = 20
+    editor.onMeasure = { measured = $0 }
+    editor.measure(width: 140, maximumViewportHeight: limit)
+    var beforeOverflow = editor.document
+    for _ in 0..<100 {
+      beforeOverflow = editor.document
+      editor.textView.insertText(" word", replacementRange: editor.textView.selectedRange())
+      if editor.scrollView.hasVerticalScroller { break }
+      editor.scrollView.setFrameSize(NSSize(width: 140, height: measured))
+      editor.scrollView.tile()
+    }
+    XCTAssertTrue(editor.scrollView.hasVerticalScroller)
+    XCTAssertGreaterThan(measured, limit)
+    let previousHeight = editor.scrollView.contentSize.height
+    XCTAssertLessThan(previousHeight, limit)
+    let caret = editor.textView.selectedRange()
+    editor.textView.scrollRangeToVisible(caret)
+    let bottomGap = measured - editor.scrollView.contentView.bounds.maxY
+    XCTAssertLessThanOrEqual(abs(bottomGap), 2)
+    // The window has not finished its final few points of expansion yet.
+    editor.scrollView.setFrameSize(NSSize(width: 140, height: (previousHeight + limit) / 2))
+    editor.scrollView.tile()
+    XCTAssertEqual(measured - editor.scrollView.contentView.bounds.maxY, bottomGap, accuracy: 0.5)
+    editor.scrollView.setFrameSize(NSSize(width: 140, height: limit))
+    editor.scrollView.tile()
+    XCTAssertGreaterThan(editor.scrollView.contentView.bounds.origin.y, 0)
+    XCTAssertLessThanOrEqual(editor.scrollView.contentView.bounds.origin.y, measured - limit + 0.5)
+    XCTAssertEqual(editor.textView.selectedRange(), caret)
+    XCTAssertEqual(editor.textView.frame.width, 140, accuracy: 0.5)
+    editor.replaceDocument(beforeOverflow)
+    XCTAssertFalse(editor.scrollView.hasVerticalScroller)
+    XCTAssertEqual(editor.scrollView.contentView.bounds.origin.y, 0, accuracy: 0.5)
+  }
+
   func testOverflowUsesSmallOverlayAndShrinkingRestoresTop() async {
     let source = Array(repeating: "中文 English 长文本", count: 40).joined(separator: "\n\n")
     let editor = CaptureEditorController(document: MarkdownCodec.decode(source))

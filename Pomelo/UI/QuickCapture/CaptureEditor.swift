@@ -4,6 +4,33 @@ import SwiftUI
 @MainActor
 private final class CaptureClipView: NSClipView {
   var locksToTop = true
+  private(set) var pendingViewportHeight: CGFloat?
+  var onViewportExpansion: (() -> Void)?
+  private var isFollowingExpansion = false
+
+  override func setFrameSize(_ newSize: NSSize) {
+    super.setFrameSize(newSize)
+    followExpansionIfNeeded()
+  }
+
+  override func setBoundsSize(_ newSize: NSSize) {
+    super.setBoundsSize(newSize)
+    followExpansionIfNeeded()
+  }
+
+  func configureScrolling(_ enabled: Bool, afterViewportHeight height: CGFloat?) {
+    pendingViewportHeight = enabled ? height : nil
+    locksToTop = !enabled
+    if let height, bounds.height >= height - 0.5 { pendingViewportHeight = nil }
+  }
+
+  private func followExpansionIfNeeded() {
+    guard let height = pendingViewportHeight, !isFollowingExpansion else { return }
+    isFollowingExpansion = true
+    defer { isFollowingExpansion = false }
+    onViewportExpansion?()
+    if bounds.height >= height - 0.5 { pendingViewportHeight = nil }
+  }
   override func constrainBoundsRect(_ proposedBounds: NSRect) -> NSRect {
     var bounds = super.constrainBoundsRect(proposedBounds)
     if locksToTop { bounds.origin.y = 0 }
@@ -215,6 +242,8 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
   private var isMeasuring = false
   private var layoutWidth: CGFloat = 240
   private var maximumViewportHeight: CGFloat = 256
+  private var hasMeasuredContent = false
+  private var contentOverflows = false
   private var beforeSelection = NSRange(location: 0, length: 0)
   private var checkboxButtons: [UUID: NSButton] = [:]
   var accessibilityCheckboxes: [NSButton] { document.blocks.compactMap { checkboxButtons[$0.id] } }
@@ -252,6 +281,10 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     scrollView.drawsBackground = false
     clipView.drawsBackground = false
     scrollView.contentView = clipView
+    clipView.onViewportExpansion = { [weak self] in
+      guard let self else { return }
+      self.textView.scrollRangeToVisible(self.textView.selectedRange())
+    }
     scrollView.borderType = .noBorder
     scrollView.scrollerStyle = .overlay
     scrollView.hasVerticalScroller = false
@@ -675,7 +708,15 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     // Gate on the final expansion limit, not the previous frame's transient clip height.
     let needsScrolling = height > self.maximumViewportHeight + 0.5
     let wasLocked = clipView.locksToTop
-    clipView.locksToTop = !needsScrolling
+    // Crossing the cap can happen before the window's last expansion frame.
+    // Follow the caret at each real viewport size while the final expansion animates,
+    // rather than revealing it once for the old viewport and correcting only at the end.
+    let enteringOverflow = needsScrolling && !contentOverflows && hasMeasuredContent
+    let awaitsExpansion = enteringOverflow || clipView.pendingViewportHeight != nil
+    clipView.configureScrolling(
+      needsScrolling, afterViewportHeight: awaitsExpansion ? self.maximumViewportHeight : nil)
+    contentOverflows = needsScrolling
+    hasMeasuredContent = true
     scrollView.hasVerticalScroller = needsScrolling
     scrollView.verticalScroller?.controlSize = .small
     textView.setFrameSize(
@@ -683,7 +724,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
         width: layoutWidth,
         height: max(height, scrollView.contentSize.height)))
     resetScrollPositionIfContentFits()
-    if wasLocked && needsScrolling {
+    if wasLocked && !clipView.locksToTop {
       textView.scrollRangeToVisible(textView.selectedRange())
     }
     onMeasure?(height)
