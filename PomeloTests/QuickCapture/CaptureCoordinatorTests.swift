@@ -76,6 +76,55 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertTrue(panel.firstResponder === coordinator.editor.textView)
     XCTAssertTrue(panel.isKeyWindow)
   }
+  func testRepeatedPanelFocusTransfersPreserveDraftAndWindowIdentity() async throws {
+    executionTimeAllowance = 60
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.setDocument(MarkdownCodec.decode("**保留格式**\n\n- [x] 保留勾选"))
+    let original = coordinator.document
+    coordinator.show()
+    let panel = try XCTUnwrap(coordinator.panelController.panel)
+    // The test host may be inactive; use a nonactivating peer window so taking
+    // native keyboard focus does not depend on activating the entire test app.
+    let otherWindow = CaptureFloatingPanel(
+      contentRect: NSRect(x: 0, y: 0, width: 200, height: 100),
+      styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    otherWindow.isReleasedWhenClosed = false
+    let otherEditor = NSTextView(frame: otherWindow.contentRect(forFrameRect: otherWindow.frame))
+    otherWindow.contentView = otherEditor
+    defer { otherWindow.orderOut(nil) }
+    for cycle in 0..<40 {
+      let editor = coordinator.editor.textView
+      editor.setSelectedRange(NSRange(location: 0, length: 4))
+      coordinator.panelController.formatting.focus()
+      otherWindow.makeKeyAndOrderFront(nil)
+      XCTAssertTrue(otherWindow.makeFirstResponder(otherEditor))
+      await settle()
+      XCTAssertTrue(panel.isVisible, "cycle \(cycle)")
+      XCTAssertFalse(panel.isKeyWindow, "cycle \(cycle)")
+      XCTAssertTrue(otherWindow.isKeyWindow, "cycle \(cycle)")
+      otherEditor.insertText("外部窗口", replacementRange: NSRange(location: 0, length: otherEditor.string.utf16.count))
+      XCTAssertEqual(coordinator.document, original)
+      coordinator.show()
+      await settle()
+      XCTAssertTrue(coordinator.panelController.panel === panel)
+      XCTAssertTrue(panel.isKeyWindow)
+      XCTAssertTrue(panel.firstResponder === editor)
+      editor.setSelectedRange(NSRange(location: editor.string.utf16.count, length: 0))
+      editor.insertText("临时编辑", replacementRange: editor.selectedRange())
+      coordinator.editor.history.undo()
+      XCTAssertEqual(coordinator.document, original)
+      coordinator.panelController.hide()
+      await settle()
+      XCTAssertFalse(panel.isVisible)
+      XCTAssertFalse(coordinator.panelController.formatting.isVisible)
+      coordinator.show()
+    }
+    let saved = await coordinator.flush()
+    XCTAssertTrue(saved)
+  }
+
   func testVisibleEditorMouseHitsAcceptKeyboardFocus() async throws {
     let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
     await coordinator.start()
