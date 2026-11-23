@@ -3,7 +3,8 @@
 > 文档类型：开发设计<br>
 > 文档状态：已实现（待验收）<br>
 > 设计日期：2026-11-21<br>
-> 更新日期：2026-11-22<br>
+> 更新日期：2026-11-23<br>
+> 多语言补充：待实现，随 F1 交付<br>
 > 对应文档：[产品设计](product-design.md)<br>
 > 实现基线：a6711746ef3a675cc36c3f2dafa23c9a307994af（本次实现的工程起点）
 
@@ -33,6 +34,7 @@ F1 交付一套能在正式 App 中运行的文字捕捉入口：
 | 快捷键配置 | 版本化 JSON，注册与保存均成功才提交修改 | 已实现保存、重启恢复及失败回退 |
 | 草稿存储 | 按代次隔离的 JSON 快照，原子控制记录提交当前版本 | 已实现清空边界、主动 Undo 与故障恢复 |
 | 实验隔离 | `Experiments/` + `#if DEBUG`，正式模块独立 | 正式启动独立，构建与产物隔离检查已接入 |
+| 多语言 | 原生 String Catalog；英文、简体／繁体中文，跟随系统／App 语言设置 | F1 补充，待实现与验收 |
 
 `swift-markdown` 基于 cmark-gfm，提供语法树与 Checklist 状态；它提供解析能力，不提供所需的可编辑 UI。[项目说明](https://github.com/swiftlang/swift-markdown)、[0.9.0 的 Checklist 类型](https://github.com/swiftlang/swift-markdown/blob/0.9.0/Sources/Markdown/Block%20Nodes/Block%20Container%20Blocks/ListItem.swift)。该版本的 [Package.swift](https://github.com/swiftlang/swift-markdown/blob/0.9.0/Package.swift) 使用 Swift tools 6.2；已完成实际包解析和 macOS 15 部署目标的双架构构建。`Package.resolved` 锁定解析器及 swift-cmark 0.9.0，App 资源包含两者的许可声明，不跟随 `main`。
 
@@ -71,6 +73,20 @@ F1 交付一套能在正式 App 中运行的文字捕捉入口：
 | `PomeloTests/QuickCapture/` | 状态机、文档／存储测试与编辑器集成测试。 |
 
 App 层注入存储、快捷键及能力适配器；手势状态机显式接受时间点，单测不依赖墙钟。领域层输出命令和不可变快照，不持有 `NSWindow`、`NSTextView` 或文件句柄。AppKit 操作与协调器运行在 `MainActor`；存储使用独立 actor，当前解析在导入和已完成的局部输入时执行；若后续移到后台，结果必须带文档修订号回到主线程校验。
+
+## 多语言补充方案（待实现）
+
+拟新增 `Pomelo/Resources/Localizable.xcstrings`，集中管理稳定语义键及 `en`、`zh-Hans`、`zh-Hant` 译文，英文为开发语言。沿用 Bundle 的首选本地化匹配，尊重 macOS 的 App 语言设置；无支持语言匹配时回落英文，重启生效，不增加独立语言配置或依赖。SwiftUI 和 AppKit 均使用本地化资源，动态字符串通过 `String(localized:)` 等原生 API 解析，插值使用完整的带参数译文。[Apple 本地化说明](https://developer.apple.com/localization/)。
+
+| 改动位置 | 计划处理 |
+| --- | --- |
+| `Pomelo.xcodeproj/project.pbxproj`、拟新增 String Catalog | 注册三种本地化并将资源加入正式 App；Debug 实验界面不纳入首版翻译范围。 |
+| `PomeloApp.swift`、`ContentView.swift`、`ShortcutStatusView.swift`、`CapturePanelView.swift` | 本地化正式菜单、按钮、占位、帮助、动态状态及无障碍名称；保留图标和快捷键行为。 |
+| `CaptureEditor.swift`、`FormattingPanelController.swift` | 本地化文本区名称、格式菜单、悬停提示、粘贴反馈及清单标签；用户内容原样插入。控件类型交由系统播报，不强制改变 VoiceOver 声音。 |
+| `CaptureCoordinator.swift`、`PomeloRuntime.swift`、存储及快捷键服务 | 本地化保存／恢复、退出确认、能力不可用及错误说明。移除 `retry()` 对中文“旧文件清理失败”的字符串判断，改用明确状态；语言只影响展示。底层系统错误仍遵循系统语言。 |
+| 测试与验收 | 对应验收 4，覆盖 en／zh-Hans／zh-Hant、无匹配回落、App 语言覆盖、插值、清理重试及草稿恢复；检查气泡和工具条布局、长提示换行、无障碍名称／导航、漏译键与硬编码残留。Debug／Release 构建核对三种资源入包及实验隔离。 |
+
+实现顺序：建立语言资源并解耦状态判断 → 替换正式文案及无障碍标签 → 各语言回归与实机验收，纳入 F1 交付检查。既有 65 项通过记录不代表新增多语言已覆盖；VoiceOver 初始焦点问题仍须独立修复和复验。
 
 ## 快捷键、状态与能力协作
 
