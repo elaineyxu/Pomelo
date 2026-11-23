@@ -4,7 +4,7 @@
 > 文档状态：已验收<br>
 > 设计日期：2026-11-19  
 > 更新日期：2026-11-23<br>
-> 对应文档：[全局 UI/UX 规范](../../design/ui-ux-design.md)、[品牌规范](../../design/brand-design.md)
+> 对应文档：[开发设计](development-design.md)
 
 ## 核心设计理念
 
