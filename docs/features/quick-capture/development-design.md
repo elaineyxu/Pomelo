@@ -33,7 +33,7 @@ F1 交付一套能在正式 App 中运行的文字捕捉入口：
 | 快捷键配置 | 版本化 JSON，注册与保存均成功才提交修改 | 已实现保存、重启恢复及失败回退 |
 | 草稿存储 | 按代次隔离的 JSON 快照，原子控制记录提交当前版本 | 已实现清空边界、主动 Undo 与故障恢复 |
 | 实验隔离 | `Experiments/` + `#if DEBUG`，正式模块独立 | 正式启动独立，构建与产物隔离检查已接入 |
-| 多语言 | String Catalog + Bundle 原生语言匹配 | 正式文案仍为中文；语言资源及多语言验证尚未接入 |
+| 多语言 | String Catalog + Bundle 本地化 | 语言资源尚未接入；切换与朗读待验证 |
 
 `swift-markdown` 基于 cmark-gfm，提供语法树与 Checklist 状态；它提供解析能力，不提供所需的可编辑 UI。[项目说明](https://github.com/swiftlang/swift-markdown)、[0.9.0 的 Checklist 类型](https://github.com/swiftlang/swift-markdown/blob/0.9.0/Sources/Markdown/Block%20Nodes/Block%20Container%20Blocks/ListItem.swift)。该版本的 [Package.swift](https://github.com/swiftlang/swift-markdown/blob/0.9.0/Package.swift) 使用 Swift tools 6.2；已完成实际包解析和 macOS 15 部署目标的双架构构建。`Package.resolved` 锁定解析器及 swift-cmark 0.9.0，App 资源包含两者的许可声明，不跟随 `main`。
 
