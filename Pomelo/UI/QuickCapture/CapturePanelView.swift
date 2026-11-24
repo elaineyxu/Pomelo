@@ -119,6 +119,7 @@ struct CapturePanelView: View {
       .buttonStyle(.plain).disabled({ if case .sending = coordinator.phase { true } else { false } }())
       .onHover { hoveredClose = $0 }.padding(.leading, 7).padding(.top, 5)
       .accessibilityLabel(coordinator.isRecording ? L10n.text("capture.discard") : L10n.text("capture.close"))
+      .accessibilityIdentifier("capture.close")
       .help(coordinator.isRecording ? L10n.text("capture.discard") : L10n.text("capture.close_help"))
     }
   }
