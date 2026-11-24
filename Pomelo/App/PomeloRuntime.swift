@@ -1,6 +1,25 @@
 import AppKit
 import Combine
 import Darwin
+#if POMELO_SMOKE
+  import Carbon
+
+  @MainActor
+  private final class SmokeShortcutService: CaptureShortcutService {
+    var onKey: ((Bool, TimeInterval) -> Void)?
+    var onReset: (() -> Void)?
+
+    func register(_ shortcut: CaptureShortcut) throws {
+      if shortcut.keyCode == UInt32(kVK_ANSI_K),
+        shortcut.modifiers == CaptureShortcut.control | CaptureShortcut.option
+      {
+        throw CaptureShortcutError(status: OSStatus(eventHotKeyExistsErr))
+      }
+    }
+
+    func unregister() { onReset?() }
+  }
+#endif
 
 @MainActor
 final class PomeloRuntime: ObservableObject {
@@ -19,38 +38,78 @@ final class PomeloRuntime: ObservableObject {
   init(environment: [String: String]? = nil) {
     #if DEBUG
       let environment = environment ?? ProcessInfo.processInfo.environment
-      // The XCTest host does not construct production services.
-      if environment["POMELO_TESTING"] == "1" {
+    #endif
+    #if POMELO_SMOKE
+      guard let path = environment["POMELO_SMOKE_ROOT"], let root = Self.smokeDataRoot(path) else {
+        startupError = "Smoke requires an existing, writable test directory."
         coordinator = nil
         return
       }
-      if let path = environment["POMELO_F2_TEST_ROOT"] {
-        guard let root = Self.testDataRoot(path) else {
-          startupError = "POMELO_F2_TEST_ROOT must point to an existing, writable directory under /private/tmp."
+      coordinator = CaptureCoordinator(
+        root: root, shortcutService: SmokeShortcutService(),
+        delivery: ObsidianDeliveryAdapter(root: root))
+    #else
+      #if DEBUG
+        // The XCTest host does not construct production services.
+        if environment["POMELO_TESTING"] == "1" {
           coordinator = nil
           return
         }
-        coordinator = Self.makeCoordinator(root: root)
-        return
-      }
+        if let path = environment["POMELO_F2_TEST_ROOT"] {
+          guard let root = Self.testDataRoot(path) else {
+            startupError = "POMELO_F2_TEST_ROOT must point to an existing, writable directory under /private/tmp."
+            coordinator = nil
+            return
+          }
+          coordinator = Self.makeCoordinator(root: root)
+          return
+        }
+      #endif
+      let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("com.elaineyxu.Pomelo")
+      coordinator = Self.makeCoordinator(root: root)
     #endif
-    let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-      .appendingPathComponent("com.elaineyxu.Pomelo")
-    coordinator = Self.makeCoordinator(root: root)
   }
 
   #if DEBUG
     static func testDataRoot(_ path: String) -> URL? {
+      writableDirectory(path, under: "/private/tmp")
+    }
+
+    private static func canonicalPath(_ path: String) -> String? {
       guard path.hasPrefix("/"), let resolved = realpath(path, nil) else { return nil }
       defer { free(resolved) }
-      let candidate = String(cString: resolved)
+      return String(cString: resolved)
+    }
+
+    private static func writableDirectory(_ path: String, under parent: String) -> URL? {
       let files = FileManager.default
       var isDirectory: ObjCBool = false
-      guard candidate.hasPrefix("/private/tmp/"),
+      guard let candidate = canonicalPath(path), candidate.hasPrefix(parent + "/"),
         files.fileExists(atPath: candidate, isDirectory: &isDirectory), isDirectory.boolValue,
         files.isWritableFile(atPath: candidate)
       else { return nil }
       return URL(fileURLWithPath: candidate, isDirectory: true)
+    }
+  #endif
+
+  #if POMELO_SMOKE
+    private static func smokeDataRoot(_ path: String) -> URL? {
+      let name = URL(fileURLWithPath: path).lastPathComponent
+      guard name.hasPrefix("PomeloSmoke-"), UUID(uuidString: String(name.dropFirst("PomeloSmoke-".count))) != nil
+      else { return nil }
+      let files = FileManager.default
+      let runnerTemp = files.homeDirectoryForCurrentUser.appendingPathComponent(
+        "Library/Containers/com.elaineyxu.PomeloUITests.xctrunner/Data/tmp", isDirectory: true)
+      for parent in [files.temporaryDirectory, runnerTemp] {
+        if let resolvedParent = canonicalPath(parent.path),
+          let root = writableDirectory(path, under: resolvedParent),
+          root.deletingLastPathComponent().path == resolvedParent, root.lastPathComponent == name
+        {
+          return root
+        }
+      }
+      return nil
     }
   #endif
 

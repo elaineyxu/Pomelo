@@ -17,6 +17,7 @@ struct ContentView: View {
       }
       HStack {
         Button(L10n.text("capture.open")) { coordinator.show() }.buttonStyle(.borderedProminent)
+          .accessibilityIdentifier("capture.open")
         if coordinator.saveError != nil || coordinator.cleanupPending {
           Button(L10n.text("draft.retry")) { Task { await coordinator.retry() } }
         }

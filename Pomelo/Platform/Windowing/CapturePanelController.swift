@@ -35,6 +35,7 @@ final class CapturePanelController: NSObject {
   var accessibilityEnabled: () -> Bool = {
     !PomeloRuntime.isTesting && NSWorkspace.shared.isVoiceOverEnabled
   }
+  var reduceMotionEnabled: () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
   var accessibilityTime: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
   var notifyAccessibilityFocus: (NSTextView) -> Void = { editor in
     NSAccessibility.post(element: editor, notification: .focusedUIElementChanged)
@@ -248,7 +249,7 @@ final class CapturePanelController: NSObject {
     let shouldMove = targetFrame != frame || !panel.isVisible
     let animate = panel.isVisible && lastScreenFrame == screen.visibleFrame
       && targetFrame?.width == frame.width
-      && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+      && !reduceMotionEnabled()
     targetFrame = frame
     lastScreenFrame = screen.visibleFrame
     if coordinator.panelSize != frame.size { coordinator.panelSize = frame.size }
