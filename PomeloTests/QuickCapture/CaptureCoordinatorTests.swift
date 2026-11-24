@@ -122,31 +122,37 @@ final class CaptureCoordinatorTests: XCTestCase {
     let otherEditor = NSTextView(frame: otherWindow.contentRect(forFrameRect: otherWindow.frame))
     otherWindow.contentView = otherEditor
     defer { otherWindow.orderOut(nil) }
+    func focusState() -> String {
+      "captureKey=\(panel.isKeyWindow), peerKey=\(otherWindow.isKeyWindow), "
+        + "editorIsResponder=\(panel.firstResponder === coordinator.editor.textView), "
+        + "captureOnActiveSpace=\(panel.isOnActiveSpace), testHostActive=\(NSApp.isActive)"
+    }
     for cycle in 0..<40 {
+      let step = "focus cycle \(cycle + 1)/40"
       let editor = coordinator.editor.textView
       editor.setSelectedRange(NSRange(location: 0, length: 4))
       coordinator.panelController.formatting.focus()
       otherWindow.makeKeyAndOrderFront(nil)
-      XCTAssertTrue(otherWindow.makeFirstResponder(otherEditor))
+      XCTAssertTrue(otherWindow.makeFirstResponder(otherEditor), "\(step): peer editor refused focus")
       await settle()
-      XCTAssertTrue(panel.isVisible, "cycle \(cycle)")
-      XCTAssertFalse(panel.isKeyWindow, "cycle \(cycle)")
-      XCTAssertTrue(otherWindow.isKeyWindow, "cycle \(cycle)")
+      XCTAssertTrue(panel.isVisible, "\(step): capture was hidden during transfer")
+      XCTAssertFalse(panel.isKeyWindow, "\(step): capture retained key status. \(focusState())")
+      XCTAssertTrue(otherWindow.isKeyWindow, "\(step): peer did not become key. \(focusState())")
       otherEditor.insertText("外部窗口", replacementRange: NSRange(location: 0, length: otherEditor.string.utf16.count))
-      XCTAssertEqual(coordinator.document, original)
+      XCTAssertEqual(coordinator.document, original, "\(step): peer input changed the capture draft")
       coordinator.show()
       await settle()
-      XCTAssertTrue(coordinator.panelController.panel === panel)
-      XCTAssertTrue(panel.isKeyWindow)
-      XCTAssertTrue(panel.firstResponder === editor)
+      XCTAssertTrue(coordinator.panelController.panel === panel, "\(step): capture was recreated")
+      XCTAssertTrue(panel.isKeyWindow, "\(step): capture did not regain key status. \(focusState())")
+      XCTAssertTrue(panel.firstResponder === editor, "\(step): editor did not regain first responder. \(focusState())")
       editor.setSelectedRange(NSRange(location: editor.string.utf16.count, length: 0))
       editor.insertText("临时编辑", replacementRange: editor.selectedRange())
       coordinator.editor.history.undo()
-      XCTAssertEqual(coordinator.document, original)
+      XCTAssertEqual(coordinator.document, original, "\(step): undo did not restore the draft")
       coordinator.panelController.hide()
       await settle()
-      XCTAssertFalse(panel.isVisible)
-      XCTAssertFalse(coordinator.panelController.formatting.isVisible)
+      XCTAssertFalse(panel.isVisible, "\(step): capture stayed visible after hiding")
+      XCTAssertFalse(coordinator.panelController.formatting.isVisible, "\(step): formatting tools stayed visible after hiding")
       coordinator.show()
     }
     let saved = await coordinator.flush()
@@ -250,6 +256,141 @@ final class CaptureCoordinatorTests: XCTestCase {
     let editor = coordinator.editor
     XCTAssertTrue(editor.scrollView.hasVerticalScroller)
     XCTAssertGreaterThan(editor.scrollView.contentView.bounds.origin.y, 0)
+  }
+
+  func testCriticalWrapKeepsLineVisibleThroughWindowAnimation() async throws {
+    try await verifyCriticalWrap(reducedMotion: false)
+  }
+
+  func testCriticalWrapWithReduceMotionResizesWithoutAnIntermediateHeight() async throws {
+    try await verifyCriticalWrap(reducedMotion: true)
+  }
+
+  private func verifyCriticalWrap(reducedMotion: Bool) async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.panelController.reduceMotionEnabled = { reducedMotion }
+    coordinator.show()
+    let panel = try XCTUnwrap(coordinator.panelController.panel)
+    let content = try XCTUnwrap(panel.contentView)
+    let screen = try XCTUnwrap(panel.screen ?? NSScreen.main)
+    let cap = CapturePanelLayout.frame(in: screen.visibleFrame, contentHeight: .greatestFiniteMagnitude)
+    let editor = coordinator.editor
+    let clip = editor.scrollView.contentView
+    let text = editor.textView
+    let word = " word"
+    var seed = "QA"
+    let fixture = CaptureEditorController()
+    var crossesLimit = false
+    for _ in 0..<800 {
+      fixture.replaceDocument(MarkdownCodec.decode(seed + word))
+      fixture.measure(width: cap.width - 120, maximumViewportHeight: cap.height - 24)
+      if fixture.scrollView.hasVerticalScroller {
+        crossesLimit = true
+        break
+      }
+      seed += word
+    }
+    XCTAssertTrue(crossesLimit, "Fixture did not find a one-word wrap across the height cap")
+    guard crossesLimit else { return }
+
+    var trace = ["Reduce Motion: \(reducedMotion)", "Cap: \(cap.height) pt", "Seed length: \(seed.utf16.count) UTF-16 units"]
+    defer {
+      let attachment = XCTAttachment(string: trace.joined(separator: "\n"))
+      attachment.name = "critical-wrap-geometry"
+      attachment.lifetime = .keepAlways
+      add(attachment)
+    }
+
+    func capture(_ name: String) {
+      guard let bitmap = content.bitmapImageRepForCachingDisplay(in: content.bounds) else {
+        XCTFail("Could not create screenshot: \(name)")
+        return
+      }
+      content.cacheDisplay(in: content.bounds, to: bitmap)
+      // Cache captures the transparent content view, not the WindowServer backdrop.
+      // Put it on the system window background so the text is readable in attachments.
+      let image = NSImage(size: content.bounds.size)
+      let rect = NSRect(origin: .zero, size: image.size)
+      let captured = NSImage(size: image.size)
+      captured.addRepresentation(bitmap)
+      image.lockFocus()
+      content.effectiveAppearance.performAsCurrentDrawingAppearance {
+        NSColor.windowBackgroundColor.setFill()
+        NSBezierPath(rect: rect).fill()
+        captured.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
+      }
+      image.unlockFocus()
+      guard let tiff = image.tiffRepresentation,
+        let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
+      else {
+        XCTFail("Could not encode screenshot: \(name)")
+        return
+      }
+      let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
+      attachment.name = name
+      attachment.lifetime = .keepAlways
+      add(attachment)
+    }
+
+    func lineBounds() -> NSRect? {
+      guard let layout = text.layoutManager, let container = text.textContainer else { return nil }
+      layout.ensureLayout(for: container)
+      guard layout.numberOfGlyphs > 0 else { return nil }
+      return layout.lineFragmentRect(forGlyphAt: layout.numberOfGlyphs - 1, effectiveRange: nil)
+        .offsetBy(dx: text.textContainerOrigin.x, dy: text.textContainerOrigin.y)
+    }
+
+    text.insertText(seed, replacementRange: NSRange(location: 0, length: 0))
+    coordinator.panelController.resize()
+    await waitUntil { abs(panel.frame.height - coordinator.panelSize.height) <= 0.5 }
+    content.layoutSubtreeIfNeeded()
+    let before = panel.frame.height
+    let beforeVisible = text.visibleRect
+    XCTAssertFalse(editor.scrollView.hasVerticalScroller, "Scroller appeared before crossing the cap")
+    XCTAssertLessThan(before + 0.5, cap.height, "Fixture must leave room for the final expansion")
+    capture("01-before-wrap")
+
+    let start = ProcessInfo.processInfo.systemUptime
+    text.insertText(word, replacementRange: NSRange(location: seed.utf16.count, length: 0))
+    coordinator.panelController.resize()
+    var intermediate = false
+    for _ in 0..<100 {
+      let height = panel.frame.height
+      let visible = text.visibleRect
+      let line = try XCTUnwrap(lineBounds())
+      let elapsed = Int((ProcessInfo.processInfo.systemUptime - start) * 1000)
+      trace.append("\(elapsed) ms: height=\(height) visible=\(visible) line=\(line) scroll=\(clip.bounds.origin.y)")
+      // The old viewport can be sampled before the first animation update.
+      if visible.height > beforeVisible.height + 0.5 || height >= cap.height - 0.5 {
+        XCTAssertGreaterThanOrEqual(line.minY + 1, visible.minY, "New line clipped at top at \(elapsed) ms")
+        XCTAssertLessThanOrEqual(line.maxY, visible.maxY + 1, "New line clipped at bottom at \(elapsed) ms")
+      }
+      if height > before + 0.5 && height < cap.height - 0.5 && !intermediate,
+        visible.height > beforeVisible.height + 0.5
+      {
+        intermediate = true
+        capture("02-intermediate-frame")
+      }
+      if height >= cap.height - 0.5 && visible.height >= cap.height - 25 { break }
+      try await Task.sleep(for: .milliseconds(4))
+    }
+    XCTAssertEqual(intermediate, !reducedMotion,
+                   reducedMotion ? "Reduce Motion still animated" : "Final height jumped with no intermediate viewport")
+    XCTAssertEqual(panel.frame.height, cap.height, accuracy: 0.5)
+    XCTAssertTrue(editor.scrollView.hasVerticalScroller, "Overflow did not enable scrolling")
+    XCTAssertGreaterThan(clip.bounds.origin.y, 0, "Overflow did not reveal the current input line")
+    capture("03-overflow-settled")
+
+    text.insertText("", replacementRange: NSRange(location: seed.utf16.count, length: word.utf16.count))
+    coordinator.panelController.resize()
+    await waitUntil { abs(panel.frame.height - before) <= 0.5 && abs(clip.bounds.origin.y) <= 0.5 }
+    XCTAssertEqual(panel.frame.height, before, accuracy: 0.5)
+    XCTAssertFalse(editor.scrollView.hasVerticalScroller, "Scroller remained after shrinking")
+    XCTAssertEqual(clip.bounds.origin.y, 0, accuracy: 0.5, "Shrinking did not restore the top")
+    XCTAssertEqual(text.string, seed, "Shrinking changed the retained draft")
+    capture("04-shrunk")
   }
 
   func testVisibleEditorMouseHitsAcceptKeyboardFocus() async throws {

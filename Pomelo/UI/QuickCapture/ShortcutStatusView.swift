@@ -43,8 +43,10 @@ struct ShortcutStatusView: View {
         if coordinator.isRecordingShortcut {
           Button(L10n.text("common.cancel")) { coordinator.cancelShortcutRecording() }.disabled(
             coordinator.isSavingShortcut)
+            .accessibilityIdentifier("shortcut.cancel")
         } else {
           Button(L10n.text("shortcut.change")) { coordinator.beginShortcutRecording() }.disabled(coordinator.isStarting)
+            .accessibilityIdentifier("shortcut.change")
         }
       }
       Text(coordinator.shortcutStatus).font(.callout).foregroundStyle(.secondary).textSelection(

@@ -5,6 +5,18 @@ import XCTest
 
 @MainActor
 final class CaptureEditorTests: XCTestCase {
+  func testTypingPlainTextPreservesSpacesAtNativeEditBoundaries() {
+    let editor = CaptureEditorController()
+    let text = editor.textView
+    var prefix = ""
+    for character in "Pomelo QA sample" {
+      text.insertText(String(character), replacementRange: text.selectedRange())
+      prefix.append(character)
+      XCTAssertEqual(text.string, prefix, "Native editing changed the typed prefix")
+      XCTAssertEqual(editor.document.text, prefix, "Draft did not retain the typed prefix")
+    }
+  }
+
   private func formattingKey(
     _ key: String, modifiers: NSEvent.ModifierFlags = .command, repeatKey: Bool = false
   ) -> NSEvent {

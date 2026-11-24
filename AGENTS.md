@@ -10,6 +10,12 @@
 - Keep feature-specific design documents in their corresponding feature directory.
 - Do not create additional planning documents unless explicitly requested.
 
+## QA
+
+- Use `scripts/qa` and follow the change-scope rules in [README.md](README.md#qa). Apply all matching rules and run the narrow checks first.
+- Reproduce a reported regression with a meaningful assertion when feasible. Keep the first failure evidence, fix the cause, and rerun the failing scenario and adjacent checks. Preserve existing tests and assertions. Update an approved visual reference only for an approved design change.
+- Report the commands that ran, the artifact path for failures, and any required native or manual checks that remain unverified. An unavailable runner or a skipped check is not a pass.
+
 ## Git Branches
 
 - Branch 命名格式：`<type>/<short-description>`，使用小写 kebab-case。

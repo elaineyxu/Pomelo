@@ -51,6 +51,7 @@
         F20000000000000000000006 /* LocalizationTests.swift */ = {isa = PBXBuildFile; fileRef = F20000000000000000000005; };
         F30000000000000000000002 /* ObsidianDeliveryAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000001; };
         F30000000000000000000004 /* ObsidianDeliveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000003; };
+        A90000000000000000000004 /* CaptureSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000000000000000000003; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -61,6 +62,7 @@
 			remoteGlobalIDString = 000000000000000000000002;
 			remoteInfo = Pomelo;
 		};
+        A9000000000000000000000B = {isa = PBXContainerItemProxy; containerPortal = 000000000000000000000001; proxyType = 1; remoteGlobalIDString = 000000000000000000000002; remoteInfo = Pomelo; };
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -130,6 +132,8 @@
         F20000000000000000000005 /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickCapture/LocalizationTests.swift; sourceTree = "<group>"; };
         F30000000000000000000001 /* ObsidianDeliveryAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Delivery/ObsidianDeliveryAdapter.swift"; sourceTree = "<group>"; };
         F30000000000000000000003 /* ObsidianDeliveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DirectSend/ObsidianDeliveryTests.swift"; sourceTree = "<group>"; };
+        A90000000000000000000003 /* CaptureSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSmokeTests.swift; sourceTree = "<group>"; };
+        A90000000000000000000002 /* PomeloUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = PomeloUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -159,6 +163,7 @@
 			children = (
 				000000000000000000000005 /* Pomelo */,
 				000000000000000000000006 /* PomeloTests */,
+				A90000000000000000000005 /* PomeloUITests */,
 				000000000000000000000007 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -210,10 +215,12 @@
 			children = (
 				000000000000000000000010 /* Pomelo.app */,
 				000000000000000000000011 /* PomeloTests.xctest */,
+				A90000000000000000000002 /* PomeloUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
+        A90000000000000000000005 /* PomeloUITests */ = {isa = PBXGroup; children = (A90000000000000000000003,); path = PomeloUITests; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -248,6 +255,17 @@
 			productReference = 000000000000000000000011 /* PomeloTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+        A90000000000000000000001 /* PomeloUITests */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = A90000000000000000000007;
+            buildPhases = (A90000000000000000000006,);
+            buildRules = ();
+            dependencies = (A9000000000000000000000A,);
+            name = PomeloUITests;
+            productName = PomeloUITests;
+            productReference = A90000000000000000000002;
+            productType = "com.apple.product-type.bundle.ui-testing";
+        };
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -257,6 +275,7 @@
 				LastUpgradeCheck = 2720;
 				TargetAttributes = {
 					000000000000000000000003 = { TestTargetID = 000000000000000000000002; };
+					A90000000000000000000001 = { TestTargetID = 000000000000000000000002; };
 				};
 			};
 			buildConfigurationList = 000000000000000000000040 /* Build configuration list for project */;
@@ -277,6 +296,7 @@
 			targets = (
 				000000000000000000000002 /* Pomelo */,
 				000000000000000000000003 /* PomeloTests */,
+				A90000000000000000000001 /* PomeloUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -323,6 +343,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+        A90000000000000000000006 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A90000000000000000000004,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -331,6 +352,7 @@
 			target = 000000000000000000000002 /* Pomelo */;
 			targetProxy = 000000000000000000000009 /* PBXContainerItemProxy */;
 		};
+        A9000000000000000000000A = {isa = PBXTargetDependency; target = 000000000000000000000002; targetProxy = A9000000000000000000000B; };
 /* End PBXTargetDependency section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -420,6 +442,63 @@
 			};
 			name = Release;
 		};
+        A90000000000000000000008 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                GENERATE_INFOPLIST_FILE = YES;
+                PRODUCT_BUNDLE_IDENTIFIER = com.elaineyxu.PomeloUITests;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                TEST_TARGET_NAME = Pomelo;
+            };
+            name = Debug;
+        };
+        A90000000000000000000009 /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                GENERATE_INFOPLIST_FILE = YES;
+                PRODUCT_BUNDLE_IDENTIFIER = com.elaineyxu.PomeloUITests;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                TEST_TARGET_NAME = Pomelo;
+            };
+            name = Release;
+        };
+		A9000000000000000000000C /* Smoke */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_IDENTITY = "-";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+                SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG POMELO_SMOKE";
+			};
+			name = Smoke;
+		};
+		A9000000000000000000000D /* Smoke */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.elaineyxu.Pomelo.QA;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				MARKETING_VERSION = 0.1.0;
+				CURRENT_PROJECT_VERSION = 1;
+			};
+			name = Smoke;
+		};
+        A9000000000000000000000E /* Smoke */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                GENERATE_INFOPLIST_FILE = YES;
+                PRODUCT_BUNDLE_IDENTIFIER = com.elaineyxu.PomeloUITests;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                TEST_TARGET_NAME = Pomelo;
+            };
+            name = Smoke;
+        };
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -428,6 +507,7 @@
 			buildConfigurations = (
 				000000000000000000000050 /* Debug */,
 				000000000000000000000051 /* Release */,
+				A9000000000000000000000C /* Smoke */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -437,6 +517,7 @@
 			buildConfigurations = (
 				000000000000000000000052 /* Debug */,
 				000000000000000000000053 /* Release */,
+				A9000000000000000000000D /* Smoke */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -450,6 +531,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+        A90000000000000000000007 = {isa = XCConfigurationList; buildConfigurations = (A90000000000000000000008, A90000000000000000000009, A9000000000000000000000E,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
 /* End XCConfigurationList section */
 	};
 	rootObject = 000000000000000000000001 /* Project object */;

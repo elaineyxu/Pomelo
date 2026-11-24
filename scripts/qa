@@ -1,0 +1,134 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+usage() {
+  cat <<'HELP'
+Usage: scripts/qa quick | smoke | focused SELECTOR... | animation | full
+  quick      Domain, storage, localization, delivery and bundle checks
+  smoke      Native capture, startup isolation and shortcut settings
+  focused    XCTest case/class selectors, e.g. CaptureCoordinatorTests/testFirstShowAttachesEditorBeforeFocusing
+             Prefix with PomeloUITests/ to select a native smoke test instead
+  animation  Layout, clipping, scrolling and motion with trace/screenshot attachments
+  full       All hosted XCTest and native smoke checks
+Artifacts: build/QA/<run>/<suite>/ (result bundle, logs, replay command, attachments)
+HELP
+}
+if [[ $# -eq 0 || "${1:-}" == --help ]]; then usage; exit 0; fi
+mode=$1
+shift
+case "$mode" in
+  focused) if [[ $# -eq 0 ]]; then usage >&2; exit 2; fi ;;
+  quick|smoke|animation|full) if [[ $# -ne 0 ]]; then usage >&2; exit 2; fi ;;
+  *) usage >&2; exit 2 ;;
+esac
+
+mkdir -p build/QA
+qa_root="$PWD/build/QA"
+run_dir=$(mktemp -d "$qa_root/$mode.XXXXXX")
+printf 'QA artifacts: %s\n' "$run_dir"
+{
+  printf '#!/bin/bash\nset -e\ncd %q\n' "$PWD"
+  printf '%q ' scripts/qa "$mode" "$@"
+  printf '\n'
+} > "$run_dir/replay.sh"
+chmod +x "$run_dir/replay.sh"
+{
+  git log -1 --format='Commit: %H'
+  git status --short
+  xcodebuild -version
+  sw_vers
+} > "$run_dir/environment.txt"
+
+run_tests() {
+  local scheme=$1 config=$2
+  shift 2
+  local folder="$run_dir/$scheme" status=0
+  mkdir "$folder"
+  local -a command=(xcodebuild -project Pomelo.xcodeproj -scheme "$scheme" -configuration "$config"
+    -destination 'platform=macOS' -derivedDataPath "$qa_root/DerivedData-$scheme"
+    -clonedSourcePackagesDirPath "$PWD/build/SourcePackages" -onlyUsePackageVersionsFromResolvedFile
+    -test-timeouts-enabled YES -default-test-execution-time-allowance 60
+    -maximum-test-execution-time-allowance 90 -parallel-testing-enabled NO
+    -resultBundlePath "$folder/Tests.xcresult" "$@" test)
+  printf '%q ' "${command[@]}" > "$folder/xcodebuild-command.txt"
+  printf '\n' >> "$folder/xcodebuild-command.txt"
+  "${command[@]}" > "$folder/xcodebuild.log" 2>&1 || status=$?
+  if [[ -f "$folder/Tests.xcresult/Info.plist" ]]; then
+    if xcrun xcresulttool get test-results summary --path "$folder/Tests.xcresult" > "$folder/summary.json" 2> "$folder/evidence.log"; then
+      if ! python3 - "$folder/summary.json" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1]) as report:
+    result = json.load(report)
+total = result.get("totalTestCount", 0)
+skipped = result.get("skippedTests", 0)
+print(f"{total} tests, {result.get('failedTests', 0)} failed, {skipped} skipped")
+for failure in result.get("testFailures", []):
+    print(f"{failure.get('testName', 'Test failure')}: {failure.get('failureText', '')}")
+if total == 0 or total == skipped:
+    print("No selected tests ran. Check the requested selectors or launch failure.", file=sys.stderr)
+    sys.exit(1)
+if result.get("failedTests", 0):
+    sys.exit(1)
+PY
+      then status=1; fi
+    elif [[ "$status" -eq 0 ]]; then
+      status=1
+    fi
+    xcrun xcresulttool export attachments --path "$folder/Tests.xcresult" \
+      --output-path "$folder/attachments" >> "$folder/evidence.log" 2>&1 ||
+      printf 'Attachment export failed. See %s/evidence.log and the result bundle.\n' "$folder" >&2
+  elif [[ "$status" -eq 0 ]]; then
+    status=1
+  fi
+  tail -n 14 "$folder/xcodebuild.log"
+  if [[ "$status" -ne 0 ]]; then
+    if grep -q 'Timed out while enabling automation mode' "$folder/xcodebuild.log"; then
+      printf 'Native tests did not start. In an unlocked macOS session, authorize Automation Mode for the Xcode test runner and retry.\n' >&2
+    fi
+    printf 'Failed: %s. See %s/xcodebuild.log and replay with %s/replay.sh\n' "$scheme" "$folder" "$run_dir" >&2
+  fi
+  return "$status"
+}
+
+case "$mode" in
+  quick)
+    run_tests Pomelo Debug \
+      -only-testing:PomeloTests/CaptureDomainTests -only-testing:PomeloTests/CaptureStorageTests \
+      -only-testing:PomeloTests/LocalizationTests -only-testing:PomeloTests/ObsidianDeliveryTests \
+      -only-testing:PomeloTests/AppBundleTests
+    ;;
+  smoke) run_tests PomeloSmoke Smoke ;;
+  animation)
+    run_tests Pomelo Debug \
+      -only-testing:PomeloTests/CaptureCoordinatorTests/testReachingHeightCapRetainsAnimationAndEndsWithVisibleCaret \
+      -only-testing:PomeloTests/CaptureCoordinatorTests/testCriticalWrapKeepsLineVisibleThroughWindowAnimation \
+      -only-testing:PomeloTests/CaptureCoordinatorTests/testCriticalWrapWithReduceMotionResizesWithoutAnIntermediateHeight \
+      -only-testing:PomeloTests/CaptureEditorTests/testWordWrappingAtHeightLimitKeepsCaretAtBottomThroughoutExpansion \
+      -only-testing:PomeloTests/CaptureEditorTests/testCaretAutoScrollCannotClipFirstLineWhileWindowExpands \
+      -only-testing:PomeloTests/CaptureEditorTests/testOverflowUsesSmallOverlayAndShrinkingRestoresTop
+    ;;
+  focused)
+    hosted=()
+    native=()
+    for selector in "$@"; do
+      case "$selector" in
+        PomeloUITests/*) native+=("-only-testing:$selector") ;;
+        PomeloTests/*) hosted+=("-only-testing:$selector") ;;
+        *) hosted+=("-only-testing:PomeloTests/$selector") ;;
+      esac
+    done
+    status=0
+    if [[ ${#hosted[@]} -gt 0 ]]; then run_tests Pomelo Debug "${hosted[@]}" || status=1; fi
+    if [[ ${#native[@]} -gt 0 ]]; then run_tests PomeloSmoke Smoke "${native[@]}" || status=1; fi
+    exit "$status"
+    ;;
+  full)
+    status=0
+    run_tests Pomelo Debug || status=1
+    run_tests PomeloSmoke Smoke || status=1
+    exit "$status"
+    ;;
+esac

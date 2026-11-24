@@ -278,6 +278,11 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     container.lineFragmentPadding = 0
     container.widthTracksTextView = true
     textView.setAccessibilityLabel(L10n.text("capture.input"))
+    textView.setAccessibilityIdentifier("capture.editor")
+    #if POMELO_SMOKE
+      // Keep the deterministic Latin typing fixture out of the user's active IME.
+      textView.inputContext?.allowedInputSourceLocales = [NSAllRomanInputSourcesLocaleIdentifier]
+    #endif
     scrollView.drawsBackground = false
     clipView.drawsBackground = false
     scrollView.contentView = clipView
