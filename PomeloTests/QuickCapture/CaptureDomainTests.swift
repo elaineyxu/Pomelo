@@ -1,8 +1,59 @@
+import AVFoundation
 import XCTest
 
 @testable import Pomelo
 
 final class CaptureDomainTests: XCTestCase {
+  @MainActor
+  func testMicrophoneTapConvertsAudioOnBackgroundQueue() async throws {
+    let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1))
+    let pair = AsyncThrowingStream<Data, Error>.makeStream()
+    let tap = try XCTUnwrap(VoiceCaptureService.makeMicrophoneTap(format: format, continuation: pair.continuation))
+    DispatchQueue.global(qos: .userInitiated).async {
+      defer { pair.continuation.finish() }
+      guard let format = AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1),
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 160),
+        let channel = buffer.floatChannelData?[0]
+      else { return }
+      buffer.frameLength = 160
+      for index in 0..<160 { channel[index] = 0.25 }
+      tap(buffer, AVAudioTime(sampleTime: 0, atRate: 16_000))
+    }
+    var iterator = pair.stream.makeAsyncIterator()
+    let received = try await iterator.next()
+    let pcm = try XCTUnwrap(received)
+    XCTAssertEqual(pcm.count, 320)
+    XCTAssertEqual(Array(pcm.prefix(2)), [0, 32])
+  }
+
+  func testVolcResponseDistinguishesPartialFinalAndProviderError() throws {
+    let payload = Data(#"{"result":{"text":"明天開會"}}"#.utf8)
+    func response(flags: UInt8) -> Data {
+      var packet = Data([0x11, 0x90 | flags, 0x10, 0])
+      if flags & 1 != 0 { packet.append(contentsOf: [0, 0, 0, 1]) }
+      packet.append(contentsOf: [0, 0, 0, UInt8(payload.count)])
+      packet.append(payload)
+      return packet
+    }
+    XCTAssertEqual(try VolcStreamingASR.response(response(flags: 1)), .init(text: "明天開會", isFinal: false))
+    XCTAssertEqual(try VolcStreamingASR.response(response(flags: 3)), .init(text: "明天開會", isFinal: true))
+    XCTAssertThrowsError(try VolcStreamingASR.response(response(flags: 1).dropLast()))
+    XCTAssertThrowsError(try VolcStreamingASR.response(Data([0x11, 0xf0, 0, 0, 0, 0, 1, 147]))) {
+      XCTAssertEqual($0 as? ASRFailure, .provider(403))
+    }
+  }
+
+  func testVolcEmptyRecordingReturnsWithoutOpeningConnection() async throws {
+    for _ in 0..<30 {
+      let pair = AsyncThrowingStream<Data, Error>.makeStream()
+      pair.continuation.finish()
+      let text = try await VolcASRProvider(key: "unused").transcribe(
+        id: UUID(), hotwords: [], audio: pair.stream
+      ) { _ in XCTFail("An empty recording cannot produce a partial") }
+      XCTAssertEqual(text, "")
+    }
+  }
+
   func testSinglePressWaitsForDoublePressWindow() {
     var machine = ShortcutGestureMachine()
     XCTAssertEqual(machine.press(at: 0), [])

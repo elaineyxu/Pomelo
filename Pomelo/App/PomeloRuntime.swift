@@ -61,7 +61,7 @@ final class PomeloRuntime: ObservableObject {
             coordinator = nil
             return
           }
-          coordinator = Self.makeCoordinator(root: root)
+          coordinator = Self.makeCoordinator(root: root, enableVoice: false)
           return
         }
       #endif
@@ -113,10 +113,11 @@ final class PomeloRuntime: ObservableObject {
     }
   #endif
 
-  private static func makeCoordinator(root: URL) -> CaptureCoordinator {
+  private static func makeCoordinator(root: URL, enableVoice: Bool = true) -> CaptureCoordinator {
     CaptureCoordinator(
       root: root, shortcutService: GlobalShortcutService(),
-      delivery: ObsidianDeliveryAdapter(root: root))
+      delivery: ObsidianDeliveryAdapter(root: root),
+      recording: enableVoice ? VoiceCaptureService(root: root) : nil)
   }
 }
 

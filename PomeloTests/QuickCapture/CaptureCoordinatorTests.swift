@@ -329,8 +329,152 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertGreaterThan(editor.scrollView.contentView.bounds.origin.y, 0)
   }
 
+  func testLivePreviewAndDraftSharePanelHeightWithoutOverlapping() async throws {
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), recording: recording)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.panelController.reduceMotionEnabled = { true }
+    coordinator.setDocument(MarkdownCodec.decode("已有草稿"))
+    coordinator.show()
+    let panel = try XCTUnwrap(coordinator.panelController.panel)
+    let content = try XCTUnwrap(panel.contentView)
+    let screen = try XCTUnwrap(panel.screen ?? NSScreen.main)
+    let maximum = CapturePanelLayout.frame(in: screen.visibleFrame, contentHeight: .greatestFiniteMagnitude).height
+    let editor = coordinator.editor.scrollView
+    func layout() async {
+      coordinator.panelController.resize()
+      await settle()
+      content.layoutSubtreeIfNeeded()
+    }
+    func scrollViews(in view: NSView) -> [NSScrollView] {
+      (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap { scrollViews(in: $0) }
+    }
+
+    await layout()
+    let initial = panel.frame.height
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.first)
+    recording.onEvent?(.partial(id, "新的語音"))
+    await layout()
+    let shortWithPreview = panel.frame.height
+    XCTAssertGreaterThan(shortWithPreview, initial)
+
+    coordinator.setDocument(MarkdownCodec.decode(String(repeating: "original draft with more words ", count: 100)))
+    let longPreview = String(repeating: "streaming preview with more words ", count: 36)
+    recording.onEvent?(.partial(id, longPreview))
+    await layout()
+    let preview = try XCTUnwrap(scrollViews(in: content).first { $0 !== editor && !$0.isHiddenOrHasHiddenAncestor })
+    let editorRect = editor.convert(editor.bounds, to: content)
+    let previewRect = preview.convert(preview.bounds, to: content)
+    let overflowHeight = panel.frame.height
+    XCTAssertEqual(overflowHeight, maximum, accuracy: 0.5)
+    XCTAssertTrue(content.bounds.insetBy(dx: -0.5, dy: -0.5).contains(editorRect))
+    XCTAssertTrue(content.bounds.insetBy(dx: -0.5, dy: -0.5).contains(previewRect))
+    XCTAssertFalse(editorRect.intersects(previewRect))
+    XCTAssertEqual(editorRect.minX, previewRect.minX, accuracy: 0.5)
+    XCTAssertEqual(editorRect.maxX, previewRect.maxX, accuracy: 0.5)
+    let gap = max(editorRect.minY - previewRect.maxY, previewRect.minY - editorRect.maxY)
+    XCTAssertEqual(gap, 10, accuracy: 0.5)
+    XCTAssertTrue(editor.hasVerticalScroller)
+    XCTAssertGreaterThan(try XCTUnwrap(preview.documentView).frame.height, preview.contentView.bounds.height)
+    func bottomGap() -> CGFloat {
+      (preview.documentView?.frame.height ?? 0) - preview.contentView.bounds.maxY
+    }
+    await waitUntil { abs(bottomGap()) < 2 }
+    XCTAssertEqual(bottomGap(), 0, accuracy: 2)
+    let oldBottom = preview.contentView.bounds.origin.y
+    recording.onEvent?(.partial(id, longPreview + String(repeating: "new words after the first overflow ", count: 16)))
+    await layout()
+    await waitUntil { preview.contentView.bounds.origin.y > oldBottom && abs(bottomGap()) < 2 }
+    XCTAssertGreaterThan(preview.contentView.bounds.origin.y, oldBottom)
+    XCTAssertEqual(bottomGap(), 0, accuracy: 2, "Each streaming update must reach the new last line")
+
+    coordinator.setDocument(MarkdownCodec.decode("已有草稿"))
+    coordinator.editor.textView.setSelectedRange(NSRange(location: 4, length: 0))
+    coordinator.submit()
+    recording.onEvent?(.final(id, "新的語音"))
+    await layout()
+    XCTAssertTrue(coordinator.voicePreview.isEmpty)
+    XCTAssertEqual(coordinator.document.text, "已有草稿新的語音")
+    XCTAssertEqual(panel.frame.height, initial, accuracy: 0.5)
+    let trace = XCTAttachment(string: "Draft only: \(initial) pt; draft + preview: \(shortWithPreview) pt; both long: \(overflowHeight) pt; final text only: \(panel.frame.height) pt")
+    trace.name = "live-preview-height"
+    trace.lifetime = .keepAlways
+    add(trace)
+    _ = await coordinator.flush()
+  }
+
   func testCriticalWrapKeepsLineVisibleThroughWindowAnimation() async throws {
     try await verifyCriticalWrap(reducedMotion: false)
+  }
+
+  func testCappedDraftKeepsEndOrExplicitSelectionWhenLivePreviewArrives() async throws {
+    let recording = TestRecording()
+    let directory = try root()
+    let draft = (1...80).map { "草稿第 \($0) 行" }.joined(separator: "\n")
+    let writer = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(), usesWindows: false)
+    await writer.start()
+    writer.setDocument(MarkdownCodec.decode(draft))
+    let saved = await writer.flush()
+    XCTAssertTrue(saved)
+    writer.shutdown()
+
+    let coordinator = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(), recording: recording)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.show()
+    let editor = coordinator.editor
+    let clip = editor.scrollView.contentView
+    let end = NSRange(location: (editor.textView.string as NSString).length, length: 0)
+    XCTAssertEqual(editor.textView.selectedRange(), end)
+    func bottomGap() -> CGFloat { editor.textView.frame.maxY - clip.bounds.maxY }
+    func startPreview() throws -> UUID {
+      coordinator.microphone()
+      let id = try XCTUnwrap(recording.started.last)
+      recording.onEvent?(.partial(id, "新增的即時轉錄"))
+      return id
+    }
+
+    await waitUntil { abs(bottomGap()) < 1 && clip.bounds.height > 180 }
+    let fullHeight = clip.bounds.height
+    XCTAssertLessThan(abs(bottomGap()), 1)
+    let first = try startPreview()
+    await waitUntil { clip.bounds.height < fullHeight - 40 && abs(bottomGap()) < 1 }
+    XCTAssertLessThan(clip.bounds.height, fullHeight - 40)
+    XCTAssertLessThan(abs(bottomGap()), 1, "The resized draft viewport must show the complete last line")
+    XCTAssertEqual(editor.textView.selectedRange(), end)
+    coordinator.submit()
+    recording.onEvent?(.final(first, "完成"))
+    await waitUntil { clip.bounds.height > fullHeight - 1 }
+
+    let selection = (editor.textView.string as NSString).range(of: "草稿第 38 行")
+    XCTAssertNotEqual(selection.location, NSNotFound)
+    editor.textView.setSelectedRange(selection)
+    let layout = try XCTUnwrap(editor.textView.layoutManager)
+    let container = try XCTUnwrap(editor.textView.textContainer)
+    let glyphs = layout.glyphRange(forCharacterRange: selection, actualCharacterRange: nil)
+    let line = layout.boundingRect(forGlyphRange: glyphs, in: container)
+      .offsetBy(dx: 0, dy: editor.textView.textContainerOrigin.y)
+    clip.scroll(to: NSPoint(x: 0, y: line.midY - fullHeight / 2))
+    editor.scrollView.reflectScrolledClipView(clip)
+    await settle()
+    let priorY = clip.bounds.minY
+    XCTAssertGreaterThan(priorY, 0)
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.last)
+    XCTAssertEqual(clip.bounds.minY, priorY, accuracy: 1, "Starting recording must not scroll the draft")
+    recording.onEvent?(.partial(id, "新增的即時轉錄"))
+    await waitUntil { clip.bounds.height <= fullHeight - CapturePanelLayout.voicePreviewHeight(hasPreview: true) + 1 }
+    XCTAssertLessThan(clip.bounds.height, fullHeight - 40)
+    // AppKit can adjust the clip origin by the text inset during the layout transition.
+    XCTAssertEqual(clip.bounds.minY, priorY, accuracy: 2)
+    let settledY = clip.bounds.minY
+    recording.onEvent?(.partial(id, String(repeating: "更多文字 ", count: 80)))
+    await settle()
+    XCTAssertEqual(clip.bounds.minY, settledY, accuracy: 1)
+    XCTAssertEqual(editor.textView.selectedRange(), selection)
   }
 
   func testCriticalWrapWithReduceMotionResizesWithoutAnIntermediateHeight() async throws {
@@ -628,6 +772,84 @@ final class CaptureCoordinatorTests: XCTestCase {
     _ = await coordinator.flush()
     coordinator.shutdown()
   }
+  func testStreamingPreviewDoesNotReplaceDraftAndFinalIsInsertedOnce() async throws {
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), recording: recording, usesWindows: false)
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("**已有草稿**"))
+    coordinator.editor.textView.setSelectedRange(NSRange(location: 4, length: 0))
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.first)
+    recording.onEvent?(.started(id))
+    XCTAssertTrue(coordinator.microphoneIsCapturing)
+    XCTAssertNil(coordinator.feedback)
+    recording.onEvent?(.partial(id, "今天"))
+    recording.onEvent?(.partial(id, "明天开会"))
+    XCTAssertEqual(coordinator.voicePreview, "明天开会")
+    XCTAssertEqual(MarkdownCodec.encode(coordinator.document), "**已有草稿**")
+    coordinator.submit()
+    XCTAssertFalse(coordinator.microphoneIsCapturing)
+    XCTAssertNil(coordinator.feedback)
+    recording.onEvent?(.final(id, "明天开会"))
+    recording.onEvent?(.final(id, "重复结果"))
+    XCTAssertTrue(coordinator.voicePreview.isEmpty)
+    XCTAssertEqual(coordinator.document.text, "已有草稿明天开会")
+    XCTAssertTrue(coordinator.document.blocks[0].runs[0].marks.contains(.bold))
+    XCTAssertNil(coordinator.feedback)
+    _ = await coordinator.flush()
+    coordinator.shutdown()
+  }
+
+  func testFailureKeepsPartialAndClosingDuringFinalizationDiscardsLateResult() async throws {
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), recording: recording, usesWindows: false)
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("已有草稿"))
+    coordinator.editor.textView.setSelectedRange(NSRange(location: 4, length: 0))
+    coordinator.microphone()
+    let first = try XCTUnwrap(recording.started.first)
+    recording.onEvent?(.partial(first, "保留片段"))
+    recording.onEvent?(.failed(first, "网络中断"))
+    XCTAssertEqual(coordinator.document.text, "已有草稿保留片段")
+    XCTAssertTrue(coordinator.voicePreview.isEmpty)
+    coordinator.microphone()
+    let second = try XCTUnwrap(recording.started.last)
+    coordinator.submit()
+    coordinator.close()
+    recording.onEvent?(.partial(second, "迟到预览"))
+    recording.onEvent?(.final(second, "迟到结果"))
+    XCTAssertEqual(recording.discarded, [second])
+    XCTAssertEqual(coordinator.document.text, "已有草稿保留片段")
+    XCTAssertTrue(coordinator.voicePreview.isEmpty)
+    _ = await coordinator.flush()
+    coordinator.shutdown()
+  }
+
+  func testSecondRecordingInsertsAtCaretAndPreservesSurroundingDraft() async throws {
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), recording: recording, usesWindows: false)
+    await coordinator.start()
+    coordinator.microphone()
+    let first = try XCTUnwrap(recording.started.last)
+    coordinator.submit()
+    recording.onEvent?(.final(first, "先寄報告"))
+    let editor = coordinator.editor.textView
+    editor.setSelectedRange(NSRange(location: 1, length: 0))
+    coordinator.microphone()
+    let second = try XCTUnwrap(recording.started.last)
+    recording.onEvent?(.partial(second, "明天"))
+    XCTAssertEqual(editor.selectedRange(), NSRange(location: 1, length: 0))
+    coordinator.submit()
+    recording.onEvent?(.final(second, "明天"))
+    XCTAssertEqual(coordinator.document.text, "先明天寄報告")
+    XCTAssertEqual(editor.selectedRange(), NSRange(location: 3, length: 0))
+    _ = await coordinator.flush()
+    coordinator.shutdown()
+  }
+
   func testReturnStopsThenWaitsForFinalBeforeSending() async throws {
     let recording = TestRecording()
     let delivery = TestDelivery()
@@ -658,6 +880,84 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertNil(coordinator.feedback, "A new empty capture must not show the previous send result")
     coordinator.shutdown()
   }
+
+  func testEditedVoiceDraftWritesExactlyOneNoteToObsidianVault() async throws {
+    let directory = try root()
+    let vault = directory.appendingPathComponent("QA Vault", isDirectory: true)
+    try FileManager.default.createDirectory(
+      at: vault.appendingPathComponent(".obsidian", isDirectory: true),
+      withIntermediateDirectories: true)
+    func notes() throws -> [URL] {
+      try FileManager.default.contentsOfDirectory(at: vault, includingPropertiesForKeys: nil)
+        .filter { $0.pathExtension == "md" }
+    }
+
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(
+      root: directory, shortcutService: TestShortcutService(),
+      delivery: ObsidianDeliveryAdapter(root: directory, destination: vault),
+      recording: recording, usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.setDocument(MarkdownCodec.decode("先寄報告"))
+    let editor = coordinator.editor.textView
+    editor.setSelectedRange(NSRange(location: 1, length: 0))
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.last)
+    recording.onEvent?(.partial(id, "明"))
+    coordinator.submit()
+    coordinator.submit()
+    XCTAssertEqual(recording.stopped, [id])
+    XCTAssertTrue(try notes().isEmpty)
+    recording.onEvent?(.final(id, "明天"))
+    recording.onEvent?(.final(id, "明天"))
+    XCTAssertEqual(coordinator.document.text, "先明天寄報告")
+    XCTAssertTrue(try notes().isEmpty)
+
+    let spoken = (editor.string as NSString).range(of: "明天")
+    XCTAssertNotEqual(spoken.location, NSNotFound)
+    editor.insertText("週五", replacementRange: spoken)
+    coordinator.submit()
+    await waitUntil { coordinator.phase == .editing && coordinator.feedback == L10n.text("obsidian.sent") }
+    let delivered = try notes()
+    XCTAssertEqual(delivered.count, 1)
+    XCTAssertEqual(try String(contentsOf: XCTUnwrap(delivered.first), encoding: .utf8), "先週五寄報告")
+    XCTAssertTrue(coordinator.document.isEmpty)
+  }
+
+  func testVoicePostsLocalizedAccessibilityStatusAndFailure() async throws {
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), recording: recording)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    let controller = coordinator.panelController
+    controller.accessibilityEnabled = { true }
+    controller.notifyAccessibilityFocus = { _ in }
+    var spoken: [String] = []
+    controller.postAccessibilityAnnouncement = { spoken.append($0) }
+    coordinator.show()
+
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.last)
+    recording.onEvent?(.started(id))
+    await waitUntil { spoken.count == 1 }
+    coordinator.submit()
+    await waitUntil { spoken.count == 2 }
+    recording.onEvent?(.final(id, "可以編輯"))
+    await waitUntil { spoken.count == 3 }
+
+    coordinator.microphone()
+    let next = try XCTUnwrap(recording.started.last)
+    let failure = L10n.text("voice.provider_error")
+    recording.onEvent?(.failed(next, failure))
+    await waitUntil { spoken.count == 4 }
+    XCTAssertEqual(spoken, [
+      L10n.text("voice.recording"), L10n.text("voice.finishing"),
+      L10n.text("voice.complete"), failure,
+    ])
+  }
+
   func testSuccessfulOldSendCannotClearNewEditsAndASRIsNotRequired() async throws {
     let delivery = TestDelivery()
     let coordinator = CaptureCoordinator(

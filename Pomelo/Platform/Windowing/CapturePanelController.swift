@@ -4,6 +4,14 @@ import QuartzCore
 import SwiftUI
 
 enum CapturePanelLayout {
+  static let voicePreviewViewport: CGFloat = 54
+  static let voicePreviewSpacing: CGFloat = 10
+  static let voicePreviewTransitionDuration = 0.18
+
+  static func voicePreviewHeight(hasPreview: Bool) -> CGFloat {
+    hasPreview ? voicePreviewViewport + voicePreviewSpacing : 0
+  }
+
   static func feedbackHeight(hasFeedback: Bool, sendFailed: Bool) -> CGFloat {
     guard hasFeedback else { return 0 }
     return sendFailed ? 64 : 36
@@ -22,6 +30,7 @@ enum CapturePanelLayout {
 @MainActor
 final class CapturePanelController: NSObject {
   private(set) var panel: CaptureFloatingPanel?
+  private var hadVoicePreview = false
   private(set) var pinnedScreenID: NSNumber?
   private weak var coordinator: CaptureCoordinator?
   private var previousApplication: NSRunningApplication?
@@ -65,7 +74,8 @@ final class CapturePanelController: NSObject {
 
   func show(_ coordinator: CaptureCoordinator) {
     self.coordinator = coordinator
-    if panel?.isVisible != true {
+    let wasVisible = panel?.isVisible == true
+    if !wasVisible {
       previousApplication = NSWorkspace.shared.frontmostApplication
       let screen =
         NSScreen.screens.first { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) } ?? NSScreen
@@ -108,7 +118,9 @@ final class CapturePanelController: NSObject {
         _ = self.focusEditor(in: panel)
       }
     }
-    coordinator.editor.textView.scrollRangeToVisible(coordinator.editor.textView.selectedRange())
+    if !wasVisible {
+      coordinator.editor.textView.scrollRangeToVisible(coordinator.editor.textView.selectedRange())
+    }
     formatting.schedule()
     announceFeedback(coordinator.feedback)
   }
@@ -235,8 +247,12 @@ final class CapturePanelController: NSObject {
     resizing = true
     defer { resizing = false }
     pinnedScreenID = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
+    let hasVoicePreview = !coordinator.voicePreview.isEmpty
+    let previewChanged = hasVoicePreview != hadVoicePreview
+    hadVoicePreview = hasVoicePreview
     let feedbackHeight = CapturePanelLayout.feedbackHeight(
       hasFeedback: coordinator.feedback != nil, sendFailed: coordinator.showsSendFailureActions)
+      + CapturePanelLayout.voicePreviewHeight(hasPreview: hasVoicePreview)
     let maximum = CapturePanelLayout.frame(
       in: screen.visibleFrame, contentHeight: .greatestFiniteMagnitude, feedbackHeight: feedbackHeight)
     // Measure at the final width before choosing a height. Old clip widths must not reflow text.
@@ -255,7 +271,7 @@ final class CapturePanelController: NSObject {
     if coordinator.panelSize != frame.size { coordinator.panelSize = frame.size }
     if shouldMove {
       NSAnimationContext.runAnimationGroup { context in
-        context.duration = animate ? 0.12 : 0
+        context.duration = animate ? (previewChanged ? CapturePanelLayout.voicePreviewTransitionDuration : 0.12) : 0
         context.timingFunction = CAMediaTimingFunction(name: .easeOut)
         panel.animator().setFrame(frame, display: true)
       }

@@ -6,6 +6,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+        F40000000000000000000002 /* VolcStreamingASR.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000001; };
+        F40000000000000000000004 /* VoiceCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000003; };
         F10000000000000000000001 /* Markdown in Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000002; };
         000000000000000000000024 /* CaptureMarkdownPreview.swift in Sources */ = {
             isa = PBXBuildFile;
@@ -66,6 +68,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+        F40000000000000000000001 /* VolcStreamingASR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/VolcStreamingASR.swift; sourceTree = "<group>"; };
+        F40000000000000000000003 /* VoiceCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/VoiceCaptureService.swift; sourceTree = "<group>"; };
         000000000000000000000016 /* CaptureMarkdownPreview.swift */ = {
             isa = PBXFileReference;
             lastKnownFileType = sourcecode.swift;
@@ -174,6 +178,8 @@
                 F20000000000000000000003 /* Localizable.xcstrings */,
                 F20000000000000000000001 /* L10n.swift */,
                 F30000000000000000000001 /* ObsidianDeliveryAdapter.swift */,
+                F40000000000000000000001 /* VolcStreamingASR.swift */,
+                F40000000000000000000003 /* VoiceCaptureService.swift */,
                 F10000000000000000000005 /* ThirdPartyNotices.txt */,
                 EC11EC674A84FFC6C640CA37 /* ShortcutStatusView.swift */,
                 820A099771FF7D53C2C8F558 /* CapturePanelView.swift */,
@@ -308,6 +314,8 @@
 			files = (
                 F20000000000000000000002 /* L10n.swift in Sources */,
                 F30000000000000000000002 /* ObsidianDeliveryAdapter.swift in Sources */,
+                F40000000000000000000002 /* VolcStreamingASR.swift in Sources */,
+                F40000000000000000000004 /* VoiceCaptureService.swift in Sources */,
                 593CBDBE42BA7409418D277C /* ShortcutStatusView.swift in Sources */,
                 B538300F837768D5B9E58B91 /* CapturePanelView.swift in Sources */,
                 05F2B48A95823C127838EE1D /* FormattingPanelController.swift in Sources */,
@@ -402,6 +410,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Pomelo uses the microphone to transcribe your voice captures.";
 				PRODUCT_BUNDLE_IDENTIFIER = com.elaineyxu.Pomelo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				MARKETING_VERSION = 0.1.0;
@@ -413,6 +422,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Pomelo uses the microphone to transcribe your voice captures.";
 				PRODUCT_BUNDLE_IDENTIFIER = com.elaineyxu.Pomelo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				MARKETING_VERSION = 0.1.0;

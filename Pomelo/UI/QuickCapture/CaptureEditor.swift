@@ -6,16 +6,20 @@ private final class CaptureClipView: NSClipView {
   var locksToTop = true
   private(set) var pendingViewportHeight: CGFloat?
   var onViewportExpansion: (() -> Void)?
+  var onPreviewResize: ((NSPoint) -> Void)?
+  var hasVoicePreview = false
   private var isFollowingExpansion = false
 
   override func setFrameSize(_ newSize: NSSize) {
+    let previousBounds = bounds
     super.setFrameSize(newSize)
-    followExpansionIfNeeded()
+    followViewportChange(from: previousBounds)
   }
 
   override func setBoundsSize(_ newSize: NSSize) {
+    let previousBounds = bounds
     super.setBoundsSize(newSize)
-    followExpansionIfNeeded()
+    followViewportChange(from: previousBounds)
   }
 
   func configureScrolling(_ enabled: Bool, afterViewportHeight height: CGFloat?) {
@@ -24,12 +28,17 @@ private final class CaptureClipView: NSClipView {
     if let height, bounds.height >= height - 0.5 { pendingViewportHeight = nil }
   }
 
-  private func followExpansionIfNeeded() {
-    guard let height = pendingViewportHeight, !isFollowingExpansion else { return }
+  private func followViewportChange(from previousBounds: NSRect) {
+    let previewResized = hasVoicePreview && !locksToTop && bounds.height != previousBounds.height
+    guard !isFollowingExpansion, previewResized || pendingViewportHeight != nil else { return }
     isFollowingExpansion = true
     defer { isFollowingExpansion = false }
-    onViewportExpansion?()
-    if bounds.height >= height - 0.5 { pendingViewportHeight = nil }
+    if previewResized {
+      onPreviewResize?(previousBounds.origin)
+    } else {
+      onViewportExpansion?()
+    }
+    if let height = pendingViewportHeight, bounds.height >= height - 0.5 { pendingViewportHeight = nil }
   }
   override func constrainBoundsRect(_ proposedBounds: NSRect) -> NSRect {
     var bounds = super.constrainBoundsRect(proposedBounds)
@@ -244,6 +253,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
   private var maximumViewportHeight: CGFloat = 256
   private var hasMeasuredContent = false
   private var contentOverflows = false
+  private var previewAnchorGeneration = 0
   private var beforeSelection = NSRange(location: 0, length: 0)
   private var checkboxButtons: [UUID: NSButton] = [:]
   var accessibilityCheckboxes: [NSButton] { document.blocks.compactMap { checkboxButtons[$0.id] } }
@@ -290,6 +300,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
       guard let self else { return }
       self.textView.scrollRangeToVisible(self.textView.selectedRange())
     }
+    clipView.onPreviewResize = { [weak self] origin in self?.anchorDraftBesidePreview(from: origin) }
     scrollView.borderType = .noBorder
     scrollView.scrollerStyle = .overlay
     scrollView.hasVerticalScroller = false
@@ -311,12 +322,33 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     onSelection?()
   }
 
-  func replaceDocument(_ value: CaptureDocument, resetHistory: Bool = false) {
+  func replaceDocument(_ value: CaptureDocument, resetHistory: Bool = false, placeCaretAtEnd: Bool = false) {
     guard value != document else { return }
     document = value
     revision += 1
     if resetHistory { history.removeAllActions() }
-    project(selection: NSRange(location: 0, length: 0))
+    project(selection: placeCaretAtEnd ? nil : NSRange(location: 0, length: 0))
+  }
+
+  func insertTranscript(_ text: String) -> Bool {
+    guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+    let existing = textView.string as NSString
+    let position = min(NSMaxRange(textView.selectedRange()), existing.length)
+    var insertion = text
+    let incoming = text as NSString
+    func isASCIIWord(_ code: UInt16) -> Bool {
+      (48...57).contains(code) || (65...90).contains(code) || (97...122).contains(code)
+    }
+    if position > 0, isASCIIWord(existing.character(at: position - 1)), isASCIIWord(incoming.character(at: 0)) {
+      insertion = " " + insertion
+    }
+    if position < existing.length, isASCIIWord(existing.character(at: position)),
+      isASCIIWord(incoming.character(at: incoming.length - 1))
+    {
+      insertion += " "
+    }
+    textView.insertText(insertion, replacementRange: NSRange(location: position, length: 0))
+    return true
   }
 
   func textView(
@@ -615,7 +647,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     if next != previous { onChange?(next) }
   }
 
-  private func project(selection: NSRange) {
+  private func project(selection: NSRange?) {
     isRendering = true
     let rendered = projection.attributed
     if let storage = textView.textStorage, !storage.isEqual(to: rendered) {
@@ -642,9 +674,9 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
         with: rendered.attributedSubstring(
           from: NSRange(location: newStart, length: newEnd - newStart)))
     }
-    let location = min(selection.location, rendered.length)
+    let location = min(selection?.location ?? rendered.length, rendered.length)
     textView.setSelectedRange(
-      NSRange(location: location, length: min(selection.length, rendered.length - location)))
+      NSRange(location: location, length: min(selection?.length ?? 0, rendered.length - location)))
     updateTypingAttributes()
     isRendering = false
     measure()
@@ -687,6 +719,12 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     textView.typingAttributes = attributes
   }
 
+  func setVoicePreviewVisible(_ visible: Bool) {
+    clipView.hasVoicePreview = visible
+    previewAnchorGeneration += 1
+    if visible { schedulePreviewEndAnchor() }
+  }
+
   func measure(width: CGFloat? = nil, maximumViewportHeight: CGFloat? = nil) {
     guard !isMeasuring else { return }
     isMeasuring = true
@@ -699,11 +737,12 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     } else if scrollView.bounds.width > 0 {
       layoutWidth = scrollView.bounds.width
     }
-    textView.frame.size.width = layoutWidth
-    textView.textContainer?.containerSize.width = layoutWidth
     guard let layout = textView.layoutManager, let container = textView.textContainer else {
       return
     }
+    // Even assigning the same frame can make NSTextView scroll the selection into view.
+    if textView.frame.width != layoutWidth { textView.frame.size.width = layoutWidth }
+    if container.containerSize.width != layoutWidth { container.containerSize.width = layoutWidth }
     layout.ensureLayout(for: container)
     // The extra fragment can overlap usedRect (including the entire empty document).
     // Measure their extent, rather than adding the same caret line twice.
@@ -724,16 +763,52 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     hasMeasuredContent = true
     scrollView.hasVerticalScroller = needsScrolling
     scrollView.verticalScroller?.controlSize = .small
-    textView.setFrameSize(
-      NSSize(
-        width: layoutWidth,
-        height: max(height, scrollView.contentSize.height)))
+    let documentSize = NSSize(width: layoutWidth, height: max(height, scrollView.contentSize.height))
+    if textView.frame.size != documentSize { textView.setFrameSize(documentSize) }
     resetScrollPositionIfContentFits()
     if wasLocked && !clipView.locksToTop {
-      textView.scrollRangeToVisible(textView.selectedRange())
+      if clipView.hasVoicePreview {
+        anchorDraftBesidePreview(from: clipView.bounds.origin)
+      } else {
+        textView.scrollRangeToVisible(textView.selectedRange())
+      }
     }
     onMeasure?(height)
     updateCheckboxes()
+  }
+
+  private func anchorDraftBesidePreview(from origin: NSPoint) {
+    let selection = textView.selectedRange()
+    if selection.length > 0 {
+      clipView.scroll(to: origin)
+      scrollView.reflectScrolledClipView(clipView)
+    } else if selection.location == textView.textStorage?.length {
+      // An insertion point at the end does not always reveal the entire last line.
+      scrollDraftToEnd()
+      schedulePreviewEndAnchor()
+    } else {
+      textView.scrollRangeToVisible(selection)
+    }
+  }
+
+  private func scrollDraftToEnd() {
+    let bottom = max(0, textView.frame.maxY - clipView.bounds.height)
+    clipView.scroll(to: NSPoint(x: 0, y: bottom))
+    scrollView.reflectScrolledClipView(clipView)
+  }
+
+  private func schedulePreviewEndAnchor() {
+    let selection = textView.selectedRange()
+    guard selection.length == 0, selection.location == textView.textStorage?.length else { return }
+    previewAnchorGeneration += 1
+    let generation = previewAnchorGeneration
+    DispatchQueue.main.async { [weak self] in
+      guard let self, self.previewAnchorGeneration == generation, self.clipView.hasVoicePreview,
+        !self.clipView.locksToTop, self.textView.selectedRange() == selection
+      else { return }
+      // AppKit may adjust the visible selection again while laying out the scroll view.
+      self.scrollDraftToEnd()
+    }
   }
 
   private func resetScrollPositionIfContentFits() {
