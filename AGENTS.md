@@ -12,7 +12,8 @@
 
 ## QA
 
-- Use `scripts/qa` and follow the change-scope rules in [README.md](README.md#qa). Apply all matching rules and run the narrow checks first.
+- Use `scripts/qa` for all feature development and follow the change-scope rules in [README.md](README.md#qa). Apply all matching rules and run the narrow checks first.
+- Add targeted regression tests when fixing a bug or introducing a behavioral requirement. Expand QA infrastructure only when development reveals a concrete bottleneck.
 - Reproduce a reported regression with a meaningful assertion when feasible. Keep the first failure evidence, fix the cause, and rerun the failing scenario and adjacent checks. Preserve existing tests and assertions. Update an approved visual reference only for an approved design change.
 - Report the commands that ran, the artifact path for failures, and any required native or manual checks that remain unverified. An unavailable runner or a skipped check is not a pass.
 

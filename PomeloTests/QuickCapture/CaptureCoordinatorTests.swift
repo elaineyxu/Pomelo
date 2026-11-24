@@ -44,6 +44,52 @@ private final class TestRecording: CaptureRecordingAdapter {
 }
 
 @MainActor
+private final class WindowFocusTrace: NSObject {
+  let capture: NSWindow
+  let peer: NSWindow
+  let editor: NSTextView
+  let initialFrontmost = NSWorkspace.shared.frontmostApplication?.processIdentifier
+  let started = ProcessInfo.processInfo.systemUptime
+  var cycle = 0
+  private(set) var entries: [String] = []
+
+  init(capture: NSWindow, peer: NSWindow, editor: NSTextView) {
+    self.capture = capture
+    self.peer = peer
+    self.editor = editor
+    super.init()
+    for event in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
+      NotificationCenter.default.addObserver(self, selector: #selector(recordNotification), name: event, object: nil)
+    }
+  }
+
+  deinit { NotificationCenter.default.removeObserver(self) }
+
+  var state: String {
+    "captureKey=\(capture.isKeyWindow), peerKey=\(peer.isKeyWindow), "
+      + "editorIsResponder=\(capture.firstResponder === editor), "
+      + "captureOnActiveSpace=\(capture.isOnActiveSpace), testHostActive=\(NSApp.isActive), "
+      + "frontmostUnchanged=\(NSWorkspace.shared.frontmostApplication?.processIdentifier == initialFrontmost), "
+      + "formattingKey=\(capture.childWindows?.contains(where: \.isKeyWindow) == true)"
+  }
+
+  func record(_ event: String) {
+    let elapsed = Int((ProcessInfo.processInfo.systemUptime - started) * 1_000)
+    entries.append("\(elapsed)ms cycle \(cycle): \(event) | \(state)")
+  }
+
+  @objc private func recordNotification(_ notification: Notification) {
+    guard let window = notification.object as? NSWindow else { return }
+    let role: String
+    if window === capture { role = "capture" }
+    else if window === peer { role = "peer" }
+    else if window.parent === capture { role = "formatting" }
+    else { return }
+    record("\(notification.name.rawValue): \(role)")
+  }
+}
+
+@MainActor
 final class CaptureCoordinatorTests: XCTestCase {
   private func root() throws -> URL {
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(
@@ -104,6 +150,19 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertTrue(panel.firstResponder === coordinator.editor.textView)
     XCTAssertTrue(panel.isKeyWindow)
   }
+  private func requestKeyWindow(
+    _ window: NSWindow, step: String, trace: WindowFocusTrace, action: () -> Void
+  ) {
+    let becameKey = XCTNSNotificationExpectation(name: NSWindow.didBecomeKeyNotification, object: window)
+    action()
+    // MainActor yields do not wait for WindowServer events. Observe the actual
+    // AppKit handoff, and fail a missing notification without issuing a new request.
+    if !window.isKeyWindow {
+      let result = XCTWaiter.wait(for: [becameKey], timeout: 1)
+      XCTAssertEqual(result, .completed, "\(step): AppKit did not report a key-window handoff. \(trace.state)")
+    }
+  }
+
   func testRepeatedPanelFocusTransfersPreserveDraftAndWindowIdentity() async throws {
     executionTimeAllowance = 60
     let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
@@ -113,8 +172,8 @@ final class CaptureCoordinatorTests: XCTestCase {
     let original = coordinator.document
     coordinator.show()
     let panel = try XCTUnwrap(coordinator.panelController.panel)
-    // The test host may be inactive; use a nonactivating peer window so taking
-    // native keyboard focus does not depend on activating the entire test app.
+    // Keep the same-process peer nonactivating so the hosted test can run while
+    // another app is frontmost. The AppKit key notification completes the handoff.
     let otherWindow = CaptureFloatingPanel(
       contentRect: NSRect(x: 0, y: 0, width: 200, height: 100),
       styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -122,35 +181,47 @@ final class CaptureCoordinatorTests: XCTestCase {
     let otherEditor = NSTextView(frame: otherWindow.contentRect(forFrameRect: otherWindow.frame))
     otherWindow.contentView = otherEditor
     defer { otherWindow.orderOut(nil) }
-    func focusState() -> String {
-      "captureKey=\(panel.isKeyWindow), peerKey=\(otherWindow.isKeyWindow), "
-        + "editorIsResponder=\(panel.firstResponder === coordinator.editor.textView), "
-        + "captureOnActiveSpace=\(panel.isOnActiveSpace), testHostActive=\(NSApp.isActive)"
+    let trace = WindowFocusTrace(capture: panel, peer: otherWindow, editor: coordinator.editor.textView)
+    defer {
+      let attachment = XCTAttachment(string: trace.entries.joined(separator: "\n"))
+      attachment.name = "window-focus-event-trace"
+      attachment.lifetime = .keepAlways
+      add(attachment)
     }
     for cycle in 0..<40 {
+      trace.cycle = cycle + 1
       let step = "focus cycle \(cycle + 1)/40"
       let editor = coordinator.editor.textView
       editor.setSelectedRange(NSRange(location: 0, length: 4))
       coordinator.panelController.formatting.focus()
-      otherWindow.makeKeyAndOrderFront(nil)
-      XCTAssertTrue(otherWindow.makeFirstResponder(otherEditor), "\(step): peer editor refused focus")
+      trace.record("formatting focus requested")
+      requestKeyWindow(otherWindow, step: "\(step): peer", trace: trace) {
+        otherWindow.makeKeyAndOrderFront(nil)
+        XCTAssertTrue(otherWindow.makeFirstResponder(otherEditor), "\(step): peer editor refused focus")
+      }
       await settle()
+      trace.record("peer focus checkpoint")
       XCTAssertTrue(panel.isVisible, "\(step): capture was hidden during transfer")
-      XCTAssertFalse(panel.isKeyWindow, "\(step): capture retained key status. \(focusState())")
-      XCTAssertTrue(otherWindow.isKeyWindow, "\(step): peer did not become key. \(focusState())")
+      XCTAssertFalse(panel.isKeyWindow, "\(step): capture retained key status. \(trace.state)")
+      XCTAssertTrue(otherWindow.isKeyWindow, "\(step): peer did not become key. \(trace.state)")
       otherEditor.insertText("外部窗口", replacementRange: NSRange(location: 0, length: otherEditor.string.utf16.count))
       XCTAssertEqual(coordinator.document, original, "\(step): peer input changed the capture draft")
-      coordinator.show()
+      requestKeyWindow(panel, step: "\(step): capture", trace: trace) {
+        coordinator.show()
+      }
       await settle()
+      trace.record("capture focus checkpoint")
       XCTAssertTrue(coordinator.panelController.panel === panel, "\(step): capture was recreated")
-      XCTAssertTrue(panel.isKeyWindow, "\(step): capture did not regain key status. \(focusState())")
-      XCTAssertTrue(panel.firstResponder === editor, "\(step): editor did not regain first responder. \(focusState())")
+      XCTAssertTrue(panel.isKeyWindow, "\(step): capture did not regain key status. \(trace.state)")
+      XCTAssertTrue(panel.firstResponder === editor, "\(step): editor did not regain first responder. \(trace.state)")
       editor.setSelectedRange(NSRange(location: editor.string.utf16.count, length: 0))
       editor.insertText("临时编辑", replacementRange: editor.selectedRange())
       coordinator.editor.history.undo()
       XCTAssertEqual(coordinator.document, original, "\(step): undo did not restore the draft")
+      trace.record("before hiding")
       coordinator.panelController.hide()
       await settle()
+      trace.record("after hiding")
       XCTAssertFalse(panel.isVisible, "\(step): capture stayed visible after hiding")
       XCTAssertFalse(coordinator.panelController.formatting.isVisible, "\(step): formatting tools stayed visible after hiding")
       coordinator.show()
