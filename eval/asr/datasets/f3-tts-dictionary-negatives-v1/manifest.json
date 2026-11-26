@@ -1,0 +1,65 @@
+[
+  {
+    "id": "neg-en-mia",
+    "language": "en",
+    "pcm": "neg-en-mia.pcm",
+    "reference": "Please call Mia before noon.",
+    "keySpans": [
+      [
+        "Mia"
+      ]
+    ],
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "absentTerm": "Maya",
+    "source": "macOS say",
+    "voice": "Samantha"
+  },
+  {
+    "id": "neg-zh-lin",
+    "language": "zh",
+    "pcm": "neg-zh-lin.pcm",
+    "reference": "明天请林月明确认新的名单。",
+    "keySpans": [
+      [
+        "林月明"
+      ]
+    ],
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "absentTerm": "林月宁",
+    "source": "macOS say",
+    "voice": "Tingting"
+  },
+  {
+    "id": "neg-mix-patchpal",
+    "language": "mixed",
+    "pcm": "neg-mix-patchpal.pcm",
+    "reference": "先把 PatchPal 的 issue 关掉。",
+    "keySpans": [
+      [
+        "PatchPal"
+      ]
+    ],
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "absentTerm": "PatchPilot",
+    "source": "macOS say",
+    "voice": "Tingting"
+  }
+]

@@ -1,0 +1,79 @@
+[
+  {
+    "id": "observation",
+    "language": "zh",
+    "reference": "巷口的早餐店星期三休息。",
+    "pcm": "observation.pcm",
+    "keySpans": [
+      [
+        "早餐店"
+      ],
+      [
+        "星期三"
+      ]
+    ],
+    "hotwords": [
+      "早餐店"
+    ]
+  },
+  {
+    "id": "brainstorm",
+    "language": "mixed",
+    "reference": "先检查 WebSocket，再比较 latency。",
+    "pcm": "brainstorm.pcm",
+    "keySpans": [
+      [
+        "WebSocket",
+        "Web Socket"
+      ],
+      [
+        "latency"
+      ]
+    ],
+    "hotwords": [
+      "WebSocket",
+      "latency"
+    ]
+  },
+  {
+    "id": "composition",
+    "language": "en",
+    "reference": "At dusk the streetlights dissolved softly in the rain.",
+    "pcm": "composition.pcm",
+    "keySpans": [
+      [
+        "streetlights",
+        "street lights"
+      ],
+      [
+        "dusk"
+      ]
+    ],
+    "hotwords": [
+      "streetlights"
+    ]
+  },
+  {
+    "id": "action",
+    "language": "en",
+    "reference": "Remind me to send Maya the rollout notes by Friday.",
+    "pcm": "action.pcm",
+    "keySpans": [
+      [
+        "Maya"
+      ],
+      [
+        "Friday"
+      ]
+    ],
+    "hotwords": [
+      "Maya"
+    ]
+  },
+  {
+    "id": "silence",
+    "language": "silence",
+    "reference": "",
+    "pcm": "silence.pcm"
+  }
+]

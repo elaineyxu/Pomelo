@@ -1,0 +1,144 @@
+{
+  "id": "2026-11-25-volc-tts-calibration",
+  "dataset": "f3-tts-calibration-v1",
+  "purpose": "synthetic regression",
+  "scoring": "asr-eval-v1",
+  "dictionaryConditions": "personal words toggled; static hotwords fixed",
+  "run": {
+    "provider": "volc.seedasr.sauc.duration",
+    "deepeval": "4.3.5",
+    "jiwer": "4.0.0",
+    "baseHotwords": [
+      "Pomelo",
+      "Obsidian",
+      "Todoist"
+    ]
+  },
+  "groups": {
+    "off/zh": {
+      "samples": 4,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 4,
+        "p50": 1160.9289585000001,
+        "p95": 1355.449458
+      },
+      "stopToFinalMS": {
+        "count": 4,
+        "p50": 353.362479,
+        "p95": 404.299875
+      },
+      "tokenErrorRate": 0.0234375,
+      "keyMatches": 0,
+      "keyTotal": 1
+    },
+    "off/en": {
+      "samples": 4,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 4,
+        "p50": 1123.5465415,
+        "p95": 4484.393125
+      },
+      "stopToFinalMS": {
+        "count": 4,
+        "p50": 1045.104896,
+        "p95": 1831.74425
+      },
+      "tokenErrorRate": 0.060240963855421686,
+      "keyMatches": 0,
+      "keyTotal": 1
+    },
+    "off/mixed": {
+      "samples": 4,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 4,
+        "p50": 997.594875,
+        "p95": 1142.777041
+      },
+      "stopToFinalMS": {
+        "count": 4,
+        "p50": 359.7783335,
+        "p95": 654.462833
+      },
+      "tokenErrorRate": 0.05263157894736842,
+      "keyMatches": 0,
+      "keyTotal": 3
+    },
+    "off/silence": {
+      "samples": 2,
+      "failed": 0,
+      "firstPartialMS": null,
+      "stopToFinalMS": {
+        "count": 2,
+        "p50": 105.84072900000001,
+        "p95": 109.959125
+      },
+      "falseSpeech": 0
+    },
+    "on/zh": {
+      "samples": 4,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 4,
+        "p50": 1232.7126250000001,
+        "p95": 1379.022167
+      },
+      "stopToFinalMS": {
+        "count": 4,
+        "p50": 296.37483299999997,
+        "p95": 326.59675
+      },
+      "tokenErrorRate": 0.015625,
+      "keyMatches": 1,
+      "keyTotal": 1
+    },
+    "on/en": {
+      "samples": 4,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 4,
+        "p50": 917.894667,
+        "p95": 1940.862458
+      },
+      "stopToFinalMS": {
+        "count": 4,
+        "p50": 322.426333,
+        "p95": 704.348292
+      },
+      "tokenErrorRate": 0.060240963855421686,
+      "keyMatches": 0,
+      "keyTotal": 1
+    },
+    "on/mixed": {
+      "samples": 4,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 4,
+        "p50": 1159.4357085,
+        "p95": 1259.5852909999999
+      },
+      "stopToFinalMS": {
+        "count": 4,
+        "p50": 282.7993955,
+        "p95": 596.99925
+      },
+      "tokenErrorRate": 0.05263157894736842,
+      "keyMatches": 1,
+      "keyTotal": 3
+    },
+    "on/silence": {
+      "samples": 2,
+      "failed": 0,
+      "firstPartialMS": null,
+      "stopToFinalMS": {
+        "count": 2,
+        "p50": 189.46445799999998,
+        "p95": 201.064
+      },
+      "falseSpeech": 0
+    }
+  },
+  "rawReport": "local/runs/2026-11-25-volc-tts-calibration/report.json"
+}

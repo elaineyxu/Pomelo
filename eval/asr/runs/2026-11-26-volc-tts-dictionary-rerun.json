@@ -1,0 +1,238 @@
+{
+  "id": "2026-11-26-volc-tts-dictionary-rerun",
+  "dataset": "f3-tts-calibration-v1",
+  "purpose": "synthetic dictionary A/B",
+  "scoring": "asr-eval-v1",
+  "dictionaryConditions": "personal words toggled; static hotwords fixed",
+  "run": {
+    "provider": "volc.seedasr.sauc.duration",
+    "deepeval": "4.3.5",
+    "jiwer": "4.0.0",
+    "baseHotwords": [
+      "Pomelo",
+      "Obsidian",
+      "Todoist"
+    ]
+  },
+  "groups": {
+    "off/zh": {
+      "samples": 4,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 4,
+        "p50": 729.894333,
+        "p95": 1145.812625
+      },
+      "stopToFinalMS": {
+        "count": 4,
+        "p50": 204.72050000000002,
+        "p95": 230.454458
+      },
+      "tokenErrorRate": 0.0234375,
+      "keyMatches": 0,
+      "keyTotal": 1
+    },
+    "off/en": {
+      "samples": 4,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 4,
+        "p50": 756.2083755,
+        "p95": 830.427917
+      },
+      "stopToFinalMS": {
+        "count": 4,
+        "p50": 221.21222949999998,
+        "p95": 248.112875
+      },
+      "tokenErrorRate": 0.060240963855421686,
+      "keyMatches": 0,
+      "keyTotal": 1
+    },
+    "off/mixed": {
+      "samples": 4,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 4,
+        "p50": 929.893104,
+        "p95": 1206.030792
+      },
+      "stopToFinalMS": {
+        "count": 4,
+        "p50": 217.1934995,
+        "p95": 292.5155
+      },
+      "tokenErrorRate": 0.05263157894736842,
+      "keyMatches": 0,
+      "keyTotal": 3
+    },
+    "off/silence": {
+      "samples": 2,
+      "failed": 0,
+      "firstPartialMS": null,
+      "stopToFinalMS": {
+        "count": 2,
+        "p50": 71.639229,
+        "p95": 72.932375
+      },
+      "falseSpeech": 0
+    },
+    "on/zh": {
+      "samples": 4,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 4,
+        "p50": 830.1804374999999,
+        "p95": 1224.807917
+      },
+      "stopToFinalMS": {
+        "count": 4,
+        "p50": 172.59172949999999,
+        "p95": 486.28525
+      },
+      "tokenErrorRate": 0.015625,
+      "keyMatches": 1,
+      "keyTotal": 1
+    },
+    "on/en": {
+      "samples": 4,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 4,
+        "p50": 743.669146,
+        "p95": 831.017625
+      },
+      "stopToFinalMS": {
+        "count": 4,
+        "p50": 246.5605,
+        "p95": 1288.363958
+      },
+      "tokenErrorRate": 0.060240963855421686,
+      "keyMatches": 0,
+      "keyTotal": 1
+    },
+    "on/mixed": {
+      "samples": 4,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 4,
+        "p50": 937.473312,
+        "p95": 1143.267083
+      },
+      "stopToFinalMS": {
+        "count": 4,
+        "p50": 177.8277085,
+        "p95": 195.675333
+      },
+      "tokenErrorRate": 0.05263157894736842,
+      "keyMatches": 1,
+      "keyTotal": 3
+    },
+    "on/silence": {
+      "samples": 2,
+      "failed": 0,
+      "firstPartialMS": null,
+      "stopToFinalMS": {
+        "count": 2,
+        "p50": 83.5955625,
+        "p95": 86.475875
+      },
+      "falseSpeech": 0
+    }
+  },
+  "paired": {
+    "counts": {
+      "improved": 2,
+      "unchanged": 9,
+      "regressed": 1,
+      "unscored": 0
+    },
+    "cases": [
+      {
+        "id": "C-ZH-01",
+        "editsOff": 0,
+        "editsOn": 0,
+        "keyMatchesOff": 0,
+        "keyMatchesOn": 0
+      },
+      {
+        "id": "C-ZH-02",
+        "editsOff": 1,
+        "editsOn": 1,
+        "keyMatchesOff": 0,
+        "keyMatchesOn": 0
+      },
+      {
+        "id": "C-ZH-03",
+        "editsOff": 0,
+        "editsOn": 0,
+        "keyMatchesOff": 0,
+        "keyMatchesOn": 0
+      },
+      {
+        "id": "C-ZH-04",
+        "editsOff": 2,
+        "editsOn": 1,
+        "keyMatchesOff": 0,
+        "keyMatchesOn": 1
+      },
+      {
+        "id": "C-EN-01",
+        "editsOff": 1,
+        "editsOn": 1,
+        "keyMatchesOff": 0,
+        "keyMatchesOn": 0
+      },
+      {
+        "id": "C-EN-02",
+        "editsOff": 0,
+        "editsOn": 0,
+        "keyMatchesOff": 0,
+        "keyMatchesOn": 0
+      },
+      {
+        "id": "C-EN-03",
+        "editsOff": 2,
+        "editsOn": 2,
+        "keyMatchesOff": 0,
+        "keyMatchesOn": 0
+      },
+      {
+        "id": "C-EN-04",
+        "editsOff": 2,
+        "editsOn": 2,
+        "keyMatchesOff": 0,
+        "keyMatchesOn": 0
+      },
+      {
+        "id": "C-MIX-01",
+        "editsOff": 1,
+        "editsOn": 0,
+        "keyMatchesOff": 0,
+        "keyMatchesOn": 1
+      },
+      {
+        "id": "C-MIX-02",
+        "editsOff": 4,
+        "editsOn": 4,
+        "keyMatchesOff": 0,
+        "keyMatchesOn": 0
+      },
+      {
+        "id": "C-MIX-03",
+        "editsOff": 0,
+        "editsOn": 0,
+        "keyMatchesOff": 0,
+        "keyMatchesOn": 0
+      },
+      {
+        "id": "C-MIX-04",
+        "editsOff": 1,
+        "editsOn": 2,
+        "keyMatchesOff": 0,
+        "keyMatchesOn": 0
+      }
+    ]
+  },
+  "rawReport": "local/runs/2026-11-26-volc-tts-dictionary-rerun/report.json"
+}

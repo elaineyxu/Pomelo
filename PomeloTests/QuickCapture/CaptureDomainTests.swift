@@ -1,8 +1,123 @@
+import AVFoundation
 import XCTest
 
 @testable import Pomelo
 
 final class CaptureDomainTests: XCTestCase {
+  func testExplicitVoiceReplacementRespectsBoundariesAndEscapesOutput() throws {
+    let spelling = try VoiceTextReplacement.validated(trigger: " patch pilot ",
+      replacement: " PatchPilot ", existing: [])
+    let literal = try VoiceTextReplacement.validated(trigger: "price token",
+      replacement: "$1", existing: [spelling])
+    let rules = [spelling, literal]
+    XCTAssertEqual(VoiceTextReplacement.apply(rules, to: "先看PATCH PILOT和price token"),
+      "先看PatchPilot和$1")
+    let unrelated = "PatchPal、林月明、dispatch pilot、patch pilots"
+    XCTAssertEqual(VoiceTextReplacement.apply(rules, to: unrelated), unrelated)
+    XCTAssertEqual(try JSONDecoder().decode([VoiceTextReplacement].self, from: JSONEncoder().encode(rules)), rules)
+    XCTAssertThrowsError(try VoiceTextReplacement.validated(
+      trigger: "PATCHPILOT", replacement: "Other", existing: rules)) {
+      XCTAssertEqual($0 as? VoiceSettingsInputError, .duplicateReplacement)
+    }
+    XCTAssertThrowsError(try VoiceTextReplacement.validated(
+      trigger: "patch pilot", replacement: "", existing: []))
+  }
+
+  func testVoiceVocabularyLoadsLegacyWordsAndSwitchesOnlyPersonalHotwords() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let file = root.appendingPathComponent("voice-vocabulary.json")
+    try JSONEncoder().encode([" Maya ", "maya", "PatchPilot"]).write(to: file)
+    let legacy = VoiceVocabulary.load(from: file)
+    let presets = ["Pomelo", "Obsidian", "Todoist"]
+    XCTAssertEqual(legacy.words, ["Maya", "PatchPilot"])
+    XCTAssertEqual(legacy.hotwords, presets + ["Maya", "PatchPilot"])
+
+    let disabled = VoiceVocabulary(words: ["Maya", "PatchPilot", "林月宁"], enabled: false)
+    try CaptureAtomicFile.write(disabled, to: file)
+    XCTAssertEqual(VoiceVocabulary.load(from: file), disabled)
+    XCTAssertEqual(disabled.hotwords, presets)
+
+    let enabled = VoiceVocabulary(words: ["Maya", "Pomelo", String(repeating: "字", count: 100), "林月宁"])
+    XCTAssertEqual(enabled.hotwords, presets + ["Maya", "林月宁"])
+  }
+
+  @MainActor
+  func testMicrophoneTapConvertsAudioOnBackgroundQueue() async throws {
+    let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1))
+    let pair = AsyncThrowingStream<Data, Error>.makeStream()
+    let tap = try XCTUnwrap(VoiceCaptureService.makeMicrophoneTap(format: format, continuation: pair.continuation))
+    DispatchQueue.global(qos: .userInitiated).async {
+      defer { pair.continuation.finish() }
+      guard let format = AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1),
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 160),
+        let channel = buffer.floatChannelData?[0]
+      else { return }
+      buffer.frameLength = 160
+      for index in 0..<160 { channel[index] = 0.25 }
+      tap(buffer, AVAudioTime(sampleTime: 0, atRate: 16_000))
+    }
+    var iterator = pair.stream.makeAsyncIterator()
+    let received = try await iterator.next()
+    let pcm = try XCTUnwrap(received)
+    XCTAssertEqual(pcm.count, 320)
+    XCTAssertEqual(Array(pcm.prefix(2)), [0, 32])
+  }
+
+  @MainActor
+  func testSilentPCMCountsAsInputButMissingFramesStall() async throws {
+    let started = ContinuousClock.now
+    let health = MicrophoneInputHealth(at: started)
+    XCTAssertEqual(health.status(at: started), .waiting)
+    XCTAssertEqual(health.status(at: started.advanced(by: .milliseconds(1500))), .stalled)
+
+    let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1))
+    let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 160))
+    let channel = try XCTUnwrap(buffer.floatChannelData?[0])
+    buffer.frameLength = 160
+    for i in 0..<160 { channel[i] = 0 }
+    let pair = AsyncThrowingStream<Data, Error>.makeStream()
+    let firstFrame = started.advanced(by: .seconds(2))
+    let tap = try XCTUnwrap(VoiceCaptureService.makeMicrophoneTap(
+      format: format, continuation: pair.continuation, onPCM: { health.receivedPCM(at: firstFrame) }))
+    tap(buffer, AVAudioTime(sampleTime: 0, atRate: 16_000))
+    pair.continuation.finish()
+    var iterator = pair.stream.makeAsyncIterator()
+    let pcm = try await iterator.next()
+    XCTAssertEqual(pcm, Data(count: 320))
+    XCTAssertEqual(health.status(at: firstFrame.advanced(by: .seconds(1))), .receiving)
+    XCTAssertEqual(health.status(at: firstFrame.advanced(by: .milliseconds(1500))), .stalled)
+  }
+
+  func testVolcResponseDistinguishesPartialFinalAndProviderError() throws {
+    let payload = Data(#"{"result":{"text":"明天開會"}}"#.utf8)
+    func response(flags: UInt8) -> Data {
+      var packet = Data([0x11, 0x90 | flags, 0x10, 0])
+      if flags & 1 != 0 { packet.append(contentsOf: [0, 0, 0, 1]) }
+      packet.append(contentsOf: [0, 0, 0, UInt8(payload.count)])
+      packet.append(payload)
+      return packet
+    }
+    XCTAssertEqual(try VolcStreamingASR.response(response(flags: 1)), .init(text: "明天開會", isFinal: false))
+    XCTAssertEqual(try VolcStreamingASR.response(response(flags: 3)), .init(text: "明天開會", isFinal: true))
+    XCTAssertThrowsError(try VolcStreamingASR.response(response(flags: 1).dropLast()))
+    XCTAssertThrowsError(try VolcStreamingASR.response(Data([0x11, 0xf0, 0, 0, 0, 0, 1, 147]))) {
+      XCTAssertEqual($0 as? ASRFailure, .provider(403))
+    }
+  }
+
+  func testVolcEmptyRecordingReturnsWithoutOpeningConnection() async throws {
+    for _ in 0..<30 {
+      let pair = AsyncThrowingStream<Data, Error>.makeStream()
+      pair.continuation.finish()
+      let text = try await VolcASRProvider(key: "unused").transcribe(
+        id: UUID(), hotwords: [], audio: pair.stream
+      ) { _ in XCTFail("An empty recording cannot produce a partial") }
+      XCTAssertEqual(text, "")
+    }
+  }
+
   func testSinglePressWaitsForDoublePressWindow() {
     var machine = ShortcutGestureMachine()
     XCTAssertEqual(machine.press(at: 0), [])

@@ -16,6 +16,9 @@ tmp/
 temp/
 *.log
 
+# ASR audio, private references, and raw provider responses
+/eval/asr/local/
+
 # Local tooling and OS files
 .DS_Store
 .idea/

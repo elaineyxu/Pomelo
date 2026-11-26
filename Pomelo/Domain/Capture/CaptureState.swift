@@ -35,6 +35,8 @@ struct CaptureSendRequest: Equatable, Sendable {
 }
 
 enum CaptureRecordingEvent: Sendable {
+  case started(UUID)
+  case partial(UUID, String)
   case final(UUID, String)
   case failed(UUID, String)
 }

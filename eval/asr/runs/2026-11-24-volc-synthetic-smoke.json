@@ -1,0 +1,139 @@
+{
+  "id": "2026-11-24-volc-synthetic-smoke",
+  "dataset": "f3-synthetic-smoke-v1",
+  "purpose": "synthetic regression",
+  "scoring": "asr-eval-v1",
+  "dictionaryConditions": "all manifest hotwords toggled",
+  "run": {
+    "provider": "volc.seedasr.sauc.duration",
+    "deepeval": "4.3.5",
+    "jiwer": "4.0.0"
+  },
+  "groups": {
+    "off/zh": {
+      "samples": 1,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 1,
+        "p50": 1166.942625,
+        "p95": 1166.942625
+      },
+      "stopToFinalMS": {
+        "count": 1,
+        "p50": 153.284875,
+        "p95": 153.284875
+      },
+      "tokenErrorRate": 0.0,
+      "keyMatches": 2,
+      "keyTotal": 2
+    },
+    "off/en": {
+      "samples": 2,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 2,
+        "p50": 704.42,
+        "p95": 724.413917
+      },
+      "stopToFinalMS": {
+        "count": 2,
+        "p50": 188.58910400000002,
+        "p95": 209.8365
+      },
+      "tokenErrorRate": 0.21052631578947367,
+      "keyMatches": 3,
+      "keyTotal": 4
+    },
+    "off/mixed": {
+      "samples": 1,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 1,
+        "p50": 1112.130125,
+        "p95": 1112.130125
+      },
+      "stopToFinalMS": {
+        "count": 1,
+        "p50": 147.119167,
+        "p95": 147.119167
+      },
+      "tokenErrorRate": 0.625,
+      "keyMatches": 0,
+      "keyTotal": 2
+    },
+    "off/silence": {
+      "samples": 1,
+      "failed": 0,
+      "firstPartialMS": null,
+      "stopToFinalMS": {
+        "count": 1,
+        "p50": 82.339542,
+        "p95": 82.339542
+      },
+      "falseSpeech": 0
+    },
+    "on/zh": {
+      "samples": 1,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 1,
+        "p50": 1174.410042,
+        "p95": 1174.410042
+      },
+      "stopToFinalMS": {
+        "count": 1,
+        "p50": 138.0265,
+        "p95": 138.0265
+      },
+      "tokenErrorRate": 0.0,
+      "keyMatches": 2,
+      "keyTotal": 2
+    },
+    "on/en": {
+      "samples": 2,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 2,
+        "p50": 680.6197915,
+        "p95": 715.644958
+      },
+      "stopToFinalMS": {
+        "count": 2,
+        "p50": 200.9436665,
+        "p95": 202.224375
+      },
+      "tokenErrorRate": 0.21052631578947367,
+      "keyMatches": 3,
+      "keyTotal": 4
+    },
+    "on/mixed": {
+      "samples": 1,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 1,
+        "p50": 1130.161208,
+        "p95": 1130.161208
+      },
+      "stopToFinalMS": {
+        "count": 1,
+        "p50": 157.223417,
+        "p95": 157.223417
+      },
+      "tokenErrorRate": 0.375,
+      "keyMatches": 1,
+      "keyTotal": 2
+    },
+    "on/silence": {
+      "samples": 1,
+      "failed": 0,
+      "firstPartialMS": null,
+      "stopToFinalMS": {
+        "count": 1,
+        "p50": 76.248541,
+        "p95": 76.248541
+      },
+      "falseSpeech": 0
+    }
+  },
+  "rawReport": "local/runs/2026-11-24-volc-synthetic-smoke/report.json"
+}

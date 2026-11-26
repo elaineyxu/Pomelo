@@ -104,6 +104,8 @@ case "$mode" in
   animation)
     run_tests Pomelo Debug \
       -only-testing:PomeloTests/CaptureCoordinatorTests/testReachingHeightCapRetainsAnimationAndEndsWithVisibleCaret \
+      -only-testing:PomeloTests/CaptureCoordinatorTests/testLivePreviewAndDraftSharePanelHeightWithoutOverlapping \
+      -only-testing:PomeloTests/CaptureCoordinatorTests/testCappedDraftKeepsEndOrExplicitSelectionWhenLivePreviewArrives \
       -only-testing:PomeloTests/CaptureCoordinatorTests/testCriticalWrapKeepsLineVisibleThroughWindowAnimation \
       -only-testing:PomeloTests/CaptureCoordinatorTests/testCriticalWrapWithReduceMotionResizesWithoutAnIntermediateHeight \
       -only-testing:PomeloTests/CaptureEditorTests/testWordWrappingAtHeightLimitKeepsCaretAtBottomThroughoutExpansion \

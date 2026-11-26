@@ -1,0 +1,159 @@
+{
+  "id": "2026-11-26-volc-dictionary-negatives",
+  "dataset": "f3-tts-dictionary-negatives-v1",
+  "purpose": "synthetic dictionary A/B",
+  "scoring": "asr-eval-v1",
+  "dictionaryConditions": "personal words toggled; static hotwords fixed",
+  "run": {
+    "provider": "volc.seedasr.sauc.duration",
+    "deepeval": "4.3.5",
+    "jiwer": "4.0.0",
+    "baseHotwords": [
+      "Pomelo",
+      "Obsidian",
+      "Todoist"
+    ]
+  },
+  "groups": {
+    "off/zh": {
+      "samples": 1,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 1,
+        "p50": 1257.446167,
+        "p95": 1257.446167
+      },
+      "stopToFinalMS": {
+        "count": 1,
+        "p50": 231.386708,
+        "p95": 231.386708
+      },
+      "tokenErrorRate": 0.0,
+      "keyMatches": 1,
+      "keyTotal": 1
+    },
+    "off/en": {
+      "samples": 1,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 1,
+        "p50": 754.544167,
+        "p95": 754.544167
+      },
+      "stopToFinalMS": {
+        "count": 1,
+        "p50": 161.071459,
+        "p95": 161.071459
+      },
+      "tokenErrorRate": 0.4,
+      "keyMatches": 0,
+      "keyTotal": 1
+    },
+    "off/mixed": {
+      "samples": 1,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 1,
+        "p50": 739.143458,
+        "p95": 739.143458
+      },
+      "stopToFinalMS": {
+        "count": 1,
+        "p50": 211.121,
+        "p95": 211.121
+      },
+      "tokenErrorRate": 0.14285714285714285,
+      "keyMatches": 0,
+      "keyTotal": 1
+    },
+    "on/zh": {
+      "samples": 1,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 1,
+        "p50": 1134.170834,
+        "p95": 1134.170834
+      },
+      "stopToFinalMS": {
+        "count": 1,
+        "p50": 149.875541,
+        "p95": 149.875541
+      },
+      "tokenErrorRate": 0.08333333333333333,
+      "keyMatches": 0,
+      "keyTotal": 1
+    },
+    "on/en": {
+      "samples": 1,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 1,
+        "p50": 807.527,
+        "p95": 807.527
+      },
+      "stopToFinalMS": {
+        "count": 1,
+        "p50": 186.990458,
+        "p95": 186.990458
+      },
+      "tokenErrorRate": 0.4,
+      "keyMatches": 0,
+      "keyTotal": 1
+    },
+    "on/mixed": {
+      "samples": 1,
+      "failed": 0,
+      "firstPartialMS": {
+        "count": 1,
+        "p50": 664.715208,
+        "p95": 664.715208
+      },
+      "stopToFinalMS": {
+        "count": 1,
+        "p50": 196.41325,
+        "p95": 196.41325
+      },
+      "tokenErrorRate": 0.42857142857142855,
+      "keyMatches": 0,
+      "keyTotal": 1
+    }
+  },
+  "paired": {
+    "counts": {
+      "improved": 0,
+      "unchanged": 1,
+      "regressed": 2,
+      "unscored": 0
+    },
+    "cases": [
+      {
+        "id": "neg-en-mia",
+        "editsOff": 2,
+        "editsOn": 2,
+        "keyMatchesOff": 0,
+        "keyMatchesOn": 0,
+        "falseTriggerOff": false,
+        "falseTriggerOn": false
+      },
+      {
+        "id": "neg-zh-lin",
+        "editsOff": 0,
+        "editsOn": 1,
+        "keyMatchesOff": 1,
+        "keyMatchesOn": 0,
+        "falseTriggerOff": false,
+        "falseTriggerOn": true
+      },
+      {
+        "id": "neg-mix-patchpal",
+        "editsOff": 1,
+        "editsOn": 3,
+        "keyMatchesOff": 0,
+        "keyMatchesOn": 0,
+        "falseTriggerOff": false,
+        "falseTriggerOn": true
+      }
+    ]
+  },
+  "rawReport": "local/runs/2026-11-26-volc-dictionary-negatives/report.json"
+}

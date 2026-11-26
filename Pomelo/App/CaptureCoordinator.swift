@@ -37,6 +37,15 @@ final class CaptureCoordinator: ObservableObject {
       }
     }
   }
+  @Published private(set) var voicePreview = "" {
+    didSet {
+      if oldValue.isEmpty != voicePreview.isEmpty {
+        editor.setVoicePreviewVisible(!voicePreview.isEmpty)
+        if usesWindows && isVisible { panelController.scheduleResize() }
+      }
+    }
+  }
+  @Published private(set) var microphoneIsCapturing = false
   @Published var panelSize = CGSize(width: 400, height: 56)
   @Published private(set) var measuredHeight: CGFloat = 20
   private(set) var draftID = UUID()
@@ -61,6 +70,13 @@ final class CaptureCoordinator: ObservableObject {
   var document: CaptureDocument { editor.document }
   var canCopyDraft: Bool { !document.text.isEmpty }
   var isRecording: Bool { if case .recording = phase { true } else { false } }
+  var isTranscribing: Bool { if case .transcribing = phase { true } else { false } }
+  var activeRecordingID: UUID? {
+    switch phase {
+    case .recording(let id), .transcribing(let id): id
+    default: nil
+    }
+  }
   var canSend: Bool {
     isLoaded && phase == .editing && document.hasSendableContent && delivery != nil
   }
@@ -87,6 +103,17 @@ final class CaptureCoordinator: ObservableObject {
     self.preferences = preferences ?? ShortcutPreferencesStore(root: root)
     self.draftStore = draftStore ?? CaptureDraftStore(root: root)
     editor.textView.isEditable = false
+    if let voice = recording as? VoiceCaptureService {
+      editor.textView.onAddDictionaryTerm = { [weak self, weak voice] term in
+        guard let self, let voice else { return }
+        do {
+          try voice.addVocabularyTerm(term)
+          if self.feedback == nil { self.feedback = L10n.text("voice.words_saved") }
+        } catch {
+          if self.feedback == nil { self.feedback = L10n.text("voice.settings_failed") }
+        }
+      }
+    }
     editor.onChange = { [weak self] _ in self?.didEdit() }
     editor.onSubmit = { [weak self] in self?.submit() }
     editor.onFeedback = { [weak self] in self?.feedback = $0 }
@@ -139,7 +166,7 @@ final class CaptureCoordinator: ObservableObject {
       generationID = snapshot.generationID
       revision = snapshot.revision
       persistedRevision = snapshot.revision
-      editor.replaceDocument(snapshot.document, resetHistory: true)
+      editor.replaceDocument(snapshot.document, resetHistory: true, placeCaretAtEnd: true)
       wasEmpty = document.isEmpty
       isLoaded = true
       editor.textView.isEditable = true
@@ -182,10 +209,7 @@ final class CaptureCoordinator: ObservableObject {
   }
   func close() {
     if case .sending = phase { return }
-    if case .recording(let id) = phase {
-      phase = .editing  // Invalidate before the adapter can synchronously call back.
-      recording?.discard(id: id)
-    }
+    cancelRecording()
     hideTask?.cancel()
     hideTask = Task { [weak self] in
       guard let self else { return }
@@ -210,7 +234,7 @@ final class CaptureCoordinator: ObservableObject {
     if document.isEmpty && !wasEmpty { generationID = UUID() }
     wasEmpty = document.isEmpty
     revision += 1
-    if saveError == nil { feedback = nil }
+    if saveError == nil && activeRecordingID == nil { feedback = nil }
     saveQueue.append(
       CaptureSnapshot(
         generationID: generationID, draftID: draftID, revision: revision, document: document))
@@ -331,14 +355,16 @@ final class CaptureCoordinator: ObservableObject {
   }
 
   func microphone() {
-    if isRecording { stopRecording() } else { startRecording(.continuous) }
+    if isRecording { stopRecording() } else { startRecording(.continuous, fromPanel: true) }
   }
-  private func startRecording(_ mode: CaptureRecordingMode) {
+  private func startRecording(_ mode: CaptureRecordingMode, fromPanel: Bool = false) {
     guard isLoaded, phase == .editing else {
       machine.rejectRecording()
       return
     }
-    show()
+    if hideTask != nil || !isVisible || (!fromPanel && usesWindows && panelController.panel?.isKeyWindow != true) {
+      show()
+    }
     switch recording?.availability ?? .unavailable {
     case .unavailable:
       feedback = L10n.text("voice.unavailable")
@@ -349,6 +375,7 @@ final class CaptureCoordinator: ObservableObject {
     case .ready:
       let id = UUID()
       phase = .recording(id)
+      voicePreview = ""
       feedback = nil
       do { try recording?.start(id: id, mode: mode) } catch {
         phase = .editing
@@ -360,30 +387,66 @@ final class CaptureCoordinator: ObservableObject {
   private func stopRecording() {
     guard case .recording(let id) = phase else { return }
     phase = .transcribing(id)
+    microphoneIsCapturing = false
+    if usesWindows, isVisible, panelController.accessibilityEnabled() {
+      Task { [weak self] in
+        try? await Task.sleep(for: .seconds(1))
+        guard let self, self.phase == .transcribing(id), self.pendingFinal == nil else { return }
+        self.announceVoiceStatus("voice.finishing")
+      }
+    }
     recording?.stop(id: id)
   }
+  private func cancelRecording() {
+    guard let id = activeRecordingID else { return }
+    phase = .editing
+    pendingFinal = nil
+    microphoneIsCapturing = false
+    voicePreview = ""
+    feedback = nil
+    recording?.discard(id: id)
+  }
+
   private func handleRecordingEvent(_ event: CaptureRecordingEvent) {
     switch event {
+    case .started(let id):
+      guard phase == .recording(id) else { return }
+      microphoneIsCapturing = true
+      announceVoiceStatus("voice.recording")
+    case .partial(let id, let text):
+      guard activeRecordingID == id, pendingFinal == nil else { return }
+      voicePreview = text
     case .final(let id, let text):
       guard phase == .transcribing(id) else { return }
       if editor.textView.hasMarkedText() {
+        if pendingFinal == nil { pendingFinal = event }
+        return
+      }
+      phase = .editing
+      voicePreview = ""
+      if editor.insertTranscript(text) {
+        // Queue completion behind the finishing announcement without delaying the text.
+        announceVoiceStatus("voice.complete", priority: .low)
+      } else {
+        feedback = L10n.text("voice.empty")
+      }
+    case .failed(let id, let message):
+      guard activeRecordingID == id, pendingFinal == nil else { return }
+      if !voicePreview.isEmpty && editor.textView.hasMarkedText() {
         pendingFinal = event
         return
       }
       phase = .editing
-      if !text.isEmpty {
-        var next = document
-        let blocks = text.components(separatedBy: "\n").map {
-          CaptureBlock(runs: [CaptureRun(text: $0)])
-        }
-        if next.isEmpty { next.blocks = blocks } else { next.blocks += blocks }
-        setDocument(next)
-      }
-    case .failed(let id, let message):
-      guard phase == .recording(id) || phase == .transcribing(id) else { return }
-      phase = .editing
-      feedback = message
+      microphoneIsCapturing = false
+      let partial = voicePreview
+      voicePreview = ""
+      feedback = editor.insertTranscript(partial) ? L10n.format("voice.partial_failure", message) : message
+      machine.rejectRecording()
     }
+  }
+
+  private func announceVoiceStatus(_ key: String, priority: NSAccessibilityPriorityLevel = .medium) {
+    if usesWindows && isVisible { panelController.announceVoiceStatus(L10n.text(key), priority: priority) }
   }
 
   func handleKey(down: Bool, at time: TimeInterval) {
@@ -484,6 +547,7 @@ final class CaptureCoordinator: ObservableObject {
     shortcutService.unregister()
     if let service = shortcutService as? GlobalShortcutService { service.shutdown() }
     recording?.onEvent = nil
+    cancelRecording()
     if usesWindows { panelController.shutdown() }
   }
 }
