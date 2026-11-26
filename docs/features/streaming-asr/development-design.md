@@ -1,9 +1,10 @@
 # F3 Audio Capture & Streaming ASR — 开发设计
 
 > 文档类型：开发设计<br>
-> 文档状态：实现中<br>
+> 文档状态：已验收<br>
 > 设计日期：2026-11-24<br>
-> 对应文档：[产品设计](product-design.md)
+> 对应文档：[产品设计](product-design.md)<br>
+> 实现基线：`a11c7e6`
 
 ## 设计摘要与关键决策
 
