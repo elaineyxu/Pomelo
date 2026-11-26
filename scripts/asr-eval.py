@@ -93,11 +93,36 @@ def latency(records, key):
             "p95": values[(len(values) * 95 + 99) // 100 - 1]}
 
 
+def paired_deltas(records):
+    enabled = {record["id"]: record for record in records if record["dictionary"] == "on"}
+    changes = {"improved": 0, "unchanged": 0, "regressed": 0, "unscored": 0}
+    cases = []
+    for off in (record for record in records if record["dictionary"] == "off"):
+        on = enabled[off["id"]]
+        if off["language"] == "silence":
+            continue
+        if "edits" not in off or "edits" not in on:
+            changes["unscored"] += 1
+            continue
+        delta = on["edits"] - off["edits"]
+        result = "regressed" if delta > 0 else "improved" if delta < 0 else "unchanged"
+        changes[result] += 1
+        case = {"id": off["id"], "editsOff": off["edits"], "editsOn": on["edits"],
+                "keyMatchesOff": off["keyMatches"], "keyMatchesOn": on["keyMatches"]}
+        if target := off.get("absentTerm"):
+            case["falseTriggerOff"] = contains_span(off["text"], target, off["language"])
+            case["falseTriggerOn"] = contains_span(on["text"], target, on["language"])
+        cases.append(case)
+    return {"counts": changes, "cases": cases}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--replay", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--base-hotword", action="append", default=[],
+                        help="Preset hotword shared by both conditions; repeat for each word")
     args = parser.parse_args()
     os.umask(0o077)
     args.manifest = args.manifest.resolve()
@@ -110,7 +135,7 @@ def main():
     for mode in ("off", "on"):
         for case in manifest:
             audio = args.manifest.parent / case["pcm"]
-            command = [str(args.replay.resolve()), str(audio)]
+            command = [str(args.replay), str(audio), *args.base_hotword]
             if mode == "on":
                 command.extend(case.get("hotwords", []))
             try:
@@ -152,8 +177,10 @@ def main():
             groups[f"{mode}/{language}"] = summary
 
     metadata = {"provider": "volc.seedasr.sauc.duration", "deepeval": version("deepeval"), "jiwer": version("jiwer")}
+    metadata["baseHotwords"] = args.base_hotword
     args.output.write_text(json.dumps(
-        {"run": metadata, "groups": groups, "cases": results}, indent=2, ensure_ascii=False
+        {"run": metadata, "groups": groups, "paired": paired_deltas(results), "cases": results},
+        indent=2, ensure_ascii=False
     ) + "\n")
 
 

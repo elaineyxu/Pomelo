@@ -8,6 +8,7 @@
 /* Begin PBXBuildFile section */
         F40000000000000000000002 /* VolcStreamingASR.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000001; };
         F40000000000000000000004 /* VoiceCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000003; };
+        F40000000000000000000006 /* VoiceTextReplacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000005; };
         F10000000000000000000001 /* Markdown in Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000002; };
         000000000000000000000024 /* CaptureMarkdownPreview.swift in Sources */ = {
             isa = PBXBuildFile;
@@ -70,6 +71,7 @@
 /* Begin PBXFileReference section */
         F40000000000000000000001 /* VolcStreamingASR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/VolcStreamingASR.swift; sourceTree = "<group>"; };
         F40000000000000000000003 /* VoiceCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/VoiceCaptureService.swift; sourceTree = "<group>"; };
+        F40000000000000000000005 /* VoiceTextReplacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/VoiceTextReplacement.swift; sourceTree = "<group>"; };
         000000000000000000000016 /* CaptureMarkdownPreview.swift */ = {
             isa = PBXFileReference;
             lastKnownFileType = sourcecode.swift;
@@ -180,6 +182,7 @@
                 F30000000000000000000001 /* ObsidianDeliveryAdapter.swift */,
                 F40000000000000000000001 /* VolcStreamingASR.swift */,
                 F40000000000000000000003 /* VoiceCaptureService.swift */,
+                F40000000000000000000005 /* VoiceTextReplacement.swift */,
                 F10000000000000000000005 /* ThirdPartyNotices.txt */,
                 EC11EC674A84FFC6C640CA37 /* ShortcutStatusView.swift */,
                 820A099771FF7D53C2C8F558 /* CapturePanelView.swift */,
@@ -316,6 +319,7 @@
                 F30000000000000000000002 /* ObsidianDeliveryAdapter.swift in Sources */,
                 F40000000000000000000002 /* VolcStreamingASR.swift in Sources */,
                 F40000000000000000000004 /* VoiceCaptureService.swift in Sources */,
+                F40000000000000000000006 /* VoiceTextReplacement.swift in Sources */,
                 593CBDBE42BA7409418D277C /* ShortcutStatusView.swift in Sources */,
                 B538300F837768D5B9E58B91 /* CapturePanelView.swift in Sources */,
                 05F2B48A95823C127838EE1D /* FormattingPanelController.swift in Sources */,

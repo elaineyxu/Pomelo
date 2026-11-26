@@ -5,6 +5,18 @@ import XCTest
 
 @MainActor
 final class CaptureEditorTests: XCTestCase {
+  func testDictionaryTermUsesSelectedTextAndRejectsMultipleLines() {
+    let editor = CaptureEditorController(document: MarkdownCodec.decode("Maya 與 PatchPilot\n\n其他內容"))
+    let text = editor.textView
+    let source = text.string as NSString
+    text.setSelectedRange(source.range(of: " PatchPilot"))
+    XCTAssertEqual(text.selectedDictionaryTerm, "PatchPilot")
+    text.selectAll(nil)
+    XCTAssertNil(text.selectedDictionaryTerm)
+    text.setSelectedRange(NSRange(location: 0, length: 0))
+    XCTAssertNil(text.selectedDictionaryTerm)
+  }
+
   func testTypingPlainTextPreservesSpacesAtNativeEditBoundaries() {
     let editor = CaptureEditorController()
     let text = editor.textView

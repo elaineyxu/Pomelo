@@ -2,16 +2,21 @@ import AVFoundation
 import Foundation
 import OSLog
 import Security
+import Synchronization
 
 @MainActor
 final class VoiceCaptureService: CaptureRecordingAdapter {
   var onEvent: ((CaptureRecordingEvent) -> Void)?
   private let vocabularyURL: URL
+  private let replacementsURL: URL
   private var apiKey: String?
-  private(set) var vocabulary: [String]
+  private(set) var vocabulary: VoiceVocabulary
+  private(set) var replacements: [VoiceTextReplacement]
   private var activeID: UUID?
   private var work: Task<Void, Never>?
   private var microphone: AVAudioEngine?
+  private var inputHealth: MicrophoneInputHealth?
+  private var microphoneMonitor: Task<Void, Never>?
   private var input: AsyncThrowingStream<Data, Error>.Continuation?
   private var stopping = false
   private static let keychainService = "com.elaineyxu.Pomelo.Volcengine"
@@ -19,7 +24,10 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
 
   init(root: URL) {
     vocabularyURL = root.appendingPathComponent("voice-vocabulary.json")
-    vocabulary = (try? JSONDecoder().decode([String].self, from: Data(contentsOf: vocabularyURL))) ?? []
+    replacementsURL = root.appendingPathComponent("voice-replacements.json")
+    vocabulary = VoiceVocabulary.load(from: vocabularyURL)
+    replacements = (try? JSONDecoder().decode(
+      [VoiceTextReplacement].self, from: Data(contentsOf: replacementsURL))) ?? []
     apiKey = Self.readKey()
   }
 
@@ -45,25 +53,42 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
     }
   }
 
-  func saveVocabulary(_ lines: String) throws {
-    var seen = Set<String>()
-    let words = lines.components(separatedBy: .newlines)
-      .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-      .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
-    try FileManager.default.createDirectory(at: vocabularyURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-    try JSONEncoder().encode(words).write(to: vocabularyURL, options: .atomic)
-    vocabulary = words
+  func setVocabularyEnabled(_ enabled: Bool) throws {
+    try saveVocabulary(VoiceVocabulary(words: vocabulary.words, enabled: enabled))
   }
 
-  static func hotwords(_ personal: [String]) -> [String] {
-    var remaining = 100
-    var seen = Set<String>()
-    return (personal + ["Pomelo", "Obsidian", "Todoist"]).filter { word in
-      let cost = word.unicodeScalars.count
-      guard cost > 0, cost <= remaining, seen.insert(word.lowercased()).inserted else { return false }
-      remaining -= cost
-      return true
-    }
+  func addVocabularyTerm(_ term: String) throws {
+    let word = term.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !word.isEmpty, word.unicodeScalars.count <= 100,
+      word.rangeOfCharacter(from: .newlines) == nil
+    else { throw VoiceSettingsInputError.invalidTerm }
+    try saveVocabulary(VoiceVocabulary(words: vocabulary.words + [word], enabled: vocabulary.enabled))
+  }
+
+  func removeVocabularyTerm(_ term: String) throws {
+    let words = vocabulary.words.filter { $0 != term }
+    try saveVocabulary(VoiceVocabulary(words: words, enabled: vocabulary.enabled))
+  }
+
+  private func saveVocabulary(_ value: VoiceVocabulary) throws {
+    guard value != vocabulary else { return }
+    try CaptureAtomicFile.write(value, to: vocabularyURL)
+    vocabulary = value
+  }
+
+  func addReplacement(trigger: String, replacement: String) throws {
+    let rule = try VoiceTextReplacement.validated(trigger: trigger, replacement: replacement, existing: replacements)
+    try saveReplacements(replacements + [rule])
+  }
+
+  func removeReplacement(_ rule: VoiceTextReplacement) throws {
+    try saveReplacements(replacements.filter { $0 != rule })
+  }
+
+  private func saveReplacements(_ value: [VoiceTextReplacement]) throws {
+    guard value != replacements else { return }
+    try CaptureAtomicFile.write(value, to: replacementsURL)
+    replacements = value
   }
 
   func start(id: UUID, mode: CaptureRecordingMode) throws {
@@ -72,7 +97,8 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
     activeID = id
     stopping = false
     let provider: any StreamingASRProvider = VolcASRProvider(key: apiKey)
-    let hotwords = Self.hotwords(vocabulary)
+    let hotwords = vocabulary.hotwords
+    let replacements = replacements
     let previous = work
     work = Task { [weak self] in
       guard let self else { return }
@@ -101,7 +127,8 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
         }
         guard self.activeID == id else { return }
         guard self.stopping else { throw ASRFailure.network }
-        self.finish(id, event: .final(id, text))
+        let output = VoiceTextReplacement.apply(replacements, to: text)
+        self.finish(id, event: .final(id, output))
       } catch {
         guard self.activeID == id && !Task.isCancelled else { return }
         let details = error as NSError
@@ -146,42 +173,78 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
   }
 
   private func openMicrophone(id: UUID) async throws -> AsyncThrowingStream<Data, Error>? {
+    let pair = AsyncThrowingStream<Data, Error>.makeStream(bufferingPolicy: .bufferingOldest(64))
     do {
-      return try startMicrophone()
+      try startEngine(input: pair.continuation)
     } catch ASRFailure.audio {
       // Core Audio can briefly report an unusable input during a device handoff.
       try await Task.sleep(for: .milliseconds(150))
       guard activeID == id, !stopping else { return nil }
-      return try startMicrophone()
+      try startEngine(input: pair.continuation)
     }
+    input = pair.continuation
+    microphoneMonitor = Task { [weak self] in
+      await self?.monitorMicrophone(id: id, input: pair.continuation)
+    }
+    return pair.stream
   }
 
-  private func startMicrophone() throws -> AsyncThrowingStream<Data, Error> {
+  private func startEngine(input: AsyncThrowingStream<Data, Error>.Continuation) throws {
     let engine = AVAudioEngine()
     let source = engine.inputNode
     let format = source.outputFormat(forBus: 0)
-    let pair = AsyncThrowingStream<Data, Error>.makeStream(bufferingPolicy: .bufferingOldest(64))
-    let continuation = pair.continuation
-    guard let tap = Self.makeMicrophoneTap(format: format, continuation: continuation) else {
+    let health = MicrophoneInputHealth()
+    guard let tap = Self.makeMicrophoneTap(
+      format: format, continuation: input, onPCM: { health.receivedPCM() })
+    else {
       Self.logger.error("Microphone input format is unavailable")
       throw ASRFailure.audio
     }
     source.installTap(onBus: 0, bufferSize: 2048, format: format, block: tap)
     do { try engine.start() } catch {
       source.removeTap(onBus: 0)
-      continuation.finish()
       let details = error as NSError
       Self.logger.error("Microphone startup failed: \(details.domain, privacy: .public) [\(details.code)]")
       throw ASRFailure.audio
     }
     microphone = engine
-    input = continuation
-    return pair.stream
+    inputHealth = health
+  }
+
+  private func monitorMicrophone(id: UUID, input: AsyncThrowingStream<Data, Error>.Continuation) async {
+    var recoveredWithoutFrames = false
+    while !Task.isCancelled {
+      do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
+      guard activeID == id, !stopping, let microphone, let inputHealth else { return }
+      let health = inputHealth.status()
+      if health == .receiving { recoveredWithoutFrames = false }
+      // Core Audio can stop the engine when the input format changes, even after start succeeded.
+      guard !microphone.isRunning || health == .stalled else { continue }
+      let reason = microphone.isRunning ? "no PCM frames" : "audio engine stopped"
+      if !recoveredWithoutFrames {
+        recoveredWithoutFrames = true
+        Self.logger.notice("Reopening microphone: \(reason, privacy: .public)")
+        stopEngine()
+        do {
+          try await Task.sleep(for: .milliseconds(150))
+          guard activeID == id, !stopping else { return }
+          try startEngine(input: input)
+          continue
+        } catch {
+          guard !Task.isCancelled, activeID == id, !stopping else { return }
+        }
+      }
+      Self.logger.error("Microphone recovery failed: \(reason, privacy: .public)")
+      input.finish(throwing: ASRFailure.audio)
+      stopMicrophone()
+      return
+    }
   }
 
   // AVAudioEngine delivers input on its audio queue, not on the main actor.
   nonisolated static func makeMicrophoneTap(
-    format: AVAudioFormat, continuation: AsyncThrowingStream<Data, Error>.Continuation
+    format: AVAudioFormat, continuation: AsyncThrowingStream<Data, Error>.Continuation,
+    onPCM: @escaping @Sendable () -> Void = {}
   ) -> (@Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void)? {
     guard format.sampleRate > 0, format.channelCount > 0,
       let converter = CapturePCMConverter(format)
@@ -191,18 +254,27 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
         continuation.finish(throwing: ASRFailure.audio)
         return
       }
-      if !data.isEmpty, case .dropped = continuation.yield(data) {
+      guard !data.isEmpty else { return }
+      onPCM()
+      if case .dropped = continuation.yield(data) {
         continuation.finish(throwing: ASRFailure.bufferOverflow)
       }
     }
   }
 
   private func stopMicrophone() {
+    microphoneMonitor?.cancel()
+    microphoneMonitor = nil
+    stopEngine()
+    input?.finish()
+    input = nil
+  }
+
+  private func stopEngine() {
     microphone?.inputNode.removeTap(onBus: 0)
     microphone?.stop()
     microphone = nil
-    input?.finish()
-    input = nil
+    inputHealth = nil
   }
 
   private static var keychainQuery: [String: Any] {
@@ -220,6 +292,57 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
       let data = result as? Data
     else { return nil }
     return String(data: data, encoding: .utf8)
+  }
+}
+
+struct VoiceVocabulary: Codable, Equatable {
+  private(set) var words: [String]
+  let enabled: Bool
+
+  init(words: [String] = [], enabled: Bool = true) {
+    var seen = Set<String>()
+    self.words = words
+      .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+      .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+    self.enabled = enabled
+  }
+
+  static func load(from url: URL) -> Self {
+    guard let data = try? Data(contentsOf: url) else { return Self() }
+    let decoder = JSONDecoder()
+    if let value = try? decoder.decode(Self.self, from: data) { return value }
+    let legacy = (try? decoder.decode([String].self, from: data)) ?? []
+    return Self(words: legacy)
+  }
+
+  var hotwords: [String] {
+    var remaining = 100
+    var seen = Set<String>()
+    let presets = ["Pomelo", "Obsidian", "Todoist"]
+    return (presets + (enabled ? words : [])).filter { word in
+      let cost = word.unicodeScalars.count
+      guard cost > 0, cost <= remaining, seen.insert(word.lowercased()).inserted else { return false }
+      remaining -= cost
+      return true
+    }
+  }
+}
+
+final class MicrophoneInputHealth: Sendable {
+  enum Status: Equatable { case waiting, receiving, stalled }
+  private let started: ContinuousClock.Instant
+  private let lastPCM = Mutex<ContinuousClock.Instant?>(nil)
+
+  init(at started: ContinuousClock.Instant = .now) { self.started = started }
+
+  func receivedPCM(at time: ContinuousClock.Instant = .now) {
+    lastPCM.withLock { $0 = time }
+  }
+
+  func status(at time: ContinuousClock.Instant = .now) -> Status {
+    let lastPCM = lastPCM.withLock { $0 }
+    if (lastPCM ?? started).duration(to: time) >= .milliseconds(1500) { return .stalled }
+    return lastPCM == nil ? .waiting : .receiving
   }
 }
 

@@ -158,6 +158,7 @@ struct CaptureProjection {
 @MainActor
 final class CaptureTextView: NSTextView {
   weak var captureEditor: CaptureEditorController?
+  var onAddDictionaryTerm: ((String) -> Void)?
   override func accessibilityChildren() -> [Any]? {
     let checkboxes = captureEditor?.accessibilityCheckboxes ?? []
     return checkboxes.isEmpty ? super.accessibilityChildren() : checkboxes
@@ -165,6 +166,35 @@ final class CaptureTextView: NSTextView {
   // NSTextView must not register a second native undo stream during storage projection.
   // Undo/Redo responder actions below route to the document transaction manager.
   override var undoManager: UndoManager? { nil }
+
+  override func menu(for event: NSEvent) -> NSMenu? {
+    let menu = super.menu(for: event)
+    guard onAddDictionaryTerm != nil, let term = selectedDictionaryTerm else { return menu }
+    let contextualMenu = (menu?.copy() as? NSMenu) ?? NSMenu()
+    if contextualMenu.numberOfItems > 0 { contextualMenu.addItem(.separator()) }
+    let action = NSMenuItem(title: L10n.text("voice.add_dictionary_term"),
+      action: #selector(addDictionaryTerm(_:)), keyEquivalent: "")
+    action.target = self
+    action.representedObject = term
+    contextualMenu.addItem(action)
+    return contextualMenu
+  }
+
+  var selectedDictionaryTerm: String? {
+    let range = selectedRange()
+    let text = string as NSString
+    guard !hasMarkedText(), range.location != NSNotFound, range.length > 0, NSMaxRange(range) <= text.length
+    else { return nil }
+    let term = text.substring(with: range).trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !term.isEmpty, term.unicodeScalars.count <= 100, term.rangeOfCharacter(from: .newlines) == nil
+    else { return nil }
+    return term
+  }
+
+  @objc private func addDictionaryTerm(_ item: NSMenuItem) {
+    guard let term = item.representedObject as? String else { return }
+    onAddDictionaryTerm?(term)
+  }
 
   override func performKeyEquivalent(with event: NSEvent) -> Bool {
     if window?.isKeyWindow == true, window?.firstResponder === self,
@@ -223,6 +253,7 @@ final class CaptureTextView: NSTextView {
     if redo { captureEditor?.history.redo() } else { captureEditor?.history.undo() }
   }
   override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+    if item.action == #selector(addDictionaryTerm(_:)) { return onAddDictionaryTerm != nil }
     if item.action == #selector(undo(_:)) {
       return captureEditor?.history.canUndo == true && !hasMarkedText()
     }

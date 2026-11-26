@@ -49,10 +49,10 @@ final class CapturePanelController: NSObject {
   var notifyAccessibilityFocus: (NSTextView) -> Void = { editor in
     NSAccessibility.post(element: editor, notification: .focusedUIElementChanged)
   }
-  var postAccessibilityAnnouncement: (String) -> Void = { message in
-    NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
+  var postAccessibilityAnnouncement: (CaptureFloatingPanel, String, NSAccessibilityPriorityLevel) -> Void = { panel, message, priority in
+    NSAccessibility.post(element: panel, notification: .announcementRequested,
                          userInfo: [.announcement: message,
-                                    .priority: NSAccessibilityPriorityLevel.high.rawValue])
+                                    .priority: priority.rawValue])
   }
   private let focusLog = Logger(subsystem: "com.elaineyxu.Pomelo", category: "CaptureFocus")
   let formatting: FormattingPanelController
@@ -158,14 +158,26 @@ final class CapturePanelController: NSObject {
     guard let message, !message.isEmpty, accessibilityEnabled() else { return }
     DispatchQueue.main.async { [weak self] in
       guard let self, generation == self.announcementGeneration,
-        let panel = self.panel, panel.isVisible, self.accessibilityEnabled(),
-        panel.isKeyWindow || panel.childWindows?.contains(where: \.isKeyWindow) == true
+        let panel = self.accessibleAnnouncementPanel
       else { return }
       let now = self.accessibilityTime()
       if let last = self.lastAnnouncement, last.text == message, now - last.time < 0.75 { return }
       self.lastAnnouncement = (message, now)
-      self.postAccessibilityAnnouncement(message)
+      self.postAccessibilityAnnouncement(panel, message, .high)
     }
+  }
+
+  func announceVoiceStatus(_ message: String, priority: NSAccessibilityPriorityLevel) {
+    guard let panel = accessibleAnnouncementPanel else { return }
+    // Status transitions are ordered events. A fast final can arrive before the next main-queue turn.
+    postAccessibilityAnnouncement(panel, message, priority)
+  }
+
+  private var accessibleAnnouncementPanel: CaptureFloatingPanel? {
+    guard let panel, panel.isVisible, accessibilityEnabled(),
+      panel.isKeyWindow || panel.childWindows?.contains(where: \.isKeyWindow) == true
+    else { return nil }
+    return panel
   }
 
   private func logFocus(_ source: String) {

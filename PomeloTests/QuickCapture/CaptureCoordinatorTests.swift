@@ -99,8 +99,8 @@ final class CaptureCoordinatorTests: XCTestCase {
     return url
   }
   private func settle() async { for _ in 0..<30 { await Task.yield() } }
-  private func waitUntil(_ condition: () -> Bool) async {
-    for _ in 0..<100 {
+  private func waitUntil(attempts: Int = 100, _ condition: () -> Bool) async {
+    for _ in 0..<attempts {
       if condition() { return }
       try? await Task.sleep(for: .milliseconds(10))
     }
@@ -238,7 +238,7 @@ final class CaptureCoordinatorTests: XCTestCase {
     controller.accessibilityEnabled = { true }
     var focused: [NSTextView] = []
     controller.notifyAccessibilityFocus = { focused.append($0) }
-    controller.postAccessibilityAnnouncement = { _ in XCTFail("Unexpected announcement") }
+    controller.postAccessibilityAnnouncement = { _, _, _ in XCTFail("Unexpected announcement") }
     coordinator.show()
     await settle()
     XCTAssertTrue(focused.last === coordinator.editor.textView)
@@ -263,7 +263,7 @@ final class CaptureCoordinatorTests: XCTestCase {
     var now: TimeInterval = 0
     controller.accessibilityTime = { now }
     var spoken: [String] = []
-    controller.postAccessibilityAnnouncement = { spoken.append($0) }
+    controller.postAccessibilityAnnouncement = { _, message, _ in spoken.append(message) }
     coordinator.show()
     coordinator.feedback = "outdated"
     coordinator.feedback = L10n.text("send.unavailable")
@@ -755,6 +755,35 @@ final class CaptureCoordinatorTests: XCTestCase {
     _ = await coordinator.flush()
     coordinator.shutdown()
   }
+  func testVoiceInputFailuresPreserveDraftAndAllowRetry() async throws {
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), recording: recording,
+      usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.setDocument(MarkdownCodec.decode("已有草稿"))
+
+    for key in ["voice.permission", "voice.device"] {
+      coordinator.microphone()
+      let id = try XCTUnwrap(recording.started.last)
+      let message = L10n.text(key)
+      recording.onEvent?(.failed(id, message))
+      XCTAssertEqual(coordinator.phase, .editing)
+      XCTAssertTrue(coordinator.feedback?.contains(message) == true)
+      XCTAssertEqual(coordinator.document.text, "已有草稿")
+    }
+
+    coordinator.editor.textView.setSelectedRange(NSRange(location: 4, length: 0))
+    coordinator.microphone()
+    XCTAssertEqual(Set(recording.started).count, 3)
+    let retry = try XCTUnwrap(recording.started.last)
+    coordinator.submit()
+    recording.onEvent?(.final(retry, "补录成功"))
+    XCTAssertEqual(coordinator.document.text, "已有草稿补录成功")
+    _ = await coordinator.flush()
+  }
+
   func testClosingRecordingDiscardsOnlySessionAndRejectsLateFinal() async throws {
     let recording = TestRecording()
     let coordinator = CaptureCoordinator(
@@ -935,27 +964,42 @@ final class CaptureCoordinatorTests: XCTestCase {
     controller.accessibilityEnabled = { true }
     controller.notifyAccessibilityFocus = { _ in }
     var spoken: [String] = []
-    controller.postAccessibilityAnnouncement = { spoken.append($0) }
+    var priorities: [NSAccessibilityPriorityLevel] = []
+    controller.postAccessibilityAnnouncement = { [weak controller] panel, message, priority in
+      XCTAssertTrue(panel === controller?.panel)
+      spoken.append(message)
+      priorities.append(priority)
+    }
     coordinator.show()
+    await waitUntil { controller.panel?.isKeyWindow == true }
 
     coordinator.microphone()
     let id = try XCTUnwrap(recording.started.last)
     recording.onEvent?(.started(id))
-    await waitUntil { spoken.count == 1 }
     coordinator.submit()
-    await waitUntil { spoken.count == 2 }
     recording.onEvent?(.final(id, "可以編輯"))
-    await waitUntil { spoken.count == 3 }
+    XCTAssertEqual(spoken, [L10n.text("voice.recording"), L10n.text("voice.complete")])
 
     coordinator.microphone()
     let next = try XCTUnwrap(recording.started.last)
+    recording.onEvent?(.started(next))
+    coordinator.submit()
+    XCTAssertEqual(spoken.count, 3)
+    await waitUntil(attempts: 250) { spoken.count == 4 }
+    XCTAssertEqual(spoken.last, L10n.text("voice.finishing"))
+    recording.onEvent?(.final(next, "等了一下"))
+
+    coordinator.microphone()
+    let failed = try XCTUnwrap(recording.started.last)
     let failure = L10n.text("voice.provider_error")
-    recording.onEvent?(.failed(next, failure))
-    await waitUntil { spoken.count == 4 }
+    recording.onEvent?(.failed(failed, failure))
+    await waitUntil { spoken.count == 6 }
     XCTAssertEqual(spoken, [
+      L10n.text("voice.recording"), L10n.text("voice.complete"),
       L10n.text("voice.recording"), L10n.text("voice.finishing"),
       L10n.text("voice.complete"), failure,
     ])
+    XCTAssertEqual(priorities, [.medium, .low, .medium, .medium, .low, .high])
   }
 
   func testSuccessfulOldSendCannotClearNewEditsAndASRIsNotRequired() async throws {

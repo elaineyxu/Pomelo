@@ -1,0 +1,254 @@
+[
+  {
+    "id": "C-ZH-01",
+    "language": "zh",
+    "scenario": "观察",
+    "pcm": "C-ZH-01.pcm",
+    "reference": "我经过河边那家早餐店，门口贴了张纸，说这个星期三休息。看起来像是临时改的。",
+    "source": "macOS say",
+    "voice": "Tingting",
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "keySpans": []
+  },
+  {
+    "id": "C-ZH-02",
+    "language": "zh",
+    "scenario": "边想边说",
+    "pcm": "C-ZH-02.pcm",
+    "reference": "我原本以为文件太大。嗯，等等，可能是我选错了导出目录。我先找找刚才那一份。",
+    "source": "macOS say",
+    "voice": "Tingting",
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "keySpans": []
+  },
+  {
+    "id": "C-ZH-03",
+    "language": "zh",
+    "scenario": "口述成稿",
+    "pcm": "C-ZH-03.pcm",
+    "reference": "雨停以后，巷子里的脚步声反而更清楚了。楼上有人推开窗，一小片灯光落在地上。",
+    "source": "macOS say",
+    "voice": "Tingting",
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "keySpans": []
+  },
+  {
+    "id": "C-ZH-04",
+    "language": "zh",
+    "scenario": "行动项",
+    "pcm": "C-ZH-04.pcm",
+    "reference": "周五下午三点提醒我找林月宁确认名单。先问人数，别把报价一起发出去。",
+    "source": "macOS say",
+    "voice": "Tingting",
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "keySpans": [
+      [
+        "林月宁"
+      ]
+    ]
+  },
+  {
+    "id": "C-EN-01",
+    "language": "en",
+    "scenario": "观察",
+    "pcm": "C-EN-01.pcm",
+    "reference": "The café on the corner moved its pickup shelf next to the front door. I think the old shelf is still there.",
+    "source": "macOS say",
+    "voice": "Samantha",
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "keySpans": []
+  },
+  {
+    "id": "C-EN-02",
+    "language": "en",
+    "scenario": "边想边说",
+    "pcm": "C-EN-02.pcm",
+    "reference": "I thought the upload was too slow. Wait, the progress bar might just be reporting the wrong number. Let me check the log first.",
+    "source": "macOS say",
+    "voice": "Samantha",
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "keySpans": []
+  },
+  {
+    "id": "C-EN-03",
+    "language": "en",
+    "scenario": "口述成稿",
+    "pcm": "C-EN-03.pcm",
+    "reference": "At dusk, the streetlights dissolved softly in the rain. By the time I reached the bridge, the city sounded almost empty.",
+    "source": "macOS say",
+    "voice": "Samantha",
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "keySpans": []
+  },
+  {
+    "id": "C-EN-04",
+    "language": "en",
+    "scenario": "行动项",
+    "pcm": "C-EN-04.pcm",
+    "reference": "Remind me to send Maya the meeting notes on Thursday morning. Leave out the draft budget.",
+    "source": "macOS say",
+    "voice": "Samantha",
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "keySpans": [
+      [
+        "Maya"
+      ]
+    ]
+  },
+  {
+    "id": "C-MIX-01",
+    "language": "mixed",
+    "scenario": "观察",
+    "pcm": "C-MIX-01.pcm",
+    "reference": "我今天从橘子巷那边走回来，路口的 coffee stand 提早关了。牌子写的是 five thirty。",
+    "source": "macOS say",
+    "voice": "Tingting",
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "keySpans": [
+      [
+        "橘子巷"
+      ]
+    ]
+  },
+  {
+    "id": "C-MIX-02",
+    "language": "mixed",
+    "scenario": "边想边说",
+    "pcm": "C-MIX-02.pcm",
+    "reference": "先检查 WebSocket，再看一下 latency。等一下，可能应该先确认 reconnect 有没有触发。",
+    "source": "macOS say",
+    "voice": "Tingting",
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "keySpans": [
+      [
+        "WebSocket"
+      ]
+    ]
+  },
+  {
+    "id": "C-MIX-03",
+    "language": "mixed",
+    "scenario": "口述成稿",
+    "pcm": "C-MIX-03.pcm",
+    "reference": "昨天的 demo 比我想的安静。投影幕亮起来的时候，我忽然觉得，那些熬夜改的细节终于有了用处。",
+    "source": "macOS say",
+    "voice": "Tingting",
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "keySpans": []
+  },
+  {
+    "id": "C-MIX-04",
+    "language": "mixed",
+    "scenario": "行动项",
+    "pcm": "C-MIX-04.pcm",
+    "reference": "明天下午把 PatchPilot 的 release notes 补一下，先给我看，先别 post 到频道里。",
+    "source": "macOS say",
+    "voice": "Tingting",
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ],
+    "keySpans": [
+      [
+        "PatchPilot"
+      ]
+    ]
+  },
+  {
+    "id": "C-NS-01",
+    "language": "silence",
+    "pcm": "C-NS-01.pcm",
+    "reference": "",
+    "source": "digital silence",
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ]
+  },
+  {
+    "id": "C-NS-02",
+    "language": "silence",
+    "pcm": "C-NS-02.pcm",
+    "reference": "",
+    "source": "synthetic noise",
+    "hotwords": [
+      "Maya",
+      "林月宁",
+      "橘子巷",
+      "PatchPilot",
+      "WebSocket"
+    ]
+  }
+]

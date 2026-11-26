@@ -103,6 +103,17 @@ final class CaptureCoordinator: ObservableObject {
     self.preferences = preferences ?? ShortcutPreferencesStore(root: root)
     self.draftStore = draftStore ?? CaptureDraftStore(root: root)
     editor.textView.isEditable = false
+    if let voice = recording as? VoiceCaptureService {
+      editor.textView.onAddDictionaryTerm = { [weak self, weak voice] term in
+        guard let self, let voice else { return }
+        do {
+          try voice.addVocabularyTerm(term)
+          if self.feedback == nil { self.feedback = L10n.text("voice.words_saved") }
+        } catch {
+          if self.feedback == nil { self.feedback = L10n.text("voice.settings_failed") }
+        }
+      }
+    }
     editor.onChange = { [weak self] _ in self?.didEdit() }
     editor.onSubmit = { [weak self] in self?.submit() }
     editor.onFeedback = { [weak self] in self?.feedback = $0 }
@@ -377,7 +388,13 @@ final class CaptureCoordinator: ObservableObject {
     guard case .recording(let id) = phase else { return }
     phase = .transcribing(id)
     microphoneIsCapturing = false
-    announceVoiceStatus("voice.finishing")
+    if usesWindows, isVisible, panelController.accessibilityEnabled() {
+      Task { [weak self] in
+        try? await Task.sleep(for: .seconds(1))
+        guard let self, self.phase == .transcribing(id), self.pendingFinal == nil else { return }
+        self.announceVoiceStatus("voice.finishing")
+      }
+    }
     recording?.stop(id: id)
   }
   private func cancelRecording() {
@@ -408,7 +425,8 @@ final class CaptureCoordinator: ObservableObject {
       phase = .editing
       voicePreview = ""
       if editor.insertTranscript(text) {
-        announceVoiceStatus("voice.complete")
+        // Queue completion behind the finishing announcement without delaying the text.
+        announceVoiceStatus("voice.complete", priority: .low)
       } else {
         feedback = L10n.text("voice.empty")
       }
@@ -427,8 +445,8 @@ final class CaptureCoordinator: ObservableObject {
     }
   }
 
-  private func announceVoiceStatus(_ key: String) {
-    if usesWindows && isVisible { panelController.announceFeedback(L10n.text(key)) }
+  private func announceVoiceStatus(_ key: String, priority: NSAccessibilityPriorityLevel = .medium) {
+    if usesWindows && isVisible { panelController.announceVoiceStatus(L10n.text(key), priority: priority) }
   }
 
   func handleKey(down: Bool, at time: TimeInterval) {
