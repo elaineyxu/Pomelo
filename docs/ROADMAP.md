@@ -27,8 +27,8 @@
 | F1 | Quick Capture | 全局快捷键、Liquid Glass 悬浮输入框、文字输入与键盘交互；UI/UX 初版 | MVP | Done | [产品设计](features/quick-capture/product-design.md) · [开发设计](features/quick-capture/development-design.md) |
 | F2 | Direct Send Core | Obsidian 默认目的地、Markdown 写入、交付反馈与失败草稿保留 | MVP | Done | [产品设计](features/direct-send-core/product-design.md) · [开发设计](features/direct-send-core/development-design.md) |
 | F3 | Audio Capture & Streaming ASR | 麦克风采集、增量转录、可编辑结果；先接一个参考 Provider | MVP | Done | [产品设计](features/streaming-asr/product-design.md) · [开发设计](features/streaming-asr/development-design.md) |
-| F4 | Destination Integrations | Apple Notes、Todoist 集成；`@destination` 与 Send to 目标选择 | V1 | Planned | 待创建 |
-| F5 | Settings & BYOK | 快捷键、默认目的地、Provider／模型选择、API Key 安全配置、语言切换及多语言界面实机验收 | V1 | Planned | 待创建 |
+| F4 | Destination Integrations | Apple Notes、Todoist 集成；后台默认目的地设置与 `@destination` 单次覆盖 | V1 | Designed | [产品设计](features/destination-integrations/product-design.md) · [开发设计](features/destination-integrations/development-design.md) |
+| F5 | Settings & BYOK | 快捷键、Provider／模型选择、API Key 安全配置、语言切换及多语言界面实机验收 | V1 | Planned | 待创建 |
 | F6 | Optional Polish & Destination Profiles | 默认轻度清理、可选的进一步 Polish、按目标格式化、基础目标偏好与自定义 Instructions | V1 | Planned | 待创建 |
 | F7 | Reliability & Release | Backup Inbox、端到端测试、权限体验、UI/UX 与品牌视觉收敛、发布打包 | V1 | Planned | 待创建 |
 
