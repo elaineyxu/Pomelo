@@ -2,6 +2,9 @@ import Foundation
 
 enum CaptureDestination: String, Codable, CaseIterable, Sendable {
   case obsidian, notes, todoist
+
+  var token: String { "@\(rawValue)" }
+  var title: String { self == .notes ? "Apple Notes" : rawValue.capitalized }
 }
 
 struct CaptureDestinationSuggestion: Equatable {
@@ -25,69 +28,40 @@ enum CaptureDestinationRouteError: Error, Equatable {
   case emptyContent
 }
 
-struct CaptureDestinationRoute: Equatable {
-  let destination: CaptureDestination
-  let text: String
-  private let removedOffsets: Set<Int>
-
-  static func resolve(_ text: String, default destination: CaptureDestination, allowEmpty: Bool = false) throws -> Self {
-    let pattern = #"(?<!\S)(?<!\\)@(obsidian|notes|todoist)(?!\S)"#
-    let expression = try NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
-    let range = NSRange(text.startIndex..<text.endIndex, in: text)
-    let matches = expression.matches(in: text, range: range)
-    let destinations = Set(matches.compactMap { match -> CaptureDestination? in
-      guard let range = Range(match.range(at: 1), in: text) else { return nil }
-      return CaptureDestination(rawValue: text[range].lowercased())
-    })
-    guard destinations.count <= 1 else { throw CaptureDestinationRouteError.conflictingDestinations }
-    var delivered = text
-    var removedOffsets = Set<Int>()
-    for match in matches.reversed() {
-      guard let range = Range(match.range, in: delivered) else { continue }
-      let previous = range.lowerBound > delivered.startIndex
-        ? delivered[delivered.index(before: range.lowerBound)] : nil
-      let next = range.upperBound < delivered.endIndex ? delivered[range.upperBound] : nil
-      let removeNextSpace = next == " " && (previous == " " || range.lowerBound == delivered.startIndex)
-      let end = removeNextSpace ? delivered.index(after: range.upperBound) : range.upperBound
-      let start = previous == " " && end == delivered.endIndex
-        ? delivered.index(before: range.lowerBound) : range.lowerBound
-      let firstOffset = delivered.distance(from: delivered.startIndex, to: start)
-      let endOffset = firstOffset + delivered.distance(from: start, to: end)
-      removedOffsets.formUnion(firstOffset..<endOffset)
-      delivered.removeSubrange(start..<end)
-    }
-    guard allowEmpty || !delivered.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-      throw CaptureDestinationRouteError.emptyContent
-    }
-    return Self(destination: destinations.first ?? destination, text: delivered, removedOffsets: removedOffsets)
-  }
-
+enum CaptureDestinationRoute {
   static func resolve(_ document: CaptureDocument, default destination: CaptureDestination)
     throws -> (CaptureDestination, CaptureDocument)
   {
-    let route = try resolve(document.text, default: destination)
-    var result = document
-    result.blocks = try document.blocks.compactMap { block in
-      let original = block.text
-      let blockRoute = try resolve(original, default: destination, allowEmpty: true)
-      guard !blockRoute.removedOffsets.isEmpty else { return block }
-      guard !blockRoute.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-      var index = 0
-      var updated = block
-      updated.runs = block.runs.map { run in
-        var copy = run
-        copy.text = String(run.text.filter { _ in
-          defer { index += 1 }
-          return !blockRoute.removedOffsets.contains(index)
-        })
-        return copy
-      }
-      return updated
-    }
-    result.normalize()
-    return (route.destination, result)
-  }
+    var payload = document
+    var selected: CaptureDestination?
+    payload.blocks = try document.blocks.compactMap { source in
+      var block = source
+      for index in block.runs.indices.reversed() {
+        guard let route = block.runs[index].destination, block.runs[index].text == route.token else { continue }
+        guard selected == nil || selected == route else {
+          throw CaptureDestinationRouteError.conflictingDestinations
+        }
+        selected = route
+        block.runs.remove(at: index)
 
+        // Remove one delimiter beside the routing label and keep other spacing as entered.
+        let previous = index > 0 ? block.runs[index - 1].text.last : nil
+        if index < block.runs.count, block.runs[index].text.first == " ", index == 0 || previous == " " {
+          block.runs[index].text.removeFirst()
+          if block.runs[index].text.isEmpty { block.runs.remove(at: index) }
+        } else if index == block.runs.count, previous == " " {
+          block.runs[index - 1].text.removeLast()
+        }
+      }
+      if block.runs != source.runs, block.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        return nil
+      }
+      return block
+    }
+    payload.normalize()
+    guard payload.hasSendableContent else { throw CaptureDestinationRouteError.emptyContent }
+    return (selected ?? destination, payload)
+  }
 }
 
 struct CaptureShortcut: Codable, Equatable, Sendable {

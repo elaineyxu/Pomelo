@@ -58,6 +58,43 @@ extension NSAttributedString.Key {
   static let captureChecked = Self("Pomelo.checked")
   static let captureOrdinal = Self("Pomelo.ordinal")
   static let captureList = Self("Pomelo.list")
+  static let captureDestination = Self("Pomelo.destination")
+}
+
+private final class CaptureLayoutManager: NSLayoutManager {
+  private static let destinationShading = NSColor(name: nil) { appearance in
+    let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+    return isDark ? .white.withAlphaComponent(0.22) : .black.withAlphaComponent(0.09)
+  }
+
+  override func drawBackground(forGlyphRange glyphsToShow: NSRange, at origin: NSPoint) {
+    defer { super.drawBackground(forGlyphRange: glyphsToShow, at: origin) }
+    guard glyphsToShow.length > 0, let storage = textStorage,
+      let container = textContainer(forGlyphAt: glyphsToShow.location, effectiveRange: nil)
+    else { return }
+    let visible = characterRange(forGlyphRange: glyphsToShow, actualGlyphRange: nil)
+    let wholeText = NSRange(location: 0, length: storage.length)
+    NSGraphicsContext.saveGraphicsState()
+    defer { NSGraphicsContext.restoreGraphicsState() }
+    Self.destinationShading.setFill()
+    storage.enumerateAttribute(.captureDestination, in: visible) { destination, range, _ in
+      guard destination != nil else { return }
+      // Use the full label geometry even when AppKit redraws just a few glyphs.
+      var label = NSRange()
+      _ = storage.attribute(.captureDestination, at: range.location, longestEffectiveRange: &label, in: wholeText)
+      let glyphs = glyphRange(forCharacterRange: label, actualCharacterRange: nil)
+      enumerateEnclosingRects(forGlyphRange: glyphs,
+        withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0), in: container)
+      { rect, _ in
+        let left = max(0, rect.minX - 3)
+        let right = min(container.containerSize.width, rect.maxX + 3)
+        guard right > left, rect.height > 2 else { return }
+        let bounds = NSRect(x: origin.x + left, y: origin.y + rect.minY + 1,
+          width: right - left, height: rect.height - 2)
+        NSBezierPath(roundedRect: bounds, xRadius: 4, yRadius: 4).fill()
+      }
+    }
+  }
 }
 
 struct CaptureProjection {
@@ -112,6 +149,10 @@ struct CaptureProjection {
         var inline = attributes
         inline[.captureMarks] = run.marks.rawValue
         inline[.font] = font(block.kind, marks: run.marks)
+        if let destination = run.destination {
+          inline[.captureDestination] = destination.rawValue
+          inline[.font] = NSFont.monospacedSystemFont(ofSize: 14, weight: .regular)
+        }
         result.append(NSAttributedString(string: run.text, attributes: inline))
       }
       segments.append(
@@ -169,15 +210,32 @@ final class CaptureTextView: NSTextView {
 
   override func menu(for event: NSEvent) -> NSMenu? {
     let menu = super.menu(for: event)
-    guard onAddDictionaryTerm != nil, let term = selectedDictionaryTerm else { return menu }
+    let position = characterIndexForInsertion(at: convert(event.locationInWindow, from: nil))
+    let route = captureEditor?.destinationRange(at: position)
+    let term = onAddDictionaryTerm == nil ? nil : selectedDictionaryTerm
+    guard route != nil || term != nil else { return menu }
     let contextualMenu = (menu?.copy() as? NSMenu) ?? NSMenu()
     if contextualMenu.numberOfItems > 0 { contextualMenu.addItem(.separator()) }
-    let action = NSMenuItem(title: L10n.text("voice.add_dictionary_term"),
-      action: #selector(addDictionaryTerm(_:)), keyEquivalent: "")
-    action.target = self
-    action.representedObject = term
-    contextualMenu.addItem(action)
+    if let route {
+      let action = NSMenuItem(title: L10n.text("destination.convert_to_text"),
+        action: #selector(convertDestinationToText(_:)), keyEquivalent: "")
+      action.target = self
+      action.representedObject = NSValue(range: route)
+      contextualMenu.addItem(action)
+    }
+    if let term {
+      let action = NSMenuItem(title: L10n.text("voice.add_dictionary_term"),
+        action: #selector(addDictionaryTerm(_:)), keyEquivalent: "")
+      action.target = self
+      action.representedObject = term
+      contextualMenu.addItem(action)
+    }
     return contextualMenu
+  }
+
+  @objc private func convertDestinationToText(_ item: NSMenuItem) {
+    guard let range = (item.representedObject as? NSValue)?.rangeValue else { return }
+    captureEditor?.convertDestinationToText(range)
   }
 
   var selectedDictionaryTerm: String? {
@@ -241,9 +299,23 @@ final class CaptureTextView: NSTextView {
     super.unmarkText()
     if wasComposing { captureEditor?.commitNativeEdit() }
   }
+  override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+    super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+    captureEditor?.onSelection?()
+  }
   override func paste(_ sender: Any?) { captureEditor?.paste(NSPasteboard.general) }
   override func deleteBackward(_ sender: Any?) {
-    if captureEditor?.exitListAtStart() == true { return }
+    if !hasMarkedText() {
+      let selection = selectedRange()
+      if selection.length == 0, selection.location > 0,
+        let range = captureEditor?.destinationRange(at: selection.location - 1),
+        NSMaxRange(range) == selection.location
+      {
+        captureEditor?.convertDestinationToText(range)
+        return
+      }
+      if captureEditor?.exitListAtStart() == true { return }
+    }
     super.deleteBackward(sender)
   }
   @objc func undo(_ sender: Any?) { historyAction(redo: false) }
@@ -275,6 +347,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
   var onChange: ((CaptureDocument) -> Void)?
   var onSubmit: (() -> Void)?
   var onDestinationCommand: ((Selector) -> Bool)?
+  var onDestinationConverted: ((NSRange) -> Void)?
   var onMeasure: ((CGFloat) -> Void)?
   var onFeedback: ((String) -> Void)?
   var onSelection: (() -> Void)?
@@ -295,7 +368,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     self.document = document
     // Explicitly choose TextKit 1 so layout/attachment behavior never depends on fallback.
     let storage = NSTextStorage()
-    let layout = NSLayoutManager()
+    let layout = CaptureLayoutManager()
     let container = NSTextContainer(
       containerSize: NSSize(width: 240, height: CGFloat.greatestFiniteMagnitude))
     storage.addLayoutManager(layout)
@@ -383,6 +456,34 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     return true
   }
 
+  func destinationRange(at position: Int) -> NSRange? {
+    let text = textView.attributedString()
+    guard !textView.hasMarkedText(), position >= 0, position < text.length else { return nil }
+    var range = NSRange()
+    guard text.attribute(.captureDestination, at: position, longestEffectiveRange: &range,
+      in: NSRange(location: 0, length: text.length)) != nil else { return nil }
+    return range
+  }
+
+  func activateDestination(_ destination: CaptureDestination, replacing range: NSRange) {
+    let storage = textView.attributedString()
+    guard !textView.hasMarkedText(), range.length > 0, NSMaxRange(range) <= storage.length else { return }
+    let text = NSMutableAttributedString(attributedString: storage)
+    var attributes = storage.attributes(at: range.location, effectiveRange: nil)
+    attributes[.captureDestination] = destination.rawValue
+    let token = NSAttributedString(string: destination.token, attributes: attributes)
+    text.replaceCharacters(in: range, with: token)
+    transact(extractDocument(from: text), selection: NSRange(location: range.location + token.length, length: 0))
+  }
+
+  func convertDestinationToText(_ range: NSRange) {
+    guard destinationRange(at: range.location) == range else { return }
+    let text = NSMutableAttributedString(attributedString: textView.attributedString())
+    text.removeAttribute(.captureDestination, range: range)
+    onDestinationConverted?(range)
+    transact(extractDocument(from: text), selection: NSRange(location: NSMaxRange(range), length: 0))
+  }
+
   func textView(
     _ textView: NSTextView, shouldChangeTextIn affectedCharRange: NSRange,
     replacementString: String?
@@ -429,7 +530,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     {
       let block = next.blocks[index]
       let parsed = MarkdownCodec.decode(block.text)
-      if parsed.blocks.count == 1, block.runs.allSatisfy({ $0.marks.isEmpty }),
+      if parsed.blocks.count == 1, block.runs.allSatisfy({ $0.marks.isEmpty && $0.destination == nil }),
         parsed.blocks[0].kind != .body
           || parsed.blocks[0].runs.contains(where: { !$0.marks.isEmpty }),
         parsed.blocks[0].text != block.text || parsed.blocks[0].kind != block.kind
@@ -455,8 +556,8 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
     transact(next, selection: selection, oldSelection: beforeSelection)
   }
 
-  private func extractDocument() -> CaptureDocument {
-    let storage = textView.attributedString()
+  private func extractDocument(from storage: NSAttributedString? = nil) -> CaptureDocument {
+    let storage = storage ?? textView.attributedString()
     let string = storage.string as NSString
     let lines = storage.string.components(separatedBy: "\n")
     var blocks: [CaptureBlock] = []
@@ -492,7 +593,8 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
           if traits.contains(.boldFontMask) { marks.insert(.bold) }
           if traits.contains(.italicFontMask) { marks.insert(.italic) }
         }
-        block.runs.append(CaptureRun(text: text, marks: marks))
+        let destination = (attributes[.captureDestination] as? String).flatMap(CaptureDestination.init(rawValue:))
+        block.runs.append(CaptureRun(text: text, marks: marks, destination: destination))
       }
       if duplicated && (kind == .h1 || kind == .h2) && line.isEmpty { block.kind = .body }
       seen.insert(id)
@@ -567,7 +669,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
       selected.enumerateAttributes(in: range) { attrs, part, _ in
         // Markdown normalization deliberately leaves boundary whitespace unmarked.
         // It must not make an otherwise fully styled selection impossible to toggle off.
-        if attrs[.captureMarker] as? Bool != true,
+        if attrs[.captureMarker] as? Bool != true, attrs[.captureDestination] == nil,
           !selectedString.substring(with: part).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
           !CaptureMarks(rawValue: attrs[.captureMarks] as? Int ?? 0).contains(mark)
         {
@@ -575,6 +677,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
         }
       }
       selected.enumerateAttributes(in: range) { attrs, part, _ in
+        guard attrs[.captureDestination] == nil else { return }
         var marks = CaptureMarks(rawValue: attrs[.captureMarks] as? Int ?? 0)
         if allSet { marks.remove(mark) } else { marks.insert(mark) }
         selected.addAttribute(.captureMarks, value: marks.rawValue, range: part)
@@ -740,6 +843,9 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
       .attributesSafely(at: max(0, position - segment.full.location - 1))
     attributes.removeValue(forKey: .captureMarker)
     attributes.removeValue(forKey: .attachment)
+    if attributes.removeValue(forKey: .captureDestination) != nil {
+      attributes[.font] = CaptureProjection.font(block.kind, marks: [])
+    }
     attributes[.captureNode] = block.id.uuidString
     attributes[.captureKind] = block.kind.rawValue
     attributes[.captureChecked] = block.checked

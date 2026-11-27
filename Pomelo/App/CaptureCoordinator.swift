@@ -14,13 +14,13 @@ final class CaptureCoordinator: ObservableObject {
   @Published private(set) var defaultDestination: CaptureDestination = .obsidian
   @Published private(set) var destinationSuggestion: CaptureDestinationSuggestion? {
     didSet {
-      if (oldValue == nil) != (destinationSuggestion == nil), usesWindows && isVisible {
-        panelController.scheduleResize()
+      if oldValue != destinationSuggestion, usesWindows && isVisible {
+        panelController.scheduleDestinationSuggestions()
       }
     }
   }
-  @Published private(set) var suggestedDestinationIndex = 0
-  private var dismissedDestinationSuggestion: CaptureDestinationSuggestion?
+  @Published private(set) var suggestedDestinationIndex: Int?
+  private var dismissedDestinationSuggestionStart: Int?
 
   private func updateDestinationSuggestion() {
     guard notesDelivery != nil || todoistDelivery != nil,
@@ -29,21 +29,29 @@ final class CaptureCoordinator: ObservableObject {
       destinationSuggestion = nil
       return
     }
-    let suggestion = CaptureDestinationSuggestion.atCaret(
-      in: editor.textView.string, selection: editor.textView.selectedRange())
-    if let dismissedDestinationSuggestion, suggestion == dismissedDestinationSuggestion { return }
-    dismissedDestinationSuggestion = nil
+    let suggestion = destinationSuggestionAtCaret()
+    if let dismissedDestinationSuggestionStart, suggestion?.range.location == dismissedDestinationSuggestionStart { return }
+    dismissedDestinationSuggestionStart = nil
     guard suggestion != destinationSuggestion else { return }
-    suggestedDestinationIndex = 0
+    suggestedDestinationIndex = nil
     destinationSuggestion = suggestion
+  }
+
+  private func destinationSuggestionAtCaret() -> CaptureDestinationSuggestion? {
+    let textView = editor.textView
+    guard let suggestion = CaptureDestinationSuggestion.atCaret(
+      in: textView.string, selection: textView.selectedRange()),
+      editor.destinationRange(at: suggestion.range.location) == nil else { return nil }
+    return suggestion
   }
 
   func chooseSuggestedDestination(_ destination: CaptureDestination) {
     guard let suggestion = destinationSuggestion, suggestion.options.contains(destination),
-      !editor.textView.hasMarkedText()
+      !editor.textView.hasMarkedText(), destinationSuggestionAtCaret() == suggestion
     else { return }
     destinationSuggestion = nil
-    editor.textView.insertText("@\(destination.rawValue) ", replacementRange: suggestion.range)
+    suggestedDestinationIndex = nil
+    editor.activateDestination(destination, replacing: suggestion.range)
     editor.textView.window?.makeFirstResponder(editor.textView)
   }
 
@@ -51,14 +59,16 @@ final class CaptureCoordinator: ObservableObject {
     guard let suggestion = destinationSuggestion else { return false }
     switch command {
     case #selector(NSResponder.insertNewline(_:)):
-      chooseSuggestedDestination(suggestion.options[suggestedDestinationIndex])
-    case #selector(NSResponder.moveUp(_:)), #selector(NSResponder.moveLeft(_:)):
-      suggestedDestinationIndex = (suggestedDestinationIndex + suggestion.options.count - 1) % suggestion.options.count
-    case #selector(NSResponder.moveDown(_:)), #selector(NSResponder.moveRight(_:)):
-      suggestedDestinationIndex = (suggestedDestinationIndex + 1) % suggestion.options.count
+      guard let index = suggestedDestinationIndex else { return false }
+      chooseSuggestedDestination(suggestion.options[index])
+    case #selector(NSResponder.moveUp(_:)):
+      suggestedDestinationIndex = ((suggestedDestinationIndex ?? 0) + suggestion.options.count - 1) % suggestion.options.count
+    case #selector(NSResponder.moveDown(_:)):
+      suggestedDestinationIndex = ((suggestedDestinationIndex ?? -1) + 1) % suggestion.options.count
     case #selector(NSResponder.cancelOperation(_:)):
-      dismissedDestinationSuggestion = suggestion
+      dismissedDestinationSuggestionStart = suggestion.range.location
       destinationSuggestion = nil
+      suggestedDestinationIndex = nil
     default: return false
     }
     return true
@@ -94,7 +104,9 @@ final class CaptureCoordinator: ObservableObject {
   @Published private(set) var isVisible = false
   @Published private(set) var revision: UInt64 = 0
   @Published private(set) var persistedRevision: UInt64 = 0
-  @Published private(set) var phase: CaptureInputPhase = .editing
+  @Published private(set) var phase: CaptureInputPhase = .editing {
+    didSet { if phase != .editing { updateDestinationSuggestion() } }
+  }
   @Published private(set) var shortcut: CaptureShortcut?
   @Published private(set) var shortcutStatus = L10n.text("shortcut.loading")
   @Published private(set) var isRecordingShortcut = false
@@ -211,6 +223,12 @@ final class CaptureCoordinator: ObservableObject {
     editor.onChange = { [weak self] _ in self?.didEdit() }
     editor.onSubmit = { [weak self] in self?.submit() }
     editor.onDestinationCommand = { [weak self] in self?.handleDestinationCommand($0) ?? false }
+    editor.onDestinationConverted = { [weak self] range in
+      guard let self else { return }
+      self.dismissedDestinationSuggestionStart = range.location
+      self.destinationSuggestion = nil
+      self.suggestedDestinationIndex = nil
+    }
     editor.onFeedback = { [weak self] in self?.feedback = $0 }
     editor.onMeasure = { [weak self] height in
       guard let self, abs(self.measuredHeight - height) > 0.5 else { return }
@@ -220,7 +238,10 @@ final class CaptureCoordinator: ObservableObject {
     editor.onSelection = { [weak self] in
       guard let self else { return }
       self.updateDestinationSuggestion()
-      if self.usesWindows && self.isVisible { self.panelController.formatting.schedule() }
+      if self.usesWindows && self.isVisible {
+        self.panelController.formatting.schedule()
+        if self.destinationSuggestion != nil { self.panelController.scheduleDestinationSuggestions() }
+      }
     }
     editor.onMoveFocus = { [weak self] in
       guard let self, self.usesWindows else { return }
@@ -307,7 +328,7 @@ final class CaptureCoordinator: ObservableObject {
     if case .sending = phase { return }
     cancelRecording()
     destinationSuggestion = nil
-    dismissedDestinationSuggestion = nil
+    dismissedDestinationSuggestionStart = nil
     hideTask?.cancel()
     hideTask = Task { [weak self] in
       guard let self else { return }

@@ -8,7 +8,17 @@ enum CapturePanelLayout {
   static let voicePreviewSpacing: CGFloat = 10
   static let voicePreviewTransitionDuration = 0.18
 
-  static let destinationSuggestionHeight: CGFloat = 32
+  static let destinationRowHeight: CGFloat = 27
+
+  static func destinationSuggestionsFrame(at caret: CGRect, in screen: CGRect, rows: Int) -> CGRect {
+    let area = screen.insetBy(dx: 8, dy: 8)
+    let width = min(154, area.width)
+    let height = CGFloat(rows) * destinationRowHeight + 10
+    let x = min(max(caret.minX - 5, area.minX), area.maxX - width)
+    let below = caret.minY - 5 - height
+    let y = below >= area.minY ? below : min(caret.maxY + 5, area.maxY - height)
+    return CGRect(x: x, y: max(area.minY, y), width: width, height: height).integral
+  }
 
   static func voicePreviewHeight(hasPreview: Bool) -> CGFloat {
     hasPreview ? voicePreviewViewport + voicePreviewSpacing : 0
@@ -27,6 +37,15 @@ enum CapturePanelLayout {
     let bottom = min(24, max(0, area.height - height))
     return CGRect(x: area.midX - width / 2, y: area.minY + bottom, width: width, height: height)
   }
+}
+
+private final class CaptureDestinationPanel: NSPanel {
+  override var canBecomeKey: Bool { false }
+  override var canBecomeMain: Bool { false }
+}
+
+private final class CaptureDestinationHostingView: NSHostingView<CaptureDestinationSuggestionsView> {
+  override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 }
 
 @MainActor
@@ -58,6 +77,8 @@ final class CapturePanelController: NSObject {
   }
   private let focusLog = Logger(subsystem: "com.elaineyxu.Pomelo", category: "CaptureFocus")
   let formatting: FormattingPanelController
+  private var destinationPanel: CaptureDestinationPanel?
+  private var destinationUpdateScheduled = false
 
   init(editor: CaptureEditorController) {
     formatting = FormattingPanelController(editor: editor)
@@ -105,6 +126,8 @@ final class CapturePanelController: NSObject {
       NotificationCenter.default.addObserver(
         self, selector: #selector(becameKey), name: NSWindow.didBecomeKeyNotification,
         object: panel)
+      NotificationCenter.default.addObserver(
+        self, selector: #selector(panelMoved), name: NSWindow.didMoveNotification, object: panel)
     }
     resize()
     focusGeneration &+= 1
@@ -124,6 +147,7 @@ final class CapturePanelController: NSObject {
       coordinator.editor.textView.scrollRangeToVisible(coordinator.editor.textView.selectedRange())
     }
     formatting.schedule()
+    scheduleDestinationSuggestions()
     announceFeedback(coordinator.feedback)
   }
 
@@ -191,9 +215,14 @@ final class CapturePanelController: NSObject {
   @objc private func resignedKey() {
     focusGeneration &+= 1
     announcementGeneration &+= 1
+    destinationPanel?.orderOut(nil)
     logFocus("resigned-key")
   }
-  @objc private func becameKey() { logFocus("became-key") }
+  @objc private func becameKey() {
+    scheduleDestinationSuggestions()
+    logFocus("became-key")
+  }
+  @objc private func panelMoved() { scheduleDestinationSuggestions() }
   @objc private func activeSpaceChanged() { logFocus("space-changed") }
 
   func hide() {
@@ -204,6 +233,7 @@ final class CapturePanelController: NSObject {
     let ownedFocus =
       panel?.isKeyWindow == true || panel?.childWindows?.contains(where: \.isKeyWindow) == true
     formatting.hide()
+    destinationPanel?.orderOut(nil)
     panel?.orderOut(nil)
     if ownedFocus, let previousApplication, !previousApplication.isTerminated,
       previousApplication.processIdentifier != ProcessInfo.processInfo.processIdentifier
@@ -223,14 +253,74 @@ final class CapturePanelController: NSObject {
         self, name: NSWindow.didResignKeyNotification, object: panel)
       NotificationCenter.default.removeObserver(
         self, name: NSWindow.didBecomeKeyNotification, object: panel)
+      NotificationCenter.default.removeObserver(self, name: NSWindow.didMoveNotification, object: panel)
     }
     formatting.shutdown()
+    if let destinationPanel {
+      destinationPanel.orderOut(nil)
+      destinationPanel.parent?.removeChildWindow(destinationPanel)
+    }
+    destinationPanel = nil
     panel?.orderOut(nil)
     panel = nil
     targetFrame = nil
     lastScreenFrame = nil
   }
   @objc private func screenChanged() { scheduleResize() }
+
+  func scheduleDestinationSuggestions() {
+    guard !destinationUpdateScheduled,
+      coordinator?.destinationSuggestion != nil || destinationPanel?.isVisible == true
+    else { return }
+    destinationUpdateScheduled = true
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      self.destinationUpdateScheduled = false
+      self.updateDestinationSuggestions()
+    }
+  }
+
+  private func updateDestinationSuggestions() {
+    guard let coordinator, let suggestion = coordinator.destinationSuggestion,
+      let parent = panel, parent.isVisible, parent.isKeyWindow,
+      parent.firstResponder === coordinator.editor.textView,
+      !coordinator.editor.textView.hasMarkedText()
+    else {
+      destinationPanel?.orderOut(nil)
+      return
+    }
+    let textView = coordinator.editor.textView
+    let caret = textView.firstRect(
+      forCharacterRange: NSRange(location: NSMaxRange(suggestion.range), length: 0), actualRange: nil)
+    let viewport = parent.convertToScreen(textView.convert(textView.visibleRect, to: nil))
+    guard caret.height > 0, viewport.intersects(caret.insetBy(dx: -1, dy: 0)) else {
+      destinationPanel?.orderOut(nil)
+      return
+    }
+    let frame = CapturePanelLayout.destinationSuggestionsFrame(
+      at: caret, in: parent.screen?.visibleFrame ?? parent.frame, rows: suggestion.options.count)
+    if let destinationPanel {
+      destinationPanel.setFrame(frame, display: true)
+      if !destinationPanel.isVisible { destinationPanel.orderFrontRegardless() }
+      return
+    }
+    let suggestions = CaptureDestinationPanel(contentRect: frame,
+      styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    suggestions.title = L10n.text("destination.suggestions")
+    suggestions.isOpaque = false
+    suggestions.backgroundColor = .clear
+    suggestions.hasShadow = true
+    suggestions.hidesOnDeactivate = false
+    suggestions.isReleasedWhenClosed = false
+    suggestions.collectionBehavior = parent.collectionBehavior
+    suggestions.level = NSWindow.Level(rawValue: parent.level.rawValue + 1)
+    let content = CaptureDestinationHostingView(rootView: CaptureDestinationSuggestionsView(coordinator: coordinator))
+    content.sizingOptions = []
+    suggestions.contentView = content
+    parent.addChildWindow(suggestions, ordered: .above)
+    suggestions.orderFrontRegardless()
+    destinationPanel = suggestions
+  }
 
   func scheduleResize() {
     resizeGeneration &+= 1
@@ -267,7 +357,6 @@ final class CapturePanelController: NSObject {
     let feedbackHeight = CapturePanelLayout.feedbackHeight(
       hasFeedback: coordinator.feedback != nil, sendFailed: coordinator.showsSendFailureActions)
       + CapturePanelLayout.voicePreviewHeight(hasPreview: hasVoicePreview)
-      + (coordinator.destinationSuggestion == nil ? 0 : CapturePanelLayout.destinationSuggestionHeight)
     let maximum = CapturePanelLayout.frame(
       in: screen.visibleFrame, contentHeight: .greatestFiniteMagnitude, feedbackHeight: feedbackHeight)
     // Measure at the final width before choosing a height. Old clip widths must not reflow text.
@@ -292,5 +381,6 @@ final class CapturePanelController: NSObject {
       }
     }
     formatting.schedule()
+    scheduleDestinationSuggestions()
   }
 }

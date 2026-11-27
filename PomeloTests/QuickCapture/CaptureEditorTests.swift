@@ -5,6 +5,62 @@ import XCTest
 
 @MainActor
 final class CaptureEditorTests: XCTestCase {
+  func testDestinationShadingAndMonospacedFontClearWithRouting() throws {
+    func shadedPixels(in text: CaptureTextView, appearance: NSAppearance, minimumAlpha: CGFloat) throws -> Int {
+      let layout = try XCTUnwrap(text.layoutManager)
+      let container = try XCTUnwrap(text.textContainer)
+      layout.ensureLayout(for: container)
+      let bitmap = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 240,
+        pixelsHigh: 32, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+        isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+      let context = try XCTUnwrap(NSGraphicsContext(bitmapImageRep: bitmap))
+      NSGraphicsContext.saveGraphicsState()
+      defer { NSGraphicsContext.restoreGraphicsState() }
+      NSGraphicsContext.current = context
+      context.cgContext.clear(CGRect(x: 0, y: 0, width: 240, height: 32))
+      appearance.performAsCurrentDrawingAppearance {
+        layout.drawBackground(forGlyphRange: layout.glyphRange(for: container), at: NSPoint(x: 4, y: 4))
+      }
+      var pixels = 0
+      for y in 0..<bitmap.pixelsHigh {
+        for x in 0..<bitmap.pixelsWide where (bitmap.colorAt(x: x, y: y)?.alphaComponent ?? 0) > minimumAlpha {
+          pixels += 1
+        }
+      }
+      return pixels
+    }
+
+    let appearances: [(NSAppearance.Name, CGFloat)] = [
+      (.aqua, 0.07), (.darkAqua, 0.17), (.accessibilityHighContrastDarkAqua, 0.17),
+    ]
+    for (name, minimumAlpha) in appearances {
+      let appearance = try XCTUnwrap(NSAppearance(named: name))
+      let editor = CaptureEditorController(document: MarkdownCodec.decode("Send @notes"))
+      let text = editor.textView
+      text.appearance = appearance
+      let range = (text.string as NSString).range(of: "@notes")
+      let plainPixels = try shadedPixels(in: text, appearance: appearance, minimumAlpha: minimumAlpha)
+      editor.activateDestination(.notes, replacing: range)
+      let active = text.attributedString().attributes(at: range.location, effectiveRange: nil)
+      XCTAssertEqual(active[.foregroundColor] as? NSColor, .labelColor)
+      XCTAssertNil(active[.backgroundColor])
+      XCTAssertEqual(active[.font] as? NSFont, .monospacedSystemFont(ofSize: 14, weight: .regular))
+      XCTAssertNil(text.typingAttributes[.captureDestination])
+      XCTAssertEqual(text.typingAttributes[.font] as? NSFont, CaptureProjection.font(.body, marks: []))
+      XCTAssertGreaterThan(
+        try shadedPixels(in: text, appearance: appearance, minimumAlpha: minimumAlpha), plainPixels + 300, name.rawValue)
+
+      text.deleteBackward(nil)
+      let plain = text.attributedString().attributes(at: range.location, effectiveRange: nil)
+      XCTAssertEqual(text.string, "Send @notes")
+      XCTAssertNil(plain[.captureDestination])
+      XCTAssertNil(plain[.backgroundColor])
+      XCTAssertEqual(plain[.foregroundColor] as? NSColor, .labelColor)
+      XCTAssertEqual(plain[.font] as? NSFont, CaptureProjection.font(.body, marks: []))
+      XCTAssertEqual(try shadedPixels(in: text, appearance: appearance, minimumAlpha: minimumAlpha), plainPixels, name.rawValue)
+    }
+  }
+
   func testDictionaryTermUsesSelectedTextAndRejectsMultipleLines() {
     let editor = CaptureEditorController(document: MarkdownCodec.decode("Maya 與 PatchPilot\n\n其他內容"))
     let text = editor.textView

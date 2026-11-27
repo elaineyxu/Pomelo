@@ -14,6 +14,7 @@ enum CaptureBlockKind: String, Codable, Sendable {
 struct CaptureRun: Codable, Equatable, Sendable {
   var text: String
   var marks: CaptureMarks = []
+  var destination: CaptureDestination?
 }
 
 struct CaptureBlock: Codable, Equatable, Identifiable, Sendable {
@@ -28,7 +29,14 @@ struct CaptureBlock: Codable, Equatable, Identifiable, Sendable {
   mutating func normalize() {
     var merged: [CaptureRun] = []
     var normalized: [CaptureRun] = []
-    for run in runs where !run.text.isEmpty {
+    for var run in runs where !run.text.isEmpty {
+      if let destination = run.destination {
+        if run.text == destination.token {
+          normalized.append(CaptureRun(text: run.text, destination: destination))
+          continue
+        }
+        run.destination = nil
+      }
       if run.marks.isEmpty {
         normalized.append(run)
         continue
@@ -42,7 +50,7 @@ struct CaptureBlock: Codable, Equatable, Identifiable, Sendable {
       if !trailing.isEmpty { normalized.append(CaptureRun(text: trailing)) }
     }
     for run in normalized {
-      if merged.last?.marks == run.marks {
+      if run.destination == nil, merged.last?.destination == nil, merged.last?.marks == run.marks {
         merged[merged.count - 1].text += run.text
       } else {
         merged.append(run)
