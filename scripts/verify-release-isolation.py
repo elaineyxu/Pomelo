@@ -37,6 +37,7 @@ for arch in ["arm64", "x86_64"]:
         assert marker.encode() not in symbols, f"{arch} leaked experimental type: {marker}"
 release = b"".join(path.read_bytes() for path in code_files(args.release_app))
 for marker in markers + ["POMELO_TESTING", "Pomelo Test Host", "SmokeShortcutService", "POMELO_SMOKE_ROOT",
+                         "POMELO_F4_TEST_ROOT", "Todoist test API token",
                          "Smoke requires an existing", "气泡尺寸实验", "Markdown 原文（仅实验用）"]:
     assert marker.encode() not in release, f"Release leaked experiment/test marker: {marker}"
 for path in args.release_app.rglob("*"):

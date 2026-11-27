@@ -12,6 +12,7 @@ struct CapturePanelView: View {
       let feedbackHeight = CapturePanelLayout.feedbackHeight(
         hasFeedback: coordinator.feedback != nil, sendFailed: coordinator.showsSendFailureActions)
         + CapturePanelLayout.voicePreviewHeight(hasPreview: !coordinator.voicePreview.isEmpty)
+        + (coordinator.destinationSuggestion == nil ? 0 : CapturePanelLayout.destinationSuggestionHeight)
       let available = max(20, geometry.size.height - 24 - feedbackHeight)
       surface(editorHeight: min(coordinator.measuredHeight, available))
         .overlay {
@@ -94,6 +95,25 @@ struct CapturePanelView: View {
         }
         .frame(width: 60, height: 28)
       }
+      if let suggestion = coordinator.destinationSuggestion {
+        HStack(spacing: 8) {
+          ForEach(Array(suggestion.options.enumerated()), id: \.element) { index, destination in
+            Button {
+              coordinator.chooseSuggestedDestination(destination)
+            } label: {
+              Text(destination == .notes ? "Apple Notes" : destination.rawValue.capitalized)
+            }
+            .buttonStyle(.bordered)
+            .tint(index == coordinator.suggestedDestinationIndex ? .accentColor : .secondary)
+            .accessibilityAddTraits(index == coordinator.suggestedDestinationIndex ? .isSelected : [])
+          }
+          Spacer(minLength: 0)
+        }
+        .controlSize(.small)
+        .frame(height: CapturePanelLayout.destinationSuggestionHeight - 4)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Send this capture to")
+      }
       if let feedback = coordinator.feedback, coordinator.showsSendFailureActions {
         VStack(alignment: .leading, spacing: 4) {
           Text(feedback).font(.system(size: 11)).foregroundStyle(.secondary)
@@ -101,7 +121,9 @@ struct CapturePanelView: View {
             .help(feedback)
           HStack(spacing: 6) {
             Button(L10n.text("common.retry")) { coordinator.submit() }
-            Button(L10n.text("obsidian.select")) { coordinator.chooseObsidianDestination() }
+            if coordinator.failedDestination == .obsidian {
+              Button(L10n.text("obsidian.select")) { coordinator.chooseObsidianDestination() }
+            }
           }
           .controlSize(.mini)
         }

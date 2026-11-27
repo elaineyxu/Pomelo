@@ -8,6 +8,86 @@ final class CaptureCoordinator: ObservableObject {
   let preferences: ShortcutPreferencesStore
   let shortcutService: any CaptureShortcutService
   let delivery: (any CaptureDeliveryAdapter)?
+  let notesDelivery: AppleNotesDelivery?
+  let todoistDelivery: TodoistDelivery?
+  private let destinationSettingsURL: URL
+  @Published private(set) var defaultDestination: CaptureDestination = .obsidian
+  @Published private(set) var destinationSuggestion: CaptureDestinationSuggestion? {
+    didSet {
+      if (oldValue == nil) != (destinationSuggestion == nil), usesWindows && isVisible {
+        panelController.scheduleResize()
+      }
+    }
+  }
+  @Published private(set) var suggestedDestinationIndex = 0
+  private var dismissedDestinationSuggestion: CaptureDestinationSuggestion?
+
+  private func updateDestinationSuggestion() {
+    guard notesDelivery != nil || todoistDelivery != nil,
+      isVisible, phase == .editing, !editor.textView.hasMarkedText()
+    else {
+      destinationSuggestion = nil
+      return
+    }
+    let suggestion = CaptureDestinationSuggestion.atCaret(
+      in: editor.textView.string, selection: editor.textView.selectedRange())
+    if let dismissedDestinationSuggestion, suggestion == dismissedDestinationSuggestion { return }
+    dismissedDestinationSuggestion = nil
+    guard suggestion != destinationSuggestion else { return }
+    suggestedDestinationIndex = 0
+    destinationSuggestion = suggestion
+  }
+
+  func chooseSuggestedDestination(_ destination: CaptureDestination) {
+    guard let suggestion = destinationSuggestion, suggestion.options.contains(destination),
+      !editor.textView.hasMarkedText()
+    else { return }
+    destinationSuggestion = nil
+    editor.textView.insertText("@\(destination.rawValue) ", replacementRange: suggestion.range)
+    editor.textView.window?.makeFirstResponder(editor.textView)
+  }
+
+  private func handleDestinationCommand(_ command: Selector) -> Bool {
+    guard let suggestion = destinationSuggestion else { return false }
+    switch command {
+    case #selector(NSResponder.insertNewline(_:)):
+      chooseSuggestedDestination(suggestion.options[suggestedDestinationIndex])
+    case #selector(NSResponder.moveUp(_:)), #selector(NSResponder.moveLeft(_:)):
+      suggestedDestinationIndex = (suggestedDestinationIndex + suggestion.options.count - 1) % suggestion.options.count
+    case #selector(NSResponder.moveDown(_:)), #selector(NSResponder.moveRight(_:)):
+      suggestedDestinationIndex = (suggestedDestinationIndex + 1) % suggestion.options.count
+    case #selector(NSResponder.cancelOperation(_:)):
+      dismissedDestinationSuggestion = suggestion
+      destinationSuggestion = nil
+    default: return false
+    }
+    return true
+  }
+
+  @Published private(set) var notesFolder: AppleNotesFolder?
+  @Published private(set) var todoistDefaults = TodoistDefaults()
+  private struct DestinationSettings: Codable {
+    let destination: CaptureDestination
+    let notesFolder: AppleNotesFolder?
+    var todoist: TodoistDefaults?
+  }
+
+  func configureDestination(_ destination: CaptureDestination, folder: AppleNotesFolder?) {
+    do {
+      try CaptureAtomicFile.write(DestinationSettings(destination: destination, notesFolder: folder, todoist: todoistDefaults),
+        to: destinationSettingsURL)
+      defaultDestination = destination
+      notesFolder = folder
+      notesDelivery?.folder = folder
+    } catch { feedback = error.localizedDescription }
+  }
+
+  func configureTodoist(_ defaults: TodoistDefaults) throws {
+    try CaptureAtomicFile.write(DestinationSettings(destination: defaultDestination, notesFolder: notesFolder,
+      todoist: defaults), to: destinationSettingsURL)
+    todoistDefaults = defaults
+  }
+
   let recording: (any CaptureRecordingAdapter)?
   let usesWindows: Bool
   @Published private(set) var isLoaded = false
@@ -22,6 +102,7 @@ final class CaptureCoordinator: ObservableObject {
   @Published private(set) var isSavingShortcut = false
   @Published private(set) var isStarting = true
   @Published private(set) var destinationPath: String?
+  @Published private(set) var failedDestination: CaptureDestination?
   @Published private(set) var sendFailed = false
   var showsSendFailureActions: Bool { sendFailed && saveError == nil && !cleanupPending }
   @Published private(set) var saveError: String?
@@ -84,6 +165,7 @@ final class CaptureCoordinator: ObservableObject {
   init(
     root: URL, shortcutService: any CaptureShortcutService,
     delivery: (any CaptureDeliveryAdapter)? = nil,
+    notesDelivery: AppleNotesDelivery? = nil, todoistDelivery: TodoistDelivery? = nil,
     recording: (any CaptureRecordingAdapter)? = nil, usesWindows: Bool = true,
     preferences: ShortcutPreferencesStore? = nil, draftStore: CaptureDraftStore? = nil
   ) {
@@ -97,6 +179,18 @@ final class CaptureCoordinator: ObservableObject {
     }
     self.shortcutService = shortcutService
     self.delivery = delivery
+    self.notesDelivery = notesDelivery
+    self.todoistDelivery = todoistDelivery
+    let settingsURL = root.appendingPathComponent("destinations.json")
+    self.destinationSettingsURL = settingsURL
+    if notesDelivery != nil, let data = try? Data(contentsOf: settingsURL),
+      let settings = try? JSONDecoder().decode(DestinationSettings.self, from: data)
+    {
+      defaultDestination = settings.destination
+      todoistDefaults = settings.todoist ?? TodoistDefaults()
+      notesFolder = settings.notesFolder
+      notesDelivery?.folder = settings.notesFolder
+    }
     self.destinationPath = (delivery as? ObsidianDeliveryAdapter)?.destination?.path
     self.recording = recording
     self.usesWindows = usesWindows
@@ -116,6 +210,7 @@ final class CaptureCoordinator: ObservableObject {
     }
     editor.onChange = { [weak self] _ in self?.didEdit() }
     editor.onSubmit = { [weak self] in self?.submit() }
+    editor.onDestinationCommand = { [weak self] in self?.handleDestinationCommand($0) ?? false }
     editor.onFeedback = { [weak self] in self?.feedback = $0 }
     editor.onMeasure = { [weak self] height in
       guard let self, abs(self.measuredHeight - height) > 0.5 else { return }
@@ -123,8 +218,9 @@ final class CaptureCoordinator: ObservableObject {
       if self.usesWindows && self.isVisible { self.panelController.scheduleResize() }
     }
     editor.onSelection = { [weak self] in
-      guard let self, self.usesWindows, self.isVisible else { return }
-      self.panelController.formatting.schedule()
+      guard let self else { return }
+      self.updateDestinationSuggestion()
+      if self.usesWindows && self.isVisible { self.panelController.formatting.schedule() }
     }
     editor.onMoveFocus = { [weak self] in
       guard let self, self.usesWindows else { return }
@@ -210,6 +306,8 @@ final class CaptureCoordinator: ObservableObject {
   func close() {
     if case .sending = phase { return }
     cancelRecording()
+    destinationSuggestion = nil
+    dismissedDestinationSuggestion = nil
     hideTask?.cancel()
     hideTask = Task { [weak self] in
       guard let self else { return }
@@ -317,8 +415,38 @@ final class CaptureCoordinator: ObservableObject {
       feedback = L10n.text("send.unavailable")
       return
     }
+    let destination: CaptureDestination
+    let payload: CaptureDocument
+    let adapter: any CaptureDeliveryAdapter
+    if notesDelivery != nil || todoistDelivery != nil {
+      do {
+        (destination, payload) = try CaptureDestinationRoute.resolve(document, default: defaultDestination)
+      } catch {
+        feedback = (error as? CaptureDestinationRouteError) == .conflictingDestinations
+          ? "Choose one destination per capture." : "Enter some text before sending."
+        return
+      }
+      switch destination {
+      case .obsidian: adapter = delivery
+      case .notes:
+        guard let notesDelivery else { return }
+        let frozen = AppleNotesDelivery()
+        frozen.folder = notesDelivery.folder
+        adapter = frozen
+      case .todoist:
+        guard let todoistDelivery else { return }
+        adapter = todoistDelivery
+      }
+    } else {
+      destination = .obsidian
+      payload = document
+      adapter = delivery
+    }
     let request = CaptureSendRequest(
-      draftID: draftID, sourceRevision: revision, markdown: MarkdownCodec.encode(document))
+      draftID: draftID, sourceRevision: revision, markdown: MarkdownCodec.encode(payload),
+      document: notesDelivery == nil && todoistDelivery == nil ? nil : payload,
+      todoistDefaults: destination == .todoist ? todoistDefaults : nil)
+    destinationSuggestion = nil
     activeSend = request
     sendFailed = false
     phase = .sending(request.id)
@@ -330,7 +458,7 @@ final class CaptureCoordinator: ObservableObject {
         return
       }
       do {
-        try await delivery.send(request)
+        try await adapter.send(request)
         guard self.activeSend?.id == request.id else { return }
         self.destinationPath = (delivery as? ObsidianDeliveryAdapter)?.destination?.path
         self.activeSend = nil
@@ -339,7 +467,11 @@ final class CaptureCoordinator: ObservableObject {
           && !self.editor.textView.hasMarkedText()
         {
           self.setDocument(CaptureDocument(), resetHistory: true)
-          self.feedback = L10n.text("obsidian.sent")
+          switch destination {
+          case .obsidian: self.feedback = L10n.text("obsidian.sent")
+          case .notes: self.feedback = "Sent to Apple Notes"
+          case .todoist: self.feedback = "Sent to Todoist"
+          }
           self.successFeedbackPendingClear = true
           try? await Task.sleep(for: .milliseconds(500))
           if self.document.isEmpty { self.close() }
@@ -348,6 +480,7 @@ final class CaptureCoordinator: ObservableObject {
         guard self.activeSend?.id == request.id else { return }
         self.activeSend = nil
         self.phase = .editing
+        self.failedDestination = destination
         self.sendFailed = true
         self.feedback = L10n.format("send.failed", error.localizedDescription)
       }

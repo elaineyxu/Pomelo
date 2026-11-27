@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PomeloTodoistClientID</key>
+  <string>$(POMELO_TODOIST_CLIENT_ID)</string>
+  <key>PomeloTodoistRedirectURI</key>
+  <string>$(POMELO_TODOIST_REDIRECT_URI)</string>
+</dict>
+</plist>

@@ -274,6 +274,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
   private(set) var revision: UInt64 = 0
   var onChange: ((CaptureDocument) -> Void)?
   var onSubmit: (() -> Void)?
+  var onDestinationCommand: ((Selector) -> Bool)?
   var onMeasure: ((CGFloat) -> Void)?
   var onFeedback: ((String) -> Void)?
   var onSelection: (() -> Void)?
@@ -397,6 +398,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
   }
   func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
     guard !textView.hasMarkedText() else { return false }
+    if onDestinationCommand?(commandSelector) == true { return true }
     if commandSelector == #selector(NSResponder.insertNewline(_:)) {
       onSubmit?()
       return true

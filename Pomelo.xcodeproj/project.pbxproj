@@ -53,6 +53,7 @@
         F20000000000000000000004 /* Localizable.xcstrings */ = {isa = PBXBuildFile; fileRef = F20000000000000000000003; };
         F20000000000000000000006 /* LocalizationTests.swift */ = {isa = PBXBuildFile; fileRef = F20000000000000000000005; };
         F30000000000000000000002 /* ObsidianDeliveryAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000001; };
+        F50000000000000000000002 /* DestinationDelivery.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50000000000000000000001; };
         F30000000000000000000004 /* ObsidianDeliveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000003; };
         A90000000000000000000004 /* CaptureSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000000000000000000003; };
 /* End PBXBuildFile section */
@@ -137,6 +138,7 @@
         F20000000000000000000003 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Resources/Localizable.xcstrings; sourceTree = "<group>"; };
         F20000000000000000000005 /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickCapture/LocalizationTests.swift; sourceTree = "<group>"; };
         F30000000000000000000001 /* ObsidianDeliveryAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Delivery/ObsidianDeliveryAdapter.swift"; sourceTree = "<group>"; };
+        F50000000000000000000001 /* DestinationDelivery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Delivery/DestinationDelivery.swift"; sourceTree = "<group>"; };
         F30000000000000000000003 /* ObsidianDeliveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DirectSend/ObsidianDeliveryTests.swift"; sourceTree = "<group>"; };
         A90000000000000000000003 /* CaptureSmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSmokeTests.swift; sourceTree = "<group>"; };
         A90000000000000000000002 /* PomeloUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = PomeloUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -180,6 +182,7 @@
                 F20000000000000000000003 /* Localizable.xcstrings */,
                 F20000000000000000000001 /* L10n.swift */,
                 F30000000000000000000001 /* ObsidianDeliveryAdapter.swift */,
+                F50000000000000000000001 /* DestinationDelivery.swift */,
                 F40000000000000000000001 /* VolcStreamingASR.swift */,
                 F40000000000000000000003 /* VoiceCaptureService.swift */,
                 F40000000000000000000005 /* VoiceTextReplacement.swift */,
@@ -317,6 +320,7 @@
 			files = (
                 F20000000000000000000002 /* L10n.swift in Sources */,
                 F30000000000000000000002 /* ObsidianDeliveryAdapter.swift in Sources */,
+                F50000000000000000000002 /* DestinationDelivery.swift in Sources */,
                 F40000000000000000000002 /* VolcStreamingASR.swift in Sources */,
                 F40000000000000000000004 /* VoiceCaptureService.swift in Sources */,
                 F40000000000000000000006 /* VoiceTextReplacement.swift in Sources */,
@@ -414,6 +418,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Pomelo/TodoistConfiguration.plist;
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Pomelo creates notes in the Apple Notes folder you choose.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Pomelo uses the microphone to transcribe your voice captures.";
 				PRODUCT_BUNDLE_IDENTIFIER = com.elaineyxu.Pomelo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -426,6 +432,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Pomelo/TodoistConfiguration.plist;
+				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Pomelo creates notes in the Apple Notes folder you choose.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Pomelo uses the microphone to transcribe your voice captures.";
 				PRODUCT_BUNDLE_IDENTIFIER = com.elaineyxu.Pomelo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
