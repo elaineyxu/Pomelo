@@ -12,7 +12,6 @@ struct CapturePanelView: View {
       let feedbackHeight = CapturePanelLayout.feedbackHeight(
         hasFeedback: coordinator.feedback != nil, sendFailed: coordinator.showsSendFailureActions)
         + CapturePanelLayout.voicePreviewHeight(hasPreview: !coordinator.voicePreview.isEmpty)
-        + (coordinator.destinationSuggestion == nil ? 0 : CapturePanelLayout.destinationSuggestionHeight)
       let available = max(20, geometry.size.height - 24 - feedbackHeight)
       surface(editorHeight: min(coordinator.measuredHeight, available))
         .overlay {
@@ -95,25 +94,6 @@ struct CapturePanelView: View {
         }
         .frame(width: 60, height: 28)
       }
-      if let suggestion = coordinator.destinationSuggestion {
-        HStack(spacing: 8) {
-          ForEach(Array(suggestion.options.enumerated()), id: \.element) { index, destination in
-            Button {
-              coordinator.chooseSuggestedDestination(destination)
-            } label: {
-              Text(destination == .notes ? "Apple Notes" : destination.rawValue.capitalized)
-            }
-            .buttonStyle(.bordered)
-            .tint(index == coordinator.suggestedDestinationIndex ? .accentColor : .secondary)
-            .accessibilityAddTraits(index == coordinator.suggestedDestinationIndex ? .isSelected : [])
-          }
-          Spacer(minLength: 0)
-        }
-        .controlSize(.small)
-        .frame(height: CapturePanelLayout.destinationSuggestionHeight - 4)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Send this capture to")
-      }
       if let feedback = coordinator.feedback, coordinator.showsSendFailureActions {
         VStack(alignment: .leading, spacing: 4) {
           Text(feedback).font(.system(size: 11)).foregroundStyle(.secondary)
@@ -173,6 +153,51 @@ struct CapturePanelView: View {
   private var voicePreview: some View {
     TranscriptPreview(text: coordinator.voicePreview, highContrast: contrast == .increased)
       .frame(height: CapturePanelLayout.voicePreviewViewport)
+  }
+}
+
+struct CaptureDestinationSuggestionsView: View {
+  @ObservedObject var coordinator: CaptureCoordinator
+  @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+  @Environment(\.colorSchemeContrast) private var contrast
+
+  var body: some View {
+    VStack(spacing: 0) {
+      if let options = coordinator.destinationSuggestion?.options {
+        ForEach(Array(options.enumerated()), id: \.element) { index, destination in
+          let selected = index == coordinator.suggestedDestinationIndex
+          Button {
+            coordinator.chooseSuggestedDestination(destination)
+          } label: {
+            HStack(spacing: 8) {
+              Image(systemName: "arrow.turn.down.right").font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.secondary).accessibilityHidden(true)
+              Text(destination.title).font(.system(size: 12, weight: .medium))
+              Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8).frame(height: CapturePanelLayout.destinationRowHeight)
+            .background(selected ? Color.accentColor.opacity(contrast == .increased ? 0.32 : 0.18) : .clear,
+              in: RoundedRectangle(cornerRadius: 6))
+            .contentShape(Rectangle())
+          }
+          .buttonStyle(.plain)
+          .accessibilityAddTraits(selected ? .isSelected : [])
+        }
+      }
+    }
+    .padding(5)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background {
+      let shape = RoundedRectangle(cornerRadius: 10)
+      if reduceTransparency { shape.fill(Color(nsColor: .windowBackgroundColor)) }
+      else { shape.fill(.regularMaterial) }
+    }
+    .overlay {
+      RoundedRectangle(cornerRadius: 10).strokeBorder(.primary.opacity(contrast == .increased ? 0.6 : 0.13))
+        .allowsHitTesting(false).accessibilityHidden(true)
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(L10n.text("destination.suggestions"))
   }
 }
 

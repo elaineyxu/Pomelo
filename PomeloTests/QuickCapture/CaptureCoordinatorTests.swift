@@ -1163,9 +1163,14 @@ final class CaptureCoordinatorTests: XCTestCase {
     let editor = coordinator.editor
     editor.textView.insertText("task @", replacementRange: NSRange(location: 0, length: 0))
     XCTAssertEqual(coordinator.destinationSuggestion?.options, [.obsidian, .notes, .todoist])
+    XCTAssertNil(coordinator.suggestedDestinationIndex)
+    let down = #selector(NSResponder.moveDown(_:))
+    XCTAssertTrue(editor.textView(editor.textView, doCommandBy: down))
+    XCTAssertEqual(coordinator.suggestedDestinationIndex, 0)
     let enter = #selector(NSResponder.insertNewline(_:))
     XCTAssertTrue(editor.textView(editor.textView, doCommandBy: enter))
-    XCTAssertEqual(coordinator.document.text.trimmingCharacters(in: .whitespaces), "task @obsidian")
+    XCTAssertEqual(coordinator.document.text, "task @obsidian")
+    XCTAssertEqual(coordinator.document.blocks[0].runs.last?.destination, .obsidian)
     XCTAssertTrue(delivery.requests.isEmpty)
     XCTAssertNil(coordinator.destinationSuggestion)
     XCTAssertTrue(editor.textView(editor.textView, doCommandBy: enter))
@@ -1174,6 +1179,106 @@ final class CaptureCoordinatorTests: XCTestCase {
     delivery.finish(.failure(CocoaError(.fileWriteUnknown)))
     await waitUntil { coordinator.phase == .editing }
     coordinator.shutdown()
+  }
+
+  func testUnconfirmedSuggestionSendsLiteralTextAndLeavesHorizontalArrowsAlone() async throws {
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), delivery: delivery,
+      notesDelivery: AppleNotesDelivery(), usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.show()
+    let editor = coordinator.editor
+    editor.textView.insertText("task @notes", replacementRange: NSRange(location: 0, length: 0))
+    XCTAssertEqual(coordinator.destinationSuggestion?.options, [.notes])
+    XCTAssertNil(coordinator.suggestedDestinationIndex)
+    XCTAssertFalse(editor.textView(editor.textView, doCommandBy: #selector(NSResponder.moveLeft(_:))))
+    XCTAssertFalse(editor.textView(editor.textView, doCommandBy: #selector(NSResponder.moveRight(_:))))
+    XCTAssertTrue(editor.textView(editor.textView, doCommandBy: #selector(NSResponder.insertNewline(_:))))
+    await waitUntil { !delivery.requests.isEmpty }
+    XCTAssertEqual(delivery.requests.first?.document?.text, "task @notes")
+    delivery.finish(.failure(CocoaError(.fileWriteUnknown)))
+    await waitUntil { coordinator.phase == .editing }
+  }
+
+  func testBackspaceConvertsConfirmedRouteToPlainTextWithoutReopeningSuggestions() async throws {
+    let directory = try root()
+    let coordinator = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      notesDelivery: AppleNotesDelivery(), usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.show()
+    let editor = coordinator.editor
+    editor.textView.insertText("draft @no", replacementRange: NSRange(location: 0, length: 0))
+    coordinator.chooseSuggestedDestination(.notes)
+    XCTAssertEqual(coordinator.document.blocks[0].runs.last?.destination, .notes)
+    XCTAssertNil(coordinator.destinationSuggestion)
+    let savedLabel = await coordinator.flush()
+    XCTAssertTrue(savedLabel)
+    let confirmed = try await CaptureDraftStore(root: directory).load()
+    XCTAssertEqual(confirmed.snapshot.document.blocks[0].runs.last?.destination, .notes)
+    editor.textView.deleteBackward(nil)
+    XCTAssertEqual(coordinator.document.text, "draft @notes")
+    XCTAssertNil(coordinator.document.blocks[0].runs.last?.destination)
+    XCTAssertNil(coordinator.destinationSuggestion)
+    let savedConversion = await coordinator.flush()
+    XCTAssertTrue(savedConversion)
+    let converted = try await CaptureDraftStore(root: directory).load()
+    XCTAssertNil(converted.snapshot.document.blocks[0].runs.last?.destination)
+    editor.textView.deleteBackward(nil)
+    XCTAssertEqual(coordinator.document.text, "draft @note")
+    XCTAssertNil(coordinator.destinationSuggestion)
+    editor.history.undo()
+    editor.history.undo()
+    XCTAssertEqual(coordinator.document.blocks[0].runs.last?.destination, .notes)
+  }
+
+  func testDestinationSuggestionsYieldToMarkedText() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService(),
+      notesDelivery: AppleNotesDelivery(), usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.show()
+    let editor = coordinator.editor
+    editor.textView.insertText("draft @", replacementRange: editor.textView.selectedRange())
+    XCTAssertNotNil(coordinator.destinationSuggestion)
+    editor.textView.setMarkedText("ni", selectedRange: NSRange(location: 2, length: 0),
+      replacementRange: NSRange(location: NSNotFound, length: 0))
+    XCTAssertTrue(editor.textView.hasMarkedText())
+    XCTAssertNil(coordinator.destinationSuggestion)
+    XCTAssertFalse(editor.textView(editor.textView, doCommandBy: #selector(NSResponder.insertNewline(_:))))
+    editor.textView.unmarkText()
+    XCTAssertEqual(coordinator.document.text, "draft @ni")
+    XCTAssertNil(coordinator.document.blocks[0].runs.last?.destination)
+  }
+
+  func testDestinationPopupFollowsCaretWithoutTakingKeyWindowOrResizingCapture() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService(),
+      notesDelivery: AppleNotesDelivery())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.show()
+    let panel = try XCTUnwrap(coordinator.panelController.panel)
+    await waitUntil { panel.isKeyWindow }
+    let originalFrame = panel.frame
+    let editor = coordinator.editor.textView
+    editor.insertText("draft @", replacementRange: editor.selectedRange())
+    let title = L10n.text("destination.suggestions")
+    await waitUntil { panel.childWindows?.contains { $0.title == title && $0.isVisible } == true }
+    let popup = try XCTUnwrap(panel.childWindows?.first { $0.title == title && $0.isVisible })
+    XCTAssertTrue(panel.isKeyWindow)
+    XCTAssertTrue(panel.firstResponder === editor)
+    XCTAssertFalse(popup.canBecomeKey)
+    XCTAssertEqual(panel.frame, originalFrame)
+    let caret = editor.firstRect(forCharacterRange: editor.selectedRange(), actualRange: nil)
+    XCTAssertEqual(popup.frame, CapturePanelLayout.destinationSuggestionsFrame(
+      at: caret, in: panel.screen?.visibleFrame ?? panel.frame, rows: 3))
+    XCTAssertNil(coordinator.suggestedDestinationIndex)
+    editor.insertText("alice", replacementRange: editor.selectedRange())
+    await waitUntil { !popup.isVisible }
+    XCTAssertFalse(popup.isVisible)
+    XCTAssertEqual(coordinator.document.text, "draft @alice")
   }
 
   func testSendFailureKeepsDraftAndAllowsRetry() async throws {

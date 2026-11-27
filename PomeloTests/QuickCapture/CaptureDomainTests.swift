@@ -17,35 +17,57 @@ final class CaptureDomainTests: XCTestCase {
     XCTAssertTrue(options("draft @todoist ").isEmpty)
   }
 
-  func testDestinationRouteUsesExplicitTokenAnywhereAndPreservesOtherLabels() throws {
-    let result = try CaptureDestinationRoute.resolve(
-      "明天买牛奶 @todoist %采购\n记得买低脂的", default: .obsidian)
-    XCTAssertEqual(result.destination, .todoist)
-    XCTAssertEqual(result.text, "明天买牛奶 %采购\n记得买低脂的")
-    XCTAssertEqual(try CaptureDestinationRoute.resolve(
-      "任务 @普通标签", default: .notes).destination, .notes)
-    XCTAssertEqual(try CaptureDestinationRoute.resolve(
-      #"任务 \@todoist"#, default: .notes).destination, .notes)
-    XCTAssertEqual(try CaptureDestinationRoute.resolve(
-      "@NOTES 记录 @notes", default: .obsidian).destination, .notes)
-    XCTAssertEqual(try CaptureDestinationRoute.resolve(
-      "发给 me@todoist.com", default: .obsidian).destination, .obsidian)
-    XCTAssertEqual(try CaptureDestinationRoute.resolve(
-      "@notes 记录", default: .obsidian).text, "记录")
-    XCTAssertThrowsError(try CaptureDestinationRoute.resolve(
-      "任务 @notes @todoist", default: .obsidian)) {
+  func testDestinationRouteUsesConfirmedLabelAnywhereAndPreservesPlainText() throws {
+    func route(_ blocks: [[CaptureRun]], default destination: CaptureDestination = .obsidian)
+      throws -> (CaptureDestination, String)
+    {
+      let document = CaptureDocument(blocks: blocks.map { CaptureBlock(runs: $0) })
+      let (target, payload) = try CaptureDestinationRoute.resolve(document, default: destination)
+      return (target, payload.text)
+    }
+
+    let todoist = CaptureRun(text: "@todoist", destination: .todoist)
+    let notes = CaptureRun(text: "@notes", destination: .notes)
+    let result = try route([
+      [CaptureRun(text: "明天买牛奶 "), todoist, CaptureRun(text: " %采购")],
+      [CaptureRun(text: "记得买低脂的")],
+    ])
+    XCTAssertEqual(result.0, .todoist)
+    XCTAssertEqual(result.1, "明天买牛奶 %采购\n记得买低脂的")
+    for text in ["任务 @普通标签", "任务 @todoist", #"任务 \@todoist"#, "发给 me@todoist.com"] {
+      let ordinary = try route([[CaptureRun(text: text)]], default: .notes)
+      XCTAssertEqual(ordinary.0, .notes)
+      XCTAssertEqual(ordinary.1, text)
+    }
+    XCTAssertEqual(try route([[notes, CaptureRun(text: " 记录 "), notes]]).0, .notes)
+    XCTAssertEqual(try route([[notes, CaptureRun(text: " 记录")]]).1, "记录")
+    XCTAssertEqual(try route([[CaptureRun(text: "记录 "), notes]]).1, "记录")
+    XCTAssertThrowsError(try route([[CaptureRun(text: "任务 "), notes], [todoist]])) {
       XCTAssertEqual($0 as? CaptureDestinationRouteError, .conflictingDestinations)
     }
-    XCTAssertThrowsError(try CaptureDestinationRoute.resolve("@notes", default: .obsidian)) {
+    XCTAssertThrowsError(try route([[notes]])) {
       XCTAssertEqual($0 as? CaptureDestinationRouteError, .emptyContent)
     }
+  }
+
+  func testDestinationLabelsRoundTripAndOldRunsDecodeAsPlainText() throws {
+    let legacy = Data(#"{"text":"@notes","marks":0}"#.utf8)
+    XCTAssertNil(try JSONDecoder().decode(CaptureRun.self, from: legacy).destination)
+    let label = CaptureRun(text: "@notes", destination: .notes)
+    let document = CaptureDocument(blocks: [
+      CaptureBlock(runs: [label, CaptureRun(text: " 记录 @todoist")]),
+    ])
+    let decoded = try JSONDecoder().decode(CaptureDocument.self, from: JSONEncoder().encode(document))
+    XCTAssertEqual(decoded, document)
+    XCTAssertEqual(try CaptureDestinationRoute.resolve(decoded, default: .obsidian).0, .notes)
+    XCTAssertEqual(try CaptureDestinationRoute.resolve(decoded, default: .obsidian).1.text, "记录 @todoist")
   }
 
   @MainActor
   func testNotesPayloadPreservesRichTextAndChecklistAfterRouting() throws {
     let draft = CaptureDocument(blocks: [
       CaptureBlock(kind: .h1, runs: [CaptureRun(text: "Title & <text>", marks: .bold)]),
-      CaptureBlock(runs: [CaptureRun(text: "@notes")]),
+      CaptureBlock(runs: [CaptureRun(text: "@notes", destination: .notes)]),
       CaptureBlock(kind: .checklist, runs: [CaptureRun(text: "done", marks: .italic)], checked: true),
     ])
     let (destination, document) = try CaptureDestinationRoute.resolve(draft, default: .obsidian)

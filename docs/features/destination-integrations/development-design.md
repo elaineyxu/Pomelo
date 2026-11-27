@@ -1,10 +1,10 @@
 # F4 Destination Integrations — 开发设计
 
 > 文档类型：开发设计<br>
-> 文档状态：已实现（待验收）<br>
+> 文档状态：已验收<br>
 > 设计日期：2026-11-26<br>
 > 对应文档：[产品设计](product-design.md)<br>
-> 实现基线：`9d72fbe`
+> 实现基线：`a728b70`
 
 ## 设计摘要与关键决策
 
@@ -14,7 +14,7 @@
 
 | 能力 | 当前方案 | 验证状态 |
 | --- | --- | --- |
-| 路由 | 后台持久化默认目的地，加正文任意位置独立 `@obsidian`／`@notes`／`@todoist` 指令单次覆盖；输入 `@` 时提供内联目标建议 | 已实现；覆盖任意位置的 XCTest 通过，实机验证了重启保留默认值、单次覆盖和键盘选择建议 |
+| 路由 | 后台持久化默认目的地，编辑器提供跟随光标的候选，明确确认后创建单次路由标签 | 文本输入、候选确认、转回正文和草稿恢复受回归覆盖 |
 | Apple Notes | Apple Events 选择账户与文件夹并写入 HTML；macOS 26 起使用 Markdown 导入保留原生 Checklist | Apple Development 签名包通过默认／指定 iCloud 文件夹写入、权限拒绝后重试和原生 Checklist 实测 |
 | Todoist | `POST /api/v1/tasks/quick`；首行作为任务文本，后续行传入描述 | 实机确认多行描述；测试账号将未识别的中文「明天」保留在任务标题 |
 | Todoist 默认字段 | 后台可选默认 project 与 priority；正文显式 `#project`／`p1`～`p4` 优先 | 真实账户验证项目落点和优先级覆盖；项目重名、失效和返回 ID 不匹配由模拟 API 回归覆盖 |
@@ -25,9 +25,9 @@
 
 `CaptureState.swift` 定义 `CaptureDestination` 和 `CaptureDestinationRoute`。`CaptureCoordinator.swift` 持久化发送偏好，提交时解析路由、冻结请求、等待 `CaptureDraftStore.flush()`，并阻止重复提交。`PomeloRuntime.swift` 注入 Obsidian 与 `DestinationDelivery.swift` 中的 `AppleNotesDelivery`、`TodoistDelivery`。`ContentView.swift` 提供默认目的地、Notes 文件夹和 Todoist 设置；`CaptureEditor.swift` 和 `CapturePanelView.swift` 接入 `@` 建议与按键处理。
 
-请求携带冻结后的目标、原草稿修订号和交付内容。路由器扫描正文中的独立目标指令，要求两侧为文本边界或空白；不匹配邮箱、较长 `@标签`、反斜杠转义的字面内容。同一目标重复出现时移除全部指令；多个不同目标并存则在外部写入前拒绝发送，保持原草稿。指令移除只作用于交付副本，清理指令旁多余空白但不压缩用户原有段落。路由按 `CaptureDocument` 的文本结构处理目标指令，保留正文格式。后台默认目标持久化在应用数据目录，缺省读取 Obsidian；设置变更不写入草稿，发送期间以冻结目标为准。
+请求携带冻结后的目标、原草稿修订号和交付内容。编辑器只在用户确认候选时为对应的 `CaptureRun` 写入 `destination`。旧草稿缺少此字段时读作正文。路由读取结构化字段，从交付副本移除已确认标签和相邻分隔空格。不同目标并存时保留草稿并阻止外部写入。默认目标从应用数据目录读取，缺省为 Obsidian。
 
-编辑器的目标建议由光标前当前独立 `@` token 驱动，属于输入辅助，不另存路由状态；选项确认时只替换该 token。必须先处理输入法 marked text，再决定是否显示建议或消费 Return，避免中文候选被当成目标确认／发送。建议打开时由编辑器优先消费方向键、Return 和 Escape；普通 `@标签` 无匹配时建议消失，文本原样留在草稿。键盘与 VoiceOver 均需能读到候选目标及当前选中项。
+候选由光标前的独立 `@` 前缀驱动，显示在随光标定位的非主窗口中，编辑器保持焦点。上下方向键进入候选，Return 仅在已有选中项时确认，其余情况沿用发送。左右键继续移动光标，Escape 关闭候选，输入法 marked text 优先。TextKit 根据已确认标签的文本属性绘制随系统外观变化的圆角灰底。标签使用等宽字，保留正文颜色。Backspace 和「转为正文」清除路由属性与样式，转换支持撤销并随草稿保存。
 
 ## 接口与格式
 
@@ -47,7 +47,7 @@
 
 沿用 F2 的“先保存草稿再外部写入”；成功时只清理同一草稿修订。后台默认目标在发送期间变更不改变已冻结请求，后续发送使用新值。Notes 自动化调用和 Todoist 网络请求都不得阻塞主线程；重复发送保护覆盖等待授权提示的期间。Notes 脚本完成但响应丢失、Todoist 网络结果不明及进程中断后的重复风险均不能声称幂等，F7 的持久化交付状态再解决跨重启恢复。
 
-按 [QA 架构](../../QA_ARCHITECTURE.md) 增加默认目标持久化、任意位置路由指令／转义／冲突、内联建议的按键优先级、Unicode 边界和超限拒绝、格式转换、HTTP 请求／响应与故障注入的针对性 XCTest；保留现有 Obsidian 断言。后台设置、UI 入口与草稿恢复变更加跑 `scripts/qa quick` 和 `scripts/qa smoke`，多个子系统联动完成后运行 `scripts/qa full`。实机使用隔离 Notes 文件夹和 Todoist 测试项目／账户，核对设置重启持久化、实际创建内容、原生解析、自动化授权拒绝、断网、重复提交、中文输入法及 VoiceOver。记录 QA 运行目录、失败附件与仍待验证的系统场景。
+按 [QA 架构](../../QA_ARCHITECTURE.md) 增加默认目标持久化、任意位置的路由标签、普通文字与冲突、候选按键优先级与定位、Unicode 边界和超限拒绝、格式转换、HTTP 请求／响应与故障注入的针对性 XCTest；保留现有 Obsidian 断言。后台设置、UI 入口与草稿恢复变更加跑 `scripts/qa quick` 和 `scripts/qa smoke`，多个子系统联动完成后运行 `scripts/qa full`。实机使用隔离 Notes 文件夹和 Todoist 测试项目／账户，核对设置重启持久化、实际创建内容、原生解析、自动化授权拒绝、断网、重复提交、中文输入法及 VoiceOver。记录 QA 运行目录、失败附件与仍待验证的系统场景。
 
 ## 技术假设与验证结果
 
@@ -168,9 +168,27 @@ python3 scripts/prepare-todoist-oauth.py \
 
 合并前第一轮的焦点用例在切换窗口时收到测试样本以外的输入，证据见 `build/QA/full.vp7Okf/`。隔离复跑通过，见 `build/QA/focused.zkHa9s/`。再次运行完整套件，104 项托管 XCTest 和 3 项原生 smoke 全部通过，见 `build/QA/full.51afs3/`。
 
+### 2026-11-27 路由标签与候选交互复验
+
+定向测试覆盖字面 `@notes`、明确确认、Backspace 转正文、撤销、旧草稿兼容与新草稿重载。在独立 Debug 数据目录用实际鼠标点击 Apple Notes 候选并验证两次 Backspace，见 `build/QA/f4-at-native/native-pointer-check.log`。浮层的定位首轮暴露出 AppKit 的窗口边缘取整差异，产物见 `build/QA/focused.kghW8g/`。对齐窗口坐标后，浮层锚点、焦点、气泡尺寸和输入法组字优先级均通过定向复验，见 `build/QA/focused.mspJuU/`。
+
+较早的全量运行复现既有无障碍播报用例的间歇失败，3 项原生 smoke 通过，见 `build/QA/full.VR5eIL/`、`build/QA/full.0RZVMY/` 和 `build/QA/full.K0ErpU/`。该用例隔离复跑通过，见 `build/QA/focused.bJDEOa/`。最终工作区通过 109 项托管 XCTest 和 3 项原生 smoke，见 `build/QA/full.5Izj3c/`。实际 VoiceOver 操作仍随发布实机验收复核。
+
+标签曾以适配系统外观的实色底和等宽字形区分路由状态。深色气泡的原生测试逐次比较已确认标签和按一次 Backspace 后的正文，截图见 `build/QA/f4-at-contrast/`。该版对比度和样式恢复测试见 `build/QA/focused.QcRnda/`。
+
+3 项原生 smoke 通过，见 `build/QA/smoke.vsFiMh/`。第一轮编辑器和协调器回归复现既有播报用例的间歇失败，其余 64 项通过，见 `build/QA/focused.C1SgTU/`。同一套件复跑 65 项全部通过，见 `build/QA/focused.i3VcLo/`。
+
+圆角描边版本在浅色、深色和高对比度深色外观中验证了描边绘制、文字样式和取消后的像素恢复，见 `build/QA/focused.37gpQG/`。原生点选及连续 Backspace 的截图见 `build/QA/f4-at-outline/native-active.png` 和 `native-plain.png`。另一次原生点击因测试窗口未取得前台而跳过，见同目录 `Light-check.log`。完整回归的 110 项 XCTest 中，109 项通过，既有播报用例再现间歇失败，3 项原生 smoke 全部通过，见 `build/QA/full.gE6L3w/`。
+
+行内代码版本统一使用中性灰底，深色及高对比度深色沿用同一组灰底参数。首轮高对比度深色测试未达到原先设定的加深阈值，见 `build/QA/focused.TmWvVa/`。调整后，三种外观的填充绘制、等宽字体、正文颜色和 Backspace 恢复均通过。编辑器和协调器回归中 64 项通过，既有播报用例再次间歇失败，见 `build/QA/focused.6JNY6R/`。
+
+原生 smoke 的捕捉草稿与无效目录两项通过，快捷键设置用例因 XCUITest 失去应用连接失败，见 `build/QA/smoke.D8Lcaw/`，单独复跑通过，见 `build/QA/focused.aPgThP/`。新版隔离预览已显示已确认的 `@obsidian`，截图见 `build/QA/f4-at-shading/preview-active.png`。
+
+最终开发验收采用行内代码样式。`scripts/qa full` 通过 110 项托管 XCTest 和 3 项原生 smoke，覆盖候选、灰底绘制、Backspace 恢复、发送和草稿保存，见 `build/QA/full.pSpkbm/`。
+
 ## 交付结论与发布验收
 
-F4 开发完成，已验证本机 Notes 和 Todoist 测试账户写入。以下发布验收随 F7 完成：
+F4 开发范围已验收，包含本机 Notes、Todoist 测试账户写入和行内代码样式的 `@` 路由标签。以下发布验收随 F7 完成：
 
 - 配置公开 HTTPS 回调、AASA 和支持 Associated Domains 的签名团队。在实际发布签名包中验证 Todoist 授权返回、项目读取、发送、刷新、取消和撤销授权后的草稿保留。
 - 对 Todoist 补测接近标题／描述上限、Markdown 混排及超长语音转录的真实写入。
