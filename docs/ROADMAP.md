@@ -36,7 +36,7 @@
 
 > F2 按初版范围完成验收。跨设备同步、VoiceOver 实际播报和发布签名复验见 [F2 交付结论](features/direct-send-core/development-design.md#交付结论与后续回归)。
 
-> F4 开发完成，Apple Notes 和 Todoist 测试账户已通过本机写入验证。正式 Todoist OAuth 与剩余发布回归随 F7 完成，见 [F4 发布验收清单](features/destination-integrations/development-design.md#交付结论与发布验收)。
+> F4 开发范围已验收，包含行内代码样式的 `@` 路由标签，以及 Apple Notes 和 Todoist 测试账户的本机写入。正式 Todoist OAuth 与剩余发布回归随 F7 完成，见 [F4 发布验收清单](features/destination-integrations/development-design.md#交付结论与发布验收)。
 
 > 开发顺序体现主要依赖关系，不要求严格串行：F3 接入服务时可先实现最小 API Key 配置；F2 失败时沿用 F1 草稿保存并给出提示，F7 负责持久化交付状态、Backup Inbox 与完整异常恢复。
 
