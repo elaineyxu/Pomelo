@@ -8,6 +8,8 @@ enum CapturePanelLayout {
   static let voicePreviewSpacing: CGFloat = 10
   static let voicePreviewTransitionDuration = 0.18
 
+  static let destinationSuggestionHeight: CGFloat = 32
+
   static func voicePreviewHeight(hasPreview: Bool) -> CGFloat {
     hasPreview ? voicePreviewViewport + voicePreviewSpacing : 0
   }
@@ -265,6 +267,7 @@ final class CapturePanelController: NSObject {
     let feedbackHeight = CapturePanelLayout.feedbackHeight(
       hasFeedback: coordinator.feedback != nil, sendFailed: coordinator.showsSendFailureActions)
       + CapturePanelLayout.voicePreviewHeight(hasPreview: hasVoicePreview)
+      + (coordinator.destinationSuggestion == nil ? 0 : CapturePanelLayout.destinationSuggestionHeight)
     let maximum = CapturePanelLayout.frame(
       in: screen.visibleFrame, contentHeight: .greatestFiniteMagnitude, feedbackHeight: feedbackHeight)
     // Measure at the final width before choosing a height. Old clip widths must not reflow text.

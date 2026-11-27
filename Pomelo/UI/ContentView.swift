@@ -3,6 +3,14 @@ import SwiftUI
 struct ContentView: View {
   @ObservedObject var coordinator: CaptureCoordinator
   @State private var showsVoiceSettings = false
+  @State private var noteFolders: [AppleNotesFolder] = []
+  @State private var connectionMessage: String?
+  @State private var connecting = false
+  @State private var todoistConnected = false
+  @State private var todoistProjects: [TodoistProject] = []
+  #if DEBUG && !POMELO_SMOKE
+    @State private var todoistTestToken = ""
+  #endif
   var body: some View {
     VStack(alignment: .leading, spacing: 20) {
       Text("Quick Capture").font(.title2.weight(.semibold))
@@ -15,6 +23,81 @@ struct ContentView: View {
             .font(.caption).lineLimit(1).truncationMode(.middle)
           Button(L10n.text("obsidian.select")) { coordinator.chooseObsidianDestination() }
         }
+      }
+      if let notes = coordinator.notesDelivery, let todoist = coordinator.todoistDelivery {
+        Picker("Default destination", selection: Binding(
+          get: { coordinator.defaultDestination },
+          set: { coordinator.configureDestination($0, folder: coordinator.notesFolder) }
+        )) {
+          Text("Obsidian").tag(CaptureDestination.obsidian)
+          Text("Apple Notes").tag(CaptureDestination.notes)
+          Text("Todoist").tag(CaptureDestination.todoist)
+        }
+        HStack {
+          Picker("Notes folder", selection: Binding(
+            get: { coordinator.notesFolder },
+            set: { coordinator.configureDestination(coordinator.defaultDestination, folder: $0) }
+          )) {
+            Text("Notes default folder").tag(nil as AppleNotesFolder?)
+            ForEach(noteFolders) { folder in Text(folder.name).tag(Optional(folder)) }
+          }
+          Button("Load folders") {
+            Task {
+              connectionMessage = nil
+              do { noteFolders = try await notes.folders() }
+              catch { connectionMessage = error.localizedDescription }
+            }
+          }
+        }
+        todoistConnection(todoist)
+          .onAppear {
+            todoistConnected = todoist.connected
+            if let folder = coordinator.notesFolder { noteFolders = [folder] }
+          }
+        if todoistConnected {
+          HStack {
+            Picker("Todoist project", selection: Binding(
+              get: { coordinator.todoistDefaults.project?.id },
+              set: { id in
+                var defaults = coordinator.todoistDefaults
+                defaults.project = todoistProjects.first { $0.id == id }
+                saveTodoist(defaults)
+              }
+            )) {
+              Text("Inbox").tag(nil as String?)
+              if let saved = coordinator.todoistDefaults.project,
+                !todoistProjects.contains(where: { $0.id == saved.id })
+              {
+                Text(saved.name).tag(Optional(saved.id))
+              }
+              ForEach(todoistProjects) { project in Text(project.name).tag(Optional(project.id)) }
+            }
+            Button("Load projects") {
+              Task {
+                connecting = true
+                connectionMessage = nil
+                defer { connecting = false }
+                do { todoistProjects = try await todoist.projects() }
+                catch { connectionMessage = error.localizedDescription }
+              }
+            }
+          }
+          .disabled(connecting)
+          Picker("Todoist priority", selection: Binding(
+            get: { coordinator.todoistDefaults.priority },
+            set: { priority in
+              var defaults = coordinator.todoistDefaults
+              defaults.priority = priority
+              saveTodoist(defaults)
+            }
+          )) {
+            Text("Todoist default").tag(nil as Int?)
+            ForEach(1...4, id: \.self) { priority in
+              Text("P\(priority)").tag(Optional(priority))
+            }
+          }
+        }
+        if let connectionMessage { Text(connectionMessage).font(.caption) }
       }
       HStack {
         Button(L10n.text("capture.open")) { coordinator.show() }.buttonStyle(.borderedProminent)
@@ -36,6 +119,67 @@ struct ContentView: View {
       }
     }
     .padding(24).frame(minWidth: 360, maxWidth: .infinity, minHeight: 260, alignment: .topLeading)
+  }
+
+  @ViewBuilder
+  private func todoistConnection(_ todoist: TodoistDelivery) -> some View {
+    #if DEBUG && !POMELO_SMOKE
+      if todoist.usesTestToken {
+        if todoistConnected {
+          Text("Todoist test account connected")
+          todoistOAuthButton(todoist)
+        } else {
+          SecureField("Todoist test API token", text: $todoistTestToken)
+          Button("Connect test account") {
+            let token = todoistTestToken
+            todoistTestToken = ""
+            connecting = true
+            connectionMessage = nil
+            Task {
+              defer { connecting = false }
+              do {
+                todoistProjects = try await todoist.connectTestToken(token)
+                todoistConnected = true
+              } catch { connectionMessage = error.localizedDescription }
+            }
+          }
+          .disabled(connecting || todoistTestToken.isEmpty)
+          Link("Open Todoist Developer settings", destination: URL(string: "https://app.todoist.com/app/settings/integrations/developer")!)
+        }
+      } else {
+        todoistOAuthButton(todoist)
+      }
+    #else
+      todoistOAuthButton(todoist)
+    #endif
+  }
+
+  private func todoistOAuthButton(_ todoist: TodoistDelivery) -> some View {
+    Button(todoistConnected ? "Disconnect Todoist" : "Connect Todoist") {
+      Task {
+        connecting = true
+        connectionMessage = nil
+        defer { connecting = false }
+        do {
+          if todoistConnected {
+            try todoist.disconnect()
+            todoistProjects = []
+          } else {
+            try await todoist.connect()
+          }
+          todoistConnected = todoist.connected
+          if todoistConnected { todoistProjects = try await todoist.projects() }
+        } catch { connectionMessage = error.localizedDescription }
+      }
+    }
+    .disabled(connecting)
+  }
+
+  private func saveTodoist(_ defaults: TodoistDefaults) {
+    do {
+      try coordinator.configureTodoist(defaults)
+      connectionMessage = nil
+    } catch { connectionMessage = error.localizedDescription }
   }
 }
 

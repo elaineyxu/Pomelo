@@ -4,6 +4,148 @@ import XCTest
 @testable import Pomelo
 
 final class CaptureDomainTests: XCTestCase {
+  func testDestinationSuggestionMatchesOnlyStandaloneTokenAtCaret() {
+    func options(_ text: String) -> [CaptureDestination] {
+      CaptureDestinationSuggestion.atCaret(in: text,
+        selection: NSRange(location: text.utf16.count, length: 0))?.options ?? []
+    }
+    XCTAssertEqual(options("中文 @"), [.obsidian, .notes, .todoist])
+    XCTAssertEqual(options("補充 @To"), [.todoist])
+    XCTAssertTrue(options("mail@to").isEmpty)
+    XCTAssertTrue(options(#"draft \@to"#).isEmpty)
+    XCTAssertTrue(options("draft @專案").isEmpty)
+    XCTAssertTrue(options("draft @todoist ").isEmpty)
+  }
+
+  func testDestinationRouteUsesExplicitTokenAnywhereAndPreservesOtherLabels() throws {
+    let result = try CaptureDestinationRoute.resolve(
+      "明天买牛奶 @todoist %采购\n记得买低脂的", default: .obsidian)
+    XCTAssertEqual(result.destination, .todoist)
+    XCTAssertEqual(result.text, "明天买牛奶 %采购\n记得买低脂的")
+    XCTAssertEqual(try CaptureDestinationRoute.resolve(
+      "任务 @普通标签", default: .notes).destination, .notes)
+    XCTAssertEqual(try CaptureDestinationRoute.resolve(
+      #"任务 \@todoist"#, default: .notes).destination, .notes)
+    XCTAssertEqual(try CaptureDestinationRoute.resolve(
+      "@NOTES 记录 @notes", default: .obsidian).destination, .notes)
+    XCTAssertEqual(try CaptureDestinationRoute.resolve(
+      "发给 me@todoist.com", default: .obsidian).destination, .obsidian)
+    XCTAssertEqual(try CaptureDestinationRoute.resolve(
+      "@notes 记录", default: .obsidian).text, "记录")
+    XCTAssertThrowsError(try CaptureDestinationRoute.resolve(
+      "任务 @notes @todoist", default: .obsidian)) {
+      XCTAssertEqual($0 as? CaptureDestinationRouteError, .conflictingDestinations)
+    }
+    XCTAssertThrowsError(try CaptureDestinationRoute.resolve("@notes", default: .obsidian)) {
+      XCTAssertEqual($0 as? CaptureDestinationRouteError, .emptyContent)
+    }
+  }
+
+  @MainActor
+  func testNotesPayloadPreservesRichTextAndChecklistAfterRouting() throws {
+    let draft = CaptureDocument(blocks: [
+      CaptureBlock(kind: .h1, runs: [CaptureRun(text: "Title & <text>", marks: .bold)]),
+      CaptureBlock(runs: [CaptureRun(text: "@notes")]),
+      CaptureBlock(kind: .checklist, runs: [CaptureRun(text: "done", marks: .italic)], checked: true),
+    ])
+    let (destination, document) = try CaptureDestinationRoute.resolve(draft, default: .obsidian)
+    XCTAssertEqual(destination, .notes)
+    XCTAssertEqual(AppleNotesDelivery.html(document),
+      "<h1><strong>Title &amp; &lt;text&gt;</strong></h1><ul><li>☑ <em>done</em></li></ul>")
+  }
+
+  @MainActor
+  func testNotesChecklistImportPayloadRetainsMixedBlockOrderAndStates() throws {
+    let capture = CaptureDocument(blocks: [
+      CaptureBlock(kind: .h1, runs: [CaptureRun(text: "Checklist")]),
+      CaptureBlock(runs: [CaptureRun(text: "Before", marks: .bold)]),
+      CaptureBlock(kind: .checklist, runs: [CaptureRun(text: "未完成")]),
+      CaptureBlock(kind: .checklist, runs: [CaptureRun(text: "已完成")], checked: true),
+      CaptureBlock(kind: .h2, runs: [CaptureRun(text: "After")]),
+    ])
+    let markdown = AppleNotesDelivery.checklistMarkdown(capture)
+    XCTAssertEqual(markdown, "# Checklist\n\n**Before**\n\n- [ ] 未完成\n- [x] 已完成\n\n## After")
+    XCTAssertEqual(MarkdownCodec.decode(markdown).blocks.map(\.checked),
+      [false, false, false, true, false])
+  }
+
+  @MainActor
+  func testTodoistQuickAddMovesOverflowAndPreservesDescription() throws {
+    let fullTitle = String(repeating: "字", count: 499)
+    let document = CaptureDocument(blocks: [
+      CaptureBlock(runs: [CaptureRun(text: fullTitle + "😀補充")]),
+      CaptureBlock(runs: [CaptureRun(text: "第二行", marks: .bold)]),
+    ])
+    XCTAssertEqual(try TodoistDelivery.quickText(document), fullTitle + " // 😀補充\n**第二行**")
+    XCTAssertThrowsError(try TodoistDelivery.quickText(CaptureDocument(blocks: [
+      CaptureBlock(runs: [CaptureRun(text: "標題")]),
+      CaptureBlock(runs: [CaptureRun(text: String(repeating: "字", count: 16_384))]),
+    ])))
+  }
+
+  @MainActor
+  func testTodoistDefaultsResolveRenamedProjectBeforePostingAndPreserveDescription() async throws {
+    let defaults = TodoistDefaults(project: TodoistProject(id: "p", name: "Old"), priority: 2)
+    var requests: [URLRequest] = []
+    try await TodoistDelivery.submit("Buy milk tomorrow // Notes p1", defaults: defaults, token: "test") { request in
+      requests.append(request)
+      if request.httpMethod == "GET" {
+        let page = request.url?.query?.contains("cursor=") == true
+          ? #"{"results":[{"id":"p","name":"New Name🪴"}],"next_cursor":null}"#
+          : #"{"results":[],"next_cursor":"second"}"#
+        return (Data(page.utf8), 200)
+      }
+      let body = try JSONDecoder().decode([String: String].self, from: XCTUnwrap(request.httpBody))
+      XCTAssertEqual(body["text"], #"Buy milk tomorrow #New\ Name🪴 p2 // Notes p1"#)
+      return (Data(#"{"id":"task","project_id":"p"}"#.utf8), 200)
+    }
+    XCTAssertEqual(requests.map(\.httpMethod), ["GET", "GET", "POST"])
+  }
+
+  @MainActor
+  func testTodoistExplicitOverridesAndUnavailableProjectAvoidWrongDefault() async throws {
+    let defaults = TodoistDefaults(project: TodoistProject(id: "p", name: "Work"), priority: 2)
+    let explicit = "Task #Personal !!1"
+    try await TodoistDelivery.submit(explicit, defaults: defaults, token: "test") { request in
+      XCTAssertEqual(request.httpMethod, "POST")
+      let body = try JSONDecoder().decode([String: String].self, from: XCTUnwrap(request.httpBody))
+      XCTAssertEqual(body["text"], explicit)
+      return (Data(#"{"id":"task","project_id":"personal"}"#.utf8), 200)
+    }
+    try await TodoistDelivery.submit(#"Task #Work\ p1"#, defaults: defaults, token: "test") { request in
+      let body = try JSONDecoder().decode([String: String].self, from: XCTUnwrap(request.httpBody))
+      XCTAssertEqual(body["text"], #"Task #Work\ p1 p2"#)
+      return (Data(#"{"id":"task","project_id":"work"}"#.utf8), 200)
+    }
+    for projectList in [
+      #"{"results":[]}"#,
+      #"{"results":[{"id":"p","name":"Work"},{"id":"q","name":"work"}]}"#,
+    ] {
+      do {
+        try await TodoistDelivery.submit("Task", defaults: defaults, token: "test") { request in
+          XCTAssertEqual(request.httpMethod, "GET")
+          return (Data(projectList.utf8), 200)
+        }
+        XCTFail("Unavailable or ambiguous project should prevent posting")
+      } catch is DestinationDeliveryError {}
+    }
+  }
+
+  @MainActor
+  func testTodoistUnexpectedProjectReportsTaskMayExist() async throws {
+    let defaults = TodoistDefaults(project: TodoistProject(id: "p", name: "Work"))
+    do {
+      try await TodoistDelivery.submit("Task", defaults: defaults, token: "test") { request in
+        let json = request.httpMethod == "GET" ? #"{"results":[{"id":"p","name":"Work"}]}"#
+          : #"{"id":"task","project_id":"inbox"}"#
+        return (Data(json.utf8), 200)
+      }
+      XCTFail("Unexpected project should not confirm delivery")
+    } catch let error as DestinationDeliveryError {
+      XCTAssertTrue(error.message.contains("created the task"))
+    }
+  }
+
   func testExplicitVoiceReplacementRespectsBoundariesAndEscapesOutput() throws {
     let spelling = try VoiceTextReplacement.validated(trigger: " patch pilot ",
       replacement: " PatchPilot ", existing: [])

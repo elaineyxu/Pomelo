@@ -55,6 +55,18 @@ final class PomeloRuntime: ObservableObject {
           coordinator = nil
           return
         }
+        if let path = environment["POMELO_F4_TEST_ROOT"] {
+          guard let root = Self.testDataRoot(path) else {
+            startupError = "POMELO_F4_TEST_ROOT must point to an existing, writable directory under /private/tmp."
+            coordinator = nil
+            return
+          }
+          coordinator = CaptureCoordinator(
+            root: root, shortcutService: GlobalShortcutService(),
+            delivery: ObsidianDeliveryAdapter(root: root), notesDelivery: AppleNotesDelivery(),
+            todoistDelivery: TodoistDelivery(testMode: true))
+          return
+        }
         if let path = environment["POMELO_F2_TEST_ROOT"] {
           guard let root = Self.testDataRoot(path) else {
             startupError = "POMELO_F2_TEST_ROOT must point to an existing, writable directory under /private/tmp."
@@ -117,6 +129,8 @@ final class PomeloRuntime: ObservableObject {
     CaptureCoordinator(
       root: root, shortcutService: GlobalShortcutService(),
       delivery: ObsidianDeliveryAdapter(root: root),
+      notesDelivery: enableVoice ? AppleNotesDelivery() : nil,
+      todoistDelivery: enableVoice ? TodoistDelivery() : nil,
       recording: enableVoice ? VoiceCaptureService(root: root) : nil)
   }
 }

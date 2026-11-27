@@ -1,5 +1,95 @@
 import Foundation
 
+enum CaptureDestination: String, Codable, CaseIterable, Sendable {
+  case obsidian, notes, todoist
+}
+
+struct CaptureDestinationSuggestion: Equatable {
+  let range: NSRange
+  let options: [CaptureDestination]
+
+  static func atCaret(in text: String, selection: NSRange) -> Self? {
+    guard selection.length == 0, let caret = Range(selection, in: text)?.lowerBound,
+      caret == text.endIndex || text[caret].isWhitespace,
+      let token = text[..<caret].range(of: #"(?<!\S)@[a-zA-Z]*$"#, options: .regularExpression)
+    else { return nil }
+    let prefix = text[token].dropFirst().lowercased()
+    let options = CaptureDestination.allCases.filter { $0.rawValue.hasPrefix(prefix) }
+    guard !options.isEmpty else { return nil }
+    return Self(range: NSRange(token, in: text), options: options)
+  }
+}
+
+enum CaptureDestinationRouteError: Error, Equatable {
+  case conflictingDestinations
+  case emptyContent
+}
+
+struct CaptureDestinationRoute: Equatable {
+  let destination: CaptureDestination
+  let text: String
+  private let removedOffsets: Set<Int>
+
+  static func resolve(_ text: String, default destination: CaptureDestination, allowEmpty: Bool = false) throws -> Self {
+    let pattern = #"(?<!\S)(?<!\\)@(obsidian|notes|todoist)(?!\S)"#
+    let expression = try NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
+    let range = NSRange(text.startIndex..<text.endIndex, in: text)
+    let matches = expression.matches(in: text, range: range)
+    let destinations = Set(matches.compactMap { match -> CaptureDestination? in
+      guard let range = Range(match.range(at: 1), in: text) else { return nil }
+      return CaptureDestination(rawValue: text[range].lowercased())
+    })
+    guard destinations.count <= 1 else { throw CaptureDestinationRouteError.conflictingDestinations }
+    var delivered = text
+    var removedOffsets = Set<Int>()
+    for match in matches.reversed() {
+      guard let range = Range(match.range, in: delivered) else { continue }
+      let previous = range.lowerBound > delivered.startIndex
+        ? delivered[delivered.index(before: range.lowerBound)] : nil
+      let next = range.upperBound < delivered.endIndex ? delivered[range.upperBound] : nil
+      let removeNextSpace = next == " " && (previous == " " || range.lowerBound == delivered.startIndex)
+      let end = removeNextSpace ? delivered.index(after: range.upperBound) : range.upperBound
+      let start = previous == " " && end == delivered.endIndex
+        ? delivered.index(before: range.lowerBound) : range.lowerBound
+      let firstOffset = delivered.distance(from: delivered.startIndex, to: start)
+      let endOffset = firstOffset + delivered.distance(from: start, to: end)
+      removedOffsets.formUnion(firstOffset..<endOffset)
+      delivered.removeSubrange(start..<end)
+    }
+    guard allowEmpty || !delivered.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+      throw CaptureDestinationRouteError.emptyContent
+    }
+    return Self(destination: destinations.first ?? destination, text: delivered, removedOffsets: removedOffsets)
+  }
+
+  static func resolve(_ document: CaptureDocument, default destination: CaptureDestination)
+    throws -> (CaptureDestination, CaptureDocument)
+  {
+    let route = try resolve(document.text, default: destination)
+    var result = document
+    result.blocks = try document.blocks.compactMap { block in
+      let original = block.text
+      let blockRoute = try resolve(original, default: destination, allowEmpty: true)
+      guard !blockRoute.removedOffsets.isEmpty else { return block }
+      guard !blockRoute.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+      var index = 0
+      var updated = block
+      updated.runs = block.runs.map { run in
+        var copy = run
+        copy.text = String(run.text.filter { _ in
+          defer { index += 1 }
+          return !blockRoute.removedOffsets.contains(index)
+        })
+        return copy
+      }
+      return updated
+    }
+    result.normalize()
+    return (route.destination, result)
+  }
+
+}
+
 struct CaptureShortcut: Codable, Equatable, Sendable {
   var schemaVersion = 1
   var keyCode: UInt32
@@ -32,6 +122,8 @@ struct CaptureSendRequest: Equatable, Sendable {
   var draftID: UUID
   var sourceRevision: UInt64
   var markdown: String
+  var document: CaptureDocument? = nil
+  var todoistDefaults: TodoistDefaults? = nil
 }
 
 enum CaptureRecordingEvent: Sendable {

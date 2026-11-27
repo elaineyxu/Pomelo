@@ -1153,6 +1153,29 @@ final class CaptureCoordinatorTests: XCTestCase {
     coordinator.shutdown()
   }
 
+  func testDestinationSuggestionConsumesFirstReturnBeforeDispatch() async throws {
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), delivery: delivery,
+      notesDelivery: AppleNotesDelivery(), usesWindows: false)
+    await coordinator.start()
+    coordinator.show()
+    let editor = coordinator.editor
+    editor.textView.insertText("task @", replacementRange: NSRange(location: 0, length: 0))
+    XCTAssertEqual(coordinator.destinationSuggestion?.options, [.obsidian, .notes, .todoist])
+    let enter = #selector(NSResponder.insertNewline(_:))
+    XCTAssertTrue(editor.textView(editor.textView, doCommandBy: enter))
+    XCTAssertEqual(coordinator.document.text.trimmingCharacters(in: .whitespaces), "task @obsidian")
+    XCTAssertTrue(delivery.requests.isEmpty)
+    XCTAssertNil(coordinator.destinationSuggestion)
+    XCTAssertTrue(editor.textView(editor.textView, doCommandBy: enter))
+    await waitUntil { delivery.requests.count == 1 }
+    XCTAssertEqual(delivery.requests.first?.document?.text, "task")
+    delivery.finish(.failure(CocoaError(.fileWriteUnknown)))
+    await waitUntil { coordinator.phase == .editing }
+    coordinator.shutdown()
+  }
+
   func testSendFailureKeepsDraftAndAllowsRetry() async throws {
     let delivery = TestDelivery()
     let coordinator = CaptureCoordinator(
