@@ -112,11 +112,7 @@ struct CaptureArchiveEntry: Codable, Equatable, Identifiable, Sendable {
 
   var markdown: String { MarkdownCodec.encode(document) }
 
-  static func exportMarkdown(_ entries: [Self]) -> String {
-    entries.map { entry in
-      "## \(entry.date.ISO8601Format())\n\n\(entry.markdown)"
-    }.joined(separator: "\n\n---\n\n")
-  }
+  var markdownSection: String { "## \(date.ISO8601Format())\n\n\(markdown)" }
 }
 
 struct LegacyCaptureBackup: Decodable {

@@ -39,6 +39,43 @@ final class CaptureSmokeTests: XCTestCase {
     screenshot(app.windows.firstMatch, "settings-reopened")
   }
 
+  func testArchiveShowsOlderCapturesWhenScrolled() throws {
+    let root = try makeRoot()
+    let captures: [[String: Any]] = (0..<52).map { index in
+      let block: [String: Any] = [
+        "id": UUID().uuidString, "kind": "body", "checked": false, "ordinal": 1,
+        "runs": [["text": "Archive page sample \(index)", "marks": 0]]
+      ]
+      return [
+        "id": UUID().uuidString, "date": index, "generationID": UUID().uuidString,
+        "document": ["blocks": [block]], "destination": "obsidian", "status": "sent"
+      ]
+    }
+    try JSONSerialization.data(withJSONObject: captures).write(
+      to: root.appendingPathComponent("capture-archive.json"))
+    let app = launch(root: root)
+    let settings = app.buttons["settings.open"]
+    try require(settings, "Settings entry missing")
+    settings.click()
+    let archive = app.buttons["settings.archive"]
+    try require(archive, "Archive sidebar entry missing")
+    archive.click()
+    let previews = app.disclosureTriangles.matching(identifier: "archive.preview")
+    let newest = previews.matching(NSPredicate(format: "label == %@", "Archive page sample 51")).firstMatch
+    let oldest = previews.matching(NSPredicate(format: "label == %@", "Archive page sample 0")).firstMatch
+    try require(newest, "The newest migrated capture should be visible")
+    XCTAssertFalse(oldest.exists, "History beyond the first page should load on demand")
+    let history = app.scrollViews.containing(.disclosureTriangle, identifier: "archive.preview").firstMatch
+    try require(history, "Archive scroll view missing")
+    for _ in 0..<4 {
+      history.scroll(byDeltaX: 0, deltaY: -10_000)
+      if oldest.exists && oldest.isHittable { break }
+    }
+    try require(oldest, "Scrolling did not load the next archive page")
+    XCTAssertTrue(oldest.isHittable)
+    screenshot(app.windows.firstMatch, "settings-archive-older-page")
+  }
+
   func testSettingsLanguageOverrideOnLaunch() throws {
     for (language, general, destinations) in [("zh-Hans", "通用", "目的地"), ("zh-Hant", "通用", "目的地")] {
       let app = launch(root: try makeRoot(), language: language)

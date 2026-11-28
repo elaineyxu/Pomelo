@@ -17,7 +17,7 @@
 2. **语音识别质量：** 支持可用的流式 ASR，能在输入框中显示并最终确认转录文字；对中文、英文和中英混说建立固定样本集，以识别准确率、关键术语和延迟评测结果作为验收依据。
 3. **文本处理质量：** 语音最终输出默认做轻度清理。轻度清理和进一步 Polish 均须保留原意，日期、人名、限制及任务意图等关键信息须有原音依据。使用固定测试集、自动评分和人工复核验证。
 4. **真实应用体验：** 能在实际 macOS 使用场景中向 Apple Notes、Obsidian、Todoist 完成交付，无需手动切换到目标应用；基础快捷键、输入焦点、权限、取消及重复操作经实机验证。
-5. **存档与可靠性：** 成功发送、未发送和中断时已取得的文字均在本地存档可查，重启后可复制、导出或重新发送。交付结果可核对，失败时保留可恢复的内容。
+5. **存档与可靠性：** 成功发送、未发送和中断时已取得的文字均在本地存档可查，重启后可复制、导出或重新发送。升级后历史完整保留，发送和浏览在长期积累的存档上仍保持响应。交付结果可核对，失败时保留可恢复的内容。
 
 ## Feature Roadmap
 
@@ -28,7 +28,7 @@
 | F2 | Direct Send Core | Obsidian 默认目的地、Markdown 写入、交付反馈与失败草稿保留 | MVP | Done | [产品设计](features/direct-send-core/product-design.md) · [开发设计](features/direct-send-core/development-design.md) |
 | F3 | Audio Capture & Streaming ASR | 麦克风采集、增量转录、可编辑结果；先接一个参考 Provider | MVP | Done | [产品设计](features/streaming-asr/product-design.md) · [开发设计](features/streaming-asr/development-design.md) |
 | F4 | Destination Integrations | Apple Notes、Todoist 集成；后台默认目的地设置与 `@destination` 单次覆盖 | V1 | Done | [产品设计](features/destination-integrations/product-design.md) · [开发设计](features/destination-integrations/development-design.md) |
-| F5 | Settings & BYOK | 正式设置界面、快捷键、多 Provider／模型接入与横评、API Key 安全配置、语言切换、各 App 的目的地设置、本地文字存档及复制、导出、重发 | V1 | In Development | [产品设计](features/settings-byok/product-design.md) · [开发设计](features/settings-byok/development-design.md) |
+| F5 | Settings & BYOK | 正式设置界面、快捷键、多 Provider／模型接入与横评、API Key 安全配置、语言切换、各 App 的目的地设置、本地文字存档及复制、导出、重发，公开发布前完成存档 SQLite 迁移 | V1 | In Development | [产品设计](features/settings-byok/product-design.md) · [开发设计](features/settings-byok/development-design.md) |
 | F6 | Optional Polish & Destination Profiles | 默认轻度清理、可选的进一步 Polish、按目标格式化、基础目标偏好与自定义 Instructions | V1 | Planned | 待创建 |
 | F7 | Reliability & Release | 存档可靠性、音频与完整异常恢复、端到端测试、权限体验、UI/UX 与品牌视觉收敛、发布打包 | V1 | Planned | 待创建 |
 

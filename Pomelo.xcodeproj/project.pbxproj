@@ -38,6 +38,7 @@
         0EAEB277414FBF16E5E45581 /* CaptureState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0036DA2D0708705F5094BF9C; };
         BB21ED53DB92A8E1D239400B /* MarkdownCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB425499A7951C759938AAED; };
         79D598162FB3B0DE1B1E9736 /* ShortcutGestureMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F839C270442ACC7E21DFD3A; };
+        F50000000000000000000046 /* CaptureArchiveStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50000000000000000000045; };
         1734DCAB4C587E39F035E87A /* CaptureDraftStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A2E09128C734069A9AA356; };
         C84298F8D853BDA5C4BC2658 /* ShortcutPreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AE685EEFDDF931B995888A7; };
         0ADF6B7E3E5E42EBD2B71FC6 /* CaptureDomainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B206FD8458840318EE4906C2; };
@@ -127,6 +128,7 @@
         0036DA2D0708705F5094BF9C /* CaptureState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Domain/Capture/CaptureState.swift"; sourceTree = "<group>"; };
         DB425499A7951C759938AAED /* MarkdownCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Domain/Capture/MarkdownCodec.swift"; sourceTree = "<group>"; };
         9F839C270442ACC7E21DFD3A /* ShortcutGestureMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Domain/Capture/ShortcutGestureMachine.swift"; sourceTree = "<group>"; };
+        F50000000000000000000045 /* CaptureArchiveStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Storage/CaptureArchiveStore.swift"; sourceTree = "<group>"; };
         A1A2E09128C734069A9AA356 /* CaptureDraftStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Storage/CaptureDraftStore.swift"; sourceTree = "<group>"; };
         0AE685EEFDDF931B995888A7 /* ShortcutPreferencesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Storage/ShortcutPreferencesStore.swift"; sourceTree = "<group>"; };
         B206FD8458840318EE4906C2 /* CaptureDomainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuickCapture/CaptureDomainTests.swift"; sourceTree = "<group>"; };
@@ -208,6 +210,7 @@
                 8311BAFDAB92D54B0782ACD8 /* GlobalShortcutService.swift */,
                 C4A4D9D97B564FB2D8163C49 /* CaptureEditor.swift */,
                 0AE685EEFDDF931B995888A7 /* ShortcutPreferencesStore.swift */,
+                F50000000000000000000045 /* CaptureArchiveStore.swift */,
                 A1A2E09128C734069A9AA356 /* CaptureDraftStore.swift */,
                 9F839C270442ACC7E21DFD3A /* ShortcutGestureMachine.swift */,
                 DB425499A7951C759938AAED /* MarkdownCodec.swift */,
@@ -347,6 +350,7 @@
                 AAC7E6B44319DBCD1557812E /* GlobalShortcutService.swift in Sources */,
                 2A5FBA763842DEA213E4CD26 /* CaptureEditor.swift in Sources */,
                 C84298F8D853BDA5C4BC2658 /* ShortcutPreferencesStore.swift in Sources */,
+                F50000000000000000000046 /* CaptureArchiveStore.swift in Sources */,
                 1734DCAB4C587E39F035E87A /* CaptureDraftStore.swift in Sources */,
                 79D598162FB3B0DE1B1E9736 /* ShortcutGestureMachine.swift in Sources */,
                 BB21ED53DB92A8E1D239400B /* MarkdownCodec.swift in Sources */,

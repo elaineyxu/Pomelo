@@ -475,6 +475,7 @@ private struct CaptureArchiveSettingsView: View {
   @ObservedObject var coordinator: CaptureCoordinator
   @State private var selection: ResendSelection?
   @State private var confirmingSend = false
+  @State private var exporting = false
   @State private var feedback: String?
   @State private var failure: String?
 
@@ -484,18 +485,27 @@ private struct CaptureArchiveSettingsView: View {
         Text(L10n.text("archive.description")).modifier(SettingsHelpText())
         Spacer(minLength: 0)
         Button(L10n.text("archive.export_all")) {
-          export(CaptureArchiveEntry.exportMarkdown(coordinator.archiveEntries), filename: "Pomelo-Archive")
+          export(filename: "Pomelo-Archive")
         }
         .fixedSize()
-        .disabled(coordinator.archiveEntries.isEmpty || coordinator.archiveError != nil)
+        .disabled(exporting || coordinator.archiveEntries.isEmpty || coordinator.archiveError != nil)
         .accessibilityIdentifier("archive.export_all")
       }
-      if let failure = coordinator.archiveError ?? failure {
+      if let archiveError = coordinator.archiveError {
+        HStack {
+          Text(archiveError).modifier(SettingsHelpText()).foregroundStyle(.red)
+          Spacer()
+          Button(L10n.text("common.retry")) {
+            Task { await coordinator.loadArchive() }
+          }
+          .disabled(coordinator.archiveLoading)
+        }
+      } else if let failure {
         Text(failure).modifier(SettingsHelpText()).foregroundStyle(.red)
       } else if let feedback {
         Text(feedback).modifier(SettingsHelpText())
       }
-      if coordinator.archiveEntries.isEmpty && coordinator.archiveError == nil {
+      if coordinator.archiveEntries.isEmpty && coordinator.archiveError == nil && !coordinator.archiveLoading {
         Label(L10n.text("archive.empty"), systemImage: "archivebox")
           .modifier(SettingsHelpText())
           .frame(maxWidth: .infinity, alignment: .leading)
@@ -505,10 +515,15 @@ private struct CaptureArchiveSettingsView: View {
       ForEach(coordinator.archiveEntries) { entry in
         entryCard(entry)
       }
+      if let boundary = coordinator.archivePageBoundary, coordinator.archiveError == nil {
+        ProgressView()
+          .controlSize(.small)
+          .task(id: boundary) { await coordinator.loadOlderArchiveEntries() }
+      }
     }
     .padding(18)
     .frame(maxWidth: .infinity, alignment: .topLeading)
-    .onAppear { coordinator.loadArchive() }
+    .task { await coordinator.loadArchive() }
     .alert(L10n.text("archive.confirm_title"), isPresented: $confirmingSend, presenting: selection) { selection in
       Button(L10n.text("archive.send")) {
         Task {
@@ -551,14 +566,24 @@ private struct CaptureArchiveSettingsView: View {
       }
       HStack(spacing: 8) {
         Button(L10n.text("common.copy")) {
-          NSPasteboard.general.clearContents()
-          NSPasteboard.general.setString(entry.markdown, forType: .string)
-          failure = nil
-          feedback = L10n.text("archive.copied")
+          Task {
+            do {
+              guard let result = try await coordinator.archiveEntry(id: entry.id) else {
+                failure = L10n.text("archive.read_failed")
+                return
+              }
+              NSPasteboard.general.clearContents()
+              NSPasteboard.general.setString(result.markdown, forType: .string)
+              failure = nil
+              feedback = L10n.text("archive.copied")
+            } catch { failure = L10n.text("archive.read_failed") }
+          }
         }
         Button(L10n.text("archive.export")) {
-          export(entry.markdown, filename: "Pomelo-" + entry.date.formatted(.iso8601.year().month().day().dateSeparator(.dash)))
+          let date = entry.date.formatted(.iso8601.year().month().day().dateSeparator(.dash))
+          export(filename: "Pomelo-" + date, entryID: entry.id)
         }
+        .disabled(exporting)
         Spacer()
         Menu(L10n.text("archive.actions")) {
           Menu(L10n.text("archive.send_to")) {
@@ -584,7 +609,7 @@ private struct CaptureArchiveSettingsView: View {
     .padding(16).modifier(SettingsGroupSurface())
   }
 
-  private func export(_ markdown: String, filename: String) {
+  private func export(filename: String, entryID: UUID? = nil) {
     failure = nil
     feedback = nil
     let panel = NSSavePanel()
@@ -597,10 +622,11 @@ private struct CaptureArchiveSettingsView: View {
     }
 #endif
     guard panel.runModal() == .OK, let url = panel.url else { return }
-    do {
-      try markdown.write(to: url, atomically: true, encoding: .utf8)
-    } catch {
-      failure = L10n.format("archive.export_failed", error.localizedDescription)
+    exporting = true
+    Task {
+      defer { exporting = false }
+      do { try await coordinator.exportArchive(to: url, entryID: entryID) }
+      catch { failure = L10n.format("archive.export_failed", error.localizedDescription) }
     }
   }
 }

@@ -955,6 +955,7 @@ final class CaptureCoordinatorTests: XCTestCase {
     recording.onEvent?(.final(id, "重复结果"))
     XCTAssertTrue(coordinator.voicePreview.isEmpty)
     XCTAssertEqual(coordinator.document.text, "已有草稿明天开会")
+    await waitUntil { coordinator.archiveEntries.first?.status == .draft }
     XCTAssertEqual(coordinator.archiveEntries.first?.document.text, "已有草稿明天开会")
     XCTAssertEqual(coordinator.archiveEntries.first?.status, .draft)
     XCTAssertTrue(coordinator.document.blocks[0].runs[0].marks.contains(.bold))
@@ -975,6 +976,7 @@ final class CaptureCoordinatorTests: XCTestCase {
     recording.onEvent?(.partial(first, "保留片段"))
     recording.onEvent?(.failed(first, "网络中断"))
     XCTAssertEqual(coordinator.document.text, "已有草稿保留片段")
+    await waitUntil { coordinator.archiveEntries.first?.status == .interrupted }
     XCTAssertEqual(coordinator.archiveEntries.first?.document.text, "已有草稿保留片段")
     XCTAssertEqual(coordinator.archiveEntries.first?.status, .interrupted)
     XCTAssertTrue(coordinator.voicePreview.isEmpty)
@@ -1087,6 +1089,18 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertEqual(delivered.count, 1)
     XCTAssertEqual(try String(contentsOf: XCTUnwrap(delivered.first), encoding: .utf8), "先週五寄報告")
     XCTAssertTrue(coordinator.document.isEmpty)
+
+    let entry = try XCTUnwrap(coordinator.archiveEntries.first)
+    XCTAssertEqual(entry.status, .sent)
+    XCTAssertEqual(entry.markdown, "先週五寄報告")
+    try await coordinator.resendCapture(entry, to: .obsidian)
+    let afterResend = try notes()
+    XCTAssertEqual(afterResend.count, 2)
+    for note in afterResend {
+      XCTAssertEqual(try String(contentsOf: note, encoding: .utf8), "先週五寄報告")
+    }
+    let persisted = try await coordinator.archiveEntry(id: entry.id)
+    XCTAssertEqual(persisted, entry)
   }
 
   func testVoicePostsLocalizedAccessibilityStatusAndFailure() async throws {
@@ -1452,7 +1466,7 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertEqual(delivery.requests.count, 2)
     XCTAssertNotEqual(delivery.requests.first?.id, delivery.requests.last?.id)
     delivery.finish()
-    await settle()
+    await waitUntil { coordinator.archiveEntries.first?.status == .sent }
     _ = await coordinator.flush()
     XCTAssertEqual(coordinator.archiveEntries.map(\.id), [archiveID])
     XCTAssertEqual(coordinator.archiveEntries.first?.status, .sent)
@@ -1528,7 +1542,9 @@ final class CaptureCoordinatorTests: XCTestCase {
     restored.setDocument(MarkdownCodec.decode("Current draft"))
     let current = await restored.flush()
     XCTAssertTrue(current)
-    let exported = CaptureArchiveEntry.exportMarkdown(restored.archiveEntries)
+    let exportURL = directory.appendingPathComponent("archive-export.md")
+    try await restored.exportArchive(to: exportURL)
+    let exported = try String(contentsOf: exportURL, encoding: .utf8)
     XCTAssertTrue(exported.contains("Current draft"))
     XCTAssertTrue(exported.contains("**Original capture**"))
     let task = Task { try await restored.resendCapture(entry, to: .obsidian) }
@@ -1566,7 +1582,7 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertEqual(entry.destination, .obsidian)
     XCTAssertEqual(entry.status, .failed)
     XCTAssertEqual(try Data(contentsOf: legacyURL), bytes)
-    XCTAssertTrue(FileManager.default.fileExists(atPath: directory.appendingPathComponent("capture-archive.json").path))
+    XCTAssertTrue(FileManager.default.fileExists(atPath: directory.appendingPathComponent("capture-archive.sqlite3").path))
   }
 
   func testUnreadableArchivePreventsSendAndPreservesExistingData() async throws {
