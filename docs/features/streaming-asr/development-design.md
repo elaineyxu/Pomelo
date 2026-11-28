@@ -82,7 +82,7 @@ F3 保留单 Provider 的可复跑基线。下文的正式留出集、切片评�
 
 语音设置默认打开个人词典。用户在输入框填词并添加，或从已保存列表移除。也可修正草稿、选中词条，从右键菜单加入个人词典。每次添加、移除或切换开关立即保存。关掉词典时保留词表。预设热词在两种模式都优先保留，个人词条占剩余额度。下一段录音读取新设置，已开始的会话继续用启动时的词表。旧版词表可直接读取。
 
-「文字替换」页用两个输入框添加一对具体规则，例如把识别结果 `patch pilot` 替换成 `PatchPilot`。新会话在开始时一并读取规则，成功收到 final 后按顺序应用，再将结果送入编辑器。实时预览和失败保留的部分转录继续使用 Provider 原文。规则有独立的本地文件，个人词典开关控制的是 ASR 热词。Swift eval 回放直接记录 Provider 输出，后续可用同一批样本单独计替换结果。 [替换引擎](../../../Pomelo/Platform/ASR/VoiceTextReplacement.swift)
+「个人词典」页中展开「管理替换规则」后，可用两个输入框添加一对具体规则，例如把识别结果 `patch pilot` 替换成 `PatchPilot`。新会话在开始时一并读取规则，成功收到 final 后按顺序应用，再将结果送入编辑器。实时预览和失败保留的部分转录继续使用 Provider 原文。规则有独立的本地文件，个人词典开关控制的是 ASR 热词。Swift eval 回放直接记录 Provider 输出，后续可用同一批样本单独计替换结果。 [替换引擎](../../../Pomelo/Platform/ASR/VoiceTextReplacement.swift)
 
 #### 测试集怎么建
 
@@ -174,7 +174,7 @@ F3 保留单 Provider 的可复跑基线。下文的正式留出集、切片评�
 ```sh
 qa_dir=build/QA/F3-tts-calibration
 python3 scripts/asr-synthetic.py docs/features/streaming-asr/recording-script.md "$qa_dir"
-swiftc -parse-as-library -swift-version 6 Pomelo/Platform/ASR/VolcStreamingASR.swift scripts/asr-replay.swift -o "$qa_dir/asr-replay"
+swiftc -parse-as-library -swift-version 6 Pomelo/Platform/ASR/VolcStreamingASR.swift Pomelo/Platform/ASR/DeepgramStreamingASR.swift Pomelo/Platform/ASR/JSONRealtimeASR.swift scripts/asr-replay.swift -o "$qa_dir/asr-replay"
 uv run --script scripts/asr-eval.py "$qa_dir/manifest.json" --replay "$qa_dir/asr-replay" --output "$qa_dir/report.json" --base-hotword Pomelo --base-hotword Obsidian --base-hotword Todoist
 ```
 

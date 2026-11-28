@@ -1,10 +1,19 @@
 import Foundation
 
-/// Resolves the launch language through the app bundle, including macOS per-app language settings.
-/// No mutable language override or Settings interface is installed here.
+/// Language changes apply on the next launch so AppKit and SwiftUI agree.
 enum L10n {
+  static let launchLanguage = UserDefaults.standard.string(forKey: "pomelo.interfaceLanguage") ?? "system"
+
+  private static let interfaceBundle: Bundle = {
+    let language = launchLanguage
+    guard ["en", "zh-Hans", "zh-Hant"].contains(language),
+      let path = Bundle.main.path(forResource: language, ofType: "lproj"), let bundle = Bundle(path: path)
+    else { return .main }
+    return bundle
+  }()
+
   static func text(_ key: String, bundle: Bundle = .main) -> String {
-    String(localized: String.LocalizationValue(key), bundle: bundle)
+    String(localized: String.LocalizationValue(key), bundle: bundle == .main ? interfaceBundle : bundle)
   }
 
   static func format(_ key: String, _ value: String, bundle: Bundle = .main) -> String {

@@ -7,6 +7,58 @@ final class CaptureSmokeTests: XCTestCase {
     continueAfterFailure = false
   }
 
+  func testSettingsNavigationAndShortcutEntry() throws {
+    let root = try makeRoot()
+    let app = launch(root: root)
+    try require(app.buttons["settings.open"], "Settings entry missing")
+    app.buttons["settings.open"].click()
+    try require(app.buttons["settings.destinations"], "Settings sidebar missing")
+    XCTAssertFalse(app.buttons["settings.replacements"].exists, "Replacement rules are managed inside the dictionary.")
+    screenshot(app.windows.firstMatch, "settings-general")
+    app.buttons["settings.destinations"].click()
+    try require(app.buttons["destinations.obsidian"], "Obsidian settings entry missing")
+    screenshot(app.windows.firstMatch, "settings-destinations-overview")
+    app.buttons["destinations.obsidian"].click()
+    try require(app.buttons["obsidian.select"], "Destination configuration missing")
+    screenshot(app.windows.firstMatch, "settings-destinations")
+    XCTAssertFalse(app.buttons["destinations.obsidian.test"].isEnabled)
+    app.buttons["destinations.back"].click()
+    XCTAssertFalse(app.buttons["destinations.backup"].exists)
+    app.buttons["settings.general"].click()
+    try require(app.buttons["settings.archive"], "Archive sidebar tab missing")
+    app.buttons["settings.archive"].click()
+    try require(app.descendants(matching: .any)["archive.empty"], "Archive did not show its empty state")
+    app.buttons["settings.voice"].click()
+    try require(app.staticTexts["Speech recognition is unavailable in this test session."], "Smoke unexpectedly constructed production voice services")
+    app.buttons["settings.general"].click()
+    XCTAssertTrue(app.buttons["shortcut.change"].firstMatch.exists)
+    app.typeKey("w", modifierFlags: .command)
+    XCTAssertTrue(app.buttons["settings.general"].waitForNonExistence(timeout: 5))
+    app.buttons["settings.open"].click()
+    try require(app.buttons["settings.general"], "Settings did not reopen")
+    screenshot(app.windows.firstMatch, "settings-reopened")
+  }
+
+  func testSettingsLanguageOverrideOnLaunch() throws {
+    for (language, general, destinations) in [("zh-Hans", "通用", "目的地"), ("zh-Hant", "通用", "目的地")] {
+      let app = launch(root: try makeRoot(), language: language)
+      try require(app.buttons["settings.open"], "Localized Settings entry missing")
+      app.buttons["settings.open"].click()
+      let generalButton = app.buttons["settings.general"]
+      try require(generalButton, "Localized sidebar missing")
+      XCTAssertTrue(generalButton.label.contains(general))
+      screenshot(app.windows.firstMatch, "settings-\(language)-general")
+      let destinationsButton = app.buttons["settings.destinations"]
+      XCTAssertTrue(destinationsButton.label.contains(destinations))
+      destinationsButton.click()
+      try require(app.buttons["destinations.obsidian"], "Localized Obsidian settings entry missing")
+      app.buttons["destinations.obsidian"].click()
+      try require(app.buttons["obsidian.select"], "Localized destination control missing")
+      screenshot(app.windows.firstMatch, "settings-\(language)-destinations")
+      app.terminate()
+    }
+  }
+
   func testCaptureCanTypeHideReopenAndRecoverAfterQuit() throws {
     let root = try makeRoot()
     let app = launch(root: root)
@@ -50,6 +102,32 @@ final class CaptureSmokeTests: XCTestCase {
       try require(editor, "Capture editor did not reopen after relaunch")
       try expectValue(final, in: editor, "Relaunch did not recover the persisted draft")
       screenshot(editor, "capture-recovered-draft")
+    }
+
+    try XCTContext.runActivity(named: "Find the unsent capture in Archive and export its Markdown") { _ in
+      close.click()
+      XCTAssertTrue(editor.waitForNonExistence(timeout: 5))
+      app.buttons["settings.open"].click()
+      let archive = app.buttons["settings.archive"]
+      try require(archive, "Archive sidebar entry missing")
+      archive.click()
+      let preview = app.disclosureTriangles["archive.preview"].firstMatch
+      try require(preview, "Archive did not show the saved capture")
+      XCTAssertEqual(preview.label, final)
+      screenshot(app.windows.firstMatch, "settings-archive")
+      let export = app.buttons["archive.export_all"]
+      try require(export, "Archive export action missing")
+      export.click()
+      let save = app.buttons["OKButton"].firstMatch
+      try require(save, "Export did not open a save panel")
+      save.click()
+      let exported = root.appendingPathComponent("Pomelo-Archive.md")
+      let written = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+        FileManager.default.fileExists(atPath: exported.path)
+      }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [written], timeout: 5), .completed,
+        "Export not found. Directory contains \((try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? [])")
+      XCTAssertTrue(try String(contentsOf: exported, encoding: .utf8).contains(final))
     }
   }
 
@@ -107,10 +185,10 @@ final class CaptureSmokeTests: XCTestCase {
     return root
   }
 
-  private func launch(root: URL) -> XCUIApplication {
+  private func launch(root: URL, language: String = "en") -> XCUIApplication {
     let app = XCUIApplication()
     app.launchEnvironment["POMELO_SMOKE_ROOT"] = root.path
-    app.launchArguments = ["-AppleLanguages", "(en)"]
+    app.launchArguments = ["-AppleLanguages", "(en)", "-pomelo.interfaceLanguage", language]
     addTeardownBlock { @MainActor in app.terminate() }
     app.launch()
     return app

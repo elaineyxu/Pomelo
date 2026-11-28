@@ -4,6 +4,8 @@ import Synchronization
 @main
 struct ASRReplay {
   struct Result: Encodable {
+    var provider: String
+    var model: String
     var text: String?
     var firstPartialMS: Double?
     var stopToFinalMS: Double?
@@ -16,8 +18,12 @@ struct ASRReplay {
       FileHandle.standardError.write(Data("Usage: asr-replay <16 kHz mono PCM file> [hotword ...]\n".utf8))
       exit(64)
     }
-    let keyURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/pomelo/volcengine-api-key")
-    let key = try String(contentsOf: keyURL, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
+    let environment = ProcessInfo.processInfo.environment
+    let providerName = environment["POMELO_ASR_PROVIDER"] ?? "volcengine"
+    guard let provider = ASRProviderID(rawValue: providerName) else { exit(64) }
+    let keyFile = provider == .qwen ? "qwen-beijing-api-key" : "\(provider.rawValue)-api-key"
+    let keyURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/pomelo/\(keyFile)")
+    let key = try (environment["POMELO_ASR_API_KEY"] ?? String(contentsOf: keyURL, encoding: .utf8)).trimmingCharacters(in: .whitespacesAndNewlines)
     guard !key.isEmpty else { exit(78) }
     let pcm = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
     guard !pcm.isEmpty, pcm.count % 2 == 0 else { exit(65) }
@@ -37,9 +43,9 @@ struct ASRReplay {
       pair.continuation.finish()
     }
     defer { producer.cancel() }
-    var result = Result(inputMS: Double(pcm.count) / 32)
+    var result = Result(provider: provider.rawValue, model: provider.model, inputMS: Double(pcm.count) / 32)
     do {
-      result.text = try await VolcASRProvider(key: key).transcribe(
+      result.text = try await provider.makeProvider(key: key).transcribe(
         id: UUID(), hotwords: hotwords, audio: pair.stream
       ) { _ in
         first.withLock { if $0 == nil { $0 = milliseconds(started.duration(to: .now)) } }

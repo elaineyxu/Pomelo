@@ -1,15 +1,18 @@
 import AVFoundation
 import Foundation
+import Combine
 import OSLog
 import Security
 import Synchronization
 
 @MainActor
-final class VoiceCaptureService: CaptureRecordingAdapter {
+final class VoiceCaptureService: ObservableObject, CaptureRecordingAdapter {
   var onEvent: ((CaptureRecordingEvent) -> Void)?
   private let vocabularyURL: URL
   private let replacementsURL: URL
   private var apiKey: String?
+  private let credentials: any ASRCredentialStore
+  @Published private(set) var configurationError = false
   private(set) var vocabulary: VoiceVocabulary
   private(set) var replacements: [VoiceTextReplacement]
   private var activeID: UUID?
@@ -19,38 +22,52 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
   private var microphoneMonitor: Task<Void, Never>?
   private var input: AsyncThrowingStream<Data, Error>.Continuation?
   private var stopping = false
-  private static let keychainService = "com.elaineyxu.Pomelo.Volcengine"
+  private let configurationURL: URL
+  @Published private(set) var providerID: ASRProviderID = .volcengine
+  @Published private(set) var credentialError = false
   private static let logger = Logger(subsystem: "com.elaineyxu.Pomelo", category: "VoiceCapture")
 
-  init(root: URL) {
+  init(root: URL, credentials: any ASRCredentialStore = KeychainASRCredentialStore()) {
+    self.credentials = credentials
+    configurationURL = root.appendingPathComponent("asr-provider.json")
     vocabularyURL = root.appendingPathComponent("voice-vocabulary.json")
     replacementsURL = root.appendingPathComponent("voice-replacements.json")
     vocabulary = VoiceVocabulary.load(from: vocabularyURL)
     replacements = (try? JSONDecoder().decode(
       [VoiceTextReplacement].self, from: Data(contentsOf: replacementsURL))) ?? []
-    apiKey = Self.readKey()
+    if FileManager.default.fileExists(atPath: configurationURL.path) {
+      do { providerID = try JSONDecoder().decode(ASRProviderID.self, from: Data(contentsOf: configurationURL)) }
+      catch { configurationError = true }
+    }
+    reloadKey()
   }
 
-  var availability: CaptureVoiceAvailability { apiKey == nil ? .needsConfiguration : .ready }
+  var availability: CaptureVoiceAvailability { apiKey == nil || configurationError || credentialError ? .needsConfiguration : .ready }
+
+  func verifyConnection() async throws {
+    guard !configurationError else { throw VoiceConfigurationError.configuration }
+    guard !credentialError else { throw VoiceConfigurationError.keychain }
+    guard let apiKey else { throw VoiceConfigurationError.missingKey }
+    let provider = providerID.makeProvider(key: apiKey)
+    let pair = AsyncThrowingStream<Data, Error>.makeStream()
+    // A fixed 200 ms silence sample; never opens the microphone.
+    pair.continuation.yield(Data(repeating: 0, count: 6_400))
+    pair.continuation.finish()
+    _ = try await provider.transcribe(id: UUID(), hotwords: [], audio: pair.stream) { _ in }
+  }
+
+  func selectProvider(_ provider: ASRProviderID) throws {
+    try CaptureAtomicFile.write(provider, to: configurationURL)
+    providerID = provider
+    configurationError = false
+    reloadKey()
+  }
 
   func saveKey(_ value: String) throws {
     let key = value.trimmingCharacters(in: .whitespacesAndNewlines)
-    let query = Self.keychainQuery
-    let status: OSStatus
-    if key.isEmpty {
-      status = SecItemDelete(query as CFDictionary)
-      guard status == errSecSuccess || status == errSecItemNotFound else { throw VoiceConfigurationError.keychain }
-      apiKey = nil
-    } else {
-      let data = Data(key.utf8)
-      let attributes = [kSecValueData as String: data]
-      let updated = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
-      status = updated == errSecItemNotFound
-        ? SecItemAdd(query.merging(attributes) { _, new in new } as CFDictionary, nil)
-        : updated
-      guard status == errSecSuccess else { throw VoiceConfigurationError.keychain }
-      apiKey = key
-    }
+    try credentials.save(key.isEmpty ? nil : key, for: providerID)
+    apiKey = key.isEmpty ? nil : key
+    credentialError = false
   }
 
   func setVocabularyEnabled(_ enabled: Bool) throws {
@@ -92,11 +109,13 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
   }
 
   func start(id: UUID, mode: CaptureRecordingMode) throws {
+    guard !configurationError else { throw VoiceConfigurationError.configuration }
+    guard !credentialError else { throw VoiceConfigurationError.keychain }
     guard let apiKey else { throw VoiceConfigurationError.missingKey }
     guard activeID == nil else { return }
     activeID = id
     stopping = false
-    let provider: any StreamingASRProvider = VolcASRProvider(key: apiKey)
+    let provider = providerID.makeProvider(key: apiKey)
     let hotwords = vocabulary.hotwords
     let replacements = replacements
     let previous = work
@@ -277,22 +296,11 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
     inputHealth = nil
   }
 
-  private static var keychainQuery: [String: Any] {
-    [
-      kSecClass as String: kSecClassGenericPassword,
-      kSecAttrService as String: keychainService,
-      kSecAttrAccount as String: "api-key",
-    ]
+  private func reloadKey() {
+    do { apiKey = try credentials.read(for: providerID); credentialError = false }
+    catch { apiKey = nil; credentialError = true }
   }
 
-  private static func readKey() -> String? {
-    let query = keychainQuery.merging([kSecReturnData as String: true]) { _, new in new }
-    var result: CFTypeRef?
-    guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
-      let data = result as? Data
-    else { return nil }
-    return String(data: data, encoding: .utf8)
-  }
 }
 
 struct VoiceVocabulary: Codable, Equatable {
@@ -347,8 +355,8 @@ final class MicrophoneInputHealth: Sendable {
 }
 
 private enum VoiceConfigurationError: LocalizedError {
-  case keychain, missingKey
-  var errorDescription: String? { L10n.text(self == .keychain ? "voice.keychain_failed" : "voice.configure") }
+  case keychain, missingKey, configuration
+  var errorDescription: String? { L10n.text(self == .configuration ? "settings.configuration_failed" : self == .keychain ? "voice.keychain_failed" : "voice.configure") }
 }
 
 // The converter is owned by the serial audio tap and never used by the UI thread.
@@ -375,5 +383,41 @@ private final class CapturePCMConverter: @unchecked Sendable {
     }
     guard result != .error, let samples = output.int16ChannelData?[0] else { return nil }
     return Data(bytes: samples, count: Int(output.frameLength) * MemoryLayout<Int16>.size)
+  }
+}
+
+
+@MainActor
+protocol ASRCredentialStore {
+  func read(for provider: ASRProviderID) throws -> String?
+  func save(_ key: String?, for provider: ASRProviderID) throws
+}
+
+struct KeychainASRCredentialStore: ASRCredentialStore {
+  private func query(_ provider: ASRProviderID) -> [String: Any] {
+    [kSecClass as String: kSecClassGenericPassword,
+     kSecAttrService as String: provider.keychainService, kSecAttrAccount as String: "api-key"]
+  }
+  func read(for provider: ASRProviderID) throws -> String? {
+    var result: CFTypeRef?
+    let request = query(provider).merging([kSecReturnData as String: true]) { _, new in new }
+    let status = SecItemCopyMatching(request as CFDictionary, &result)
+    if status == errSecItemNotFound { return nil }
+    guard status == errSecSuccess, let data = result as? Data,
+      let key = String(data: data, encoding: .utf8), !key.isEmpty else { throw VoiceConfigurationError.keychain }
+    return key
+  }
+  func save(_ key: String?, for provider: ASRProviderID) throws {
+    let request = query(provider)
+    guard let key else {
+      let status = SecItemDelete(request as CFDictionary)
+      guard status == errSecSuccess || status == errSecItemNotFound else { throw VoiceConfigurationError.keychain }
+      return
+    }
+    let attributes = [kSecValueData as String: Data(key.utf8)]
+    let updated = SecItemUpdate(request as CFDictionary, attributes as CFDictionary)
+    let status = updated == errSecItemNotFound
+      ? SecItemAdd(request.merging(attributes) { _, new in new } as CFDictionary, nil) : updated
+    guard status == errSecSuccess else { throw VoiceConfigurationError.keychain }
   }
 }

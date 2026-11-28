@@ -81,12 +81,34 @@ final class AppleNotesDelivery: CaptureDeliveryAdapter {
         end tell
         return rows
       end folderRows
-      """)
+      """, failure: "destinations.notes_load_failed")
     return output.split(separator: "\n").compactMap { row in
       let fields = row.split(separator: "\t", maxSplits: 1)
       guard fields.count == 2 else { return nil }
       return AppleNotesFolder(id: String(fields[0]), name: String(fields[1]))
     }
+  }
+
+  func verifyDestination() async throws -> [AppleNotesFolder] {
+    let selected = folder
+    let available = try await folders()
+    if let selected {
+      guard available.contains(where: { $0.id == selected.id }) else {
+        throw DestinationDeliveryError(L10n.text("destinations.notes_folder_missing"))
+      }
+    } else {
+      let id = try await Self.run("""
+        tell application "/System/Applications/Notes.app"
+          with timeout of 20 seconds
+            return id of default folder of default account
+          end timeout
+        end tell
+        """, failure: "destinations.notes_folder_missing")
+      guard !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        throw DestinationDeliveryError(L10n.text("destinations.notes_folder_missing"))
+      }
+    }
+    return available
   }
 
   func send(_ request: CaptureSendRequest) async throws {
@@ -183,7 +205,7 @@ final class AppleNotesDelivery: CaptureDeliveryAdapter {
       .replacingOccurrences(of: "\"", with: "\\\"") + "\""
   }
 
-  private nonisolated static func run(_ script: String) async throws -> String {
+  private nonisolated static func run(_ script: String, failure: String? = nil) async throws -> String {
     try await Task.detached {
       let process = Process()
       let input = Pipe()
@@ -202,7 +224,8 @@ final class AppleNotesDelivery: CaptureDeliveryAdapter {
         if reply.contains("(-1743)") {
           throw DestinationDeliveryError("Allow Pomelo to control Notes in System Settings → Privacy & Security → Automation.")
         }
-        throw DestinationDeliveryError("Apple Notes did not confirm creation. Check the selected folder and Notes before retrying.")
+        throw DestinationDeliveryError(failure.map { L10n.text($0) }
+          ?? "Apple Notes did not confirm creation. Check the selected folder and Notes before retrying.")
       }
       return reply
     }.value

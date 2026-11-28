@@ -90,14 +90,25 @@ final class ObsidianDeliveryAdapter: CaptureDeliveryAdapter {
       guard try chooseDestination() else { throw ObsidianDeliveryError.destinationMissing }
     }
     guard let destination else { throw ObsidianDeliveryError.destinationMissing }
+    try withWritableDestination(destination) {
+      try ObsidianFileWriter.write(request.markdown, to: destination, at: now())
+    }
+  }
+
+  func verifyDestination() throws {
+    guard let destination else { throw ObsidianDeliveryError.destinationMissing }
+    try withWritableDestination(destination) {}
+  }
+
+  private func withWritableDestination(_ destination: URL, perform: () throws -> Void) throws {
     let scoped = destination.startAccessingSecurityScopedResource()
     defer { if scoped { destination.stopAccessingSecurityScopedResource() } }
     guard Self.isInsideVault(destination) else { throw ObsidianDeliveryError.destinationUnavailable }
     var isDirectory: ObjCBool = false
     guard FileManager.default.fileExists(atPath: destination.path, isDirectory: &isDirectory),
-      isDirectory.boolValue
+      isDirectory.boolValue, FileManager.default.isWritableFile(atPath: destination.path)
     else { throw ObsidianDeliveryError.destinationUnavailable }
-    try ObsidianFileWriter.write(request.markdown, to: destination, at: now())
+    try perform()
   }
 }
 
