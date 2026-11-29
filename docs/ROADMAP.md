@@ -28,7 +28,7 @@
 | F2 | Direct Send Core | Obsidian 默认目的地、Markdown 写入、交付反馈与失败草稿保留 | MVP | Done | [产品设计](features/direct-send-core/product-design.md) · [开发设计](features/direct-send-core/development-design.md) |
 | F3 | Audio Capture & Streaming ASR | 麦克风采集、增量转录、可编辑结果；先接一个参考 Provider | MVP | Done | [产品设计](features/streaming-asr/product-design.md) · [开发设计](features/streaming-asr/development-design.md) |
 | F4 | Destination Integrations | Apple Notes、Todoist 集成；后台默认目的地设置与 `@destination` 单次覆盖 | V1 | Done | [产品设计](features/destination-integrations/product-design.md) · [开发设计](features/destination-integrations/development-design.md) |
-| F5 | Settings & BYOK | 正式设置界面、快捷键、多 Provider／模型接入与横评、API Key 安全配置、语言切换、各 App 的目的地设置、本地文字存档及复制、导出、重发，公开发布前完成存档 SQLite 迁移 | V1 | In Development | [产品设计](features/settings-byok/product-design.md) · [开发设计](features/settings-byok/development-design.md) |
+| F5 | Settings & BYOK | 正式设置界面、快捷键、多 Provider／模型接入与横评、API Key 安全配置、语言切换、各 App 的目的地设置、SQLite 文字存档及复制、导出和重发 | V1 | Done | [产品设计](features/settings-byok/product-design.md) · [开发设计](features/settings-byok/development-design.md) |
 | F6 | Optional Polish & Destination Profiles | 默认轻度清理、可选的进一步 Polish、按目标格式化、基础目标偏好与自定义 Instructions | V1 | Planned | 待创建 |
 | F7 | Reliability & Release | 存档可靠性、音频与完整异常恢复、端到端测试、权限体验、UI/UX 与品牌视觉收敛、发布打包 | V1 | Planned | 待创建 |
 
@@ -37,6 +37,8 @@
 > F2 按初版范围完成验收。跨设备同步、VoiceOver 实际播报和发布签名复验见 [F2 交付结论](features/direct-send-core/development-design.md#交付结论与后续回归)。
 
 > F4 开发范围已验收，包含行内代码样式的 `@` 路由标签，以及 Apple Notes 和 Todoist 测试账户的本机写入。正式 Todoist OAuth 与剩余发布回归随 F7 完成，见 [F4 发布验收清单](features/destination-integrations/development-design.md#交付结论与发布验收)。
+
+> F5 开发范围已验收。VoiceOver 实听与导航、正式 Todoist OAuth 和发布包系统回归随 F7 集中验证，见 [F5 交付结论](features/settings-byok/development-design.md#交付结论与发布验收)。
 
 > 开发顺序体现主要依赖关系，不要求严格串行：F3 接入服务时可先实现最小 API Key 配置；F2 失败时沿用 F1 草稿保存并给出提示，F5 提供完整文字存档及复用入口，F7 补齐音频和异常恢复。
 

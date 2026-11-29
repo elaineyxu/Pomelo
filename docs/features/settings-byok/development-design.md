@@ -1,24 +1,25 @@
 # Settings & BYOK — 开发设计
 
 > 文档类型：开发设计
-> 文档状态：实现中
+> 文档状态：已验收
 > 设计日期：2026-11-27
 > 对应文档：[产品设计](product-design.md)
+> 实现基线：`9145136`
 
 ## 设计摘要与关键决策
 
-先将分散配置收拢为正式 Settings，再将 Provider 创建与凭证管理从录音服务抽出。保持麦克风、预览、草稿及交付链路复用，生产和回放使用相同 adapter。当前已实现正式设置入口、配置隔离与火山、Deepgram、ElevenLabs、千问、OpenAI 和 Soniox 的 Provider 工厂；真实接口与原生视觉验收仍按下文推进。
+正式 Settings 收拢原有配置，Provider 创建与凭证管理从录音服务抽出。麦克风、预览、草稿及交付沿用现有链路，生产和回放共用 adapter。六家 Provider 均可选择，火山为默认，ElevenLabs 与北京千问标为推荐。
 
 ### 技术决策简表
 
 | 能力 | 当前方案 | 验证状态 |
 | --- | --- | --- |
-| 设置窗口 | SwiftUI Settings scene，原生侧栏与分组表单 | 已编译；原生 smoke 环境阻塞 |
-| 流式接口 | 复用 StreamingASRProvider，抽离公共类型 | 火山已做接口回归，其余服务待真实连通 |
+| 设置窗口 | SwiftUI Settings scene，原生侧栏与分组表单 | 原生 smoke 通过，覆盖页面导航、语言、快捷键和连接状态 |
+| 流式接口 | 复用 StreamingASRProvider，抽离公共类型 | 火山、Deepgram、北京千问、OpenAI、ElevenLabs 通过真实连接探测和合成短句回放 |
 | 选择与能力 | 类型化 Provider／模型目录、工厂及能力描述 | 已实现，自动回归覆盖 |
 | 凭证 | 按 Provider 隔离的 Keychain store，保留旧火山标识 | 已实现；故障注入回归通过 |
 | 普通配置 | 版本化本地偏好，记录 providerID、modelID 与语言 | 已实现；不包含密钥 |
-| 评测 | 扩展现有 replay 选择服务和模型 | 已支持两家，CLI 编译通过 |
+| 评测 | 扩展现有 replay 选择服务和模型 | 六家共用 Provider 工厂，CLI 编译通过 |
 | 文字存档 | 系统 SQLite，自动导入旧 JSON | 迁移、原生导出和性能基线已验证 |
 
 ## 现有实现与改造范围
@@ -57,7 +58,7 @@ Keychain 使用可注入接口，区分不存在与系统访问失败；验证�
 | 设置保存与隔离、语言资源 | 托管 XCTest 与 `scripts/qa quick` |
 | 入口、快捷键与重启恢复 | 扩展原生 smoke，执行 `scripts/qa smoke` |
 | Provider 会话与失败保护 | 注入 transport／factory 的定向 XCTest；再做真实接口回放 |
-| 多语言布局、深浅色、键盘与 VoiceOver | 原生实机逐页检查，保留截图与问题记录 |
+| 多语言布局、深浅色、键盘与 VoiceOver | 原生检查覆盖布局、键盘和辅助功能属性，托管测试覆盖播报逻辑。VoiceOver 实听和导航随发布候选验收 |
 | Raw ASR 横评 | 复用 [F3 评测](../streaming-asr/development-design.md#测试与验证) 和 eval/asr/eval-dashboard.md |
 
 `scripts/asr-replay.swift` 拟支持选择 Provider 与模型，采集实际配置元数据；`scripts/asr-eval.py` 保留现有评分与数据入口。凭证从安全存储或受控环境读取，不通过参数传值。先跑现有固定音频确定 adapter 连通，再按 F3 固定真人数据与词典 A/B 横评；无账号时记录阻塞原因，不伪造 live 通过。不得用不同数据集的公开榜单代替横评。
@@ -110,7 +111,17 @@ JSON 预览版基线为 `74227e2`。`CaptureCoordinator` 在主线程读取并�
 
 `build/QA/focused.hzZZhk/` 的 22 项定向测试通过，覆盖两种旧格式、导入只执行一次、失败回滚、阻塞路径恢复、日期相同时的分页、完整导出与交付顺序。首次构建的 Swift 并发隔离诊断已修正，日志见 `build/QA/focused.W75S5h/`。完整回归 `build/QA/full.dQVFkX/` 的托管测试通过 134／135 项，已有的 VoiceOver 播报合并测试再次失败。5 项原生检查全部通过，包含重启后查看存档及实际导出 Markdown。通用 Release 构建与产物隔离检查通过，arm64 和 x86_64 均链接系统 SQLite。
 
-提交前补测通过。Obsidian 适配器在隔离 Vault 中写出原发和重发的两份 Markdown，内容一致，SQLite 保留原有存档 ID。另用 52 条旧 JSON 记录实测原生分页，首屏加载最新记录，滚动后可访问第二页。初次原生测试因夹具中的格式字段写错而失败，修正后通过。结果见 `build/QA/focused.zHRoXn/` 与 `build/QA/focused.7b1MMk/`。定向复验再次出现迁移前已有的 VoiceOver 播报测试失败。Apple Notes 和 Todoist 的实际重发仍待实机验收。
+提交前补测通过。Obsidian 适配器在隔离 Vault 中写出原发和重发的两份 Markdown，内容一致，SQLite 保留原有存档 ID。另用 52 条旧 JSON 记录实测原生分页，首屏加载最新记录，滚动后可访问第二页。初次原生测试因夹具中的格式字段写错而失败，修正后通过。结果见 `build/QA/focused.zHRoXn/` 与 `build/QA/focused.7b1MMk/`。定向复验再次出现迁移前已有的 VoiceOver 播报测试失败。
+
+Apple Notes 用当前 Pomelo Debug 代码从 SQLite 存档重发到专用验收文件夹，核对唯一合成笔记的标题和含中英文的正文、存档原文及发送回执。验收后把笔记移到「最近删除」。Todoist 经隔离 Pomelo 窗口连接测试账号，从存档菜单重发，桌面端确认 Inbox 中创建一条任务，任务标题和独立描述正确，默认 P2 生效。本机 SQLite 保留原文，目的地与状态为 Todoist 和已发送。合成任务已标记完成，隔离 Pomelo 进程已退出。验证记录见 `build/QA/archive-destination-live/`，正式 OAuth 验收沿用 F7。
+
+VoiceOver 播报失败的事件追踪见 `build/QA/focused.qRuYxp/`。托管窗口初次显示后，AppKit 在播报回调执行前发出失焦事件，原有的播报保护按预期取消了消息。测试先让 AppKit 完成焦点切换，再等待公告分发，继续核对去重、清空后取消、失焦、隐藏和关闭 VoiceOver 时的行为。Todoist 增加隔离传输回归，确认重发采用当前项目和优先级，HTTP 请求前本机状态已持久化，成功回执更新原记录并保留当前输入草稿。`build/QA/focused.mde1cL/` 的 4 项定向回归及 `build/QA/full.81R0xa/` 的 136 项托管测试与 6 项原生检查均通过。实际语音朗读随 F7 系统无障碍验收。
+
+2026-11-28 实机开启系统 VoiceOver，用隔离的 Pomelo 窗口、合成草稿和本地模拟转录及发送执行验收。用按钮打开时，AppKit 焦点和辅助功能焦点均在输入框，可粘贴合成文字。存档条目可以展开，发送确认的标题、目标和按钮均可访问，弹窗初始焦点落在「取消」。模拟失败保留草稿，模拟成功更新本地存档状态并收起窗口。
+
+实体键盘的跨 App 唤起／直接输入未通过。用户报告 Control–Shift–J 或输入无响应，测试实例在该段记录中保持收起，连续选字因此尚未验证。远程按键在 VoiceOver 恢复关闭后也未唤起该实例，故障原因仍待定位。用户实听反馈无法从其他系统播报中辨认录音开始、转录完成、发送失败与发送成功的提示，实际朗读未通过本轮验收。VoiceOver 已恢复关闭，字幕面板保持原本的开启偏好，临时 App 已退出。证据见 `build/QA/f5-voiceover-native/trace.jsonl` 和 `acceptance.json`。
+
+补充诊断中，隔离实例的 Control–Shift–J 在 VoiceOver 关闭时已注册，但用户按键后也未唤起气泡，且测试进程没有收到快捷键回调。此组合的失败无法说明 VoiceOver 对日常快捷键的影响。已核对正式 Pomelo 的当前快捷键为 Control–Q。保持 VoiceOver 关闭时，用户实体键盘复测确认该组合能从其他 App 唤起气泡。隔离实例已退出。日志见 `build/QA/f5-voiceover-diagnostics/delivery-trace.jsonl`。
 
 在同一台 Apple Silicon Mac 上，使用优化编译的实际存储层及 Markdown 编码器测量合成记录。普通操作预热一次后取 30 次样本，批量导出取 3 次样本。首屏指打开数据库并查询 50 条的存储耗时。结果未计入应用启动渲染和目标 App 的响应时间。
 
@@ -280,6 +291,34 @@ Swift 6 回放工具编译与 `git diff --check` 通过。设置页渲染回归 
 
 `build/QA/quick.3YB6Uy/` 57 项通过，包含北京域名、旧密钥隔离与模拟流式转录。Swift 6 回放工具编译通过。真实连通待北京区密钥。
 
+### 2026-11-28 Provider 连通复验
+
+设置页使用真实凭证运行生成静音探测。火山、Deepgram、北京千问和 OpenAI 通过，ElevenLabs 首次失败，Soniox 未配置。复验结束后恢复原本选中的北京千问。
+
+按 [ElevenLabs 手动提交文档](https://elevenlabs.io/docs/eleven-api/guides/how-to/speech-to-text/realtime/transcripts-and-commit-strategies#manual-commit) 的处理起点，ElevenLabs 探测改为发送 11 帧生成静音，共 2.2 秒。其他服务使用 0.2 秒。探测沿用实际 Adapter，无需录音权限。首次快速回归 `build/QA/quick.WxMRiY/` 因 Xcode 缓存权限未启动，复跑 `build/QA/quick.O1FpVT/` 通过 63 项，覆盖各家静音探测帧数和内容。
+
+用火山专用评测配置回放固定合成样本 `C-MIX-02`，首次非空 partial 为 1,161 ms，停录到非空 final 为 207 ms。产物为 `build/QA/f5-asr-live.nsZWBv/volcengine-synthetic.json`。
+
+独立回放工具和新构建的原生测试宿主首次均未获旧构建所存凭证的读取权限，见 `build/QA/focused.mWWl84/Pomelo/xcodebuild.log`。原生测试宿主获准读取 ElevenLabs 对应条目后，2.2 秒静音探测通过。同一 `C-MIX-02` 样本首次非空 partial 为 843 ms，停录到非空 final 为 285 ms。证据为 `build/QA/focused.bDyaff/Pomelo/` 和 `build/QA/f5-asr-live.nsZWBv/elevenlabs-app-synthetic.json`。
+
+随后对五家各原速回放三次 `C-MIX-02`，15 轮均在停录前收到增量、停录后收到最终文本。延迟与逐轮证据见 [ASR 看板](../../../eval/asr/eval-dashboard.md#f5-五家流式速度实测2026-11-28)。
+
+17 条合成样本的校准横评随后完成。153 次回放均收到最终结果，无语音场景均为空。对照涵盖语言错误率、词典开关、近音负例、实时改写与时延。指标、公开费率和真人留出集待验项见 [五家 ASR 校准横评](../../../eval/asr/eval-dashboard.md#f5-五家-asr-校准横评2026-11-28)。
+
+### 2026-11-28 Provider 默认值、推荐与连接状态
+
+Provider 目录保留六家。火山沿用首次安装与恢复设置的默认值，ElevenLabs 和北京千问显示「推荐」，Soniox 保留「评估中」。读取已有设置时以用户已保存的 Provider 为准。
+
+语音识别和目的地共用状态标签。标签将图标涂上语义色，文字沿用界面主色。Provider 缺少密钥、默认目的地缺少目录或账号时，选择器下显示「未配置」。Apple Notes 自带默认文件夹，因此首次显示「未测试」。目的地总览与次级页共享本次打开设置时的连接结果。更改用于验证的目录、项目或账号会清除旧结果，语音页在切换 Provider 或更改密钥时取消旧验证。连接失败只显示已本地化的短提示或目的地适配器提供的操作说明。
+
+定向检查 `build/QA/focused.SwRm3M/` 通过 6 项托管测试和 3 项原生用例，覆盖推荐／默认目录、失败提示、本地化、浅深色渲染、默认目的地缺失，以及 Obsidian 校验成功、失败和总览状态更新。早期运行 `build/QA/focused.px5RPP/` 因临时的 Swift 表达式写法未编译，`build/QA/focused.9jIoEh/` 与 `build/QA/focused.TBPHcW/` 的原生用例未能读取组合标签。将标识与名称放到实际的状态文本后通过复验。已复核语音深色和目的地失败截图。
+
+在单独启动的 F5 QA 预览中，火山及 ElevenLabs 各完成一次真实麦克风录音、停录前非空增量、停录后非空转录、编辑后发送。临时 Obsidian Vault 的两份 Markdown 与 SQLite 中两条已发送记录的正文一致。使用 ⌘, 打开同一预览的设置页，实际 ElevenLabs 静音连接测试通过，辅助功能树显示「Verified」。此前测试宿主启动时的数据目录错误及等待录音超时记录在 `build/QA/f5-native-acceptance.Bfobhd/`，同目录 `live-events.log` 为隔离预览的录音与交付记录。较早运行的预览曾记录一次 `malformedResponse`，该次响应载荷未保存。新版会显示明确的服务响应错误，并在本地日志记录服务商和错误类型。
+
+实听时系统开关最初显示开启，但 VoiceOver 主进程未运行。临时跳过欢迎页重启后，用户听到了系统播报。鼠标跟踪未能触发目标状态的朗读。设置页随后加入连接结果公告，保留测试按钮当前焦点。用户在隔离预览中点击 ElevenLabs 的测试按钮后，听到了「Connection verified」。欢迎页与鼠标跟踪均已恢复原设置，VoiceOver 保持开启。失败公告包含操作建议，测试中状态不触发公告。`build/QA/quick.nSVdGD/` 的 65 项快速回归通过。后续实听和导航验收统一安排在发布候选。
+
+2026-11-29 在隔离预览中复核录音取消。ElevenLabs 收到实时文字后直接返回编辑状态，未进入停录转录流程。取消前的空草稿保持为空，SQLite 没有新增条目，Vault 仍为两份测试 Markdown。产品取消入口为气泡上的 ×。证据见 `build/QA/f5-native-acceptance.Bfobhd/recording-cancel-acceptance.json`。
+
 ### 2026-11-28 文字替换入口收进个人词典
 
 Settings 侧栏保留通用、目的地、语音识别和个人词典四项。个人词典页将替换规则编辑器放在默认收起的「管理替换规则」中。展开后可以添加或删除实际遇到的错词规则。原有规则文件、读取和停录后应用流程沿用，用户编辑后的纠错记忆留待后续设计。
@@ -315,3 +354,11 @@ Backup Inbox 位于目的地总览底部，使用本机原子写入的 `backup-i
 `build/QA/full.yCvgdb/Pomelo/` 的 131 项托管测试通过 130 项。新回归覆盖发送成功及失败跨重启留存、未发草稿和转录中断的保存、重发与当前草稿隔离、旧备份迁移及损坏文件保护。已有 VoiceOver 播报合并测试再次失败，日志和结果包保留在该目录。
 
 完整原生回归初次通过 4／5 项。导出测试在系统面板中模拟输入目录时未完成导航，证据见 `build/QA/full.yCvgdb/PomeloSmoke/` 和 `build/QA/focused.FqDxXx/PomeloSmoke/`。原生保存面板在 Smoke 构建中从隔离目录打开。最终定向复验 `build/QA/focused.LsfbAK/` 的 6 项托管和 2 项原生检查通过，覆盖导航、重启后查看存档、实际生成 `Pomelo-Archive.md` 并核对正文。三家真实目的地的重发仍待各用真实账号或文件夹实测。
+
+## 交付结论与发布验收
+
+2026-11-29 在 `9145136` 对应的实现上完成 F5 开发验收。确认 Settings、按 Provider 隔离的钥匙串配置、语音及目的地的连接反馈、三家目的地重发，以及 SQLite 存档迁移、分页、导出和重启恢复。火山与 ElevenLabs 的真实录音和交付路径已通过，ElevenLabs 录音取消、设置页连接状态实听均有本机证据。五家流式 ASR 的合成样本横评见 [ASR 看板](../../../eval/asr/eval-dashboard.md#f5-五家-asr-校准横评2026-11-28)，Soniox 保留为评估选项。
+
+`scripts/qa full` 首轮 `build/QA/full.fRNYfS/` 通过 137 项托管测试，两项 AppKit 焦点用例超时，原生 runner 在进入用例前等待 macOS 自动化模式超时。采样显示 XCTest 正在符号化失败报告。关闭先前的隔离预览后按原命令复跑，`build/QA/full.0KbYeB/` 通过 139 项托管测试和 7 项原生 smoke，零失败、零跳过。
+
+F7 发布候选集中验收 VoiceOver 导航和朗读、正式 Todoist OAuth、签名发布包的系统权限和完整实机回归。真人留出集与 Final Output 依照 [F3 评测方案](../streaming-asr/development-design.md#评测执行与回归) 在 F6 完成后继续验证。
