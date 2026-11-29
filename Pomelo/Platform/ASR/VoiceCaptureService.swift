@@ -23,7 +23,7 @@ final class VoiceCaptureService: ObservableObject, CaptureRecordingAdapter {
   private var input: AsyncThrowingStream<Data, Error>.Continuation?
   private var stopping = false
   private let configurationURL: URL
-  @Published private(set) var providerID: ASRProviderID = .volcengine
+  @Published private(set) var providerID = ASRProviderID.defaultProvider
   @Published private(set) var credentialError = false
   private static let logger = Logger(subsystem: "com.elaineyxu.Pomelo", category: "VoiceCapture")
 
@@ -49,11 +49,39 @@ final class VoiceCaptureService: ObservableObject, CaptureRecordingAdapter {
     guard !credentialError else { throw VoiceConfigurationError.keychain }
     guard let apiKey else { throw VoiceConfigurationError.missingKey }
     let provider = providerID.makeProvider(key: apiKey)
-    let pair = AsyncThrowingStream<Data, Error>.makeStream()
-    // A fixed 200 ms silence sample; never opens the microphone.
-    pair.continuation.yield(Data(repeating: 0, count: 6_400))
-    pair.continuation.finish()
-    _ = try await provider.transcribe(id: UUID(), hotwords: [], audio: pair.stream) { _ in }
+    _ = try await provider.transcribe(id: UUID(), hotwords: [], audio: Self.connectionProbe(for: providerID)) { _ in }
+  }
+
+  static func verificationFailureMessage(_ error: Error) -> String {
+    if let configuration = error as? VoiceConfigurationError { return configuration.localizedDescription }
+    if let failure = error as? ASRFailure {
+      switch failure {
+      case .timeout: return L10n.text("settings.test_timeout")
+      case .network: return L10n.text("settings.test_network")
+      case .malformedResponse: return L10n.text("voice.unexpected_response")
+      case .provider(429): return L10n.text("settings.test_rate_limit")
+      case .provider: return L10n.text("settings.test_service_access")
+      default: break
+      }
+    }
+    if let networkError = error as? URLError {
+      switch networkError.code {
+      case .timedOut: return L10n.text("settings.test_timeout")
+      case .userAuthenticationRequired, .badServerResponse: return L10n.text("settings.test_service_access")
+      default: return L10n.text("settings.test_network")
+      }
+    }
+    return L10n.text("settings.verify_failed")
+  }
+
+  nonisolated static func connectionProbe(for provider: ASRProviderID) -> AsyncThrowingStream<Data, Error> {
+    // ElevenLabs starts processing after two seconds of audio.
+    let frameCount = provider == .elevenlabs ? 11 : 1
+    let frame = Data(count: 6_400) // 200 ms of 16 kHz mono PCM16.
+    return AsyncThrowingStream { continuation in
+      for _ in 0..<frameCount { continuation.yield(frame) }
+      continuation.finish()
+    }
   }
 
   func selectProvider(_ provider: ASRProviderID) throws {
@@ -115,7 +143,8 @@ final class VoiceCaptureService: ObservableObject, CaptureRecordingAdapter {
     guard activeID == nil else { return }
     activeID = id
     stopping = false
-    let provider = providerID.makeProvider(key: apiKey)
+    let selectedProvider = providerID
+    let provider = selectedProvider.makeProvider(key: apiKey)
     let hotwords = vocabulary.hotwords
     let replacements = replacements
     let previous = work
@@ -152,11 +181,12 @@ final class VoiceCaptureService: ObservableObject, CaptureRecordingAdapter {
         guard self.activeID == id && !Task.isCancelled else { return }
         let details = error as NSError
         let failure = (error as? ASRFailure).map { String(describing: $0) } ?? details.domain
-        Self.logger.error("Session \(id.uuidString, privacy: .public) failed: \(failure, privacy: .public) [\(details.code)]")
+        Self.logger.error("\(selectedProvider.rawValue, privacy: .public) session \(id.uuidString, privacy: .public) failed: \(failure, privacy: .public) [\(details.code)]")
         let key: String
         switch error as? ASRFailure {
         case .audio: key = "voice.device"
         case .timeout: key = "voice.timeout"
+        case .malformedResponse: key = "voice.unexpected_response"
         case .provider: key = "voice.provider_error"
         default: key = "voice.connection_failed"
         }

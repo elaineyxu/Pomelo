@@ -262,10 +262,12 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
   #if DEBUG && !POMELO_SMOKE
     private(set) var usesTestToken = false
     private var testToken: String?
+    private var testTransport: Transport?
 
-    convenience init(testMode: Bool) {
+    convenience init(testMode: Bool, transport: Transport? = nil) {
       self.init()
       usesTestToken = testMode
+      testTransport = transport
     }
 
     func connectTestToken(_ input: String) async throws -> [TodoistProject] {
@@ -274,7 +276,7 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
       guard !token.isEmpty, !token.contains(where: \.isWhitespace) else {
         throw DestinationDeliveryError("Enter the API token from your Todoist test account.")
       }
-      let projects = try await Self.projects(token: token, transport: Self.liveTransport)
+      let projects = try await Self.projects(token: token, transport: requestTransport)
       testToken = token
       return projects
     }
@@ -460,7 +462,7 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
   }
 
   func projects() async throws -> [TodoistProject] {
-    try await Self.projects(token: accessToken(), transport: Self.liveTransport)
+    try await Self.projects(token: accessToken(), transport: requestTransport)
   }
 
   typealias Transport = (URLRequest) async throws -> (Data, Int)
@@ -468,6 +470,13 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
   private static func liveTransport(_ request: URLRequest) async throws -> (Data, Int) {
     let (data, response) = try await URLSession.shared.data(for: request)
     return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
+  }
+
+  private func requestTransport(_ request: URLRequest) async throws -> (Data, Int) {
+    #if DEBUG && !POMELO_SMOKE
+      if let testTransport { return try await testTransport(request) }
+    #endif
+    return try await Self.liveTransport(request)
   }
 
   private static func apiRequest(path: String, token: String, query: [URLQueryItem] = []) -> URLRequest {
@@ -505,7 +514,7 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
   func send(_ request: CaptureSendRequest) async throws {
     let text = try Self.quickText(request.document ?? MarkdownCodec.decode(request.markdown))
     try await Self.submit(text, defaults: request.todoistDefaults ?? TodoistDefaults(),
-      token: accessToken(), transport: Self.liveTransport)
+      token: accessToken(), transport: requestTransport)
   }
 
   static func submit(_ text: String, defaults: TodoistDefaults, token: String, transport: Transport) async throws {

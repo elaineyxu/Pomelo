@@ -212,6 +212,10 @@ struct VolcASRProvider: StreamingASRProvider {
 /// Stable identities shared by Settings, live capture and offline replay.
 enum ASRProviderID: String, Codable, CaseIterable, Sendable {
   case volcengine, deepgram, elevenlabs, qwen, openai, soniox
+
+  static let defaultProvider: Self = .volcengine
+  var isRecommended: Bool { self == .elevenlabs || self == .qwen }
+
   var model: String {
     switch self {
     case .volcengine: "Doubao Streaming ASR 2.0"

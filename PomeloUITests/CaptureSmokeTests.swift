@@ -17,6 +17,9 @@ final class CaptureSmokeTests: XCTestCase {
     screenshot(app.windows.firstMatch, "settings-general")
     app.buttons["settings.destinations"].click()
     try require(app.buttons["destinations.obsidian"], "Obsidian settings entry missing")
+    let missing = app.staticTexts["destinations.default.status"]
+    try require(missing, "The selected unconfigured destination needs a visible status")
+    expectStatus("Not configured", in: missing)
     screenshot(app.windows.firstMatch, "settings-destinations-overview")
     app.buttons["destinations.obsidian"].click()
     try require(app.buttons["obsidian.select"], "Destination configuration missing")
@@ -37,6 +40,39 @@ final class CaptureSmokeTests: XCTestCase {
     app.buttons["settings.open"].click()
     try require(app.buttons["settings.general"], "Settings did not reopen")
     screenshot(app.windows.firstMatch, "settings-reopened")
+  }
+
+  func testDestinationConnectionStatusFollowsLiveVerification() throws {
+    let root = try makeRoot()
+    let vault = root.appendingPathComponent("Smoke Vault", isDirectory: true)
+    let marker = vault.appendingPathComponent(".obsidian", isDirectory: true)
+    try FileManager.default.createDirectory(at: marker, withIntermediateDirectories: true)
+    try JSONSerialization.data(withJSONObject: ["path": vault.path]).write(
+      to: root.appendingPathComponent("obsidian-destination.json"))
+    let app = launch(root: root)
+    let settings = app.buttons["settings.open"]
+    try require(settings, "Settings entry missing")
+    settings.click()
+    app.buttons["settings.destinations"].click()
+    let destination = app.buttons["destinations.obsidian"]
+    try require(destination, "Obsidian settings entry missing")
+    XCTAssertFalse(app.staticTexts["destinations.default.status"].exists)
+    destination.click()
+    let verify = app.buttons["destinations.obsidian.test"]
+    let status = app.staticTexts["destinations.obsidian.status"]
+    try require(status, "Connection status missing")
+    expectStatus("Not tested", in: status)
+    verify.click()
+    expectStatus("Verified", in: status)
+    screenshot(app.windows.firstMatch, "settings-destination-verified")
+
+    try FileManager.default.removeItem(at: marker)
+    verify.click()
+    expectStatus("Test failed", in: status)
+    screenshot(app.windows.firstMatch, "settings-destination-test-failed")
+    app.buttons["destinations.back"].click()
+    try require(destination, "Obsidian summary missing")
+    XCTAssertTrue(destination.label.contains("Test failed"))
   }
 
   func testArchiveShowsOlderCapturesWhenScrolled() throws {
@@ -235,6 +271,15 @@ final class CaptureSmokeTests: XCTestCase {
     _ element: XCUIElement, _ message: String, file: StaticString = #filePath, line: UInt = #line
   ) throws {
     try XCTUnwrap(element.waitForExistence(timeout: 5) ? element : nil, message, file: file, line: line)
+  }
+
+  private func expectStatus(_ text: String, in element: XCUIElement,
+    file: StaticString = #filePath, line: UInt = #line
+  ) {
+    let readable = NSPredicate(format: "label == %@ OR value == %@", text, text)
+    let expectation = XCTNSPredicateExpectation(predicate: readable, object: element)
+    XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 5), .completed,
+      "Expected status \(text), observed \(element.label) / \(String(describing: element.value))", file: file, line: line)
   }
 
   private func expectValue(

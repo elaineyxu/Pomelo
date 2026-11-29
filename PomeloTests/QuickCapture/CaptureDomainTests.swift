@@ -7,6 +7,32 @@ import SwiftUI
 
 final class CaptureDomainTests: XCTestCase {
   @MainActor
+  func testConnectionTestFailuresUseActionableMessagesWithoutServerDetails() {
+    let cases: [(Error, String)] = [
+      (ASRFailure.provider(401), "settings.test_service_access"),
+      (ASRFailure.provider(429), "settings.test_rate_limit"),
+      (ASRFailure.timeout, "settings.test_timeout"),
+      (ASRFailure.malformedResponse, "voice.unexpected_response"),
+      (URLError(.notConnectedToInternet), "settings.test_network"),
+      (NSError(domain: "server-supplied detail", code: 1), "settings.verify_failed"),
+    ]
+    for (failure, key) in cases {
+      XCTAssertEqual(VoiceCaptureService.verificationFailureMessage(failure), L10n.text(key))
+    }
+  }
+
+  func testConnectionProbeProvidesEnoughGeneratedSilenceForEachProvider() async throws {
+    for provider in ASRProviderID.allCases {
+      var count = 0
+      for try await frame in VoiceCaptureService.connectionProbe(for: provider) {
+        XCTAssertEqual(frame, Data(count: 6_400))
+        count += 1
+      }
+      XCTAssertEqual(count, provider == .elevenlabs ? 11 : 1, provider.rawValue)
+    }
+  }
+
+  @MainActor
   func testProviderSwitchPersistsWithoutSharingCredentialsAndPreservesStateOnFailure() throws {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -66,6 +92,8 @@ final class CaptureDomainTests: XCTestCase {
   }
 
   func testProviderIdentitiesPreserveLegacyKeychainAndRoundTrip() throws {
+    XCTAssertEqual(ASRProviderID.defaultProvider, .volcengine)
+    XCTAssertEqual(Set(ASRProviderID.allCases.filter(\.isRecommended)), [.elevenlabs, .qwen])
     XCTAssertEqual(ASRProviderID.volcengine.keychainService, "com.elaineyxu.Pomelo.Volcengine")
     XCTAssertNotEqual(ASRProviderID.volcengine.keychainService, ASRProviderID.soniox.keychainService)
     XCTAssertNotEqual(ASRProviderID.qwen.keychainService, "com.elaineyxu.Pomelo.Qwen",

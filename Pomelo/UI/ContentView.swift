@@ -136,6 +136,81 @@ struct SettingsSidebarTitleFrames: PreferenceKey {
 }
 
 
+private enum SettingsStatus {
+  case unconfigured, unavailable, untested, checking, verified, failed
+
+  var title: String {
+    let key = switch self {
+    case .unconfigured: "settings.status_unconfigured"
+    case .unavailable: "settings.status_unavailable"
+    case .untested: "settings.status_untested"
+    case .checking: "settings.status_checking"
+    case .verified: "settings.status_verified"
+    case .failed: "settings.status_failed"
+    }
+    return L10n.text(key)
+  }
+
+  var symbol: String {
+    switch self {
+    case .unconfigured, .unavailable: "exclamationmark.circle.fill"
+    case .untested: "circle.dotted"
+    case .checking: "clock"
+    case .verified: "checkmark.circle.fill"
+    case .failed: "xmark.circle.fill"
+    }
+  }
+
+  var color: Color {
+    switch self {
+    case .unconfigured, .unavailable, .failed: Color(nsColor: .systemRed)
+    case .verified: Color(nsColor: .systemGreen)
+    case .untested, .checking: .secondary
+    }
+  }
+}
+
+private struct SettingsStatusLabel: View {
+  let status: SettingsStatus
+  let identifier: String
+
+  var body: some View {
+    HStack(spacing: 5) {
+      Image(systemName: status.symbol).foregroundStyle(status.color).accessibilityHidden(true)
+      Text(status.title).foregroundStyle(.primary).accessibilityIdentifier(identifier)
+    }
+    .font(.system(size: 13, weight: .medium))
+    .fixedSize()
+  }
+}
+
+enum SettingsConnectionCheck: Equatable {
+  case checking, verified, failed(String)
+
+  fileprivate var status: SettingsStatus {
+    switch self {
+    case .checking: .checking
+    case .verified: .verified
+    case .failed: .failed
+    }
+  }
+
+  var announcement: String? {
+    switch self {
+    case .checking: nil
+    case .verified: L10n.text("settings.connection_verified_announcement")
+    case .failed(let detail): L10n.format("settings.connection_failed_announcement", detail)
+    }
+  }
+
+  fileprivate func announce() {
+    guard let announcement, NSWorkspace.shared.isVoiceOverEnabled,
+      NSApp.isActive, let window = NSApp.keyWindow else { return }
+    NSAccessibility.post(element: window, notification: .announcementRequested,
+      userInfo: [.announcement: announcement, .priority: NSAccessibilityPriorityLevel.medium.rawValue])
+  }
+}
+
 struct DestinationSettingsView: View {
   private enum Route { case overview, app(CaptureDestination) }
 
@@ -145,7 +220,7 @@ struct DestinationSettingsView: View {
   @State private var todoistProjects: [TodoistProject] = []
   @State private var todoistConnected = false
   @State private var busy: Set<CaptureDestination> = []
-  @State private var checked: Set<CaptureDestination> = []
+  @State private var connectionChecks: [CaptureDestination: SettingsConnectionCheck] = [:]
   @State private var failures: [CaptureDestination: String] = [:]
   @State private var defaultError: String?
   #if DEBUG && !POMELO_SMOKE
@@ -171,6 +246,10 @@ struct DestinationSettingsView: View {
     }
     .padding(18)
     .frame(maxWidth: .infinity, alignment: .topLeading)
+    .onAppear { todoistConnected = coordinator.todoistDelivery?.connected == true }
+    .onChange(of: coordinator.destinationPath) { _, _ in connectionChecks[.obsidian] = nil }
+    .onChange(of: coordinator.notesFolder?.id) { _, _ in connectionChecks[.notes] = nil }
+    .onChange(of: coordinator.todoistDefaults.project?.id) { _, _ in connectionChecks[.todoist] = nil }
   }
 
   private var overview: some View {
@@ -180,14 +259,19 @@ struct DestinationSettingsView: View {
           HStack(spacing: 16) {
             destinationLabel("settings.default_destination", detail: L10n.text("destinations.default_help"))
             Spacer(minLength: 8)
-            Picker(L10n.text("settings.default_destination"), selection: Binding(
-              get: { coordinator.defaultDestination },
-              set: setDefaultDestination
-            )) {
-              ForEach(apps, id: \.self) { app in Text(app.title).tag(app) }
+            VStack(alignment: .trailing, spacing: 6) {
+              Picker(L10n.text("settings.default_destination"), selection: Binding(
+                get: { coordinator.defaultDestination },
+                set: setDefaultDestination
+              )) {
+                ForEach(apps, id: \.self) { app in Text(app.title).tag(app) }
+              }
+              .labelsHidden().fixedSize()
+              .accessibilityIdentifier("destinations.default")
+              if apps.contains(coordinator.defaultDestination), !isConfigured(coordinator.defaultDestination) {
+                SettingsStatusLabel(status: .unconfigured, identifier: "destinations.default.status")
+              }
             }
-            .labelsHidden().fixedSize()
-            .accessibilityIdentifier("destinations.default")
           }
           if let defaultError { Text(defaultError).modifier(SettingsHelpText()).foregroundStyle(.red) }
         }.padding(16).modifier(SettingsGroupSurface())
@@ -195,8 +279,7 @@ struct DestinationSettingsView: View {
         VStack(spacing: 0) {
           ForEach(apps, id: \.self) { app in
             if app != apps.first { Divider() }
-            navigationRow(app.title, detail: summary(app), id: "destinations.\(app.rawValue)") {
-              if app == .todoist { todoistConnected = coordinator.todoistDelivery?.connected == true }
+            navigationRow(app) {
               route = .app(app)
             }
           }
@@ -206,14 +289,17 @@ struct DestinationSettingsView: View {
     }
   }
 
-  private func navigationRow(_ title: String, detail: String, id: String, action: @escaping () -> Void) -> some View {
+  private func navigationRow(_ app: CaptureDestination, action: @escaping () -> Void) -> some View {
     Button(action: action) {
       HStack(spacing: 16) {
         VStack(alignment: .leading, spacing: 4) {
-          Text(title).font(.system(size: 15, weight: .medium))
-          Text(detail).modifier(SettingsHelpText()).lineLimit(1).truncationMode(.middle)
+          Text(app.title).font(.system(size: 15, weight: .medium))
+          if isConfigured(app) {
+            Text(summary(app)).modifier(SettingsHelpText()).lineLimit(1).truncationMode(.middle)
+          }
         }
         Spacer(minLength: 8)
+        SettingsStatusLabel(status: status(for: app), identifier: "destinations.\(app.rawValue).overview-status")
         Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
           .foregroundStyle(.secondary).accessibilityHidden(true)
       }
@@ -221,7 +307,22 @@ struct DestinationSettingsView: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
-    .accessibilityIdentifier(id)
+    .accessibilityLabel("\(app.title), \(status(for: app).title)")
+    .accessibilityValue(isConfigured(app) ? summary(app) : "")
+    .accessibilityIdentifier("destinations.\(app.rawValue)")
+  }
+
+  private func isConfigured(_ app: CaptureDestination) -> Bool {
+    switch app {
+    case .obsidian: coordinator.destinationPath != nil
+    case .notes: true // Notes can use its own default folder.
+    case .todoist: todoistConnected
+    }
+  }
+
+  private func status(for app: CaptureDestination) -> SettingsStatus {
+    guard isConfigured(app) else { return .unconfigured }
+    return connectionChecks[app]?.status ?? .untested
   }
 
   private func summary(_ app: CaptureDestination) -> String {
@@ -267,9 +368,6 @@ struct DestinationSettingsView: View {
         }
         if let failure = failures[app] {
           Text(failure).font(.system(size: 14)).foregroundStyle(.red)
-        } else if checked.contains(app) {
-          Label(L10n.text("destinations.access_verified"), systemImage: "checkmark.circle")
-            .modifier(SettingsHelpText())
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
@@ -283,9 +381,8 @@ struct DestinationSettingsView: View {
         destinationLabel("destinations.obsidian_folder", detail: summary(.obsidian))
         Spacer(minLength: 8)
         Button(L10n.text("obsidian.select")) {
-          checked.remove(.obsidian)
           failures[.obsidian] = coordinator.chooseObsidianDestination()
-        }.accessibilityIdentifier("obsidian.select")
+        }.disabled(busy.contains(.obsidian)).accessibilityIdentifier("obsidian.select")
       }
       Divider()
       connectionCheck(.obsidian, help: "destinations.obsidian_test_help", enabled: adapter.destination != nil) {
@@ -362,14 +459,20 @@ struct DestinationSettingsView: View {
   private func connectionCheck(_ app: CaptureDestination, help: String, enabled: Bool = true,
     operation: @escaping @MainActor () async throws -> Void
   ) -> some View {
-    HStack(spacing: 16) {
-      destinationLabel("settings.connection", detail: L10n.text(help))
-      Spacer(minLength: 8)
-      if busy.contains(app) { ProgressView().controlSize(.small) }
-      Button(L10n.text("settings.verify")) { run(app, verify: true, operation) }
-        .disabled(!enabled || busy.contains(app)).fixedSize()
-        .accessibilityIdentifier("destinations.\(app.rawValue).test")
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 16) {
+        destinationLabel("settings.connection", detail: L10n.text(help))
+        Spacer(minLength: 8)
+        SettingsStatusLabel(status: status(for: app), identifier: "destinations.\(app.rawValue).status")
+        Button(L10n.text("settings.verify")) { run(app, verify: true, operation) }
+          .disabled(!enabled || busy.contains(app)).fixedSize()
+          .accessibilityIdentifier("destinations.\(app.rawValue).test")
+      }
+      if case .failed(let detail) = connectionChecks[app] {
+        Text(detail).modifier(SettingsHelpText()).textSelection(.enabled)
+      }
     }
+    .onChange(of: connectionChecks[app]) { _, check in check?.announce() }
   }
 
   @ViewBuilder
@@ -382,6 +485,7 @@ struct DestinationSettingsView: View {
           let token = todoistTestToken
           todoistTestToken = ""
           run(.todoist) {
+            connectionChecks[.todoist] = nil
             todoistProjects = try await todoist.connectTestToken(token)
             todoistConnected = true
           }
@@ -405,6 +509,7 @@ struct DestinationSettingsView: View {
       Button(L10n.text(todoistConnected ? "settings.disconnect_todoist" : "settings.connect_todoist")) {
         run(.todoist) {
           defer { todoistConnected = todoist.connected }
+          connectionChecks[.todoist] = nil
           if todoistConnected {
             try todoist.disconnect()
             todoistProjects = []
@@ -422,13 +527,16 @@ struct DestinationSettingsView: View {
   ) {
     guard busy.insert(app).inserted else { return }
     failures[app] = nil
-    checked.remove(app)
+    if verify { connectionChecks[app] = .checking }
     Task {
       defer { busy.remove(app) }
       do {
         try await operation()
-        if verify { checked.insert(app) }
-      } catch { failures[app] = error.localizedDescription }
+        if verify { connectionChecks[app] = .verified }
+      } catch {
+        if verify { connectionChecks[app] = .failed(error.localizedDescription) }
+        else { failures[app] = error.localizedDescription }
+      }
     }
   }
 
@@ -442,7 +550,6 @@ struct DestinationSettingsView: View {
   private func setNotesFolder(_ id: String?) {
     let selected = noteFolders.first { $0.id == id }
       ?? coordinator.notesFolder.flatMap { $0.id == id ? $0 : nil }
-    checked.remove(.notes)
     do {
       try coordinator.configureDestination(coordinator.defaultDestination, folder: selected)
       failures[.notes] = nil
@@ -453,7 +560,6 @@ struct DestinationSettingsView: View {
     var defaults = coordinator.todoistDefaults
     defaults.project = todoistProjects.first { $0.id == id }
       ?? defaults.project.flatMap { $0.id == id ? $0 : nil }
-    checked.remove(.todoist)
     saveTodoist(defaults)
   }
 
@@ -648,12 +754,21 @@ struct VoiceSettingsView: View {
   @State private var key = ""
   @State private var keyConfigured = false
   @State private var verification: Task<Void, Never>?
-  @State private var verificationMessage: String?
-  @State private var verifying = false
+  @State private var connectionCheck: SettingsConnectionCheck?
   @State private var error: String?
   @FocusState private var focus: Field?
 
   private enum Field: Hashable { case term, heard, apiKey }
+
+  private var keyStatus: SettingsStatus? {
+    if service.configurationError || service.credentialError { return .unavailable }
+    return keyConfigured ? nil : .unconfigured
+  }
+
+  private var verifying: Bool {
+    if case .checking = connectionCheck { return true }
+    return false
+  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
@@ -772,17 +887,24 @@ struct VoiceSettingsView: View {
         HStack(spacing: 16) {
           rowText("settings.recognition_service", detail: service.providerID.model)
           Spacer()
-          Picker(L10n.text("settings.provider"), selection: Binding(
-            get: { service.providerID }, set: selectProvider
-          )) {
-            ForEach(ASRProviderID.allCases, id: \.self) { provider in
-              Text(providerTitle(provider)).tag(provider)
+          VStack(alignment: .trailing, spacing: 6) {
+            Picker(L10n.text("settings.provider"), selection: Binding(
+              get: { service.providerID }, set: selectProvider
+            )) {
+              ForEach(ASRProviderID.allCases, id: \.self) { provider in
+                Text(providerTitle(provider)).tag(provider)
+              }
             }
-          }.labelsHidden().fixedSize()
+            .labelsHidden().fixedSize()
+            .accessibilityIdentifier("settings.voice.provider")
+            if let keyStatus {
+              SettingsStatusLabel(status: keyStatus, identifier: "settings.voice.configuration-status")
+            }
+          }
         }.padding(.vertical, 16)
         if service.configurationError {
           Text(L10n.text("settings.configuration_failed")).foregroundStyle(.red)
-          Button(L10n.text("settings.restore_provider")) { selectProvider(.volcengine) }.padding(.bottom, 12)
+          Button(L10n.text("settings.restore_provider")) { selectProvider(.defaultProvider) }.padding(.bottom, 12)
         }
         Divider()
         VStack(alignment: .leading, spacing: 12) {
@@ -812,16 +934,23 @@ struct VoiceSettingsView: View {
           }
         }.padding(.vertical, 16)
         Divider()
-        HStack(spacing: 16) {
-          rowText("settings.connection", detail: L10n.text("settings.test_detail"))
-          Spacer(minLength: 0)
-          if verifying { ProgressView().controlSize(.small) }
-          Button(L10n.text("settings.verify"), action: verify)
-            .disabled(!keyConfigured || verifying).fixedSize()
+        VStack(alignment: .leading, spacing: 10) {
+          HStack(spacing: 16) {
+            rowText("settings.connection", detail: L10n.text("settings.test_detail"))
+            Spacer(minLength: 0)
+            if keyConfigured {
+              SettingsStatusLabel(status: connectionCheck?.status ?? .untested,
+                identifier: "settings.voice.connection-status")
+            }
+            Button(L10n.text("settings.verify"), action: verify)
+              .disabled(!keyConfigured || verifying).fixedSize()
+              .accessibilityIdentifier("settings.voice.test")
+          }
+          if case .failed(let detail) = connectionCheck {
+            Text(detail).modifier(SettingsHelpText()).textSelection(.enabled)
+          }
         }.padding(.vertical, 16)
-        if let verificationMessage {
-          Text(verificationMessage).modifier(SettingsHelpText()).textSelection(.enabled).padding(.bottom, 16)
-        }
+          .onChange(of: connectionCheck) { _, check in check?.announce() }
       }.padding(.horizontal, 16).modifier(SettingsGroupSurface())
       Text(L10n.text(privacyCopy)).modifier(SettingsHelpText())
     }
@@ -835,14 +964,17 @@ struct VoiceSettingsView: View {
   }
 
   private func providerTitle(_ provider: ASRProviderID) -> String {
-    switch provider {
+    let name = switch provider {
     case .volcengine: L10n.text("voice.provider_volcengine")
-    case .deepgram: L10n.text("settings.deepgram_evaluation")
-    case .elevenlabs: L10n.text("settings.elevenlabs_evaluation")
-    case .qwen: L10n.text("settings.qwen_evaluation")
-    case .openai: L10n.text("settings.openai_evaluation")
+    case .deepgram: "Deepgram"
+    case .elevenlabs: "ElevenLabs"
+    case .qwen: L10n.text("settings.qwen_beijing")
+    case .openai: "OpenAI"
     case .soniox: L10n.text("settings.soniox_evaluation")
     }
+    if provider == .defaultProvider { return L10n.format("settings.provider_default", name) }
+    if provider.isRecommended { return L10n.format("settings.provider_recommended", name) }
+    return name
   }
 
   private var privacyCopy: String {
@@ -874,18 +1006,17 @@ struct VoiceSettingsView: View {
   }
 
   private func verify() {
-    verifying = true
-    verificationMessage = nil
+    connectionCheck = .checking
     verification = Task { @MainActor in
       do {
         try await service.verifyConnection()
         guard !Task.isCancelled else { return }
-        verificationMessage = L10n.text("settings.verified")
+        connectionCheck = .verified
       } catch {
         guard !Task.isCancelled else { return }
-        verificationMessage = L10n.text("settings.verify_failed")
+        connectionCheck = .failed(VoiceCaptureService.verificationFailureMessage(error))
       }
-      verifying = false
+      verification = nil
     }
   }
 
@@ -948,8 +1079,7 @@ struct VoiceSettingsView: View {
   private func cancelVerification() {
     verification?.cancel()
     verification = nil
-    verifying = false
-    verificationMessage = nil
+    connectionCheck = nil
   }
 
   private func reload() {

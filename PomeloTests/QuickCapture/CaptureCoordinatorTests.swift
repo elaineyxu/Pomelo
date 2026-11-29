@@ -387,7 +387,13 @@ final class CaptureCoordinatorTests: XCTestCase {
   func testAccessibilityFeedbackCoalescesAndRejectsStaleOrBackgroundMessages() async throws {
     let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
     await coordinator.start()
-    defer { coordinator.shutdown() }
+    let previousApplication = NSWorkspace.shared.frontmostApplication
+    defer {
+      coordinator.shutdown()
+      if let previousApplication, previousApplication != NSRunningApplication.current {
+        previousApplication.activate()
+      }
+    }
     let controller = coordinator.panelController
     controller.accessibilityEnabled = { true }
     controller.notifyAccessibilityFocus = { _ in }
@@ -395,44 +401,70 @@ final class CaptureCoordinatorTests: XCTestCase {
     controller.accessibilityTime = { now }
     var spoken: [String] = []
     controller.postAccessibilityAnnouncement = { _, message, _ in spoken.append(message) }
+
+    // Feedback is delivered on DispatchQueue.main. Wait for that queue and for
+    // AppKit's actual key-window changes before checking the posted messages.
+    func drainAnnouncements() async {
+      await withCheckedContinuation { continuation in
+        DispatchQueue.main.async { continuation.resume() }
+      }
+    }
+
+    // Let the first AppKit focus transaction settle before testing announcements.
+    // The XCTest host can lose key during that transaction on a nonactivating panel.
+    NSApp.activate()
     coordinator.show()
+    let panel = try XCTUnwrap(controller.panel)
+    await drainAnnouncements()
+    if !panel.isKeyWindow { coordinator.show() }
+    await waitUntil { panel.isKeyWindow }
+    XCTAssertTrue(panel.isKeyWindow, "The capture panel must be key before it can speak")
     coordinator.feedback = "outdated"
     coordinator.feedback = L10n.text("send.unavailable")
-    await settle()
+    await waitUntil { !spoken.isEmpty }
     XCTAssertEqual(spoken, [L10n.text("send.unavailable")])
     coordinator.feedback = L10n.text("send.unavailable")
-    await settle()
+    await drainAnnouncements()
     XCTAssertEqual(spoken.count, 1)
     now = 1
     coordinator.feedback = L10n.text("send.unavailable")
-    await settle()
+    await waitUntil { spoken.count >= 2 }
     XCTAssertEqual(spoken.count, 2)
     coordinator.feedback = "cancelled"
     coordinator.feedback = nil
-    await settle()
+    await drainAnnouncements()
     XCTAssertEqual(spoken.count, 2)
     let otherWindow = CaptureFloatingPanel(
       contentRect: NSRect(x: 0, y: 0, width: 100, height: 50),
       styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     otherWindow.isReleasedWhenClosed = false
+    let otherEditor = NSTextView(frame: otherWindow.frame)
+    otherWindow.contentView = otherEditor
+    otherWindow.initialFirstResponder = otherEditor
     defer { otherWindow.orderOut(nil) }
     otherWindow.makeKeyAndOrderFront(nil)
-    await settle()
+    await waitUntil { otherWindow.isKeyWindow && !panel.isKeyWindow }
+    XCTAssertTrue(otherWindow.isKeyWindow)
+    XCTAssertFalse(panel.isKeyWindow)
     coordinator.feedback = "background"
-    await settle()
+    await drainAnnouncements()
     XCTAssertEqual(spoken.count, 2)
     coordinator.feedback = nil
     otherWindow.orderOut(nil)
     coordinator.show()
+    await waitUntil { panel.isKeyWindow }
+    XCTAssertTrue(panel.isKeyWindow)
     coordinator.feedback = "hidden"
     controller.hide()
-    await settle()
+    await drainAnnouncements()
     XCTAssertEqual(spoken.count, 2)
     coordinator.feedback = nil
     controller.accessibilityEnabled = { false }
     coordinator.show()
+    await waitUntil { panel.isKeyWindow }
+    XCTAssertTrue(panel.isKeyWindow)
     coordinator.feedback = "disabled"
-    await settle()
+    await drainAnnouncements()
     XCTAssertEqual(spoken.count, 2)
   }
 
@@ -1557,6 +1589,48 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertEqual(restored.archiveEntries.count, 2)
     XCTAssertEqual(restored.archiveEntries.first { $0.id == entryID }?.status, .sent)
   }
+
+  #if DEBUG
+  func testArchiveResendsToTodoistUsingCurrentProjectAndPriority() async throws {
+    let directory = try root()
+    let document = MarkdownCodec.decode("QA task title\n\n**Archived details**")
+    let entry = try await CaptureArchiveStore(root: directory).record(document, generation: UUID(),
+      destination: .notes, status: .sent)
+    var sentTexts: [String] = []
+    let todoist = TodoistDelivery(testMode: true) { request in
+      switch request.url?.path {
+      case "/api/v1/projects":
+        return (Data(#"{"results":[{"id":"qa","name":"Archive QA"}],"next_cursor":null}"#.utf8), 200)
+      case "/api/v1/tasks/quick":
+        XCTAssertEqual(request.httpMethod, "POST")
+        let pending = try await CaptureArchiveStore(root: directory).entry(id: entry.id)
+        XCTAssertEqual(pending?.status, .pending)
+        XCTAssertEqual(pending?.destination, .todoist)
+        let data = try XCTUnwrap(request.httpBody)
+        let payload = try JSONDecoder().decode([String: String].self, from: data)
+        sentTexts.append(try XCTUnwrap(payload["text"]))
+        return (Data(#"{"id":"qa-task","project_id":"qa"}"#.utf8), 200)
+      default:
+        return (Data(), 404)
+      }
+    }
+    let project = try await todoist.connectTestToken("qa-fixture-token").first
+    let coordinator = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      todoistDelivery: todoist, usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    try coordinator.configureTodoist(TodoistDefaults(project: try XCTUnwrap(project), priority: 2))
+    coordinator.setDocument(MarkdownCodec.decode("Current draft stays open"))
+    try await coordinator.resendCapture(entry, to: .todoist)
+
+    XCTAssertEqual(sentTexts, [#"QA task title #Archive\ QA p2 // **Archived details**"#])
+    XCTAssertEqual(coordinator.document.text, "Current draft stays open")
+    let persisted = try await coordinator.archiveEntry(id: entry.id)
+    XCTAssertEqual(persisted?.document, document)
+    XCTAssertEqual(persisted?.destination, .todoist)
+    XCTAssertEqual(persisted?.status, .sent)
+  }
+  #endif
 
   func testArchiveMigratesLegacyBackupsAndKeepsOriginalFile() async throws {
     struct LegacyBackup: Encodable {
