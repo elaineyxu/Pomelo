@@ -1,0 +1,37 @@
+{
+  "run": {
+    "date": "2026-11-27",
+    "purpose": "F5 provider factory smoke; not a provider quality comparison",
+    "baseCommit": "8e08582e3de4a0b01d90ca42850e46d7395a1c4b",
+    "workingTree": true,
+    "provider": "volcengine",
+    "model": "Doubao Streaming ASR 2.0",
+    "presetHotwords": [
+      "Pomelo",
+      "Obsidian",
+      "Todoist"
+    ],
+    "cost": "not measured"
+  },
+  "cases": [
+    {
+      "id": "C-MIX-02",
+      "dataset": "f3-tts-calibration-v1",
+      "text": "先检查 Web sockets，再看一下 Web sockets，等一下可能应该先确认 reconnect 有没有触发。",
+      "provider": "volcengine",
+      "firstPartialMS": 1067.963125,
+      "model": "Doubao Streaming ASR 2.0",
+      "stopToFinalMS": 323.152792,
+      "inputMS": 8222.5625
+    },
+    {
+      "id": "generated-200ms-silence",
+      "pcmBytes": 6400,
+      "model": "Doubao Streaming ASR 2.0",
+      "text": "",
+      "stopToFinalMS": 176.014792,
+      "inputMS": 200,
+      "provider": "volcengine"
+    }
+  ]
+}

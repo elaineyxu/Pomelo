@@ -81,12 +81,34 @@ final class AppleNotesDelivery: CaptureDeliveryAdapter {
         end tell
         return rows
       end folderRows
-      """)
+      """, failure: "destinations.notes_load_failed")
     return output.split(separator: "\n").compactMap { row in
       let fields = row.split(separator: "\t", maxSplits: 1)
       guard fields.count == 2 else { return nil }
       return AppleNotesFolder(id: String(fields[0]), name: String(fields[1]))
     }
+  }
+
+  func verifyDestination() async throws -> [AppleNotesFolder] {
+    let selected = folder
+    let available = try await folders()
+    if let selected {
+      guard available.contains(where: { $0.id == selected.id }) else {
+        throw DestinationDeliveryError(L10n.text("destinations.notes_folder_missing"))
+      }
+    } else {
+      let id = try await Self.run("""
+        tell application "/System/Applications/Notes.app"
+          with timeout of 20 seconds
+            return id of default folder of default account
+          end timeout
+        end tell
+        """, failure: "destinations.notes_folder_missing")
+      guard !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        throw DestinationDeliveryError(L10n.text("destinations.notes_folder_missing"))
+      }
+    }
+    return available
   }
 
   func send(_ request: CaptureSendRequest) async throws {
@@ -183,7 +205,7 @@ final class AppleNotesDelivery: CaptureDeliveryAdapter {
       .replacingOccurrences(of: "\"", with: "\\\"") + "\""
   }
 
-  private nonisolated static func run(_ script: String) async throws -> String {
+  private nonisolated static func run(_ script: String, failure: String? = nil) async throws -> String {
     try await Task.detached {
       let process = Process()
       let input = Pipe()
@@ -202,7 +224,8 @@ final class AppleNotesDelivery: CaptureDeliveryAdapter {
         if reply.contains("(-1743)") {
           throw DestinationDeliveryError("Allow Pomelo to control Notes in System Settings → Privacy & Security → Automation.")
         }
-        throw DestinationDeliveryError("Apple Notes did not confirm creation. Check the selected folder and Notes before retrying.")
+        throw DestinationDeliveryError(failure.map { L10n.text($0) }
+          ?? "Apple Notes did not confirm creation. Check the selected folder and Notes before retrying.")
       }
       return reply
     }.value
@@ -239,10 +262,12 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
   #if DEBUG && !POMELO_SMOKE
     private(set) var usesTestToken = false
     private var testToken: String?
+    private var testTransport: Transport?
 
-    convenience init(testMode: Bool) {
+    convenience init(testMode: Bool, transport: Transport? = nil) {
       self.init()
       usesTestToken = testMode
+      testTransport = transport
     }
 
     func connectTestToken(_ input: String) async throws -> [TodoistProject] {
@@ -251,7 +276,7 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
       guard !token.isEmpty, !token.contains(where: \.isWhitespace) else {
         throw DestinationDeliveryError("Enter the API token from your Todoist test account.")
       }
-      let projects = try await Self.projects(token: token, transport: Self.liveTransport)
+      let projects = try await Self.projects(token: token, transport: requestTransport)
       testToken = token
       return projects
     }
@@ -437,7 +462,7 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
   }
 
   func projects() async throws -> [TodoistProject] {
-    try await Self.projects(token: accessToken(), transport: Self.liveTransport)
+    try await Self.projects(token: accessToken(), transport: requestTransport)
   }
 
   typealias Transport = (URLRequest) async throws -> (Data, Int)
@@ -445,6 +470,13 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
   private static func liveTransport(_ request: URLRequest) async throws -> (Data, Int) {
     let (data, response) = try await URLSession.shared.data(for: request)
     return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
+  }
+
+  private func requestTransport(_ request: URLRequest) async throws -> (Data, Int) {
+    #if DEBUG && !POMELO_SMOKE
+      if let testTransport { return try await testTransport(request) }
+    #endif
+    return try await Self.liveTransport(request)
   }
 
   private static func apiRequest(path: String, token: String, query: [URLQueryItem] = []) -> URLRequest {
@@ -482,7 +514,7 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
   func send(_ request: CaptureSendRequest) async throws {
     let text = try Self.quickText(request.document ?? MarkdownCodec.decode(request.markdown))
     try await Self.submit(text, defaults: request.todoistDefaults ?? TodoistDefaults(),
-      token: accessToken(), transport: Self.liveTransport)
+      token: accessToken(), transport: requestTransport)
   }
 
   static func submit(_ text: String, defaults: TodoistDefaults, token: String, transport: Transport) async throws {

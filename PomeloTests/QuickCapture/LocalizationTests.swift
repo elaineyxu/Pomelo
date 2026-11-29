@@ -59,4 +59,13 @@ final class LocalizationTests: XCTestCase {
       XCTAssertTrue(MarkdownCodec.decode(MarkdownCodec.encode(original)).semanticallyEquals(original))
     }
   }
+
+  func testConnectionCheckAnnouncesOnlyTheFinalResult() {
+    XCTAssertNil(SettingsConnectionCheck.checking.announcement)
+    XCTAssertEqual(SettingsConnectionCheck.verified.announcement,
+      L10n.text("settings.connection_verified_announcement"))
+    let detail = L10n.text("settings.test_network")
+    XCTAssertEqual(SettingsConnectionCheck.failed(detail).announcement,
+      L10n.format("settings.connection_failed_announcement", detail))
+  }
 }

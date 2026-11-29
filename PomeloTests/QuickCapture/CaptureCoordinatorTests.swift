@@ -1,5 +1,7 @@
+import SwiftUI
 import AppKit
 import XCTest
+import Synchronization
 
 @testable import Pomelo
 
@@ -91,6 +93,135 @@ private final class WindowFocusTrace: NSObject {
 
 @MainActor
 final class CaptureCoordinatorTests: XCTestCase {
+  func testSettingsTitlebarStaysHiddenAfterNativeStyleRestoration() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 840, height: 620),
+      styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.title = "Pomelo Settings"
+    window.contentView = NSHostingView(rootView: SettingsView(coordinator: coordinator))
+    window.orderFront(nil)
+    defer { window.close() }
+    await waitUntil { window.titleVisibility == .hidden }
+
+    window.orderOut(nil)
+    window.titleVisibility = .visible
+    window.titlebarAppearsTransparent = false
+    window.titlebarSeparatorStyle = .line
+    window.styleMask.remove(.fullSizeContentView)
+    window.orderFront(nil)
+    // Drive the activation event without depending on the user's desktop focus.
+    NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: window)
+    await waitUntil { window.titleVisibility == .hidden }
+    XCTAssertEqual(window.titleVisibility, .hidden)
+    XCTAssertTrue(window.titlebarAppearsTransparent)
+    XCTAssertEqual(window.titlebarSeparatorStyle, .none)
+    XCTAssertTrue(window.styleMask.contains(.fullSizeContentView))
+    XCTAssertTrue(window.isMovableByWindowBackground)
+    XCTAssertEqual(window.title, "Pomelo Settings", "Keep a useful window name for accessibility")
+    XCTAssertNotNil(window.standardWindowButton(.closeButton))
+
+    // Page updates can restore chrome while the window stays active.
+    window.titleVisibility = .visible
+    window.titlebarAppearsTransparent = false
+    window.styleMask.remove(.fullSizeContentView)
+    await waitUntil { window.titleVisibility == .hidden && window.titlebarAppearsTransparent
+      && window.styleMask.contains(.fullSizeContentView) }
+    XCTAssertEqual(window.titleVisibility, .hidden)
+    XCTAssertTrue(window.titlebarAppearsTransparent)
+    XCTAssertTrue(window.styleMask.contains(.fullSizeContentView))
+
+  }
+
+  func testSettingsSidebarTitlesShareLeadingEdgeDespiteDifferentSymbols() async throws {
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    let measured = Mutex<[String: CGRect]>([:])
+    let content = NSHostingView(rootView: SettingsView(coordinator: coordinator)
+      .onPreferenceChange(SettingsSidebarTitleFrames.self) { frames in
+        measured.withLock { $0 = frames }
+      })
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 840, height: 620),
+      styleMask: [.titled], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = content
+    window.orderFront(nil)
+    defer { window.close() }
+    await waitUntil { measured.withLock { $0.count } == SettingsView.Page.allCases.count }
+    let frames = measured.withLock { $0 }
+    XCTAssertEqual(Set(frames.keys), ["general", "destinations", "voice", "dictionary", "archive"])
+    let leading = try XCTUnwrap(frames[SettingsView.Page.general.rawValue]).minX
+    for page in SettingsView.Page.allCases {
+      let frame = try XCTUnwrap(frames[page.rawValue], page.rawValue)
+      XCTAssertEqual(frame.minX, leading, accuracy: 0.5, page.rawValue)
+      XCTAssertGreaterThan(frame.width, 0, page.rawValue)
+    }
+  }
+
+  func testVoiceSettingsRenderBothProvidersWithoutProductionCredentials() async throws {
+    let directory = try root()
+    let credentials = TestASRCredentials()
+    credentials.values[.volcengine] = "fixture"
+    let service = VoiceCaptureService(root: directory, credentials: credentials)
+    let coordinator = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: ObsidianDeliveryAdapter(root: directory), notesDelivery: AppleNotesDelivery(),
+      todoistDelivery: TodoistDelivery(), recording: service)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    for provider in ASRProviderID.allCases {
+      try service.selectProvider(provider)
+      let pages = provider == .volcengine ? SettingsView.Page.allCases : [.voice]
+      for page in pages {
+        for variant in ["light", "dark", "reduced-transparency"] {
+          let dark = variant == "dark"
+          let content = NSHostingView(rootView: SettingsView(coordinator: coordinator, page: page)
+            .environment(\.colorScheme, dark ? .dark : .light)
+            .environment(\.settingsReduceTransparencyOverride, variant == "reduced-transparency"))
+          let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 840, height: 620),
+            styleMask: [.titled], backing: .buffered, defer: false)
+          window.isReleasedWhenClosed = false
+          window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+          window.contentView = content
+          window.orderFront(nil)
+          try await Task.sleep(for: .milliseconds(200))
+          content.layoutSubtreeIfNeeded()
+          XCTAssertFalse(window.isOpaque, "The backing stays clear for the rounded settings surface")
+          XCTAssertTrue(window.styleMask.contains(.fullSizeContentView))
+          XCTAssertEqual(window.titleVisibility, .hidden)
+          if page == .voice {
+            func containsSecureField(_ view: NSView) -> Bool {
+              view is NSSecureTextField || view.subviews.contains(where: containsSecureField)
+            }
+            XCTAssertFalse(containsSecureField(content), "Only mount a key editor after Add or Manage.")
+          }
+          let bitmap = try XCTUnwrap(content.bitmapImageRepForCachingDisplay(in: content.bounds))
+          content.cacheDisplay(in: content.bounds, to: bitmap)
+          let captured = NSImage(size: content.bounds.size)
+          captured.addRepresentation(bitmap)
+          let image = NSImage(size: content.bounds.size)
+          image.lockFocus()
+          content.effectiveAppearance.performAsCurrentDrawingAppearance {
+            NSColor.windowBackgroundColor.setFill()
+            NSBezierPath(rect: content.bounds).fill()
+            captured.draw(in: content.bounds)
+          }
+          image.unlockFocus()
+          let tiff = try XCTUnwrap(image.tiffRepresentation)
+          let png = try XCTUnwrap(NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]))
+          let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
+          attachment.name = "settings-\(provider.rawValue)-\(page.rawValue)-\(variant)"
+          attachment.lifetime = .keepAlways
+          add(attachment)
+          window.close()
+        }
+      }
+    }
+  }
+
+
   private func root() throws -> URL {
     let url = FileManager.default.temporaryDirectory.appendingPathComponent(
       "PomeloCoordinatorTests-\(UUID())")
@@ -256,7 +387,13 @@ final class CaptureCoordinatorTests: XCTestCase {
   func testAccessibilityFeedbackCoalescesAndRejectsStaleOrBackgroundMessages() async throws {
     let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
     await coordinator.start()
-    defer { coordinator.shutdown() }
+    let previousApplication = NSWorkspace.shared.frontmostApplication
+    defer {
+      coordinator.shutdown()
+      if let previousApplication, previousApplication != NSRunningApplication.current {
+        previousApplication.activate()
+      }
+    }
     let controller = coordinator.panelController
     controller.accessibilityEnabled = { true }
     controller.notifyAccessibilityFocus = { _ in }
@@ -264,44 +401,70 @@ final class CaptureCoordinatorTests: XCTestCase {
     controller.accessibilityTime = { now }
     var spoken: [String] = []
     controller.postAccessibilityAnnouncement = { _, message, _ in spoken.append(message) }
+
+    // Feedback is delivered on DispatchQueue.main. Wait for that queue and for
+    // AppKit's actual key-window changes before checking the posted messages.
+    func drainAnnouncements() async {
+      await withCheckedContinuation { continuation in
+        DispatchQueue.main.async { continuation.resume() }
+      }
+    }
+
+    // Let the first AppKit focus transaction settle before testing announcements.
+    // The XCTest host can lose key during that transaction on a nonactivating panel.
+    NSApp.activate()
     coordinator.show()
+    let panel = try XCTUnwrap(controller.panel)
+    await drainAnnouncements()
+    if !panel.isKeyWindow { coordinator.show() }
+    await waitUntil { panel.isKeyWindow }
+    XCTAssertTrue(panel.isKeyWindow, "The capture panel must be key before it can speak")
     coordinator.feedback = "outdated"
     coordinator.feedback = L10n.text("send.unavailable")
-    await settle()
+    await waitUntil { !spoken.isEmpty }
     XCTAssertEqual(spoken, [L10n.text("send.unavailable")])
     coordinator.feedback = L10n.text("send.unavailable")
-    await settle()
+    await drainAnnouncements()
     XCTAssertEqual(spoken.count, 1)
     now = 1
     coordinator.feedback = L10n.text("send.unavailable")
-    await settle()
+    await waitUntil { spoken.count >= 2 }
     XCTAssertEqual(spoken.count, 2)
     coordinator.feedback = "cancelled"
     coordinator.feedback = nil
-    await settle()
+    await drainAnnouncements()
     XCTAssertEqual(spoken.count, 2)
     let otherWindow = CaptureFloatingPanel(
       contentRect: NSRect(x: 0, y: 0, width: 100, height: 50),
       styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     otherWindow.isReleasedWhenClosed = false
+    let otherEditor = NSTextView(frame: otherWindow.frame)
+    otherWindow.contentView = otherEditor
+    otherWindow.initialFirstResponder = otherEditor
     defer { otherWindow.orderOut(nil) }
     otherWindow.makeKeyAndOrderFront(nil)
-    await settle()
+    await waitUntil { otherWindow.isKeyWindow && !panel.isKeyWindow }
+    XCTAssertTrue(otherWindow.isKeyWindow)
+    XCTAssertFalse(panel.isKeyWindow)
     coordinator.feedback = "background"
-    await settle()
+    await drainAnnouncements()
     XCTAssertEqual(spoken.count, 2)
     coordinator.feedback = nil
     otherWindow.orderOut(nil)
     coordinator.show()
+    await waitUntil { panel.isKeyWindow }
+    XCTAssertTrue(panel.isKeyWindow)
     coordinator.feedback = "hidden"
     controller.hide()
-    await settle()
+    await drainAnnouncements()
     XCTAssertEqual(spoken.count, 2)
     coordinator.feedback = nil
     controller.accessibilityEnabled = { false }
     coordinator.show()
+    await waitUntil { panel.isKeyWindow }
+    XCTAssertTrue(panel.isKeyWindow)
     coordinator.feedback = "disabled"
-    await settle()
+    await drainAnnouncements()
     XCTAssertEqual(spoken.count, 2)
   }
 
@@ -824,6 +987,9 @@ final class CaptureCoordinatorTests: XCTestCase {
     recording.onEvent?(.final(id, "重复结果"))
     XCTAssertTrue(coordinator.voicePreview.isEmpty)
     XCTAssertEqual(coordinator.document.text, "已有草稿明天开会")
+    await waitUntil { coordinator.archiveEntries.first?.status == .draft }
+    XCTAssertEqual(coordinator.archiveEntries.first?.document.text, "已有草稿明天开会")
+    XCTAssertEqual(coordinator.archiveEntries.first?.status, .draft)
     XCTAssertTrue(coordinator.document.blocks[0].runs[0].marks.contains(.bold))
     XCTAssertNil(coordinator.feedback)
     _ = await coordinator.flush()
@@ -842,6 +1008,9 @@ final class CaptureCoordinatorTests: XCTestCase {
     recording.onEvent?(.partial(first, "保留片段"))
     recording.onEvent?(.failed(first, "网络中断"))
     XCTAssertEqual(coordinator.document.text, "已有草稿保留片段")
+    await waitUntil { coordinator.archiveEntries.first?.status == .interrupted }
+    XCTAssertEqual(coordinator.archiveEntries.first?.document.text, "已有草稿保留片段")
+    XCTAssertEqual(coordinator.archiveEntries.first?.status, .interrupted)
     XCTAssertTrue(coordinator.voicePreview.isEmpty)
     coordinator.microphone()
     let second = try XCTUnwrap(recording.started.last)
@@ -952,6 +1121,18 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertEqual(delivered.count, 1)
     XCTAssertEqual(try String(contentsOf: XCTUnwrap(delivered.first), encoding: .utf8), "先週五寄報告")
     XCTAssertTrue(coordinator.document.isEmpty)
+
+    let entry = try XCTUnwrap(coordinator.archiveEntries.first)
+    XCTAssertEqual(entry.status, .sent)
+    XCTAssertEqual(entry.markdown, "先週五寄報告")
+    try await coordinator.resendCapture(entry, to: .obsidian)
+    let afterResend = try notes()
+    XCTAssertEqual(afterResend.count, 2)
+    for note in afterResend {
+      XCTAssertEqual(try String(contentsOf: note, encoding: .utf8), "先週五寄報告")
+    }
+    let persisted = try await coordinator.archiveEntry(id: entry.id)
+    XCTAssertEqual(persisted, entry)
   }
 
   func testVoicePostsLocalizedAccessibilityStatusAndFailure() async throws {
@@ -986,6 +1167,14 @@ final class CaptureCoordinatorTests: XCTestCase {
     coordinator.submit()
     XCTAssertEqual(spoken.count, 3)
     await waitUntil(attempts: 250) { spoken.count == 4 }
+    if spoken.count != 4 {
+      let details = "phase=\(coordinator.phase) visible=\(coordinator.isVisible) active=\(NSApp.isActive) key=\(controller.panel?.isKeyWindow == true) windows=\(NSApp.windows.map { "\($0.title):key=\($0.isKeyWindow),visible=\($0.isVisible)" })"
+      let attachment = XCTAttachment(string: details)
+      attachment.name = "voice-announcement-focus-state"
+      attachment.lifetime = .keepAlways
+      add(attachment)
+      print(details)
+    }
     XCTAssertEqual(spoken.last, L10n.text("voice.finishing"))
     recording.onEvent?(.final(next, "等了一下"))
 
@@ -1018,6 +1207,8 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertEqual(coordinator.document.text, "新内容")
     XCTAssertEqual(coordinator.phase, .editing)
     _ = await coordinator.flush()
+    XCTAssertEqual(coordinator.archiveEntries.map(\.document.text), ["新内容", "原内容"])
+    XCTAssertEqual(coordinator.archiveEntries.map(\.status), [.draft, .sent])
     coordinator.shutdown()
   }
   func testCleanupRetryUsesStateRatherThanTranslatedFeedback() async throws {
@@ -1299,14 +1490,209 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertEqual(coordinator.phase, .editing)
     XCTAssertTrue(coordinator.canSend)
     XCTAssertTrue(coordinator.feedback?.contains(L10n.format("send.failed", "")) == true)
+    XCTAssertEqual(coordinator.archiveEntries.map(\.document.text), ["保留的想法"])
+    let archiveID = try XCTUnwrap(coordinator.archiveEntries.first?.id)
+    XCTAssertEqual(coordinator.archiveEntries.first?.status, .failed)
     coordinator.submit()
     await waitUntil { delivery.requests.count == 2 }
     XCTAssertEqual(delivery.requests.count, 2)
     XCTAssertNotEqual(delivery.requests.first?.id, delivery.requests.last?.id)
     delivery.finish()
-    await settle()
+    await waitUntil { coordinator.archiveEntries.first?.status == .sent }
     _ = await coordinator.flush()
+    XCTAssertEqual(coordinator.archiveEntries.map(\.id), [archiveID])
+    XCTAssertEqual(coordinator.archiveEntries.first?.status, .sent)
     coordinator.shutdown()
+  }
+
+  func testArchiveRetainsFailedTextAndCurrentDraftAcrossRestart() async throws {
+    let directory = try root()
+    let delivery = TestDelivery()
+    let original = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: delivery, notesDelivery: AppleNotesDelivery(), usesWindows: false)
+    await original.start()
+    original.setDocument(MarkdownCodec.decode("**保留的想法**"))
+    original.submit()
+    await waitUntil { delivery.requests.count == 1 }
+    delivery.finish(.failure(CocoaError(.fileWriteUnknown)))
+    await waitUntil { original.archiveEntries.first?.status == .failed }
+    XCTAssertEqual(original.archiveEntries.count, 1)
+    original.setDocument(MarkdownCodec.decode("当前草稿"))
+    let saved = await original.flush()
+    XCTAssertTrue(saved)
+    original.shutdown()
+
+    let restored = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: TestDelivery(), notesDelivery: AppleNotesDelivery(), usesWindows: false)
+    defer { restored.shutdown() }
+    await restored.start()
+    let entries = restored.archiveEntries
+    XCTAssertEqual(entries.map(\.status), [.draft, .failed])
+    let entry = try XCTUnwrap(entries.first { $0.status == .failed })
+    await restored.restoreCapture(entry)
+    XCTAssertEqual(restored.document.text, "当前草稿")
+    XCTAssertEqual(restored.archiveEntries, entries)
+
+    restored.setDocument(CaptureDocument(), resetHistory: true)
+    try restored.configureDestination(.notes, folder: nil)
+    await restored.restoreCapture(entry)
+    let (destination, payload) = try CaptureDestinationRoute.resolve(restored.document, default: .notes)
+    XCTAssertEqual(destination, .obsidian)
+    XCTAssertEqual(MarkdownCodec.encode(payload), "**保留的想法**")
+    XCTAssertEqual(restored.archiveEntries, entries)
+    let reopened = try await CaptureDraftStore(root: directory).load()
+    XCTAssertEqual(reopened.snapshot.document, restored.document)
+  }
+
+  func testArchiveRetainsSuccessfulSendAcrossRestartAndResendsWithoutTouchingDraft() async throws {
+    let directory = try root()
+    let delivery = TestDelivery()
+    let original = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: delivery, usesWindows: false)
+    await original.start()
+    original.setDocument(MarkdownCodec.decode("**Original capture**"))
+    original.submit()
+    await waitUntil { delivery.requests.count == 1 }
+    XCTAssertEqual(original.archiveEntries.first?.status, .pending)
+    delivery.finish()
+    await waitUntil { original.document.isEmpty }
+    let entryID = try XCTUnwrap(original.archiveEntries.first?.id)
+    let saved = await original.flush()
+    XCTAssertTrue(saved)
+    original.shutdown()
+
+    let resend = TestDelivery()
+    let restored = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: resend, usesWindows: false)
+    defer { restored.shutdown() }
+    await restored.start()
+    let entry = try XCTUnwrap(restored.archiveEntries.first)
+    XCTAssertEqual(entry.id, entryID)
+    XCTAssertEqual(entry.markdown, "**Original capture**")
+    XCTAssertEqual(entry.status, .sent)
+
+    restored.setDocument(MarkdownCodec.decode("Current draft"))
+    let current = await restored.flush()
+    XCTAssertTrue(current)
+    let exportURL = directory.appendingPathComponent("archive-export.md")
+    try await restored.exportArchive(to: exportURL)
+    let exported = try String(contentsOf: exportURL, encoding: .utf8)
+    XCTAssertTrue(exported.contains("Current draft"))
+    XCTAssertTrue(exported.contains("**Original capture**"))
+    let task = Task { try await restored.resendCapture(entry, to: .obsidian) }
+    await waitUntil { resend.requests.count == 1 }
+    XCTAssertEqual(resend.requests.first?.markdown, "**Original capture**")
+    XCTAssertFalse(restored.canSend)
+    resend.finish()
+    try await task.value
+    XCTAssertEqual(restored.document.text, "Current draft")
+    XCTAssertEqual(restored.archiveEntries.count, 2)
+    XCTAssertEqual(restored.archiveEntries.first { $0.id == entryID }?.status, .sent)
+  }
+
+  #if DEBUG
+  func testArchiveResendsToTodoistUsingCurrentProjectAndPriority() async throws {
+    let directory = try root()
+    let document = MarkdownCodec.decode("QA task title\n\n**Archived details**")
+    let entry = try await CaptureArchiveStore(root: directory).record(document, generation: UUID(),
+      destination: .notes, status: .sent)
+    var sentTexts: [String] = []
+    let todoist = TodoistDelivery(testMode: true) { request in
+      switch request.url?.path {
+      case "/api/v1/projects":
+        return (Data(#"{"results":[{"id":"qa","name":"Archive QA"}],"next_cursor":null}"#.utf8), 200)
+      case "/api/v1/tasks/quick":
+        XCTAssertEqual(request.httpMethod, "POST")
+        let pending = try await CaptureArchiveStore(root: directory).entry(id: entry.id)
+        XCTAssertEqual(pending?.status, .pending)
+        XCTAssertEqual(pending?.destination, .todoist)
+        let data = try XCTUnwrap(request.httpBody)
+        let payload = try JSONDecoder().decode([String: String].self, from: data)
+        sentTexts.append(try XCTUnwrap(payload["text"]))
+        return (Data(#"{"id":"qa-task","project_id":"qa"}"#.utf8), 200)
+      default:
+        return (Data(), 404)
+      }
+    }
+    let project = try await todoist.connectTestToken("qa-fixture-token").first
+    let coordinator = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      todoistDelivery: todoist, usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    try coordinator.configureTodoist(TodoistDefaults(project: try XCTUnwrap(project), priority: 2))
+    coordinator.setDocument(MarkdownCodec.decode("Current draft stays open"))
+    try await coordinator.resendCapture(entry, to: .todoist)
+
+    XCTAssertEqual(sentTexts, [#"QA task title #Archive\ QA p2 // **Archived details**"#])
+    XCTAssertEqual(coordinator.document.text, "Current draft stays open")
+    let persisted = try await coordinator.archiveEntry(id: entry.id)
+    XCTAssertEqual(persisted?.document, document)
+    XCTAssertEqual(persisted?.destination, .todoist)
+    XCTAssertEqual(persisted?.status, .sent)
+  }
+  #endif
+
+  func testArchiveMigratesLegacyBackupsAndKeepsOriginalFile() async throws {
+    struct LegacyBackup: Encodable {
+      let id: UUID
+      let date: Date
+      let generationID: UUID
+      let document: CaptureDocument
+      let destination: CaptureDestination
+    }
+    let directory = try root()
+    let legacy = LegacyBackup(id: UUID(), date: Date(), generationID: UUID(),
+      document: MarkdownCodec.decode("Prior backup"), destination: .obsidian)
+    let legacyURL = directory.appendingPathComponent("backup-inbox.json")
+    let bytes = try JSONEncoder().encode([legacy])
+    try bytes.write(to: legacyURL)
+    let coordinator = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(), usesWindows: false)
+    defer { coordinator.shutdown() }
+    await coordinator.start()
+    let entry = try XCTUnwrap(coordinator.archiveEntries.first)
+    XCTAssertEqual(entry.id, legacy.id)
+    XCTAssertEqual(entry.generationID, legacy.generationID)
+    XCTAssertEqual(entry.document, legacy.document)
+    XCTAssertEqual(entry.destination, .obsidian)
+    XCTAssertEqual(entry.status, .failed)
+    XCTAssertEqual(try Data(contentsOf: legacyURL), bytes)
+    XCTAssertTrue(FileManager.default.fileExists(atPath: directory.appendingPathComponent("capture-archive.sqlite3").path))
+  }
+
+  func testUnreadableArchivePreventsSendAndPreservesExistingData() async throws {
+    let directory = try root()
+    let archive = directory.appendingPathComponent("capture-archive.json")
+    let original = Data("Unrecognized archive".utf8)
+    try original.write(to: archive)
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: delivery, usesWindows: false)
+    defer { coordinator.shutdown() }
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("Current capture"))
+    coordinator.submit()
+    await waitUntil { coordinator.phase == .editing }
+    XCTAssertTrue(delivery.requests.isEmpty)
+    XCTAssertEqual(coordinator.document.text, "Current capture")
+    XCTAssertEqual(coordinator.feedback, L10n.text("archive.save_failed"))
+    XCTAssertEqual(try Data(contentsOf: archive), original)
+  }
+
+  func testDestinationChangesKeepOtherAppsDefaultsAcrossRestart() throws {
+    let directory = try root()
+    let folder = AppleNotesFolder(id: "notes-test", name: "Notes / Captures")
+    let defaults = TodoistDefaults(project: TodoistProject(id: "project-test", name: "Captures"), priority: 2)
+    let coordinator = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      notesDelivery: AppleNotesDelivery(), usesWindows: false)
+    try coordinator.configureDestination(.notes, folder: folder)
+    try coordinator.configureTodoist(defaults)
+    try coordinator.configureDestination(.obsidian, folder: coordinator.notesFolder)
+
+    let reopened = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      notesDelivery: AppleNotesDelivery(), usesWindows: false)
+    XCTAssertEqual(reopened.defaultDestination, .obsidian)
+    XCTAssertEqual(reopened.notesFolder?.id, folder.id)
+    XCTAssertEqual(reopened.todoistDefaults, defaults)
   }
 
   func testSendReceiptCannotEraseUncommittedInputMethodText() async throws {

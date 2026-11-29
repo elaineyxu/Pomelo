@@ -100,6 +100,34 @@ struct CaptureSendRequest: Equatable, Sendable {
   var todoistDefaults: TodoistDefaults? = nil
 }
 
+struct CaptureArchiveEntry: Codable, Equatable, Identifiable, Sendable {
+  enum Status: String, Codable, Sendable { case draft, interrupted, pending, sent, failed }
+
+  let id: UUID
+  let date: Date
+  let generationID: UUID
+  let document: CaptureDocument
+  var destination: CaptureDestination?
+  var status: Status
+
+  var markdown: String { MarkdownCodec.encode(document) }
+
+  var markdownSection: String { "## \(date.ISO8601Format())\n\n\(markdown)" }
+}
+
+struct LegacyCaptureBackup: Decodable {
+  let id: UUID
+  let date: Date
+  let generationID: UUID?
+  let document: CaptureDocument
+  let destination: CaptureDestination?
+
+  var archiveEntry: CaptureArchiveEntry {
+    CaptureArchiveEntry(id: id, date: date, generationID: generationID ?? id, document: document,
+      destination: destination, status: destination == nil ? .interrupted : .failed)
+  }
+}
+
 enum CaptureRecordingEvent: Sendable {
   case started(UUID)
   case partial(UUID, String)

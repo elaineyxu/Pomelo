@@ -36,9 +36,9 @@ private struct ShortcutRecorder: NSViewRepresentable {
 struct ShortcutStatusView: View {
   @ObservedObject var coordinator: CaptureCoordinator
   var body: some View {
-    VStack(alignment: .leading, spacing: 10) {
+    VStack(alignment: .leading, spacing: 12) {
       HStack {
-        Text(L10n.text("shortcut.title")).font(.headline)
+        Text(L10n.text("shortcut.title")).font(.system(size: 15, weight: .medium))
         Spacer()
         if coordinator.isRecordingShortcut {
           Button(L10n.text("common.cancel")) { coordinator.cancelShortcutRecording() }.disabled(
@@ -49,7 +49,7 @@ struct ShortcutStatusView: View {
             .accessibilityIdentifier("shortcut.change")
         }
       }
-      Text(coordinator.shortcutStatus).font(.callout).foregroundStyle(.secondary).textSelection(
+      Text(coordinator.shortcutStatus).font(.system(size: 14)).lineSpacing(3).foregroundStyle(.secondary).textSelection(
         .enabled)
       if coordinator.isRecordingShortcut {
         let recordingID = coordinator.shortcutRecordingID

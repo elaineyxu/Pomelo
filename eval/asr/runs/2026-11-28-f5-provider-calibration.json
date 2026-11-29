@@ -1,0 +1,1349 @@
+{
+  "id": "2026-11-28-f5-provider-calibration",
+  "dataset": {
+    "calibration": "f3-tts-calibration-v1",
+    "nearSoundNegatives": "f3-tts-dictionary-negatives-v1",
+    "samples": 17,
+    "baseSpeechSamples": 12,
+    "nonSpeechSamples": 2,
+    "nearSoundNegativeSamples": 3,
+    "audioSecondsPerCondition": 115.358,
+    "audioSHA256ByID": {
+      "C-ZH-01": "d155cb7c784c6f67f09a3c60cecfbe3a5b27f2b30177c56d95dce2a9cdd06c02",
+      "C-ZH-02": "9d3c10e4d23ac9db355316afcac43cb7dbf9f4f9fb482fe9c8e8f932243b502e",
+      "C-ZH-03": "3c07e1a11084e9d465eb3dcd7990fe2e038d82c0094a24c648c33cfdca375ca3",
+      "C-ZH-04": "d40b1032799219cba27f8a384b6c34e47c507f4429d817e83dd512ba5c59744c",
+      "C-EN-01": "889ac0710467854ecb1c393779338b03d79edf0be191d14fb59d83d7b8c06dda",
+      "C-EN-02": "a03cccfa8523e6734651bf02dc2b8eeb7de20502a1f49b268cc6dc560581734b",
+      "C-EN-03": "8ec8638cfc0ed4e675318c9c5337fd8de5275e9162614baf2f5166fb35f7dfbc",
+      "C-EN-04": "e9a5589fdbe584c23221ace5aa1e024903e79c29d879f4db34db671039102344",
+      "C-MIX-01": "262647101111df1bbae462937eaa5e7fa6d9bb1d2fc35e2640826865bbf18d82",
+      "C-MIX-02": "080576af171a64ed465314fc1c068cffc6b0302f255b1da9df647b512d341189",
+      "C-MIX-03": "68a3aaddeb2b51a7fc333bd07585227e6c0df3c8001e350df8e39961a781364b",
+      "C-MIX-04": "49fd670c21899f7df09688ff5ecd47c1194e29e93814b6e8f5b46e7847d900fd",
+      "C-NS-01": "ac2878215ad33205d1732578c89f25ededaad1b676911c540825bcf4baa42d9b",
+      "C-NS-02": "0dd029501a00fe4ccd885a428aa35e13fe4008ceee88a0e89c331b0b83b37ba0",
+      "neg-en-mia": "3d6935c59e847d10cc332eb781acc51aa4d5d07cc3fe185f31b44f47ef18fcc9",
+      "neg-zh-lin": "7061fde70ed8e5f52895286cafa0cba767723cc22cb6161b30fb3f499cfacc9c",
+      "neg-mix-patchpal": "b27be560c5911466bb8c5814f73eeedc33b488dff4746c11f189e19ec0e3ab4c"
+    }
+  },
+  "scoring": {
+    "revision": "F3 tokenization with JiWER, plus Traditional-Simplified sensitivity",
+    "jiwer": "4.0.0",
+    "normalization": "NFKC, casefold, punctuation ignored. Baseline does not merge written number variants.",
+    "previewRevision": "Changed nonempty pre-stop update whose text does not extend the preceding text",
+    "latency": "Original-speed 100 ms frames, a fresh WebSocket each time. Calibration speech only; p95 nearest rank.",
+    "baseHotwords": [
+      "Pomelo",
+      "Obsidian",
+      "Todoist"
+    ]
+  },
+  "providers": {
+    "volcengine": {
+      "model": "Doubao Streaming ASR 2.0",
+      "dictionarySupported": true,
+      "conditions": {
+        "off": {
+          "expected": 17,
+          "attempted": 17,
+          "finals": 17,
+          "failures": [],
+          "emptySpeech": [],
+          "noSpeechHallucinations": [],
+          "noSpeechFinals": 2,
+          "nearSoundFalseTriggers": [],
+          "nearSoundFinals": 3,
+          "nearSoundIntendedMatches": 1,
+          "keyMatches": 0,
+          "keyTotal": 5,
+          "firstPartialMS": {
+            "count": 12,
+            "p50": 737.1,
+            "p95": 1147.6
+          },
+          "stopToFinalMS": {
+            "count": 12,
+            "p50": 214.0,
+            "p95": 264.0
+          },
+          "livePreviewSamples": 12,
+          "livePreviewUpdates": 194,
+          "livePreviewRevisions": 73,
+          "meanRevisionCharacters": 2.0,
+          "submittedAudioSeconds": 115.358,
+          "accuracy": {
+            "zh": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 3,
+                "referenceTokens": 128,
+                "errorPercent": 2.34
+              },
+              "simplified": {
+                "edits": 3,
+                "referenceTokens": 128,
+                "errorPercent": 2.34
+              }
+            },
+            "en": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 5,
+                "referenceTokens": 83,
+                "errorPercent": 6.02
+              },
+              "simplified": {
+                "edits": 5,
+                "referenceTokens": 83,
+                "errorPercent": 6.02
+              }
+            },
+            "mixed": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 6,
+                "referenceTokens": 114,
+                "errorPercent": 5.26
+              },
+              "simplified": {
+                "edits": 6,
+                "referenceTokens": 114,
+                "errorPercent": 5.26
+              }
+            }
+          },
+          "mixedParts": {
+            "han": {
+              "edits": 1,
+              "referenceTokens": 102,
+              "errorPercent": 0.98
+            },
+            "latinOrNumbers": {
+              "edits": 5,
+              "referenceTokens": 12,
+              "errorPercent": 41.67
+            }
+          }
+        },
+        "on": {
+          "expected": 17,
+          "attempted": 17,
+          "finals": 17,
+          "failures": [],
+          "emptySpeech": [],
+          "noSpeechHallucinations": [],
+          "noSpeechFinals": 2,
+          "nearSoundFalseTriggers": [
+            "neg-zh-lin",
+            "neg-mix-patchpal"
+          ],
+          "nearSoundFinals": 3,
+          "nearSoundIntendedMatches": 0,
+          "keyMatches": 2,
+          "keyTotal": 5,
+          "firstPartialMS": {
+            "count": 12,
+            "p50": 720.9,
+            "p95": 1131.8
+          },
+          "stopToFinalMS": {
+            "count": 12,
+            "p50": 185.0,
+            "p95": 330.1
+          },
+          "livePreviewSamples": 12,
+          "livePreviewUpdates": 195,
+          "livePreviewRevisions": 71,
+          "meanRevisionCharacters": 1.9,
+          "submittedAudioSeconds": 115.358,
+          "accuracy": {
+            "zh": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 2,
+                "referenceTokens": 128,
+                "errorPercent": 1.56
+              },
+              "simplified": {
+                "edits": 2,
+                "referenceTokens": 128,
+                "errorPercent": 1.56
+              }
+            },
+            "en": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 5,
+                "referenceTokens": 83,
+                "errorPercent": 6.02
+              },
+              "simplified": {
+                "edits": 5,
+                "referenceTokens": 83,
+                "errorPercent": 6.02
+              }
+            },
+            "mixed": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 6,
+                "referenceTokens": 114,
+                "errorPercent": 5.26
+              },
+              "simplified": {
+                "edits": 6,
+                "referenceTokens": 114,
+                "errorPercent": 5.26
+              }
+            }
+          },
+          "mixedParts": {
+            "han": {
+              "edits": 0,
+              "referenceTokens": 102,
+              "errorPercent": 0.0
+            },
+            "latinOrNumbers": {
+              "edits": 6,
+              "referenceTokens": 12,
+              "errorPercent": 50.0
+            }
+          }
+        }
+      },
+      "dictionaryPairs": [
+        {
+          "id": "C-ZH-01",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-ZH-02",
+          "nearSound": false,
+          "editsOff": 1,
+          "editsOn": 1,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-ZH-03",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-ZH-04",
+          "nearSound": false,
+          "editsOff": 2,
+          "editsOn": 1,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "C-EN-01",
+          "nearSound": false,
+          "editsOff": 1,
+          "editsOn": 1,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-EN-02",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-EN-03",
+          "nearSound": false,
+          "editsOff": 2,
+          "editsOn": 2,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-EN-04",
+          "nearSound": false,
+          "editsOff": 2,
+          "editsOn": 2,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-MIX-01",
+          "nearSound": false,
+          "editsOff": 1,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "C-MIX-02",
+          "nearSound": false,
+          "editsOff": 4,
+          "editsOn": 4,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-MIX-03",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-MIX-04",
+          "nearSound": false,
+          "editsOff": 1,
+          "editsOn": 2,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "neg-en-mia",
+          "nearSound": true,
+          "editsOff": 2,
+          "editsOn": 2,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "neg-zh-lin",
+          "nearSound": true,
+          "editsOff": 0,
+          "editsOn": 1,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "neg-mix-patchpal",
+          "nearSound": true,
+          "editsOff": 1,
+          "editsOn": 3,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        }
+      ]
+    },
+    "deepgram": {
+      "model": "nova-3",
+      "dictionarySupported": true,
+      "conditions": {
+        "off": {
+          "expected": 17,
+          "attempted": 17,
+          "finals": 17,
+          "failures": [],
+          "emptySpeech": [],
+          "noSpeechHallucinations": [],
+          "noSpeechFinals": 2,
+          "nearSoundFalseTriggers": [],
+          "nearSoundFinals": 3,
+          "nearSoundIntendedMatches": 2,
+          "keyMatches": 3,
+          "keyTotal": 5,
+          "firstPartialMS": {
+            "count": 12,
+            "p50": 1257.1,
+            "p95": 3153.5
+          },
+          "stopToFinalMS": {
+            "count": 12,
+            "p50": 250.9,
+            "p95": 359.9
+          },
+          "livePreviewSamples": 12,
+          "livePreviewUpdates": 80,
+          "livePreviewRevisions": 17,
+          "meanRevisionCharacters": 3.2,
+          "submittedAudioSeconds": 115.358,
+          "accuracy": {
+            "zh": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 8,
+                "referenceTokens": 128,
+                "errorPercent": 6.25
+              },
+              "simplified": {
+                "edits": 8,
+                "referenceTokens": 128,
+                "errorPercent": 6.25
+              }
+            },
+            "en": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 4,
+                "referenceTokens": 83,
+                "errorPercent": 4.82
+              },
+              "simplified": {
+                "edits": 4,
+                "referenceTokens": 83,
+                "errorPercent": 4.82
+              }
+            },
+            "mixed": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 5,
+                "referenceTokens": 114,
+                "errorPercent": 4.39
+              },
+              "simplified": {
+                "edits": 5,
+                "referenceTokens": 114,
+                "errorPercent": 4.39
+              }
+            }
+          },
+          "mixedParts": {
+            "han": {
+              "edits": 1,
+              "referenceTokens": 102,
+              "errorPercent": 0.98
+            },
+            "latinOrNumbers": {
+              "edits": 4,
+              "referenceTokens": 12,
+              "errorPercent": 33.33
+            }
+          }
+        },
+        "on": {
+          "expected": 17,
+          "attempted": 17,
+          "finals": 17,
+          "failures": [],
+          "emptySpeech": [],
+          "noSpeechHallucinations": [],
+          "noSpeechFinals": 2,
+          "nearSoundFalseTriggers": [
+            "neg-mix-patchpal"
+          ],
+          "nearSoundFinals": 3,
+          "nearSoundIntendedMatches": 2,
+          "keyMatches": 4,
+          "keyTotal": 5,
+          "firstPartialMS": {
+            "count": 12,
+            "p50": 1483.2,
+            "p95": 3152.5
+          },
+          "stopToFinalMS": {
+            "count": 12,
+            "p50": 263.5,
+            "p95": 309.6
+          },
+          "livePreviewSamples": 12,
+          "livePreviewUpdates": 77,
+          "livePreviewRevisions": 17,
+          "meanRevisionCharacters": 1.9,
+          "submittedAudioSeconds": 115.358,
+          "accuracy": {
+            "zh": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 8,
+                "referenceTokens": 128,
+                "errorPercent": 6.25
+              },
+              "simplified": {
+                "edits": 8,
+                "referenceTokens": 128,
+                "errorPercent": 6.25
+              }
+            },
+            "en": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 5,
+                "referenceTokens": 83,
+                "errorPercent": 6.02
+              },
+              "simplified": {
+                "edits": 5,
+                "referenceTokens": 83,
+                "errorPercent": 6.02
+              }
+            },
+            "mixed": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 5,
+                "referenceTokens": 114,
+                "errorPercent": 4.39
+              },
+              "simplified": {
+                "edits": 5,
+                "referenceTokens": 114,
+                "errorPercent": 4.39
+              }
+            }
+          },
+          "mixedParts": {
+            "han": {
+              "edits": 1,
+              "referenceTokens": 102,
+              "errorPercent": 0.98
+            },
+            "latinOrNumbers": {
+              "edits": 4,
+              "referenceTokens": 12,
+              "errorPercent": 33.33
+            }
+          }
+        }
+      },
+      "dictionaryPairs": [
+        {
+          "id": "C-ZH-01",
+          "nearSound": false,
+          "editsOff": 1,
+          "editsOn": 1,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-ZH-02",
+          "nearSound": false,
+          "editsOff": 2,
+          "editsOn": 2,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-ZH-03",
+          "nearSound": false,
+          "editsOff": 5,
+          "editsOn": 5,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-ZH-04",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "C-EN-01",
+          "nearSound": false,
+          "editsOff": 1,
+          "editsOn": 1,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-EN-02",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 1,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-EN-03",
+          "nearSound": false,
+          "editsOff": 3,
+          "editsOn": 3,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-EN-04",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "C-MIX-01",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "C-MIX-02",
+          "nearSound": false,
+          "editsOff": 2,
+          "editsOn": 2,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-MIX-03",
+          "nearSound": false,
+          "editsOff": 1,
+          "editsOn": 1,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-MIX-04",
+          "nearSound": false,
+          "editsOff": 2,
+          "editsOn": 2,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "neg-en-mia",
+          "nearSound": true,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "neg-zh-lin",
+          "nearSound": true,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "neg-mix-patchpal",
+          "nearSound": true,
+          "editsOff": 1,
+          "editsOn": 1,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        }
+      ]
+    },
+    "elevenlabs": {
+      "model": "scribe_v3_live",
+      "dictionarySupported": true,
+      "conditions": {
+        "off": {
+          "expected": 17,
+          "attempted": 17,
+          "finals": 17,
+          "failures": [],
+          "emptySpeech": [],
+          "noSpeechHallucinations": [],
+          "noSpeechFinals": 2,
+          "nearSoundFalseTriggers": [],
+          "nearSoundFinals": 3,
+          "nearSoundIntendedMatches": 3,
+          "keyMatches": 4,
+          "keyTotal": 5,
+          "firstPartialMS": {
+            "count": 12,
+            "p50": 1066.4,
+            "p95": 1318.3
+          },
+          "stopToFinalMS": {
+            "count": 12,
+            "p50": 314.0,
+            "p95": 437.1
+          },
+          "livePreviewSamples": 12,
+          "livePreviewUpdates": 232,
+          "livePreviewRevisions": 128,
+          "meanRevisionCharacters": 8.2,
+          "submittedAudioSeconds": 115.358,
+          "accuracy": {
+            "zh": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 0,
+                "referenceTokens": 128,
+                "errorPercent": 0.0
+              },
+              "simplified": {
+                "edits": 0,
+                "referenceTokens": 128,
+                "errorPercent": 0.0
+              }
+            },
+            "en": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 1,
+                "referenceTokens": 83,
+                "errorPercent": 1.2
+              },
+              "simplified": {
+                "edits": 1,
+                "referenceTokens": 83,
+                "errorPercent": 1.2
+              }
+            },
+            "mixed": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 1,
+                "referenceTokens": 114,
+                "errorPercent": 0.88
+              },
+              "simplified": {
+                "edits": 1,
+                "referenceTokens": 114,
+                "errorPercent": 0.88
+              }
+            }
+          },
+          "mixedParts": {
+            "han": {
+              "edits": 0,
+              "referenceTokens": 102,
+              "errorPercent": 0.0
+            },
+            "latinOrNumbers": {
+              "edits": 1,
+              "referenceTokens": 12,
+              "errorPercent": 8.33
+            }
+          }
+        },
+        "on": {
+          "expected": 17,
+          "attempted": 17,
+          "finals": 17,
+          "failures": [],
+          "emptySpeech": [],
+          "noSpeechHallucinations": [],
+          "noSpeechFinals": 2,
+          "nearSoundFalseTriggers": [
+            "neg-mix-patchpal"
+          ],
+          "nearSoundFinals": 3,
+          "nearSoundIntendedMatches": 2,
+          "keyMatches": 4,
+          "keyTotal": 5,
+          "firstPartialMS": {
+            "count": 12,
+            "p50": 1026.3,
+            "p95": 1486.8
+          },
+          "stopToFinalMS": {
+            "count": 12,
+            "p50": 316.6,
+            "p95": 387.8
+          },
+          "livePreviewSamples": 12,
+          "livePreviewUpdates": 231,
+          "livePreviewRevisions": 126,
+          "meanRevisionCharacters": 5.7,
+          "submittedAudioSeconds": 115.358,
+          "accuracy": {
+            "zh": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 0,
+                "referenceTokens": 128,
+                "errorPercent": 0.0
+              },
+              "simplified": {
+                "edits": 0,
+                "referenceTokens": 128,
+                "errorPercent": 0.0
+              }
+            },
+            "en": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 1,
+                "referenceTokens": 83,
+                "errorPercent": 1.2
+              },
+              "simplified": {
+                "edits": 1,
+                "referenceTokens": 83,
+                "errorPercent": 1.2
+              }
+            },
+            "mixed": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 2,
+                "referenceTokens": 114,
+                "errorPercent": 1.75
+              },
+              "simplified": {
+                "edits": 2,
+                "referenceTokens": 114,
+                "errorPercent": 1.75
+              }
+            }
+          },
+          "mixedParts": {
+            "han": {
+              "edits": 0,
+              "referenceTokens": 102,
+              "errorPercent": 0.0
+            },
+            "latinOrNumbers": {
+              "edits": 2,
+              "referenceTokens": 12,
+              "errorPercent": 16.67
+            }
+          }
+        }
+      },
+      "dictionaryPairs": [
+        {
+          "id": "C-ZH-01",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-ZH-02",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-ZH-03",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-ZH-04",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "C-EN-01",
+          "nearSound": false,
+          "editsOff": 1,
+          "editsOn": 1,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-EN-02",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-EN-03",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-EN-04",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "C-MIX-01",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "C-MIX-02",
+          "nearSound": false,
+          "editsOff": 1,
+          "editsOn": 2,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-MIX-03",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-MIX-04",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "neg-en-mia",
+          "nearSound": true,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "neg-zh-lin",
+          "nearSound": true,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "neg-mix-patchpal",
+          "nearSound": true,
+          "editsOff": 0,
+          "editsOn": 1,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 0
+        }
+      ]
+    },
+    "qwen": {
+      "model": "qwen3-asr-flash-realtime",
+      "dictionarySupported": false,
+      "conditions": {
+        "off": {
+          "expected": 17,
+          "attempted": 17,
+          "finals": 17,
+          "failures": [],
+          "emptySpeech": [],
+          "noSpeechHallucinations": [],
+          "noSpeechFinals": 2,
+          "nearSoundFalseTriggers": [],
+          "nearSoundFinals": 3,
+          "nearSoundIntendedMatches": 1,
+          "keyMatches": 3,
+          "keyTotal": 5,
+          "firstPartialMS": {
+            "count": 12,
+            "p50": 672.0,
+            "p95": 982.8
+          },
+          "stopToFinalMS": {
+            "count": 12,
+            "p50": 268.3,
+            "p95": 431.2
+          },
+          "livePreviewSamples": 12,
+          "livePreviewUpdates": 336,
+          "livePreviewRevisions": 60,
+          "meanRevisionCharacters": 1.6,
+          "submittedAudioSeconds": 115.358,
+          "accuracy": {
+            "zh": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 0,
+                "referenceTokens": 128,
+                "errorPercent": 0.0
+              },
+              "simplified": {
+                "edits": 0,
+                "referenceTokens": 128,
+                "errorPercent": 0.0
+              }
+            },
+            "en": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 3,
+                "referenceTokens": 83,
+                "errorPercent": 3.61
+              },
+              "simplified": {
+                "edits": 3,
+                "referenceTokens": 83,
+                "errorPercent": 3.61
+              }
+            },
+            "mixed": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 4,
+                "referenceTokens": 114,
+                "errorPercent": 3.51
+              },
+              "simplified": {
+                "edits": 4,
+                "referenceTokens": 114,
+                "errorPercent": 3.51
+              }
+            }
+          },
+          "mixedParts": {
+            "han": {
+              "edits": 0,
+              "referenceTokens": 102,
+              "errorPercent": 0.0
+            },
+            "latinOrNumbers": {
+              "edits": 4,
+              "referenceTokens": 12,
+              "errorPercent": 33.33
+            }
+          }
+        }
+      }
+    },
+    "openai": {
+      "model": "gpt-live-transcribe",
+      "dictionarySupported": true,
+      "conditions": {
+        "off": {
+          "expected": 17,
+          "attempted": 17,
+          "finals": 17,
+          "failures": [],
+          "emptySpeech": [],
+          "noSpeechHallucinations": [],
+          "noSpeechFinals": 2,
+          "nearSoundFalseTriggers": [],
+          "nearSoundFinals": 3,
+          "nearSoundIntendedMatches": 0,
+          "keyMatches": 3,
+          "keyTotal": 5,
+          "firstPartialMS": {
+            "count": 12,
+            "p50": 1880.6,
+            "p95": 2902.4
+          },
+          "stopToFinalMS": {
+            "count": 12,
+            "p50": 853.6,
+            "p95": 923.9
+          },
+          "livePreviewSamples": 12,
+          "livePreviewUpdates": 262,
+          "livePreviewRevisions": 0,
+          "meanRevisionCharacters": null,
+          "submittedAudioSeconds": 115.358,
+          "accuracy": {
+            "zh": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 1,
+                "referenceTokens": 128,
+                "errorPercent": 0.78
+              },
+              "simplified": {
+                "edits": 1,
+                "referenceTokens": 128,
+                "errorPercent": 0.78
+              }
+            },
+            "en": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 1,
+                "referenceTokens": 83,
+                "errorPercent": 1.2
+              },
+              "simplified": {
+                "edits": 1,
+                "referenceTokens": 83,
+                "errorPercent": 1.2
+              }
+            },
+            "mixed": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 2,
+                "referenceTokens": 114,
+                "errorPercent": 1.75
+              },
+              "simplified": {
+                "edits": 2,
+                "referenceTokens": 114,
+                "errorPercent": 1.75
+              }
+            }
+          },
+          "mixedParts": {
+            "han": {
+              "edits": 0,
+              "referenceTokens": 102,
+              "errorPercent": 0.0
+            },
+            "latinOrNumbers": {
+              "edits": 2,
+              "referenceTokens": 12,
+              "errorPercent": 16.67
+            }
+          }
+        },
+        "on": {
+          "expected": 17,
+          "attempted": 17,
+          "finals": 17,
+          "failures": [],
+          "emptySpeech": [],
+          "noSpeechHallucinations": [],
+          "noSpeechFinals": 2,
+          "nearSoundFalseTriggers": [
+            "neg-en-mia",
+            "neg-zh-lin",
+            "neg-mix-patchpal"
+          ],
+          "nearSoundFinals": 3,
+          "nearSoundIntendedMatches": 0,
+          "keyMatches": 5,
+          "keyTotal": 5,
+          "firstPartialMS": {
+            "count": 12,
+            "p50": 1769.4,
+            "p95": 2112.5
+          },
+          "stopToFinalMS": {
+            "count": 12,
+            "p50": 820.2,
+            "p95": 1201.7
+          },
+          "livePreviewSamples": 12,
+          "livePreviewUpdates": 257,
+          "livePreviewRevisions": 0,
+          "meanRevisionCharacters": null,
+          "submittedAudioSeconds": 115.358,
+          "accuracy": {
+            "zh": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 0,
+                "referenceTokens": 128,
+                "errorPercent": 0.0
+              },
+              "simplified": {
+                "edits": 0,
+                "referenceTokens": 128,
+                "errorPercent": 0.0
+              }
+            },
+            "en": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 1,
+                "referenceTokens": 83,
+                "errorPercent": 1.2
+              },
+              "simplified": {
+                "edits": 1,
+                "referenceTokens": 83,
+                "errorPercent": 1.2
+              }
+            },
+            "mixed": {
+              "finals": 4,
+              "expected": 4,
+              "strict": {
+                "edits": 0,
+                "referenceTokens": 114,
+                "errorPercent": 0.0
+              },
+              "simplified": {
+                "edits": 0,
+                "referenceTokens": 114,
+                "errorPercent": 0.0
+              }
+            }
+          },
+          "mixedParts": {
+            "han": {
+              "edits": 0,
+              "referenceTokens": 102,
+              "errorPercent": 0.0
+            },
+            "latinOrNumbers": {
+              "edits": 0,
+              "referenceTokens": 12,
+              "errorPercent": 0.0
+            }
+          }
+        }
+      },
+      "dictionaryPairs": [
+        {
+          "id": "C-ZH-01",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-ZH-02",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-ZH-03",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-ZH-04",
+          "nearSound": false,
+          "editsOff": 1,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "C-EN-01",
+          "nearSound": false,
+          "editsOff": 1,
+          "editsOn": 1,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-EN-02",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-EN-03",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-EN-04",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "C-MIX-01",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "C-MIX-02",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 1,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "C-MIX-03",
+          "nearSound": false,
+          "editsOff": 0,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "C-MIX-04",
+          "nearSound": false,
+          "editsOff": 2,
+          "editsOn": 0,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 1
+        },
+        {
+          "id": "neg-en-mia",
+          "nearSound": true,
+          "editsOff": 2,
+          "editsOn": 1,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "neg-zh-lin",
+          "nearSound": true,
+          "editsOff": 1,
+          "editsOn": 1,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        },
+        {
+          "id": "neg-mix-patchpal",
+          "nearSound": true,
+          "editsOff": 2,
+          "editsOn": 1,
+          "keyMatchesOff": 0,
+          "keyMatchesOn": 0
+        }
+      ]
+    }
+  },
+  "run": {
+    "sourceCommit": "f5f6314c955c54c13b86aceb190273d3664a5b4e",
+    "sourceHadLocalChanges": true,
+    "execution": "Hosted macOS XCTest; reused production WebSocket adapters and provider-scoped Keychain entries",
+    "attempted": 153,
+    "finals": 153,
+    "speechResultsScorerCrossChecked": 135,
+    "localEvidence": "build/QA/f5-asr-eval.XS9VZR/"
+  },
+  "purpose": "Compare raw streaming ASR calibration. No microphone, post-processing, or natural-voice release corpus."
+}

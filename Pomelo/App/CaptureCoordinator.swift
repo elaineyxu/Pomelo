@@ -11,6 +11,7 @@ final class CaptureCoordinator: ObservableObject {
   let notesDelivery: AppleNotesDelivery?
   let todoistDelivery: TodoistDelivery?
   private let destinationSettingsURL: URL
+  private let archiveStore: CaptureArchiveStore
   @Published private(set) var defaultDestination: CaptureDestination = .obsidian
   @Published private(set) var destinationSuggestion: CaptureDestinationSuggestion? {
     didSet {
@@ -82,14 +83,12 @@ final class CaptureCoordinator: ObservableObject {
     var todoist: TodoistDefaults?
   }
 
-  func configureDestination(_ destination: CaptureDestination, folder: AppleNotesFolder?) {
-    do {
-      try CaptureAtomicFile.write(DestinationSettings(destination: destination, notesFolder: folder, todoist: todoistDefaults),
-        to: destinationSettingsURL)
-      defaultDestination = destination
-      notesFolder = folder
-      notesDelivery?.folder = folder
-    } catch { feedback = error.localizedDescription }
+  func configureDestination(_ destination: CaptureDestination, folder: AppleNotesFolder?) throws {
+    try CaptureAtomicFile.write(DestinationSettings(destination: destination, notesFolder: folder, todoist: todoistDefaults),
+      to: destinationSettingsURL)
+    defaultDestination = destination
+    notesFolder = folder
+    notesDelivery?.folder = folder
   }
 
   func configureTodoist(_ defaults: TodoistDefaults) throws {
@@ -118,6 +117,14 @@ final class CaptureCoordinator: ObservableObject {
   @Published private(set) var sendFailed = false
   var showsSendFailureActions: Bool { sendFailed && saveError == nil && !cleanupPending }
   @Published private(set) var saveError: String?
+  @Published private(set) var archiveEntries: [CaptureArchiveEntry] = []
+  @Published private(set) var archiveLoading = false
+  @Published private(set) var archivePageBoundary: UUID?
+  private var archiveCursor: CaptureArchiveStore.Cursor?
+  private var archiveOpened = false
+  private var archiveCheckpoint: Task<Void, Never>?
+  @Published private(set) var archiveError: String?
+  @Published private(set) var archiveSendingID: UUID?
   @Published private(set) var cleanupPending = false
   private enum FeedbackSource { case other, saveError, cleanup }
   private var feedbackSource = FeedbackSource.other
@@ -171,7 +178,7 @@ final class CaptureCoordinator: ObservableObject {
     }
   }
   var canSend: Bool {
-    isLoaded && phase == .editing && document.hasSendableContent && delivery != nil
+    isLoaded && phase == .editing && archiveSendingID == nil && document.hasSendableContent && delivery != nil
   }
 
   init(
@@ -195,6 +202,7 @@ final class CaptureCoordinator: ObservableObject {
     self.todoistDelivery = todoistDelivery
     let settingsURL = root.appendingPathComponent("destinations.json")
     self.destinationSettingsURL = settingsURL
+    self.archiveStore = CaptureArchiveStore(root: root)
     if notesDelivery != nil, let data = try? Data(contentsOf: settingsURL),
       let settings = try? JSONDecoder().decode(DestinationSettings.self, from: data)
     {
@@ -261,6 +269,7 @@ final class CaptureCoordinator: ObservableObject {
     started = true
     defer { isStarting = false }
     await loadDraft()
+    await loadArchive()
     do {
       let saved = try await preferences.load()
       let desired = saved ?? .default
@@ -295,6 +304,7 @@ final class CaptureCoordinator: ObservableObject {
         feedback = loaded.cleanupPending ? L10n.text("draft.cleanup_pending") : nil
         if loaded.cleanupPending { feedbackSource = .cleanup }
       }
+      await recordCurrentCapture()?.value
     } catch {
       saveError = error.localizedDescription
       feedback = error.localizedDescription
@@ -391,11 +401,14 @@ final class CaptureCoordinator: ObservableObject {
       self.saveTask = nil
     }
   }
-  func flush() async -> Bool {
+  func flush(saveArchive: Bool = true) async -> Bool {
     guard isLoaded else { return true }  // Unknown disk data is preserved; no new edits are permitted.
     drainSaves()
     await saveTask?.value
-    return saveQueue.isEmpty && saveError == nil
+    let saved = saveQueue.isEmpty && saveError == nil
+    if saved && saveArchive { recordCurrentCapture() }
+    await archiveCheckpoint?.value
+    return saved
   }
   func retry() async {
     if !isLoaded {
@@ -413,15 +426,170 @@ final class CaptureCoordinator: ObservableObject {
     NSPasteboard.general.setString(MarkdownCodec.encode(document), forType: .string)
   }
 
-  func chooseObsidianDestination() {
-    guard let adapter = delivery as? ObsidianDeliveryAdapter else { return }
+  var canRestoreCapture: Bool {
+    isLoaded && phase == .editing && document.isEmpty && !editor.textView.hasMarkedText()
+  }
+
+  var canSendFromArchive: Bool {
+    archiveSendingID == nil && activeSend == nil && !availableArchiveDestinations.isEmpty
+  }
+
+  var availableArchiveDestinations: [CaptureDestination] {
+    CaptureDestination.allCases.filter {
+      switch $0 {
+      case .obsidian: delivery != nil
+      case .notes: notesDelivery != nil
+      case .todoist: todoistDelivery != nil
+      }
+    }
+  }
+
+  func loadArchive() async {
+    guard !archiveOpened || archiveError != nil else { return }
+    await fetchArchivePage()
+  }
+
+  func loadOlderArchiveEntries() async {
+    guard archiveCursor != nil else { return }
+    await fetchArchivePage()
+  }
+
+  private func fetchArchivePage() async {
+    guard !archiveLoading else { return }
+    archiveLoading = true
+    defer { archiveLoading = false }
+    do {
+      let page = try await archiveStore.page(after: archiveCursor)
+      // A write may have returned while this page was loading. Keep the more recent result.
+      let knownIDs = Set(archiveEntries.map(\.id))
+      archiveEntries.append(contentsOf: page.entries.filter { !knownIDs.contains($0.id) })
+      archiveEntries.sort(by: Self.archiveOrder)
+      archiveCursor = page.next
+      archivePageBoundary = page.next?.id
+      archiveOpened = true
+      archiveError = nil
+    } catch { archiveError = L10n.text("archive.read_failed") }
+  }
+
+  private nonisolated static func archiveOrder(_ first: CaptureArchiveEntry, _ second: CaptureArchiveEntry) -> Bool {
+    if first.date != second.date { return first.date > second.date }
+    return first.id.uuidString > second.id.uuidString
+  }
+
+  private func presentArchiveEntry(_ entry: CaptureArchiveEntry) {
+    if let index = archiveEntries.firstIndex(where: { $0.id == entry.id }) {
+      archiveEntries[index] = entry
+    } else {
+      let position = archiveEntries.firstIndex { Self.archiveOrder(entry, $0) } ?? archiveEntries.endIndex
+      archiveEntries.insert(entry, at: position)
+    }
+    archiveError = nil
+  }
+
+  @discardableResult
+  private func recordCurrentCapture(status: CaptureArchiveEntry.Status = .draft) -> Task<Void, Never>? {
+    guard isLoaded, phase == .editing, document.hasSendableContent else { return nil }
+    let current = document
+    let routed = try? CaptureDestinationRoute.resolve(current, default: defaultDestination)
+    let hasExplicitDestination = current.blocks.contains { block in
+      block.runs.contains { $0.destination != nil }
+    }
+    let generation = generationID
+    let previous = archiveCheckpoint
+    let task = Task { [weak self] in
+      await previous?.value
+      guard let self else { return }
+      do {
+        let entry = try await self.archiveStore.record(routed?.1 ?? current, generation: generation,
+          destination: hasExplicitDestination ? routed?.0 : nil, status: status)
+        self.presentArchiveEntry(entry)
+      } catch { self.archiveError = L10n.text("archive.save_failed") }
+    }
+    archiveCheckpoint = task
+    return task
+  }
+
+  func archiveEntry(id: UUID) async throws -> CaptureArchiveEntry? {
+    try await archiveStore.entry(id: id)
+  }
+
+  func exportArchive(to url: URL, entryID: UUID? = nil) async throws {
+    try await archiveStore.exportMarkdown(to: url, entryID: entryID)
+  }
+
+  private func recordDelivery(_ id: UUID, destination: CaptureDestination,
+    status: CaptureArchiveEntry.Status
+  ) async throws {
+    do {
+      presentArchiveEntry(try await archiveStore.recordDelivery(id, destination: destination, status: status))
+    } catch {
+      archiveError = L10n.text("archive.save_failed")
+      throw error
+    }
+  }
+
+  func restoreCapture(_ selected: CaptureArchiveEntry) async {
+    guard canRestoreCapture else { return }
+    guard let entry = try? await archiveStore.entry(id: selected.id), canRestoreCapture else { return }
+    var restored = entry.document
+    if let destination = entry.destination, notesDelivery != nil || todoistDelivery != nil {
+      restored.blocks.insert(CaptureBlock(runs: [CaptureRun(text: destination.token, destination: destination)]), at: 0)
+    }
+    setDocument(restored, resetHistory: true)
+    show()
+    _ = await flush(saveArchive: false)
+  }
+
+  /// A manual archive send is isolated from the open editor and uses the chosen app's current settings.
+  func resendCapture(_ selected: CaptureArchiveEntry, to destination: CaptureDestination) async throws {
+    guard canSendFromArchive, let adapter = deliveryAdapter(for: destination) else {
+      throw DestinationDeliveryError(L10n.text("archive.send_unavailable"))
+    }
+    archiveSendingID = selected.id
+    defer { archiveSendingID = nil }
+    await archiveCheckpoint?.value
+    guard let entry = try await archiveStore.entry(id: selected.id) else {
+      throw DestinationDeliveryError(L10n.text("archive.send_unavailable"))
+    }
+    let request = CaptureSendRequest(draftID: entry.id, sourceRevision: 0, markdown: entry.markdown,
+      document: entry.document, todoistDefaults: destination == .todoist ? todoistDefaults : nil)
+    try await recordDelivery(entry.id, destination: destination, status: .pending)
+    do {
+      try await adapter.send(request)
+    } catch {
+      try? await recordDelivery(entry.id, destination: destination, status: .failed)
+      throw error
+    }
+    // A receipt failure may leave a pending entry. Preserve it for the user to verify.
+    try? await recordDelivery(entry.id, destination: destination, status: .sent)
+  }
+
+  private func deliveryAdapter(for destination: CaptureDestination) -> (any CaptureDeliveryAdapter)? {
+    switch destination {
+    case .obsidian: return delivery
+    case .notes:
+      guard let notesDelivery else { return nil }
+      let frozen = AppleNotesDelivery()
+      frozen.folder = notesDelivery.folder
+      return frozen
+    case .todoist: return todoistDelivery
+    }
+  }
+
+  @discardableResult
+  func chooseObsidianDestination() -> String? {
+    guard let adapter = delivery as? ObsidianDeliveryAdapter else { return nil }
     do {
       if try adapter.chooseDestination() {
         destinationPath = adapter.destination?.path
         sendFailed = false
         feedback = nil
       }
-    } catch { feedback = error.localizedDescription }
+    } catch {
+      feedback = error.localizedDescription
+      return error.localizedDescription
+    }
+    return nil
   }
 
   func submit() {
@@ -430,15 +598,10 @@ final class CaptureCoordinator: ObservableObject {
       stopRecording()
       return
     }
-    guard phase == .editing else { return }
+    guard phase == .editing, archiveSendingID == nil else { return }
     guard isLoaded, document.hasSendableContent else { return }
-    guard let delivery else {
-      feedback = L10n.text("send.unavailable")
-      return
-    }
     let destination: CaptureDestination
     let payload: CaptureDocument
-    let adapter: any CaptureDeliveryAdapter
     if notesDelivery != nil || todoistDelivery != nil {
       do {
         (destination, payload) = try CaptureDestinationRoute.resolve(document, default: defaultDestination)
@@ -447,40 +610,47 @@ final class CaptureCoordinator: ObservableObject {
           ? "Choose one destination per capture." : "Enter some text before sending."
         return
       }
-      switch destination {
-      case .obsidian: adapter = delivery
-      case .notes:
-        guard let notesDelivery else { return }
-        let frozen = AppleNotesDelivery()
-        frozen.folder = notesDelivery.folder
-        adapter = frozen
-      case .todoist:
-        guard let todoistDelivery else { return }
-        adapter = todoistDelivery
-      }
     } else {
       destination = .obsidian
       payload = document
-      adapter = delivery
+    }
+    guard let adapter = deliveryAdapter(for: destination) else {
+      feedback = L10n.text("send.unavailable")
+      return
     }
     let request = CaptureSendRequest(
       draftID: draftID, sourceRevision: revision, markdown: MarkdownCodec.encode(payload),
       document: notesDelivery == nil && todoistDelivery == nil ? nil : payload,
       todoistDefaults: destination == .todoist ? todoistDefaults : nil)
+    let sendingGeneration = generationID
     destinationSuggestion = nil
     activeSend = request
     sendFailed = false
     phase = .sending(request.id)
     Task { [weak self] in
       guard let self else { return }
-      guard await self.flush() else {
+      guard await self.flush(saveArchive: false) else {
         self.activeSend = nil
         self.phase = .editing
+        return
+      }
+      let archiveID: UUID
+      do {
+        let entry = try await self.archiveStore.record(payload, generation: sendingGeneration,
+          destination: destination, status: .pending)
+        self.presentArchiveEntry(entry)
+        archiveID = entry.id
+      } catch {
+        self.activeSend = nil
+        self.phase = .editing
+        self.archiveError = L10n.text("archive.save_failed")
+        self.feedback = self.archiveError
         return
       }
       do {
         try await adapter.send(request)
         guard self.activeSend?.id == request.id else { return }
+        try? await self.recordDelivery(archiveID, destination: destination, status: .sent)
         self.destinationPath = (delivery as? ObsidianDeliveryAdapter)?.destination?.path
         self.activeSend = nil
         self.phase = .editing
@@ -499,6 +669,7 @@ final class CaptureCoordinator: ObservableObject {
         }
       } catch {
         guard self.activeSend?.id == request.id else { return }
+        try? await self.recordDelivery(archiveID, destination: destination, status: .failed)
         self.activeSend = nil
         self.phase = .editing
         self.failedDestination = destination
@@ -579,6 +750,7 @@ final class CaptureCoordinator: ObservableObject {
       phase = .editing
       voicePreview = ""
       if editor.insertTranscript(text) {
+        recordCurrentCapture()
         // Queue completion behind the finishing announcement without delaying the text.
         announceVoiceStatus("voice.complete", priority: .low)
       } else {
@@ -594,7 +766,12 @@ final class CaptureCoordinator: ObservableObject {
       microphoneIsCapturing = false
       let partial = voicePreview
       voicePreview = ""
-      feedback = editor.insertTranscript(partial) ? L10n.format("voice.partial_failure", message) : message
+      if editor.insertTranscript(partial) {
+        recordCurrentCapture(status: .interrupted)
+        feedback = L10n.format("voice.partial_failure", message)
+      } else {
+        feedback = message
+      }
       machine.rejectRecording()
     }
   }
