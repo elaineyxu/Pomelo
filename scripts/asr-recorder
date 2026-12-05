@@ -1,0 +1,70 @@
+#!/bin/bash
+set -euo pipefail
+
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+local_dir="$repo/eval/asr/local"
+case "${1:-screening}" in
+    screening)
+        name="Pomelo ASR Recorder"
+        display_name="Pomelo 评测录音"
+        bundle_id="app.pomelo.asr-recorder"
+        dataset="asr-screening-v3"
+        prefix="S"
+        count=20
+        ;;
+    temporal)
+        name="Pomelo Timing Recorder"
+        display_name="Pomelo 时序录音"
+        bundle_id="app.pomelo.asr-recorder.temporal"
+        dataset="asr-temporal-v1"
+        prefix="T"
+        count=4
+        ;;
+    *)
+        printf 'Usage: %s [screening|temporal]\n' "$0" >&2
+        exit 2
+        ;;
+esac
+app="$local_dir/$name.app"
+script="$repo/docs/features/streaming-asr/recording-script.md"
+build="$(mktemp -d)"
+trap 'rm -r "$build"' EXIT
+
+staged_app="$build/$name.app"
+contents="$staged_app/Contents"
+mkdir -p "$contents/MacOS" "$contents/Resources"
+cp "$script" "$contents/Resources/recording-script.md"
+
+cat > "$contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>app.pomelo.asr-recorder</string>
+  <key>CFBundleExecutable</key><string>asr-recorder</string>
+  <key>CFBundleName</key><string>Pomelo ASR Recorder</string>
+  <key>CFBundleDisplayName</key><string>Pomelo 评测录音</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleVersion</key><string>4</string>
+  <key>LSMinimumSystemVersion</key><string>15.0</string>
+  <key>NSMicrophoneUsageDescription</key><string>用麦克风录制 ASR 评测样本。录音只保存在本机。</string>
+  <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>
+PLIST
+plist="$contents/Info.plist"
+/usr/bin/plutil -replace CFBundleIdentifier -string "$bundle_id" "$plist"
+/usr/bin/plutil -replace CFBundleName -string "$name" "$plist"
+/usr/bin/plutil -replace CFBundleDisplayName -string "$display_name" "$plist"
+/usr/bin/plutil -insert PomeloRecordingDirectory -string "$local_dir/datasets/$dataset" "$plist"
+/usr/bin/plutil -insert PomeloSamplePrefix -string "$prefix" "$plist"
+/usr/bin/plutil -insert PomeloSampleCount -integer "$count" "$plist"
+
+arch="$(uname -m)"
+xcrun swiftc -module-cache-path "$build/modules" -parse-as-library -target "$arch-apple-macosx15.0" \
+    "$repo/scripts/asr-recorder.swift" -o "$contents/MacOS/asr-recorder"
+"$contents/MacOS/asr-recorder" --self-test "$script" "$prefix" "$count"
+/usr/bin/codesign --force --sign - "$staged_app"
+mkdir -p "$local_dir"
+/usr/bin/ditto "$staged_app" "$app"
+printf '%s\n' "$app"
