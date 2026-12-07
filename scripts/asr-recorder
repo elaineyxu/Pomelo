@@ -12,6 +12,14 @@ case "${1:-screening}" in
         prefix="S"
         count=20
         ;;
+    full)
+        name="Pomelo ASR Full Recorder"
+        display_name="Pomelo 全量评测录音"
+        bundle_id="app.pomelo.asr-recorder.full"
+        dataset="asr-full100-v1"
+        prefix="H"
+        count=50
+        ;;
     temporal)
         name="Pomelo Timing Recorder"
         display_name="Pomelo 时序录音"
@@ -21,7 +29,7 @@ case "${1:-screening}" in
         count=4
         ;;
     *)
-        printf 'Usage: %s [screening|temporal]\n' "$0" >&2
+        printf 'Usage: %s [screening|temporal|full]\n' "$0" >&2
         exit 2
         ;;
 esac
