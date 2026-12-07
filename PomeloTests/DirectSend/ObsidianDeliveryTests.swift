@@ -49,6 +49,20 @@ final class ObsidianDeliveryTests: XCTestCase {
     XCTAssertFalse(FileManager.default.fileExists(atPath: outside.path))
   }
 
+  func testConnectionCheckDoesNotCreateFilesAndRejectsMissingFolder() throws {
+    let root = try vault()
+    let adapter = ObsidianDeliveryAdapter(root: root, destination: root)
+    let original = try FileManager.default.contentsOfDirectory(atPath: root.path)
+    try adapter.verifyDestination()
+    XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.path), original)
+    let missing = ObsidianDeliveryAdapter(root: root, destination: root.appendingPathComponent("missing"))
+    XCTAssertThrowsError(try missing.verifyDestination()) { error in
+      guard case ObsidianDeliveryError.destinationUnavailable = error else {
+        return XCTFail("Unexpected error: \(error)")
+      }
+    }
+  }
+
   func testExistingPathOnlyDestinationStillLoads() async throws {
     let root = try vault()
     let data = try JSONSerialization.data(withJSONObject: ["path": root.path])

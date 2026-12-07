@@ -234,4 +234,89 @@ final class CaptureStorageTests: XCTestCase {
     XCTAssertEqual(try Data(contentsOf: control), before)
     XCTAssertEqual(try Data(contentsOf: file), future)
   }
+
+  func testSQLiteArchivePrefersCurrentJSONAndMigratesOnlyOnce() async throws {
+    let root = try directory()
+    let source = root.appendingPathComponent("capture-archive.json")
+    let legacy = root.appendingPathComponent("backup-inbox.json")
+    try Data("Unused legacy data".utf8).write(to: legacy)
+    let saved = CaptureArchiveEntry(id: UUID(), date: Date(), generationID: UUID(),
+      document: MarkdownCodec.decode("# 旧档\n\n- [x] **完成**"), destination: .notes, status: .sent)
+    let original = try JSONEncoder().encode([saved])
+    try original.write(to: source)
+    let store = CaptureArchiveStore(root: root)
+    let first = try await store.page()
+    XCTAssertEqual(first.entries, [saved])
+    XCTAssertEqual(try Data(contentsOf: source), original)
+    _ = try await store.recordDelivery(saved.id, destination: .todoist, status: .failed)
+    try Data("Stale source".utf8).write(to: source)
+    let reopened = try await CaptureArchiveStore(root: root).page()
+    XCTAssertEqual(reopened.entries.map(\.id), [saved.id])
+    XCTAssertEqual(reopened.entries.first?.status, .failed)
+    XCTAssertEqual(reopened.entries.first?.destination, .todoist)
+  }
+
+  func testSQLiteArchiveRollsBackPartialMigrationAndRetries() async throws {
+    let root = try directory()
+    let source = root.appendingPathComponent("capture-archive.json")
+    let entry = CaptureArchiveEntry(id: UUID(), date: Date(), generationID: UUID(),
+      document: MarkdownCodec.decode("Migration fixture"), destination: .obsidian, status: .pending)
+    let invalid = try JSONEncoder().encode([entry, entry])
+    try invalid.write(to: source)
+    let store = CaptureArchiveStore(root: root)
+    do {
+      _ = try await store.page()
+      XCTFail("A duplicate row should abort the entire import")
+    } catch {
+      XCTAssertEqual(try Data(contentsOf: source), invalid)
+    }
+    try JSONEncoder().encode([entry]).write(to: source, options: .atomic)
+    let retried = try await store.page()
+    XCTAssertEqual(retried.entries, [entry])
+  }
+
+  func testSQLiteArchiveBlockedDatabasePathIsRecoverable() async throws {
+    let root = try directory()
+    let blocked = root.appendingPathComponent("capture-archive.sqlite3")
+    try FileManager.default.createDirectory(at: blocked, withIntermediateDirectories: false)
+    let store = CaptureArchiveStore(root: root)
+    let document = MarkdownCodec.decode("Still in the editor")
+    let generation = UUID()
+    do {
+      _ = try await store.record(document, generation: generation, destination: .notes, status: .pending)
+      XCTFail("Opening the blocked archive should fail")
+    } catch {}
+    try FileManager.default.removeItem(at: blocked)
+    let recovered = try await store.record(document, generation: generation, destination: .notes, status: .pending)
+    XCTAssertEqual(recovered.document, document)
+    XCTAssertEqual(recovered.status, .pending)
+  }
+
+  func testSQLiteArchivePaginatesTiedDatesAndExportsBeyondFirstPage() async throws {
+    let root = try directory()
+    let date = Date()
+    let entries = (0..<105).map { index in
+      CaptureArchiveEntry(id: UUID(), date: date, generationID: UUID(),
+        document: MarkdownCodec.decode("**Capture \(index)**"), destination: nil, status: .draft)
+    }
+    let expected = entries.sorted { $0.id.uuidString > $1.id.uuidString }
+    try JSONEncoder().encode(entries).write(to: root.appendingPathComponent("capture-archive.json"))
+    let store = CaptureArchiveStore(root: root)
+    let first = try await store.page()
+    let second = try await store.page(after: try XCTUnwrap(first.next))
+    let third = try await store.page(after: try XCTUnwrap(second.next))
+    XCTAssertEqual(first.entries.count, 50)
+    XCTAssertEqual(second.entries.count, 50)
+    XCTAssertEqual(third.entries.count, 5)
+    XCTAssertNil(third.next)
+    XCTAssertEqual(first.entries + second.entries + third.entries, expected)
+
+    let url = root.appendingPathComponent("export.md")
+    try await store.exportMarkdown(to: url)
+    let markdown = try String(contentsOf: url, encoding: .utf8)
+    XCTAssertEqual(markdown, expected.map(\.markdownSection).joined(separator: "\n\n---\n\n"))
+    try await store.exportMarkdown(to: url, entryID: try XCTUnwrap(expected.last?.id))
+    XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), expected.last?.markdown)
+  }
+
 }
