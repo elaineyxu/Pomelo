@@ -36,7 +36,7 @@ final class VoiceCaptureService: ObservableObject, CaptureRecordingAdapter {
     replacements = (try? JSONDecoder().decode(
       [VoiceTextReplacement].self, from: Data(contentsOf: replacementsURL))) ?? []
     if FileManager.default.fileExists(atPath: configurationURL.path) {
-      do { providerID = try JSONDecoder().decode(ASRProviderID.self, from: Data(contentsOf: configurationURL)) }
+      do { providerID = try JSONDecoder().decode(ASRProviderID.self, from: Data(contentsOf: configurationURL)).activeProvider }
       catch { configurationError = true }
     }
     reloadKey()
@@ -85,6 +85,7 @@ final class VoiceCaptureService: ObservableObject, CaptureRecordingAdapter {
   }
 
   func selectProvider(_ provider: ASRProviderID) throws {
+    guard ASRProviderID.selectable.contains(provider) else { throw VoiceConfigurationError.configuration }
     try CaptureAtomicFile.write(provider, to: configurationURL)
     providerID = provider
     configurationError = false
@@ -145,7 +146,8 @@ final class VoiceCaptureService: ObservableObject, CaptureRecordingAdapter {
     stopping = false
     let selectedProvider = providerID
     let provider = selectedProvider.makeProvider(key: apiKey)
-    let hotwords = vocabulary.hotwords
+    let hotwords = selectedProvider == .elevenlabs && (!vocabulary.enabled || vocabulary.words.isEmpty)
+      ? [] : vocabulary.hotwords
     let replacements = replacements
     let previous = work
     work = Task { [weak self] in

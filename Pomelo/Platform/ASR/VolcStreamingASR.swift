@@ -211,17 +211,19 @@ struct VolcASRProvider: StreamingASRProvider {
 
 /// Stable identities shared by Settings, live capture and offline replay.
 enum ASRProviderID: String, Codable, CaseIterable, Sendable {
-  case volcengine, deepgram, elevenlabs, qwen, openai, soniox
+  case volcengine, deepgram, elevenlabs, qwen, qwenSingapore, openai, soniox
 
-  static let defaultProvider: Self = .volcengine
-  var isRecommended: Bool { self == .elevenlabs || self == .qwen }
+  static let defaultProvider: Self = .qwen
+  static let selectable: [Self] = [.qwen, .qwenSingapore, .elevenlabs, .soniox]
+  var isRecommended: Bool { self == .qwen }
+  var activeProvider: Self { Self.selectable.contains(self) ? self : Self.defaultProvider }
 
   var model: String {
     switch self {
     case .volcengine: "Doubao Streaming ASR 2.0"
     case .deepgram: DeepgramASRProvider.model
     case .elevenlabs: RealtimeASRBackend.elevenlabs.model
-    case .qwen: RealtimeASRBackend.qwen.model
+    case .qwen, .qwenSingapore: RealtimeASRBackend.qwen.model
     case .openai: RealtimeASRBackend.openai.model
     case .soniox: "stt-rt-v6"
     }
@@ -232,6 +234,7 @@ enum ASRProviderID: String, Codable, CaseIterable, Sendable {
     case .deepgram: "com.elaineyxu.Pomelo.Deepgram"
     case .elevenlabs: "com.elaineyxu.Pomelo.ElevenLabs"
     case .qwen: "com.elaineyxu.Pomelo.Qwen.Beijing"
+    case .qwenSingapore: "com.elaineyxu.Pomelo.Qwen.Singapore"
     case .openai: "com.elaineyxu.Pomelo.OpenAI"
     case .soniox: "com.elaineyxu.Pomelo.Soniox"
     }
@@ -242,6 +245,7 @@ enum ASRProviderID: String, Codable, CaseIterable, Sendable {
     case .deepgram: DeepgramASRProvider(key: key)
     case .elevenlabs: JSONRealtimeASR(backend: .elevenlabs, key: key)
     case .qwen: JSONRealtimeASR(backend: .qwen, key: key)
+    case .qwenSingapore: JSONRealtimeASR(backend: .qwen, key: key, qwenSingapore: true)
     case .openai: JSONRealtimeASR(backend: .openai, key: key)
     case .soniox: SonioxASRProvider(key: key)
     }
@@ -288,9 +292,9 @@ struct SonioxASRProvider: StreamingASRProvider {
           guard let first = try await source.next() else { return "" }
           try Task.checkCancellation()
           socket.resume()
-          let config: [String: Any] = ["model": "stt-rt-v6", "audio_format": "pcm_s16le",
-            "sample_rate": 16000, "num_channels": 1, "language_hints": ["zh", "en"],
-            "context": ["terms": hotwords]]
+          var config: [String: Any] = ["model": "stt-rt-v6", "audio_format": "pcm_s16le",
+            "sample_rate": 16000, "num_channels": 1, "enable_endpoint_detection": false]
+          if !hotwords.isEmpty { config["context"] = ["terms": hotwords] }
           let data = try JSONSerialization.data(withJSONObject: config)
           try await socket.send(.string(String(decoding: data, as: UTF8.self)))
           ready.continuation.yield(())

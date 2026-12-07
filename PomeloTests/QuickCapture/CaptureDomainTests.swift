@@ -39,8 +39,9 @@ final class CaptureDomainTests: XCTestCase {
     defer { try? FileManager.default.removeItem(at: root) }
     let store = TestASRCredentials()
     store.values[.volcengine] = "legacy"
+    store.values[.qwen] = "beijing"
     let service = VoiceCaptureService(root: root, credentials: store)
-    XCTAssertEqual(service.providerID, .volcengine)
+    XCTAssertEqual(service.providerID, .qwen)
     XCTAssertEqual(service.availability, .ready)
     try service.selectProvider(.soniox)
     XCTAssertEqual(service.availability, .needsConfiguration)
@@ -59,19 +60,19 @@ final class CaptureDomainTests: XCTestCase {
     store.fail = false
     try service.saveKey("")
     XCTAssertNil(store.values[.soniox])
-    try service.selectProvider(.deepgram)
+    try service.selectProvider(.qwenSingapore)
     XCTAssertEqual(service.availability, .needsConfiguration)
-    try service.saveKey("deepgram-fixture")
-    let deepgram = VoiceCaptureService(root: root, credentials: store)
-    XCTAssertEqual(deepgram.providerID, .deepgram)
-    XCTAssertEqual(deepgram.availability, .ready)
+    try service.saveKey("singapore-fixture")
+    let singapore = VoiceCaptureService(root: root, credentials: store)
+    XCTAssertEqual(singapore.providerID, .qwenSingapore)
+    XCTAssertEqual(singapore.availability, .ready)
     XCTAssertEqual(store.values[.volcengine], "legacy")
     XCTAssertEqual(store.values[.volcengine], "legacy")
     try Data("broken".utf8).write(to: root.appendingPathComponent("asr-provider.json"))
     let broken = VoiceCaptureService(root: root, credentials: store)
     XCTAssertTrue(broken.configurationError)
     XCTAssertEqual(broken.availability, .needsConfiguration)
-    try broken.selectProvider(.volcengine)
+    try broken.selectProvider(.qwen)
     XCTAssertFalse(broken.configurationError)
   }
 
@@ -92,8 +93,14 @@ final class CaptureDomainTests: XCTestCase {
   }
 
   func testProviderIdentitiesPreserveLegacyKeychainAndRoundTrip() throws {
-    XCTAssertEqual(ASRProviderID.defaultProvider, .volcengine)
-    XCTAssertEqual(Set(ASRProviderID.allCases.filter(\.isRecommended)), [.elevenlabs, .qwen])
+    XCTAssertEqual(ASRProviderID.defaultProvider, .qwen)
+    XCTAssertEqual(ASRProviderID.selectable, [.qwen, .qwenSingapore, .elevenlabs, .soniox])
+    XCTAssertEqual(ASRProviderID.openai.activeProvider, .qwen)
+    XCTAssertEqual(ASRProviderID.deepgram.activeProvider, .qwen)
+    XCTAssertEqual(ASRProviderID.volcengine.activeProvider, .qwen)
+    XCTAssertEqual(RealtimeASRBackend.qwen.request(key: "fixture", hotwords: [], qwenSingapore: true).url?.host,
+                   "dashscope-intl.aliyuncs.com")
+    XCTAssertEqual(Set(ASRProviderID.allCases.filter(\.isRecommended)), [.qwen])
     XCTAssertEqual(ASRProviderID.volcengine.keychainService, "com.elaineyxu.Pomelo.Volcengine")
     XCTAssertNotEqual(ASRProviderID.volcengine.keychainService, ASRProviderID.soniox.keychainService)
     XCTAssertNotEqual(ASRProviderID.qwen.keychainService, "com.elaineyxu.Pomelo.Qwen",
@@ -123,7 +130,9 @@ final class CaptureDomainTests: XCTestCase {
         let update = try XCTUnwrap(backend.configuration(hotwords: ["Pomelo"]))
         let session = try XCTUnwrap(update["session"] as? [String: Any])
         XCTAssertEqual(session["sample_rate"] as? Int, 16_000)
-        XCTAssertNil(session["input_audio_transcription"], "Qwen uses automatic language detection.")
+        let transcription = try XCTUnwrap(session["input_audio_transcription"] as? [String: Any])
+        XCTAssertNil(transcription["language"], "Qwen uses automatic language detection.")
+        XCTAssertEqual(transcription["corpus"] as? [String: String], ["text": "Pomelo"])
         XCTAssertFalse(url.absoluteString.contains("Pomelo"))
       case .openai:
         XCTAssertEqual(url.absoluteString, "wss://api.openai.com/v1/realtime?intent=transcription")
