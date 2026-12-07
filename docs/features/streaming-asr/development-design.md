@@ -21,6 +21,19 @@ F3 用一个参考 Provider 跑通「录音 → 增量预览 → 停录 → 编�
 | Feedback & Memory | 本地保存用户维护的个人词典和替换规则。录音结果进 Quick Capture 草稿并复用现有保存流程。 | 草稿可编辑，用户确认后才发送。词典和替换规则已实机验证。 |
 | ASR eval | DeepEval 跑用例，JiWER 对齐和计分，Swift 回放记录流式事件。 | 合成样本已跑通词典 A/B。F6 完成后完善正式评测。 |
 
+## 当前 ASR 接入决策
+
+| 产品顺序 | 连接 | 语音提示 |
+| --- | --- | --- |
+| 默认 | 千问 Qwen3 ASR Flash Realtime · 北京 | `corpus.text` |
+| 国际 | 千问 Qwen3 ASR Flash Realtime · 新加坡 | `corpus.text` |
+| 推荐备选 | ElevenLabs Scribe v3 Live | 开启个人词典且有词条时传 `keyterms` |
+| 推荐备选 | Soniox v6 | `context.terms` |
+
+两个千问地区使用各自的 Keychain 项与 WebSocket 域名。App 在本地保存选中的服务 ID，缺省或保存了已下线的服务时用北京。设置页仅列出这四个入口，只有默认的北京千问标为「推荐」。录音启动时捕获当前服务及 Key。每次只连接所选服务，切换由用户发起。连接测试不读取麦克风，使用本地生成的静音完成选中模型的鉴权、会话建立与结束。
+
+100 条全量准确率、延迟和词典开关的结果都在 [评测看板](../../../eval/asr/eval-dashboard.md)。全量排名使用的是千问新加坡，北京完成过 20 条筛选回放，本次已验证四个推荐入口都能完成线上会话。下方保留 F3 初版的选择依据。
+
 ## ASR Provider 选型
 
 首轮选 **火山引擎豆包流式 ASR 2.0 小时版**。F3 要用一个 Provider 同时验证录音中出字、停录后生成可编辑文本，以及个人词典是否改善术语识别。火山的双向 WebSocket `bigmodel_async` 支持中英文实时增量和热词直传，一次接入即可验证这三条路径。小时版也方便核对短录音的实际用量与账单。火山是 F3 的参考基线，Soniox v6 是后续横评的第一对照。 [火山双向流式 API](https://docs.volcengine.com/docs/doubao-voice/bidirectional-streaming-automatic-speech-recognition-websocket?lang=zh) · [计费说明](https://docs.volcengine.com/docs/doubao-voice/model-list?lang=zh)
@@ -86,7 +99,7 @@ F3 保留单 Provider 的可复跑基线。下文的正式留出集、切片评�
 
 #### 测试集怎么建
 
-以[四类产品用例](product-design.md#asr-使用场景)组织内容，覆盖普通话、英文、中英混说，另收静音与噪声。 [首轮录音稿](recording-script.md) 有 42 条基础稿和 8 条补充稿。
+以[四类产品用例](product-design.md#asr-使用场景)组织内容，覆盖普通话、英文、中英混说，另收静音与噪声。 [F3 录音稿](recording-script.md#f3-录音稿) 有 42 条基础稿和 8 条补充稿。模型横评首批使用独立的 [20 条真人筛选稿](recording-script.md#第二轮真人筛选集)，供首批六种实时配置排查明显坏例。完整评测另用未公开的提示和新录音。
 
 **数据来源与规模。** 先收 30 条真实录音，再扩到 50 条。配合 30 条合成或音频增强样本和 20 条公开基准样本，先建立约 80 条的评测库，完整目标为 100 条。
 
@@ -122,6 +135,8 @@ F3 保留单 Provider 的可复跑基线。下文的正式留出集、切片评�
 
 例如一条中文句法嵌英文术语的噪声样本，标记 `code_switching`、`embedded_english`、`technical_terms`、`background_noise`。整句切到英文的样本另标 `sentence_switch`。词典开关是运行条件，同一音频及标签保留给两组；录音侧可用 `dictionary_target` 与 `dictionary_near_match` 选取相应样本。
 
+真人筛选集的每条样本在 `reference-draft.json` 中登记六个 `tags` 数组，分别是 `linguistic`、`lexical`、`acoustic`、`speaking_style`、`contextual` 和 `temporal`。保持稳定的英文标签便于筛选和组合。未核实的现场条件放在 `plannedTags`，逐字稿审核时一起确认。时长由 WAV 计算并登记在 `durationSeconds`。词典开关按运行记录，词条正负例及对照按样本记录。[v3 样本标签](../../../eval/asr/eval-dashboard.md#v3-样本标签)
+
 报告优先给出句内混说、整句切换、技术术语、近音词和时序边缘的样本数及错例。一条录音可出现在多个切片，总体只计一次。
 
 #### Ground Truth 怎么标
@@ -133,7 +148,7 @@ F3 保留单 Provider 的可复跑基线。下文的正式留出集、切片评�
 | **Raw ASR Quality** | 准确识别用户实际上说了什么。保存人工核对的逐字稿 `reference` 与关键片段。录音中的口头禅、重复、改口和语言切换照实保留，用于字词错误率与关键片段计分。 |
 | **Final Output Quality** | 准确保留用户真正想表达的意思，按 V1 默认的轻度清理整理语音文字。保存最终意图、必须保留的事实和限制，以及默认清理的期望。进一步 Polish 或按目标格式化时，额外记录相应的要求。可附一版整理后的示例，允许多个合格写法。 |
 
-每条录音一行。先独立听写，再标关键内容，最后冻结参考和可接受写法。第二人复核姓名、数字、否定和听不清的片段。人名同音时向录音者确认拼写。仍有疑义的片段保留标注和原因，整条暂不进入首轮硬评分。无语音参考为空字符串。
+每条录音一行。先独立听写，再标关键内容，最后冻结参考和可接受写法。中文参考统一用简体，英文及混说里的英文术语按实际口述记录。第二人复核姓名、数字、否定和听不清的片段。人名同音时向录音者确认拼写。仍有疑义的片段保留标注和原因，整条暂不进入首轮硬评分。无语音参考为空字符串。
 
 | 标注项 | 中英混说待办示例 |
 | --- | --- |

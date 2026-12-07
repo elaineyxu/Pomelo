@@ -164,16 +164,16 @@ final class CaptureCoordinatorTests: XCTestCase {
   func testVoiceSettingsRenderBothProvidersWithoutProductionCredentials() async throws {
     let directory = try root()
     let credentials = TestASRCredentials()
-    credentials.values[.volcengine] = "fixture"
+    credentials.values[.qwen] = "fixture"
     let service = VoiceCaptureService(root: directory, credentials: credentials)
     let coordinator = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
       delivery: ObsidianDeliveryAdapter(root: directory), notesDelivery: AppleNotesDelivery(),
       todoistDelivery: TodoistDelivery(), recording: service)
     await coordinator.start()
     defer { coordinator.shutdown() }
-    for provider in ASRProviderID.allCases {
+    for provider in ASRProviderID.selectable {
       try service.selectProvider(provider)
-      let pages = provider == .volcengine ? SettingsView.Page.allCases : [.voice]
+      let pages = provider == .qwen ? SettingsView.Page.allCases : [.voice]
       for page in pages {
         for variant in ["light", "dark", "reduced-transparency"] {
           let dark = variant == "dark"

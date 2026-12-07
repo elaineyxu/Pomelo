@@ -4376,24 +4376,47 @@
         }
       }
     },
-    "settings.qwen_privacy": {
+    "settings.qwen_singapore_privacy": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Audio is sent to Alibaba Cloud in Beijing. Use a Beijing Model Studio API key. Personal dictionary hints are unavailable for this model."
+            "value": "Audio is sent to Alibaba Cloud in Singapore. Use a Singapore Model Studio API key."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "音频会发送至阿里云北京区。请使用该区域的百炼 API Key。此模型不使用个人词典提示。"
+            "value": "音频会发送至阿里云新加坡区。请使用该区域的百炼 API Key。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "音訊會傳送至阿里雲北京區。請使用該區域的百煉 API Key。此模型不使用個人詞典提示。"
+            "value": "音訊會傳送至阿里雲新加坡區。請使用該區域的百煉 API Key。"
+          }
+        }
+      }
+    },
+    "settings.qwen_privacy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio is sent to Alibaba Cloud in Beijing. Use a Beijing Model Studio API key."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频会发送至阿里云北京区。请使用该区域的百炼 API Key。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音訊會傳送至阿里雲北京區。請使用該區域的百煉 API Key。"
           }
         }
       }
@@ -4462,6 +4485,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · 推薦"
+          }
+        }
+      }
+    },
+    "settings.qwen_singapore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qwen · Singapore (International)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "千问 · 新加坡（国际）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "千問 · 新加坡（國際）"
           }
         }
       }

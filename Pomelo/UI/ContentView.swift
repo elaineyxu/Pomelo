@@ -891,7 +891,7 @@ struct VoiceSettingsView: View {
             Picker(L10n.text("settings.provider"), selection: Binding(
               get: { service.providerID }, set: selectProvider
             )) {
-              ForEach(ASRProviderID.allCases, id: \.self) { provider in
+              ForEach(ASRProviderID.selectable, id: \.self) { provider in
                 Text(providerTitle(provider)).tag(provider)
               }
             }
@@ -969,10 +969,10 @@ struct VoiceSettingsView: View {
     case .deepgram: "Deepgram"
     case .elevenlabs: "ElevenLabs"
     case .qwen: L10n.text("settings.qwen_beijing")
+    case .qwenSingapore: L10n.text("settings.qwen_singapore")
     case .openai: "OpenAI"
-    case .soniox: L10n.text("settings.soniox_evaluation")
+    case .soniox: "Soniox"
     }
-    if provider == .defaultProvider { return L10n.format("settings.provider_default", name) }
     if provider.isRecommended { return L10n.format("settings.provider_recommended", name) }
     return name
   }
@@ -980,6 +980,7 @@ struct VoiceSettingsView: View {
   private var privacyCopy: String {
     switch service.providerID {
     case .qwen: "settings.qwen_privacy"
+    case .qwenSingapore: "settings.qwen_singapore_privacy"
     case .elevenlabs: "settings.elevenlabs_privacy"
     default: "settings.audio_privacy"
     }

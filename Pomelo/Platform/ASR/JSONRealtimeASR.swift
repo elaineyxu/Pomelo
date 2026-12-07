@@ -13,7 +13,7 @@ enum RealtimeASRBackend: CaseIterable, Sendable {
     }
   }
 
-  func request(key: String, hotwords: [String]) -> URLRequest {
+  func request(key: String, hotwords: [String], qwenSingapore: Bool = false) -> URLRequest {
     var endpoint: String
     var fields: [URLQueryItem]
     var header = "Authorization"
@@ -33,7 +33,9 @@ enum RealtimeASRBackend: CaseIterable, Sendable {
       header = "xi-api-key"
       authorization = key
     case .qwen:
-      endpoint = "wss://dashscope.aliyuncs.com/api-ws/v1/realtime"
+      endpoint = qwenSingapore
+        ? "wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime"
+        : "wss://dashscope.aliyuncs.com/api-ws/v1/realtime"
       fields = [.init(name: "model", value: model)]
     case .openai:
       endpoint = "wss://api.openai.com/v1/realtime"
@@ -51,10 +53,14 @@ enum RealtimeASRBackend: CaseIterable, Sendable {
     switch self {
     case .elevenlabs: return nil
     case .qwen:
-      return ["type": "session.update", "session": [
+      var session: [String: Any] = [
         "input_audio_format": "pcm", "sample_rate": 16_000,
         "turn_detection": ["type": "server_vad", "threshold": 0.2, "silence_duration_ms": 800],
-      ]]
+      ]
+      if !hotwords.isEmpty {
+        session["input_audio_transcription"] = ["corpus": ["text": hotwords.joined(separator: ", ")]]
+      }
+      return ["type": "session.update", "session": session]
     case .openai:
       let keywords = hotwords.filter {
         !$0.isEmpty && $0.rangeOfCharacter(from: CharacterSet(charactersIn: "<>\n\r")) == nil
@@ -98,13 +104,20 @@ enum RealtimeASRBackend: CaseIterable, Sendable {
 struct JSONRealtimeASR: StreamingASRProvider {
   let backend: RealtimeASRBackend
   let key: String
+  let qwenSingapore: Bool
+
+  init(backend: RealtimeASRBackend, key: String, qwenSingapore: Bool = false) {
+    self.backend = backend
+    self.key = key
+    self.qwenSingapore = qwenSingapore
+  }
 
   func transcribe(id: UUID, hotwords: [String], audio: AsyncThrowingStream<Data, Error>,
     onPartial: @escaping @Sendable (String) async -> Void
   ) async throws -> String {
     let session = URLSession(configuration: .ephemeral)
     defer { session.invalidateAndCancel() }
-    let socket = session.webSocketTask(with: backend.request(key: key, hotwords: hotwords))
+    let socket = session.webSocketTask(with: backend.request(key: key, hotwords: hotwords, qwenSingapore: qwenSingapore))
     return try await run(socket: socket, hotwords: hotwords, audio: audio, onPartial: onPartial)
   }
 
