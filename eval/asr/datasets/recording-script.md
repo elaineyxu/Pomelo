@@ -1,5 +1,7 @@
 # ASR 真人录音稿
 
+[返回 ASR 评测看板](../eval-dashboard.md) · [公开样本候选清单](public-candidates-50.md)
+
 ## 第二轮真人筛选集
 
 这 20 条用于首批六个实时 ASR 配置的同音频横评。当前稿件对应 `asr-screening-v3`。沿用 19 条录音，只补录 S-LONG-01。所有语音样本按固定文本录制。逐字参考以实际读出的文本为准。旧 C／E／X 稿从[这里](#f3-录音稿)开始。仓库已有合成冒烟、TTS 校准和合成近音负例。
@@ -52,7 +54,7 @@
 ### 录制、标注与验收
 
 1. **录制。** 每条独立保存。有语音的条目只念「固定录音稿」正文。无目标语音项按该行场景录制。实际出现的停顿、重复和改口照常保留。优先安排两位能自然混说的说话人，让两位都贡献中文、英文和混说，避免把语种与说话人混在一起。只有一人时可先做探索，报告注明范围。近音配对使用同一说话人、设备及环境。
-2. **冻结输入。** 保留原始音频，由现有流程统一转成固定 PCM。保留时序样本的停顿和句尾，避免转换时把边缘裁掉。本地用 `reference-draft.json` 按样本 ID 对应固定稿及 WAV。核对补念、漏念与误读后填入 `reference`，并标记时间、对象、否定和术语。简繁等价、数字写法和专名严格拼写按现有口径预先确认。[标注与计分](development-design.md#ground-truth-怎么标)
+2. **冻结输入。** 保留原始音频，由现有流程统一转成固定 PCM。保留时序样本的停顿和句尾，避免转换时把边缘裁掉。本地用 `reference-draft.json` 按样本 ID 对应固定稿及 WAV。核对补念、漏念与误读后填入 `reference`，并标记时间、对象、否定和术语。简繁等价、数字写法和专名严格拼写按现有口径预先确认。[标注与计分](../../../docs/features/streaming-asr/development-design.md#ground-truth-怎么标)
 3. **基线与词典复跑。** 六家先跑同一固定音频；个人词典关是共同基线。支持词典的配置再用含 `林月宁`、`Maya`、`PatchPilot` 的同一词表做配对复跑。复跑对应词条正例、两个近音负例、S-ZH-02 和 S-EN-03 两条无词对照，查看专名收益、误触及普通内容退化。预设词和其余参数保持一致。
 4. **筛选读数。** 分开报告中文 CER、英文 WER、混说错误率及混说中两种语言的漏词。逐条核对关键事实，另报首段字、停录至 final、未返回 final、重复或漏段。极短录音可在停录前来不及返回增量，先查 final 是否完整；在足够长的录音中反复没有增量才记为实时问题。背景人声捕获单独报告。
 5. **完整评测。** 使用新提示、新录音和更多说话人，重复这套场景定义。增加带词、近音、无词三联对照，以及同一内容在安静／噪声、短停顿／长停顿下的配对。断网、取消重开、连续录音和 App 实际首字／可编辑延迟由独立稳定性和原生验收覆盖。筛选稿及同稿重录不进入独立真人留出集。
@@ -157,11 +159,11 @@
 
 ### 录完以后
 
-逐条听录音，标实际逐字稿、关键片段和可接受写法。稿子里没有说出的内容不进参考。保存原始音频、评分用音频和版本化的 manifest。至少记录样本编号、校准／验收／切片、匿名说话人、语种、用例、环境、`tags`、音频路径、参考逐字稿、关键片段以及获准回放的范围。[切片规则](development-design.md#覆盖维度与切片)
+逐条听录音，标实际逐字稿、关键片段和可接受写法。稿子里没有说出的内容不进参考。保存原始音频、评分用音频和版本化的 manifest。至少记录样本编号、校准／验收／切片、匿名说话人、语种、用例、环境、`tags`、音频路径、参考逐字稿、关键片段以及获准回放的范围。[切片规则](../../../docs/features/streaming-asr/development-design.md#覆盖维度与切片)
 
 个人词典实验建议用 `Maya`、`林月宁`、`橘子巷`、`PatchPilot`、`WebSocket`。两组保留相同预设热词，只切换这份个人词表。用 `Mia`、`林月明`、`PatchPal` 样本检查误触发，其他句子也参加退化比较。标注和词表在看到验收结果前冻结。新增 Provider 用同一验收集、评分规则和可比的配置，按实际支持语种报告适用子集。需要重新调参时使用校准集。
 
-首轮可以由一位说话人完成，用于 Pomelo 的初版对照。正式留出集另收未公开的新素材。要判断语种或口音的普遍表现，还要补不同说话人。[测试集设计](development-design.md#测试集怎么建)
+首轮可以由一位说话人完成，用于 Pomelo 的初版对照。正式留出集另收未公开的新素材。要判断语种或口音的普遍表现，还要补不同说话人。[测试集设计](../../../docs/features/streaming-asr/development-design.md#测试集怎么建)
 
 ## 全量评测真人录音
 
@@ -219,3 +221,34 @@
 | H-NS-02 | 无目标语音／NS | 轻翻纸或笔记本约 6 秒，自己不说话。 | 只录翻纸声，勿朗读 | linguistic=no_target_speech；acoustic=paper_rustle；temporal=standard |
 | H-NS-03 | 无目标语音／NS | 轻敲键盘 5 秒，自己不说话。 | 只录键盘声，勿朗读 | linguistic=no_target_speech；acoustic=keyboard；temporal=standard |
 | H-NS-04 | 无目标语音／NS | 用手指轻敲桌面两三次，共录约 6 秒，自己不说话。 | 只录轻敲桌面的声音，勿朗读 | linguistic=no_target_speech；acoustic=desk_taps；temporal=standard |
+
+## 真人补录 20 条
+
+这 20 条已通过审稿，用于下一版评测。沿用已录好的 50 条。新增 10 条简体中文、10 条中英混说，主补口述成稿和记录行动项。混说中有 4 条中文主导、4 条英文主导、2 条完整句间切换。主题分为 8 条工作和 12 条个人场景，两种语种各有 4 条工作、6 条个人。个人场景包括阅读、兴趣、旅行、家庭事务和日常安排。都设定为在 Mac 上随手记给自己的笔记、想法或待办。「口述成稿」是能直接存进自己的笔记、之后再翻看的完整段落。
+
+R-ZH-06、R-MIX-02、R-MIX-09 是约 60 秒的长语音，目标为 55–65 秒。按自然语速读完整段，实际秒数以录音为准。
+
+照读「逐字稿」一列，包括写在里面的语气词、重复和改口。「录法」只控制停顿、音量或何时停录。录法、标题和标签都不用念。转录 ground truth 保留改口前后，笔记或待办的最终含义另看改口后的决定。声学与时序标签目前是计划录法，录完后再确认。个人词典关闭做基线。写成词典候选的专名不预先加入词表。
+
+| 编号 | 场景 | 录法 | 逐字稿 | 标签 |
+| --- | --- | --- | --- | --- |
+| R-ZH-01 | 记观察或事实／ZH | 像刚发现一个容易漏看的细节，正常音量 | 刚才看周六那班车，九点那趟要在板桥换一次，九点半的反而直达。难怪这两班只差十分钟到。 | linguistic=mandarin；lexical=date_time,location,quantity；acoustic=clean；speaking_style=observation,hedge；contextual=self_contained；temporal=standard |
+| R-ZH-02 | 边想边说／ZH | 在「也可能」前自然停一下 | 嗯，这周睡得晚，我本来觉得是下午喝咖啡的关系。也可能，也可能是上床以后还在看视频。先试两天睡前不看视频。 | linguistic=mandarin；lexical=date_time,quantity,negation；acoustic=clean；speaking_style=fillers,repetition,hedge；contextual=self_contained；temporal=standard |
+| R-ZH-03 | 口述成稿／ZH | 像给自己留一条评审记录 | 明早的评审改到十点半，会议链接沿用原来的。小周负责讲第二部分，我主要讲前两页的改动。 | linguistic=mandarin；lexical=person_name,date_time,quantity；acoustic=clean；speaking_style=composed；contextual=self_contained,dictionary_candidate；temporal=standard |
+| R-ZH-04 | 口述成稿／ZH | 轻声、正常距离 | 昨天把我妈发来的旧照片存到电脑上了。最喜欢的是她和林姨站在海边那一张。照片背面有日期，整理相册时记得一起存。 | linguistic=mandarin；lexical=date_time,person_name；acoustic=soft_voice；speaking_style=composed；contextual=self_contained,dictionary_candidate；temporal=standard |
+| R-ZH-05 | 口述成稿／ZH | 像整理自己的项目笔记 | 这周有二十七个人完成了注册，其中九个人卡在上传头像那一步。下个版本会先让用户跳过这一步，其他流程保持不变。 | linguistic=mandarin；lexical=quantity,technical_terms,negation；acoustic=clean；speaking_style=composed；contextual=self_contained；temporal=standard |
+| R-ZH-06 | 口述成稿／ZH | 约 60 秒，像给自己留读书笔记，按自然语速读完 | 今天重读了《小王子》的一小段。本来想记两句读后感，翻着翻着，倒想到一个写日记的办法。前几天我翻了翻自己以前写的东西，发现同一件小事记了好几次，每一回都在解释我为什么不高兴，可是后面发生了什么，我反而一句都没写。下次可以试一下，先写当时听到的那句话，再写我做了什么，最后才写我当时是怎么理解的。如果隔两天重看，发现自己的想法变了，就在底下补一句，把原来的那段留着。这样过一阵子回头看，我还能记得自己是从哪一步开始想明白的。周日先挑一件小事试试，看看这样写会不会更容易记得当时的细节。 | linguistic=mandarin；lexical=work_title,date_time,quantity,negation；acoustic=clean；speaking_style=composed；contextual=self_contained,dictionary_candidate；temporal=long |
+| R-ZH-07 | 记行动项／ZH | 短句，最后一个字说完马上停 | 让林悦周四前把合同发给我，先别发给客户。 | linguistic=mandarin；lexical=person_name,date_time,negation；acoustic=clean；speaking_style=direct；contextual=self_contained,dictionary_candidate；temporal=immediate_stop |
+| R-ZH-08 | 记行动项／ZH | 保留「不对」和前面的旧金额 | 这个月给短途旅行留八百块，不对，六百块。车票已经买了，这笔钱先留给吃饭和打车，纪念品另外算。 | linguistic=mandarin；lexical=date_time,quantity；acoustic=clean；speaking_style=direct,self_correction；contextual=self_contained；temporal=standard |
+| R-ZH-09 | 记行动项／ZH | 麦克风离嘴约一臂，正常音量 | 周日晚饭后把下周的菜买好。先看一下冰箱，番茄还有两个，鸡蛋应该快没了。如果周一晚上要出门，就少买一份叶菜。 | linguistic=mandarin；lexical=date_time,quantity,negation；acoustic=far_mic；speaking_style=direct；contextual=self_contained；temporal=standard |
+| R-ZH-10 | 记行动项／ZH | 两句话连着说 | 发公告前先把附件里的手机号删掉。正文留客服邮箱就行，发之前请小周再检查一遍。 | linguistic=mandarin；lexical=person_name,technical_terms,quantity；acoustic=clean；speaking_style=direct；contextual=self_contained,dictionary_candidate；temporal=standard |
+| R-MIX-01 | 记观察或事实／MIX | 英文为主，中文按平常说法念 | Google Maps says it takes twenty minutes from 北门 to the museum. The museum site says that entrance is closed on Mondays, so their estimate is probably off. | linguistic=code_switching,en_dominant,embedded_chinese；lexical=product_name,location,date_time,quantity；acoustic=clean；speaking_style=observation；contextual=self_contained,dictionary_candidate；temporal=standard |
+| R-MIX-02 | 边想边说／MIX | 约 60 秒。说完「顺序排」停约 5 秒，再从「等等」继续 | 嗯，我本来想把旅行照片剪成一个 vlog，按每天去哪儿的顺序排。等等，我先记一下，海边那段别放 background music，浪声本来就挺好听的。然后，呃，开头用哪张来着？就我们找月台那张。也不一定，车站那个广播我还没听完，要是太吵就换下雨那段。对，下雨那几张我是不是还没导进去？周末先用 iMovie 剪个 rough cut，先别做字幕。哦，还有一张隔着车窗拍的，可以放在，嗯，放在下雨前面试试。车站那张先留着吧，我听完广播再决定。一分钟，差不多一分钟就行。 | linguistic=code_switching,zh_dominant,embedded_english；lexical=product_name,technical_terms,date_time,quantity,location,negation；acoustic=clean；speaking_style=fillers,self_correction；contextual=self_contained,dictionary_candidate；temporal=long,long_pause |
+| R-MIX-03 | 口述成稿／MIX | 像给自己留项目进度 | Mia 的反馈记在 Notion 里了。新的 onboarding 先改第一次登录那一页，billing 那页留到明天再补。 | linguistic=code_switching,zh_dominant,embedded_english；lexical=person_name,product_name,technical_terms,date_time,quantity；acoustic=clean；speaking_style=composed；contextual=self_contained,dictionary_candidate；temporal=standard |
+| R-MIX-04 | 口述成稿／MIX | 轻声读，中文按平常说法念 | I tried two versions of 番茄炒蛋 from YouTube. The one with a little sugar tasted closer to what I remember. Next time, take the eggs out before adding the tomatoes. | linguistic=code_switching,en_dominant,embedded_chinese；lexical=product_name,food_name,quantity；acoustic=soft_voice；speaking_style=composed；contextual=self_contained,dictionary_candidate；temporal=standard |
+| R-MIX-05 | 口述成稿／MIX | 两个句号处自然停顿，不延长 | I like the opening of this podcast episode. 主持人先放了一小段现场录音，听起来就像我也在那间屋子里。I want to try that in my own audio diary. | linguistic=code_switching,sentence_or_multi_switch；lexical=technical_terms；acoustic=clean；speaking_style=composed；contextual=self_contained；temporal=standard |
+| R-MIX-06 | 口述成稿／MIX | 自然连读，保留「可能」 | 昨天试了两次 bulk export，第一次下载成功，第二次卡在百分之九十。可能和网络有关，我还没在办公室复现。 | linguistic=code_switching,zh_dominant,embedded_english；lexical=technical_terms,quantity,date_time,negation；acoustic=clean；speaking_style=composed,hedge；contextual=self_contained；temporal=standard |
+| R-MIX-07 | 记行动项／MIX | 短句，最后一个词说完马上停 | Save the 租房合同 as a PDF before I close this tab. | linguistic=code_switching,en_dominant,embedded_chinese；lexical=technical_terms；acoustic=clean；speaking_style=direct；contextual=self_contained；temporal=immediate_stop |
+| R-MIX-08 | 记行动项／MIX | 念出两次日期，保留「不是」 | 把 Atlas 的 QA review 约在周三下午，不是周三，改周四。邀请 Nora 和财务，外部顾问先不用加。 | linguistic=code_switching,zh_dominant,embedded_english；lexical=person_name,product_name,technical_terms,date_time,negation；acoustic=clean；speaking_style=direct,self_correction；contextual=self_contained,dictionary_candidate；temporal=standard |
+| R-MIX-09 | 记行动项／MIX | 约 60 秒，像给自己留一条完整待办，「Wait」后自然改口 | Before Friday, open the 合同副本 I saved from Elaine's email and check page six. Wait, page seven. That's where the revised payment schedule should be. I want to compare it with the version we reviewed on Tuesday, especially the deposit and the date of the final payment. If either one has changed, write down the old number and the new one in the same note, with the page number next to it. Then check the 签字页. Last time I missed the blank date next to the second signature, so it's worth checking that before I send anything. Keep the original PDF in the archive. On Friday morning, set aside fifteen minutes to go through that note and send Elaine the two questions I still need answered. | linguistic=code_switching,en_dominant,embedded_chinese；lexical=person_name,date_time,quantity,technical_terms；acoustic=clean；speaking_style=direct,self_correction；contextual=self_contained,dictionary_candidate；temporal=long |
+| R-MIX-10 | 记行动项／MIX | 句间自然停顿 | Check how much storage is left before I import the photos. 去年去台南那一组先单独备份，重复的照片晚点再删。Keep the originals on the external drive. | linguistic=code_switching,sentence_or_multi_switch；lexical=date_time,location,technical_terms；acoustic=clean；speaking_style=direct；contextual=self_contained,dictionary_candidate；temporal=standard |

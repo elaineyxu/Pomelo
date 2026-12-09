@@ -32,7 +32,7 @@ F3 用一个参考 Provider 跑通「录音 → 增量预览 → 停录 → 编�
 
 两个千问地区使用各自的 Keychain 项与 WebSocket 域名。App 在本地保存选中的服务 ID，缺省或保存了已下线的服务时用北京。设置页仅列出这四个入口，只有默认的北京千问标为「推荐」。录音启动时捕获当前服务及 Key。每次只连接所选服务，切换由用户发起。连接测试不读取麦克风，使用本地生成的静音完成选中模型的鉴权、会话建立与结束。
 
-100 条全量准确率、延迟和词典开关的结果都在 [评测看板](../../../eval/asr/eval-dashboard.md)。全量排名使用的是千问新加坡，北京完成过 20 条筛选回放，本次已验证四个推荐入口都能完成线上会话。下方保留 F3 初版的选择依据。
+当前全量 v2 包含原 50 条真人、新增 20 条真人和新版公开 30 条。准确率、延迟及历史词典配对入口见 [评测看板](../../../eval/asr/eval-dashboard.md)。全量排名使用的是千问新加坡，北京完成过 20 条筛选回放，本次已验证四个推荐入口都能完成线上会话。下方保留 F3 初版的选择依据。
 
 ## ASR Provider 选型
 
@@ -99,7 +99,7 @@ F3 保留单 Provider 的可复跑基线。下文的正式留出集、切片评�
 
 #### 测试集怎么建
 
-以[四类产品用例](product-design.md#asr-使用场景)组织内容，覆盖普通话、英文、中英混说，另收静音与噪声。 [F3 录音稿](recording-script.md#f3-录音稿) 有 42 条基础稿和 8 条补充稿。模型横评首批使用独立的 [20 条真人筛选稿](recording-script.md#第二轮真人筛选集)，供首批六种实时配置排查明显坏例。完整评测另用未公开的提示和新录音。
+以[四类产品用例](product-design.md#asr-使用场景)组织内容，覆盖普通话、英文、中英混说，另收静音与噪声。 [F3 录音稿](../../../eval/asr/datasets/recording-script.md#f3-录音稿) 有 42 条基础稿和 8 条补充稿。模型横评首批使用独立的 [20 条真人筛选稿](../../../eval/asr/datasets/recording-script.md#第二轮真人筛选集)，供首批六种实时配置排查明显坏例。完整评测另用未公开的提示和新录音。
 
 **数据来源与规模。** 先收 30 条真实录音，再扩到 50 条。配合 30 条合成或音频增强样本和 20 条公开基准样本，先建立约 80 条的评测库，完整目标为 100 条。
 
@@ -135,7 +135,7 @@ F3 保留单 Provider 的可复跑基线。下文的正式留出集、切片评�
 
 例如一条中文句法嵌英文术语的噪声样本，标记 `code_switching`、`embedded_english`、`technical_terms`、`background_noise`。整句切到英文的样本另标 `sentence_switch`。词典开关是运行条件，同一音频及标签保留给两组；录音侧可用 `dictionary_target` 与 `dictionary_near_match` 选取相应样本。
 
-真人筛选集的每条样本在 `reference-draft.json` 中登记六个 `tags` 数组，分别是 `linguistic`、`lexical`、`acoustic`、`speaking_style`、`contextual` 和 `temporal`。保持稳定的英文标签便于筛选和组合。未核实的现场条件放在 `plannedTags`，逐字稿审核时一起确认。时长由 WAV 计算并登记在 `durationSeconds`。词典开关按运行记录，词条正负例及对照按样本记录。[v3 样本标签](../../../eval/asr/eval-dashboard.md#v3-样本标签)
+真人筛选集的每条样本在 `reference-draft.json` 中登记六个 `tags` 数组，分别是 `linguistic`、`lexical`、`acoustic`、`speaking_style`、`contextual` 和 `temporal`。保持稳定的英文标签便于筛选和组合。未核实的现场条件放在 `plannedTags`，逐字稿审核时一起确认。时长由 WAV 计算并登记在 `durationSeconds`。词典开关按运行记录，词条正负例及对照按样本记录。[v3 样本标签](../../../eval/asr/history.md#v3-样本标签)
 
 报告优先给出句内混说、整句切换、技术术语、近音词和时序边缘的样本数及错例。一条录音可出现在多个切片，总体只计一次。
 
@@ -188,7 +188,7 @@ F3 保留单 Provider 的可复跑基线。下文的正式留出集、切片评�
 
 ```sh
 qa_dir=build/QA/F3-tts-calibration
-python3 scripts/asr-synthetic.py docs/features/streaming-asr/recording-script.md "$qa_dir"
+python3 scripts/asr-synthetic.py eval/asr/datasets/recording-script.md "$qa_dir"
 swiftc -parse-as-library -swift-version 6 Pomelo/Platform/ASR/VolcStreamingASR.swift Pomelo/Platform/ASR/DeepgramStreamingASR.swift Pomelo/Platform/ASR/JSONRealtimeASR.swift scripts/asr-replay.swift -o "$qa_dir/asr-replay"
 uv run --script scripts/asr-eval.py "$qa_dir/manifest.json" --replay "$qa_dir/asr-replay" --output "$qa_dir/report.json" --base-hotword Pomelo --base-hotword Obsidian --base-hotword Todoist
 ```
@@ -243,7 +243,7 @@ F3 MVP 已完成验收。停录后转录留在本地可编辑草稿里，用户�
 
 用户实机确认无声录音时也会听到 VoiceOver 提示。F3 的 VoiceOver 项验收通过。
 
-**2026-11-26 个人词典 MVP。** 增加选中文字后加入词典和暂停个人词典的开关，读取旧词表并保留预设热词。固定语音 A/B 与近音负例复跑见 [Eval 看板](../../../eval/asr/eval-dashboard.md#本轮近音错例)。全量首次在第 40 轮窗口焦点交接失败（`build/QA/full.3LzACv/`），原样复跑通过 93 项托管测试和 3 项原生 smoke（`build/QA/full.qjTOb8/`）。
+**2026-11-26 个人词典 MVP。** 增加选中文字后加入词典和暂停个人词典的开关，读取旧词表并保留预设热词。固定语音 A/B 与近音负例复跑见 [Eval 看板](../../../eval/asr/history.md#本轮近音错例)。全量首次在第 40 轮窗口焦点交接失败（`build/QA/full.3LzACv/`），原样复跑通过 93 项托管测试和 3 项原生 smoke（`build/QA/full.qjTOb8/`）。
 
 **停录后文字替换。** 复用 type4me 的 MIT Snippets 匹配逻辑，规则由用户明确填写。用留存的最终转录复验，`patch pilot → PatchPilot` 能修正词间空格和大小写。负例中原本被 ASR 误认成 `patchpilot` 的 `PatchPal` 仍无法恢复，需在 ASR 词典评估中单列。94 项托管测试和 3 项原生 smoke 通过（`build/QA/full.uCq1XR/`）。
 

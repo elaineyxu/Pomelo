@@ -152,7 +152,7 @@ VoiceOver 播报失败的事件追踪见 `build/QA/focused.qRuYxp/`。托管窗�
 
 - 测试环境恢复，`scripts/qa quick` 通过 48 项（`build/QA/quick.rF3m9B/`）；原生 `scripts/qa smoke` 通过 4 项（`build/QA/smoke.ahlXty/`），覆盖 Settings 入口与页面导航、捕捉与退出恢复、快捷键取消及冲突回退。
 - 完整五页、两种外观及两家 Provider 的隔离截图检查通过（`build/QA/focused.ksbGwo/`）。复核修正侧栏英文换行、页面内容分组和 Soniox 密钥框误标火山的问题；截图合成使用系统背景，避免透明缓存导致文字不可见。已查看语音页深浅色与通用页、目的地页截图，完整真实目的地连接显示仍需实机复核。
-- 用户授权继续后，真实火山回放通过：固定 C-MIX-02 与原基线文本一致，首段 1,068 ms、停录到 final 323 ms；200 ms 生成静音的连接检查返回空文本、停录到 final 176 ms。产物为 `build/QA/f5-volc-replay.json`、`build/QA/f5-volc-connection.json`，可追溯摘要已登记 [ASR 看板](../../../eval/asr/eval-dashboard.md#f5-接口回归2026-11-27)。此结果仅为连通回归，不作为 Soniox 与火山的质量结论。
+- 用户授权继续后，真实火山回放通过：固定 C-MIX-02 与原基线文本一致，首段 1,068 ms、停录到 final 323 ms；200 ms 生成静音的连接检查返回空文本、停录到 final 176 ms。产物为 `build/QA/f5-volc-replay.json`、`build/QA/f5-volc-connection.json`，可追溯摘要已登记 [ASR 看板](../../../eval/asr/history.md#f5-接口回归2026-11-27)。此结果仅为连通回归，不作为 Soniox 与火山的质量结论。
 - 新增原生简中／繁中启动语言覆盖与截图检查，完整回归结果待补。
 
 Soniox 真实连接与横评仍需配置凭证；VoiceOver、真实麦克风会话中修改设置和真实目的地完整布局仍待用户实机验收。
@@ -301,9 +301,9 @@ Swift 6 回放工具编译与 `git diff --check` 通过。设置页渲染回归 
 
 独立回放工具和新构建的原生测试宿主首次均未获旧构建所存凭证的读取权限，见 `build/QA/focused.mWWl84/Pomelo/xcodebuild.log`。原生测试宿主获准读取 ElevenLabs 对应条目后，2.2 秒静音探测通过。同一 `C-MIX-02` 样本首次非空 partial 为 843 ms，停录到非空 final 为 285 ms。证据为 `build/QA/focused.bDyaff/Pomelo/` 和 `build/QA/f5-asr-live.nsZWBv/elevenlabs-app-synthetic.json`。
 
-随后对五家各原速回放三次 `C-MIX-02`，15 轮均在停录前收到增量、停录后收到最终文本。延迟与逐轮证据见 [ASR 看板](../../../eval/asr/eval-dashboard.md#f5-五家流式速度实测2026-11-28)。
+随后对五家各原速回放三次 `C-MIX-02`，15 轮均在停录前收到增量、停录后收到最终文本。延迟与逐轮证据见 [ASR 看板](../../../eval/asr/history.md#f5-五家流式速度实测2026-11-28)。
 
-17 条合成样本的校准横评随后完成。153 次回放均收到最终结果，无语音场景均为空。对照涵盖语言错误率、词典开关、近音负例、实时改写与时延。指标、公开费率和真人留出集待验项见 [五家 ASR 校准横评](../../../eval/asr/eval-dashboard.md#f5-五家-asr-校准横评2026-11-28)。
+17 条合成样本的校准横评随后完成。153 次回放均收到最终结果，无语音场景均为空。对照涵盖语言错误率、词典开关、近音负例、实时改写与时延。指标、公开费率和真人留出集待验项见 [五家 ASR 校准横评](../../../eval/asr/history.md#f5-五家-asr-校准横评2026-11-28)。
 
 ### 2026-11-28 Provider 默认值、推荐与连接状态
 
@@ -357,7 +357,7 @@ Backup Inbox 位于目的地总览底部，使用本机原子写入的 `backup-i
 
 ## 交付结论与发布验收
 
-2026-11-29 在 `9145136` 对应的实现上完成 F5 开发验收。确认 Settings、按 Provider 隔离的钥匙串配置、语音及目的地的连接反馈、三家目的地重发，以及 SQLite 存档迁移、分页、导出和重启恢复。火山与 ElevenLabs 的真实录音和交付路径已通过，ElevenLabs 录音取消、设置页连接状态实听均有本机证据。五家流式 ASR 的合成样本横评见 [ASR 看板](../../../eval/asr/eval-dashboard.md#f5-五家-asr-校准横评2026-11-28)，Soniox 保留为评估选项。
+2026-11-29 在 `9145136` 对应的实现上完成 F5 开发验收。确认 Settings、按 Provider 隔离的钥匙串配置、语音及目的地的连接反馈、三家目的地重发，以及 SQLite 存档迁移、分页、导出和重启恢复。火山与 ElevenLabs 的真实录音和交付路径已通过，ElevenLabs 录音取消、设置页连接状态实听均有本机证据。五家流式 ASR 的合成样本横评见 [ASR 看板](../../../eval/asr/history.md#f5-五家-asr-校准横评2026-11-28)，Soniox 保留为评估选项。
 
 `scripts/qa full` 首轮 `build/QA/full.fRNYfS/` 通过 137 项托管测试，两项 AppKit 焦点用例超时，原生 runner 在进入用例前等待 macOS 自动化模式超时。采样显示 XCTest 正在符号化失败报告。关闭先前的隔离预览后按原命令复跑，`build/QA/full.0KbYeB/` 通过 139 项托管测试和 7 项原生 smoke，零失败、零跳过。
 
