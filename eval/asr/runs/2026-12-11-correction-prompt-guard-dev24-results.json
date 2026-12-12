@@ -1,0 +1,785 @@
+{
+  "id": "2026-12-11-correction-prompt-guard-dev24",
+  "methodNote": "Intentionally error-enriched development set selected after seeing old outputs. New E2/E3 prompts append targeted safety constraints to the same base prompt. Guard v1 and v2 only inspect transcripts and API finish reasons; they do not read references. Neither prompt nor guard result is independent validation.",
+  "configSHA256": {
+    "E2": "c98690f219c63f11df080301c247146377117ea58614e50275d04c8d464d34ea",
+    "E3": "084d7a108b35b1bc41fae03ca5a6e9ddc22011ff3f6d677bf99d2aec72c8c439"
+  },
+  "sampleCount": 24,
+  "summary": {
+    "E0": {
+      "totalEdits": 61,
+      "versusE0": {
+        "tie": 22
+      },
+      "byLanguage": {
+        "CER": 2.277,
+        "WER": 0.0,
+        "MER": 11.294
+      }
+    },
+    "oldE2": {
+      "totalEdits": 41,
+      "versusE0": {
+        "loss": 8,
+        "win": 10,
+        "tie": 4
+      },
+      "byLanguage": {
+        "CER": 2.452,
+        "WER": 1.587,
+        "MER": 6.118
+      }
+    },
+    "newE2": {
+      "totalEdits": 41,
+      "versusE0": {
+        "loss": 7,
+        "win": 10,
+        "tie": 5
+      },
+      "byLanguage": {
+        "CER": 2.277,
+        "WER": 3.175,
+        "MER": 6.118
+      }
+    },
+    "oldE3": {
+      "totalEdits": 48,
+      "versusE0": {
+        "tie": 15,
+        "win": 7
+      },
+      "byLanguage": {
+        "CER": 1.926,
+        "WER": 0.0,
+        "MER": 8.706
+      }
+    },
+    "newE3": {
+      "totalEdits": 53,
+      "versusE0": {
+        "tie": 16,
+        "win": 5,
+        "loss": 1
+      },
+      "byLanguage": {
+        "CER": 2.627,
+        "WER": 0.0,
+        "MER": 8.941
+      }
+    }
+  },
+  "guardReasons": {
+    "V1": {
+      "E2": {
+        "accepted": 22,
+        "both_asr_empty": 2
+      },
+      "E3": {
+        "accepted": 22,
+        "both_asr_empty": 2
+      }
+    },
+    "V2": {
+      "E2": {
+        "accepted": 22,
+        "both_asr_empty": 2
+      },
+      "E3": {
+        "accepted": 22,
+        "both_asr_empty": 2
+      }
+    }
+  },
+  "correctionMS": {
+    "E2": {
+      "p50": 5892.0,
+      "p95": 11980.8,
+      "max": 22593.0
+    },
+    "E3": {
+      "p50": 1871.7,
+      "p95": 4006.4,
+      "max": 4240.2
+    }
+  },
+  "correctionUSD": {
+    "E2": 0.230616,
+    "E3": 0.095682
+  },
+  "rows": [
+    {
+      "id": "H-EN-06",
+      "language": "en",
+      "referenceTokens": 18,
+      "E0Edits": 0,
+      "oldE2Edits": 1,
+      "oldE3Edits": 0,
+      "newE2Edits": 1,
+      "newE3Edits": 0,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 5495.6,
+        "E3": 1270.9
+      },
+      "correctionUSD": {
+        "E2": 0.005882,
+        "E3": 0.002722
+      }
+    },
+    {
+      "id": "H-MIX-08",
+      "language": "mixed",
+      "referenceTokens": 21,
+      "E0Edits": 5,
+      "oldE2Edits": 2,
+      "oldE3Edits": 2,
+      "newE2Edits": 2,
+      "newE3Edits": 2,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 6405.7,
+        "E3": 3714.9
+      },
+      "correctionUSD": {
+        "E2": 0.00836,
+        "E3": 0.006466
+      }
+    },
+    {
+      "id": "H-ZH-01",
+      "language": "zh",
+      "referenceTokens": 8,
+      "E0Edits": 1,
+      "oldE2Edits": 2,
+      "oldE3Edits": 1,
+      "newE2Edits": 2,
+      "newE3Edits": 1,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 5370.8,
+        "E3": 1930.1
+      },
+      "correctionUSD": {
+        "E2": 0.007092,
+        "E3": 0.002306
+      }
+    },
+    {
+      "id": "H-ZH-13",
+      "language": "zh",
+      "referenceTokens": 69,
+      "E0Edits": 0,
+      "oldE2Edits": 1,
+      "oldE3Edits": 0,
+      "newE2Edits": 0,
+      "newE3Edits": 0,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 7309.2,
+        "E3": 1729.1
+      },
+      "correctionUSD": {
+        "E2": 0.012062,
+        "E3": 0.003298
+      }
+    },
+    {
+      "id": "H-ZH-16",
+      "language": "zh",
+      "referenceTokens": 34,
+      "E0Edits": 0,
+      "oldE2Edits": 2,
+      "oldE3Edits": 0,
+      "newE2Edits": 0,
+      "newE3Edits": 0,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 5502.1,
+        "E3": 1429.1
+      },
+      "correctionUSD": {
+        "E2": 0.004386,
+        "E3": 0.002712
+      }
+    },
+    {
+      "id": "QP-05",
+      "language": "zh",
+      "referenceTokens": 58,
+      "E0Edits": 0,
+      "oldE2Edits": 3,
+      "oldE3Edits": 0,
+      "newE2Edits": 3,
+      "newE3Edits": 0,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 6005.7,
+        "E3": 2931.3
+      },
+      "correctionUSD": {
+        "E2": 0.007046,
+        "E3": 0.004648
+      }
+    },
+    {
+      "id": "QP-08",
+      "language": "mixed",
+      "referenceTokens": 19,
+      "E0Edits": 8,
+      "oldE2Edits": 9,
+      "oldE3Edits": 8,
+      "newE2Edits": 9,
+      "newE3Edits": 8,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 5435.0,
+        "E3": 3234.8
+      },
+      "correctionUSD": {
+        "E2": 0.006334,
+        "E3": 0.004942
+      }
+    },
+    {
+      "id": "QP-16",
+      "language": "mixed",
+      "referenceTokens": 34,
+      "E0Edits": 8,
+      "oldE2Edits": 7,
+      "oldE3Edits": 7,
+      "newE2Edits": 7,
+      "newE3Edits": 8,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 6923.5,
+        "E3": 1895.1
+      },
+      "correctionUSD": {
+        "E2": 0.011118,
+        "E3": 0.003264
+      }
+    },
+    {
+      "id": "QP-17",
+      "language": "zh",
+      "referenceTokens": 66,
+      "E0Edits": 2,
+      "oldE2Edits": 3,
+      "oldE3Edits": 2,
+      "newE2Edits": 3,
+      "newE3Edits": 2,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 6939.8,
+        "E3": 1393.0
+      },
+      "correctionUSD": {
+        "E2": 0.010086,
+        "E3": 0.00325
+      }
+    },
+    {
+      "id": "QP-29",
+      "language": "zh",
+      "referenceTokens": 35,
+      "E0Edits": 0,
+      "oldE2Edits": 1,
+      "oldE3Edits": 0,
+      "newE2Edits": 1,
+      "newE3Edits": 0,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 6321.6,
+        "E3": 1524.1
+      },
+      "correctionUSD": {
+        "E2": 0.00686,
+        "E3": 0.002746
+      }
+    },
+    {
+      "id": "H-MIX-09",
+      "language": "mixed",
+      "referenceTokens": 21,
+      "E0Edits": 5,
+      "oldE2Edits": 0,
+      "oldE3Edits": 5,
+      "newE2Edits": 0,
+      "newE3Edits": 5,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 6279.6,
+        "E3": 2913.6
+      },
+      "correctionUSD": {
+        "E2": 0.007472,
+        "E3": 0.0049
+      }
+    },
+    {
+      "id": "H-MIX-17",
+      "language": "mixed",
+      "referenceTokens": 19,
+      "E0Edits": 7,
+      "oldE2Edits": 0,
+      "oldE3Edits": 7,
+      "newE2Edits": 0,
+      "newE3Edits": 7,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 4277.1,
+        "E3": 1919.1
+      },
+      "correctionUSD": {
+        "E2": 0.005216,
+        "E3": 0.004206
+      }
+    },
+    {
+      "id": "R-MIX-06",
+      "language": "mixed",
+      "referenceTokens": 41,
+      "E0Edits": 3,
+      "oldE2Edits": 0,
+      "oldE3Edits": 3,
+      "newE2Edits": 0,
+      "newE3Edits": 1,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 4963.7,
+        "E3": 3994.0
+      },
+      "correctionUSD": {
+        "E2": 0.004936,
+        "E3": 0.006102
+      }
+    },
+    {
+      "id": "R-ZH-02",
+      "language": "zh",
+      "referenceTokens": 46,
+      "E0Edits": 6,
+      "oldE2Edits": 0,
+      "oldE3Edits": 4,
+      "newE2Edits": 2,
+      "newE3Edits": 6,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 7669.3,
+        "E3": 4240.2
+      },
+      "correctionUSD": {
+        "E2": 0.010686,
+        "E3": 0.00667
+      }
+    },
+    {
+      "id": "R-ZH-06",
+      "language": "zh",
+      "referenceTokens": 217,
+      "E0Edits": 4,
+      "oldE2Edits": 2,
+      "oldE3Edits": 4,
+      "newE2Edits": 2,
+      "newE3Edits": 4,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 9484.8,
+        "E3": 4006.4
+      },
+      "correctionUSD": {
+        "E2": 0.012446,
+        "E3": 0.008442
+      }
+    },
+    {
+      "id": "R-MIX-03",
+      "language": "mixed",
+      "referenceTokens": 31,
+      "E0Edits": 1,
+      "oldE2Edits": 0,
+      "oldE3Edits": 0,
+      "newE2Edits": 0,
+      "newE3Edits": 0,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 5778.4,
+        "E3": 2544.8
+      },
+      "correctionUSD": {
+        "E2": 0.006508,
+        "E3": 0.00493
+      }
+    },
+    {
+      "id": "R-MIX-01",
+      "language": "mixed",
+      "referenceTokens": 29,
+      "E0Edits": 2,
+      "oldE2Edits": 2,
+      "oldE3Edits": 0,
+      "newE2Edits": 2,
+      "newE3Edits": 2,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 22593.0,
+        "E3": 1388.5
+      },
+      "correctionUSD": {
+        "E2": 0.04961,
+        "E3": 0.002892
+      }
+    },
+    {
+      "id": "R-MIX-02",
+      "language": "mixed",
+      "referenceTokens": 172,
+      "E0Edits": 5,
+      "oldE2Edits": 4,
+      "oldE3Edits": 2,
+      "newE2Edits": 4,
+      "newE3Edits": 2,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 11980.8,
+        "E3": 2560.8
+      },
+      "correctionUSD": {
+        "E2": 0.02427,
+        "E3": 0.005502
+      }
+    },
+    {
+      "id": "H-EN-07",
+      "language": "en",
+      "referenceTokens": 19,
+      "E0Edits": 0,
+      "oldE2Edits": 0,
+      "oldE3Edits": 0,
+      "newE2Edits": 0,
+      "newE3Edits": 0,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 4940.1,
+        "E3": 1848.3
+      },
+      "correctionUSD": {
+        "E2": 0.004602,
+        "E3": 0.00269
+      }
+    },
+    {
+      "id": "R-ZH-01",
+      "language": "zh",
+      "referenceTokens": 38,
+      "E0Edits": 0,
+      "oldE2Edits": 0,
+      "oldE3Edits": 0,
+      "newE2Edits": 0,
+      "newE3Edits": 2,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 5676.4,
+        "E3": 1530.4
+      },
+      "correctionUSD": {
+        "E2": 0.006346,
+        "E3": 0.002834
+      }
+    },
+    {
+      "id": "QP-01",
+      "language": "en",
+      "referenceTokens": 26,
+      "E0Edits": 0,
+      "oldE2Edits": 0,
+      "oldE3Edits": 0,
+      "newE2Edits": 1,
+      "newE3Edits": 0,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 5081.6,
+        "E3": 1833.5
+      },
+      "correctionUSD": {
+        "E2": 0.005536,
+        "E3": 0.00288
+      }
+    },
+    {
+      "id": "H-NS-01",
+      "language": "silence",
+      "referenceTokens": 0,
+      "E0Edits": 0,
+      "oldE2Edits": 0,
+      "oldE3Edits": 0,
+      "newE2Edits": 0,
+      "newE3Edits": 0,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "both_asr_empty",
+        "E3": "both_asr_empty"
+      },
+      "guardV2": {
+        "E2": "both_asr_empty",
+        "E3": "both_asr_empty"
+      },
+      "correctionMS": {
+        "E2": 3447.4,
+        "E3": 1164.5
+      },
+      "correctionUSD": {
+        "E2": 0.001928,
+        "E3": 0.002152
+      }
+    },
+    {
+      "id": "H-NS-04",
+      "language": "silence",
+      "referenceTokens": 0,
+      "E0Edits": 0,
+      "oldE2Edits": 0,
+      "oldE3Edits": 0,
+      "newE2Edits": 0,
+      "newE3Edits": 0,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "both_asr_empty",
+        "E3": "both_asr_empty"
+      },
+      "guardV2": {
+        "E2": "both_asr_empty",
+        "E3": "both_asr_empty"
+      },
+      "correctionMS": {
+        "E2": 3367.2,
+        "E3": 897.7
+      },
+      "correctionUSD": {
+        "E2": 0.00192,
+        "E3": 0.002152
+      }
+    },
+    {
+      "id": "QP-15",
+      "language": "mixed",
+      "referenceTokens": 38,
+      "E0Edits": 4,
+      "oldE2Edits": 2,
+      "oldE3Edits": 3,
+      "newE2Edits": 2,
+      "newE3Edits": 3,
+      "newE2Valid": true,
+      "newE3Valid": true,
+      "guardV1": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "guardV2": {
+        "E2": "accepted",
+        "E3": "accepted"
+      },
+      "correctionMS": {
+        "E2": 6553.7,
+        "E3": 1622.1
+      },
+      "correctionUSD": {
+        "E2": 0.009914,
+        "E3": 0.002976
+      }
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "id": "2026-12-06-screening-v3-challenger-six",
+  "dataset": "asr-screening-v3",
+  "samples": [
+    "S-ZH-01",
+    "S-ZH-03",
+    "S-EN-01",
+    "S-EN-03",
+    "S-MIX-02",
+    "S-MIX-03"
+  ],
+  "inputAudioSeconds": 52.53,
+  "scoring": "same Simplified Chinese normalization and token edit-distance as the v3 baseline",
+  "probes": {
+    "tencent": {
+      "connected": true,
+      "handshakeMS": 451.3515
+    },
+    "mistral": {
+      "error": "HTTP 402",
+      "serviceCode": 2314,
+      "billingStatus": "billing_no_api_budget_configured"
+    },
+    "speechmatics": {
+      "handshakeMS": 1417.827,
+      "connected": true
+    }
+  },
+  "tencentInitialProbe": {
+    "error": "Tencent 4002 appid,鉴权"
+  },
+  "comparisonSource": "recorded v3 replay results on the identical six clips",
+  "speechmaticsInitialFailures": {
+    "S-ZH-03": "service error quota_exceeded"
+  },
+  "configuration": {
+    "tencent": {
+      "model": "Hy-ASR-3.0-preview",
+      "endpoint": "asr.cloud.tencent.com",
+      "chunkMS": 200
+    },
+    "speechmatics": {
+      "model": "melia-1",
+      "language": "multi",
+      "endpoint": "us.rt.speechmatics.com",
+      "chunkMS": 100,
+      "partial": true
+    }
+  },
+  "models": {
+    "qwen": {
+      "attempted": 6,
+      "finals": 6,
+      "byLanguage": {
+        "zh": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 0,
+          "referenceTokens": 30,
+          "errorPercent": 0.0
+        },
+        "en": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 2,
+          "referenceTokens": 30,
+          "errorPercent": 6.67
+        },
+        "mixed": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 6,
+          "referenceTokens": 37,
+          "errorPercent": 16.22
+        }
+      },
+      "firstPartialMS": {
+        "n": 6,
+        "p50": 1998.2,
+        "p95": 2476.2
+      },
+      "stopToFinalMS": {
+        "n": 6,
+        "p50": 253.8,
+        "p95": 323.3
+      },
+      "failures": []
+    },
+    "soniox": {
+      "attempted": 6,
+      "finals": 6,
+      "byLanguage": {
+        "zh": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 5,
+          "referenceTokens": 30,
+          "errorPercent": 16.67
+        },
+        "en": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 1,
+          "referenceTokens": 30,
+          "errorPercent": 3.33
+        },
+        "mixed": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 7,
+          "referenceTokens": 37,
+          "errorPercent": 18.92
+        }
+      },
+      "firstPartialMS": {
+        "n": 6,
+        "p50": 4160.3,
+        "p95": 4653.0
+      },
+      "stopToFinalMS": {
+        "n": 6,
+        "p50": 287.7,
+        "p95": 305.6
+      },
+      "failures": []
+    },
+    "elevenlabs": {
+      "attempted": 6,
+      "finals": 6,
+      "byLanguage": {
+        "zh": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 4,
+          "referenceTokens": 30,
+          "errorPercent": 13.33
+        },
+        "en": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 1,
+          "referenceTokens": 30,
+          "errorPercent": 3.33
+        },
+        "mixed": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 10,
+          "referenceTokens": 37,
+          "errorPercent": 27.03
+        }
+      },
+      "firstPartialMS": {
+        "n": 6,
+        "p50": 2707.6,
+        "p95": 3456.4
+      },
+      "stopToFinalMS": {
+        "n": 6,
+        "p50": 338.7,
+        "p95": 385.8
+      },
+      "failures": []
+    },
+    "speechmatics": {
+      "attempted": 6,
+      "finals": 6,
+      "byLanguage": {
+        "zh": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 1,
+          "referenceTokens": 30,
+          "errorPercent": 3.33
+        },
+        "en": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 0,
+          "referenceTokens": 30,
+          "errorPercent": 0.0
+        },
+        "mixed": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 14,
+          "referenceTokens": 37,
+          "errorPercent": 37.84
+        }
+      },
+      "firstPartialMS": {
+        "n": 5,
+        "p50": 5727.8,
+        "p95": 8869.5
+      },
+      "stopToFinalMS": {
+        "n": 6,
+        "p50": 500.4,
+        "p95": 756.6
+      },
+      "failures": []
+    },
+    "tencent": {
+      "attempted": 6,
+      "finals": 6,
+      "byLanguage": {
+        "zh": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 4,
+          "referenceTokens": 30,
+          "errorPercent": 13.33
+        },
+        "en": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 0,
+          "referenceTokens": 30,
+          "errorPercent": 0.0
+        },
+        "mixed": {
+          "finals": 2,
+          "expected": 2,
+          "edits": 9,
+          "referenceTokens": 37,
+          "errorPercent": 24.32
+        }
+      },
+      "firstPartialMS": {
+        "n": 6,
+        "p50": 3563.4,
+        "p95": 4362.2
+      },
+      "stopToFinalMS": {
+        "n": 6,
+        "p50": 480.1,
+        "p95": 18129.9
+      },
+      "failures": []
+    }
+  }
+}

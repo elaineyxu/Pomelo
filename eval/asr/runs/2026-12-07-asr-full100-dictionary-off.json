@@ -1,0 +1,6551 @@
+{
+  "id": "2026-12-07-asr-full100-dictionary-off",
+  "dataset": "asr-full100-v1",
+  "pcmManifestSHA256": "1c973f8d8e9debadbbe81779c516e03edcd82ef1a788aeb582b050de4f71ac9d",
+  "referenceSHA256": "7bc74629493402476edb4af679b1af2f5256b7023a05becbe10158b0828c29d1",
+  "configuration": {
+    "qwenRegion": "Singapore",
+    "dictionary": false,
+    "hotwords": [],
+    "pace": "real time",
+    "concurrentSessionsPerVendor": 2,
+    "pcm": "16000 Hz mono s16le",
+    "providerRetriesInPrimaryBaseline": 0,
+    "subtitle": "only the 100 main clips were sent; acoustic derivatives kept local"
+  },
+  "scoring": {
+    "reference": "fixed human scripts plus dataset references; transcripts were not individually listened to before replay",
+    "normalization": "v3 NFKC, case-fold, simplify Mandarin, punctuation ignored; numeric-equivalent forms not merged",
+    "languageAggregation": "total edit distance divided by reference token count among successful finals, failures recorded separately",
+    "latency": "first nonempty preview before local stop; provider-specific final confirmation after stop; nearest-rank P95",
+    "cost": "published duration rates, not invoice; Soniox hourly token approximation"
+  },
+  "providers": {
+    "qwen": {
+      "attempted": 100,
+      "finals": 100,
+      "byLanguage": {
+        "zh": {
+          "expected": 33,
+          "finals": 33,
+          "referenceTokens": 1134,
+          "edits": 33,
+          "errorPercent": 2.91
+        },
+        "en": {
+          "expected": 29,
+          "finals": 29,
+          "referenceTokens": 645,
+          "edits": 33,
+          "errorPercent": 5.12
+        },
+        "mixed": {
+          "expected": 34,
+          "finals": 34,
+          "referenceTokens": 736,
+          "edits": 76,
+          "errorPercent": 10.33
+        },
+        "silence": {
+          "expected": 4,
+          "finals": 4,
+          "nonemptyFinals": []
+        }
+      },
+      "emptySpeech": [],
+      "speechExpected": 96,
+      "previewBeforeStop": 96,
+      "firstPartialMS": {
+        "n": 96,
+        "p50": 1407.1,
+        "p95": 3558.7
+      },
+      "stopToFinalMS": {
+        "n": 96,
+        "p50": 163.4,
+        "p95": 1112.4
+      },
+      "strictEntityMatch": {
+        "target": {
+          "expected": 8,
+          "exact": 1
+        },
+        "unprompted": {
+          "expected": 5,
+          "exact": 2
+        },
+        "near_match": {
+          "expected": 3,
+          "exact": 1
+        }
+      },
+      "bySource": {
+        "new_human": {
+          "attempted": 50,
+          "finals": 50,
+          "byLanguage": {
+            "zh": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 622,
+              "edits": 10,
+              "errorPercent": 1.61
+            },
+            "en": {
+              "expected": 13,
+              "finals": 13,
+              "referenceTokens": 353,
+              "edits": 10,
+              "errorPercent": 2.83
+            },
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 509,
+              "edits": 40,
+              "errorPercent": 7.86
+            },
+            "silence": {
+              "expected": 4,
+              "finals": 4,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 46,
+          "previewBeforeStop": 46,
+          "firstPartialMS": {
+            "n": 46,
+            "p50": 1665.5,
+            "p95": 2570.4
+          },
+          "stopToFinalMS": {
+            "n": 46,
+            "p50": 137.8,
+            "p95": 817.2
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 8,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 5,
+              "exact": 2
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "public": {
+          "attempted": 50,
+          "finals": 50,
+          "byLanguage": {
+            "zh": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 512,
+              "edits": 23,
+              "errorPercent": 4.49
+            },
+            "en": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 292,
+              "edits": 23,
+              "errorPercent": 7.88
+            },
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 227,
+              "edits": 36,
+              "errorPercent": 15.86
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 50,
+          "previewBeforeStop": 50,
+          "firstPartialMS": {
+            "n": 50,
+            "p50": 1118.1,
+            "p95": 3863.2
+          },
+          "stopToFinalMS": {
+            "n": 50,
+            "p50": 205.2,
+            "p95": 1112.4
+          }
+        }
+      },
+      "byScenario": {
+        "记行动项": {
+          "attempted": 13,
+          "finals": 13,
+          "byLanguage": {
+            "zh": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 97,
+              "edits": 4,
+              "errorPercent": 4.12
+            },
+            "en": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 59,
+              "edits": 3,
+              "errorPercent": 5.08
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 59,
+              "edits": 8,
+              "errorPercent": 13.56
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 13,
+          "previewBeforeStop": 13,
+          "firstPartialMS": {
+            "n": 13,
+            "p50": 1485.9,
+            "p95": 2396.1
+          },
+          "stopToFinalMS": {
+            "n": 13,
+            "p50": 179.1,
+            "p95": 1152.3
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "记观察": {
+          "attempted": 11,
+          "finals": 11,
+          "byLanguage": {
+            "zh": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 103,
+              "edits": 3,
+              "errorPercent": 2.91
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 52,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 91,
+              "edits": 3,
+              "errorPercent": 3.3
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 11,
+          "previewBeforeStop": 11,
+          "firstPartialMS": {
+            "n": 11,
+            "p50": 1428.1,
+            "p95": 2371.1
+          },
+          "stopToFinalMS": {
+            "n": 11,
+            "p50": 139.6,
+            "p95": 817.2
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "口述成稿": {
+          "attempted": 10,
+          "finals": 10,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 138,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 175,
+              "edits": 6,
+              "errorPercent": 3.43
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 103,
+              "edits": 10,
+              "errorPercent": 9.71
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 10,
+          "previewBeforeStop": 10,
+          "firstPartialMS": {
+            "n": 10,
+            "p50": 1827.1,
+            "p95": 2633.0
+          },
+          "stopToFinalMS": {
+            "n": 10,
+            "p50": 153.7,
+            "p95": 1467.1
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 0
+            }
+          }
+        },
+        "边想边说": {
+          "attempted": 12,
+          "finals": 12,
+          "byLanguage": {
+            "zh": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 284,
+              "edits": 3,
+              "errorPercent": 1.06
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 67,
+              "edits": 1,
+              "errorPercent": 1.49
+            },
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 256,
+              "edits": 19,
+              "errorPercent": 7.42
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 12,
+          "previewBeforeStop": 12,
+          "firstPartialMS": {
+            "n": 12,
+            "p50": 1732.1,
+            "p95": 4161.0
+          },
+          "stopToFinalMS": {
+            "n": 12,
+            "p50": 121.5,
+            "p95": 592.6
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 4,
+              "exact": 2
+            }
+          }
+        },
+        "无目标语音": {
+          "attempted": 4,
+          "finals": 4,
+          "byLanguage": {
+            "silence": {
+              "expected": 4,
+              "finals": 4,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        }
+      },
+      "failures": [],
+      "name": "Qwen 新加坡",
+      "slices": {
+        "new_human/acoustic/clean": {
+          "attempted": 41,
+          "finals": 41,
+          "byLanguage": {
+            "zh": {
+              "expected": 13,
+              "finals": 13,
+              "referenceTokens": 544,
+              "edits": 9,
+              "errorPercent": 1.65
+            },
+            "en": {
+              "expected": 12,
+              "finals": 12,
+              "referenceTokens": 330,
+              "edits": 10,
+              "errorPercent": 3.03
+            },
+            "mixed": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 488,
+              "edits": 40,
+              "errorPercent": 8.2
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 41,
+          "previewBeforeStop": 41,
+          "firstPartialMS": {
+            "n": 41,
+            "p50": 1644.4,
+            "p95": 2570.4
+          },
+          "stopToFinalMS": {
+            "n": 41,
+            "p50": 139.6,
+            "p95": 712.1
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 8,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 5,
+              "exact": 2
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/acoustic/desk_taps": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "silence": {
+              "expected": 1,
+              "finals": 1,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        },
+        "new_human/acoustic/far_mic": {
+          "attempted": 2,
+          "finals": 2,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 27,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 23,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 2,
+          "previewBeforeStop": 2,
+          "firstPartialMS": {
+            "n": 2,
+            "p50": 1882.2,
+            "p95": 2371.1
+          },
+          "stopToFinalMS": {
+            "n": 2,
+            "p50": 79.8,
+            "p95": 100.1
+          }
+        },
+        "new_human/acoustic/keyboard": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 24,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 21,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "silence": {
+              "expected": 1,
+              "finals": 1,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 2,
+          "previewBeforeStop": 2,
+          "firstPartialMS": {
+            "n": 2,
+            "p50": 1807.4,
+            "p95": 1832.9
+          },
+          "stopToFinalMS": {
+            "n": 2,
+            "p50": 164.4,
+            "p95": 226.3
+          }
+        },
+        "new_human/acoustic/paper_rustle": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "silence": {
+              "expected": 1,
+              "finals": 1,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        },
+        "new_human/acoustic/room_tone": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "silence": {
+              "expected": 1,
+              "finals": 1,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        },
+        "new_human/acoustic/soft_voice": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 27,
+              "edits": 1,
+              "errorPercent": 3.7
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 1,
+          "previewBeforeStop": 1,
+          "firstPartialMS": {
+            "n": 1,
+            "p50": 1978.4,
+            "p95": 1978.4
+          },
+          "stopToFinalMS": {
+            "n": 1,
+            "p50": 817.2,
+            "p95": 817.2
+          }
+        },
+        "new_human/contextual/dictionary_control": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 27,
+              "edits": 1,
+              "errorPercent": 3.7
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 19,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 26,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 867.8,
+            "p95": 1347.1
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 179.1,
+            "p95": 214.8
+          }
+        },
+        "new_human/contextual/dictionary_near_match": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 27,
+              "edits": 2,
+              "errorPercent": 7.41
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 18,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 18,
+              "edits": 2,
+              "errorPercent": 11.11
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 1485.9,
+            "p95": 2396.1
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 79.5,
+            "p95": 712.1
+          },
+          "strictEntityMatch": {
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/contextual/dictionary_target": {
+          "attempted": 8,
+          "finals": 8,
+          "byLanguage": {
+            "zh": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 35,
+              "edits": 1,
+              "errorPercent": 2.86
+            },
+            "en": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 42,
+              "edits": 5,
+              "errorPercent": 11.9
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 97,
+              "edits": 12,
+              "errorPercent": 12.37
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 8,
+          "previewBeforeStop": 8,
+          "firstPartialMS": {
+            "n": 8,
+            "p50": 1731.1,
+            "p95": 2633.0
+          },
+          "stopToFinalMS": {
+            "n": 8,
+            "p50": 104.0,
+            "p95": 1467.1
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 8,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/lexical/date_time": {
+          "attempted": 21,
+          "finals": 21,
+          "byLanguage": {
+            "zh": {
+              "expected": 7,
+              "finals": 7,
+              "referenceTokens": 188,
+              "edits": 5,
+              "errorPercent": 2.66
+            },
+            "en": {
+              "expected": 8,
+              "finals": 8,
+              "referenceTokens": 248,
+              "edits": 8,
+              "errorPercent": 3.23
+            },
+            "mixed": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 118,
+              "edits": 20,
+              "errorPercent": 16.95
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 21,
+          "previewBeforeStop": 21,
+          "firstPartialMS": {
+            "n": 21,
+            "p50": 1485.9,
+            "p95": 2570.4
+          },
+          "stopToFinalMS": {
+            "n": 21,
+            "p50": 124.2,
+            "p95": 585.0
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 3,
+              "exact": 2
+            },
+            "target": {
+              "expected": 4,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/lexical/negation": {
+          "attempted": 20,
+          "finals": 20,
+          "byLanguage": {
+            "zh": {
+              "expected": 8,
+              "finals": 8,
+              "referenceTokens": 364,
+              "edits": 9,
+              "errorPercent": 2.47
+            },
+            "en": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 219,
+              "edits": 4,
+              "errorPercent": 1.83
+            },
+            "mixed": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 280,
+              "edits": 11,
+              "errorPercent": 3.93
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 20,
+          "previewBeforeStop": 20,
+          "firstPartialMS": {
+            "n": 20,
+            "p50": 1696.0,
+            "p95": 2396.1
+          },
+          "stopToFinalMS": {
+            "n": 20,
+            "p50": 110.3,
+            "p95": 712.1
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 3,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 4,
+              "exact": 2
+            },
+            "near_match": {
+              "expected": 2,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/lexical/person_name": {
+          "attempted": 9,
+          "finals": 9,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 86,
+              "edits": 3,
+              "errorPercent": 3.49
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 60,
+              "edits": 2,
+              "errorPercent": 3.33
+            },
+            "mixed": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 220,
+              "edits": 16,
+              "errorPercent": 7.27
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 9,
+          "previewBeforeStop": 9,
+          "firstPartialMS": {
+            "n": 9,
+            "p50": 1644.4,
+            "p95": 2396.1
+          },
+          "stopToFinalMS": {
+            "n": 9,
+            "p50": 104.0,
+            "p95": 712.1
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 3,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 2,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/lexical/product_name": {
+          "attempted": 8,
+          "finals": 8,
+          "byLanguage": {
+            "zh": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 41,
+              "edits": 2,
+              "errorPercent": 4.88
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 24,
+              "edits": 3,
+              "errorPercent": 12.5
+            },
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 110,
+              "edits": 12,
+              "errorPercent": 10.91
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 8,
+          "previewBeforeStop": 8,
+          "firstPartialMS": {
+            "n": 8,
+            "p50": 1731.1,
+            "p95": 2633.0
+          },
+          "stopToFinalMS": {
+            "n": 8,
+            "p50": 114.0,
+            "p95": 1467.1
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 5,
+              "exact": 0
+            },
+            "unprompted": {
+              "expected": 2,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/lexical/quantity": {
+          "attempted": 23,
+          "finals": 23,
+          "byLanguage": {
+            "zh": {
+              "expected": 10,
+              "finals": 10,
+              "referenceTokens": 470,
+              "edits": 8,
+              "errorPercent": 1.7
+            },
+            "en": {
+              "expected": 8,
+              "finals": 8,
+              "referenceTokens": 263,
+              "edits": 6,
+              "errorPercent": 2.28
+            },
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 260,
+              "edits": 17,
+              "errorPercent": 6.54
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 23,
+          "previewBeforeStop": 23,
+          "firstPartialMS": {
+            "n": 23,
+            "p50": 1670.1,
+            "p95": 2570.4
+          },
+          "stopToFinalMS": {
+            "n": 23,
+            "p50": 118.8,
+            "p95": 817.2
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 3,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/lexical/technical_terms": {
+          "attempted": 23,
+          "finals": 23,
+          "byLanguage": {
+            "zh": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 316,
+              "edits": 1,
+              "errorPercent": 0.32
+            },
+            "en": {
+              "expected": 7,
+              "finals": 7,
+              "referenceTokens": 246,
+              "edits": 4,
+              "errorPercent": 1.63
+            },
+            "mixed": {
+              "expected": 12,
+              "finals": 12,
+              "referenceTokens": 410,
+              "edits": 27,
+              "errorPercent": 6.59
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 23,
+          "previewBeforeStop": 23,
+          "firstPartialMS": {
+            "n": 23,
+            "p50": 1670.1,
+            "p95": 2570.4
+          },
+          "stopToFinalMS": {
+            "n": 23,
+            "p50": 139.6,
+            "p95": 592.6
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 3,
+              "exact": 0
+            },
+            "unprompted": {
+              "expected": 2,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/linguistic/code_switching": {
+          "attempted": 17,
+          "finals": 17,
+          "byLanguage": {
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 509,
+              "edits": 40,
+              "errorPercent": 7.86
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 17,
+          "previewBeforeStop": 17,
+          "firstPartialMS": {
+            "n": 17,
+            "p50": 1391.4,
+            "p95": 2061.5
+          },
+          "stopToFinalMS": {
+            "n": 17,
+            "p50": 125.4,
+            "p95": 1467.1
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 0
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 0
+            },
+            "unprompted": {
+              "expected": 2,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/linguistic/en_dominant": {
+          "attempted": 6,
+          "finals": 6,
+          "byLanguage": {
+            "mixed": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 106,
+              "edits": 17,
+              "errorPercent": 16.04
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 6,
+          "previewBeforeStop": 6,
+          "firstPartialMS": {
+            "n": 6,
+            "p50": 1370.3,
+            "p95": 1832.9
+          },
+          "stopToFinalMS": {
+            "n": 6,
+            "p50": 120.4,
+            "p95": 300.6
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            },
+            "target": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/linguistic/english": {
+          "attempted": 13,
+          "finals": 13,
+          "byLanguage": {
+            "en": {
+              "expected": 13,
+              "finals": 13,
+              "referenceTokens": 353,
+              "edits": 10,
+              "errorPercent": 2.83
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 13,
+          "previewBeforeStop": 13,
+          "firstPartialMS": {
+            "n": 13,
+            "p50": 1485.9,
+            "p95": 4161.0
+          },
+          "stopToFinalMS": {
+            "n": 13,
+            "p50": 139.6,
+            "p95": 592.6
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 2,
+              "exact": 0
+            },
+            "unprompted": {
+              "expected": 1,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/linguistic/mandarin": {
+          "attempted": 16,
+          "finals": 16,
+          "byLanguage": {
+            "zh": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 622,
+              "edits": 10,
+              "errorPercent": 1.61
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 16,
+          "previewBeforeStop": 16,
+          "firstPartialMS": {
+            "n": 16,
+            "p50": 1968.8,
+            "p95": 2396.1
+          },
+          "stopToFinalMS": {
+            "n": 16,
+            "p50": 196.3,
+            "p95": 1152.3
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 2,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 2,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/linguistic/no_target_speech": {
+          "attempted": 4,
+          "finals": 4,
+          "byLanguage": {
+            "silence": {
+              "expected": 4,
+              "finals": 4,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        },
+        "new_human/linguistic/sentence_or_multi_switch": {
+          "attempted": 5,
+          "finals": 5,
+          "byLanguage": {
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 280,
+              "edits": 16,
+              "errorPercent": 5.71
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 5,
+          "previewBeforeStop": 5,
+          "firstPartialMS": {
+            "n": 5,
+            "p50": 1747.7,
+            "p95": 2061.5
+          },
+          "stopToFinalMS": {
+            "n": 5,
+            "p50": 125.4,
+            "p95": 293.1
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            },
+            "target": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/linguistic/zh_dominant": {
+          "attempted": 6,
+          "finals": 6,
+          "byLanguage": {
+            "mixed": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 123,
+              "edits": 7,
+              "errorPercent": 5.69
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 6,
+          "previewBeforeStop": 6,
+          "firstPartialMS": {
+            "n": 6,
+            "p50": 1129.6,
+            "p95": 1695.0
+          },
+          "stopToFinalMS": {
+            "n": 6,
+            "p50": 149.9,
+            "p95": 1467.1
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 2,
+              "exact": 0
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/speaking_style/composed": {
+          "attempted": 10,
+          "finals": 10,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 138,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 175,
+              "edits": 6,
+              "errorPercent": 3.43
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 103,
+              "edits": 10,
+              "errorPercent": 9.71
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 10,
+          "previewBeforeStop": 10,
+          "firstPartialMS": {
+            "n": 10,
+            "p50": 1827.1,
+            "p95": 2633.0
+          },
+          "stopToFinalMS": {
+            "n": 10,
+            "p50": 153.7,
+            "p95": 1467.1
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/speaking_style/direct": {
+          "attempted": 14,
+          "finals": 14,
+          "byLanguage": {
+            "zh": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 97,
+              "edits": 4,
+              "errorPercent": 4.12
+            },
+            "en": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 59,
+              "edits": 3,
+              "errorPercent": 5.08
+            },
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 68,
+              "edits": 8,
+              "errorPercent": 11.76
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 14,
+          "previewBeforeStop": 14,
+          "firstPartialMS": {
+            "n": 14,
+            "p50": 1565.2,
+            "p95": 2396.1
+          },
+          "stopToFinalMS": {
+            "n": 14,
+            "p50": 197.0,
+            "p95": 1152.3
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/speaking_style/fast": {
+          "attempted": 2,
+          "finals": 2,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 38,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 26,
+              "edits": 1,
+              "errorPercent": 3.85
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 2,
+          "previewBeforeStop": 2,
+          "firstPartialMS": {
+            "n": 2,
+            "p50": 1711.2,
+            "p95": 2214.9
+          },
+          "stopToFinalMS": {
+            "n": 2,
+            "p50": 415.2,
+            "p95": 560.3
+          }
+        },
+        "new_human/speaking_style/fillers": {
+          "attempted": 7,
+          "finals": 7,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 252,
+              "edits": 2,
+              "errorPercent": 0.79
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 24,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "mixed": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 228,
+              "edits": 12,
+              "errorPercent": 5.26
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 7,
+          "previewBeforeStop": 7,
+          "firstPartialMS": {
+            "n": 7,
+            "p50": 1747.7,
+            "p95": 2269.3
+          },
+          "stopToFinalMS": {
+            "n": 7,
+            "p50": 72.0,
+            "p95": 161.1
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 3,
+              "exact": 2
+            }
+          }
+        },
+        "new_human/speaking_style/observation": {
+          "attempted": 11,
+          "finals": 11,
+          "byLanguage": {
+            "zh": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 103,
+              "edits": 3,
+              "errorPercent": 2.91
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 52,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 91,
+              "edits": 3,
+              "errorPercent": 3.3
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 11,
+          "previewBeforeStop": 11,
+          "firstPartialMS": {
+            "n": 11,
+            "p50": 1428.1,
+            "p95": 2371.1
+          },
+          "stopToFinalMS": {
+            "n": 11,
+            "p50": 139.6,
+            "p95": 817.2
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/speaking_style/self_correction": {
+          "attempted": 9,
+          "finals": 9,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 252,
+              "edits": 2,
+              "errorPercent": 0.79
+            },
+            "en": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 52,
+              "edits": 1,
+              "errorPercent": 1.92
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 247,
+              "edits": 19,
+              "errorPercent": 7.69
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 9,
+          "previewBeforeStop": 9,
+          "firstPartialMS": {
+            "n": 9,
+            "p50": 1889.0,
+            "p95": 4161.0
+          },
+          "stopToFinalMS": {
+            "n": 9,
+            "p50": 118.8,
+            "p95": 293.1
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 3,
+              "exact": 2
+            }
+          }
+        },
+        "new_human/speaking_style/thinking": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 32,
+              "edits": 1,
+              "errorPercent": 3.12
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 1,
+          "previewBeforeStop": 1,
+          "firstPartialMS": {
+            "n": 1,
+            "p50": 1420.7,
+            "p95": 1420.7
+          },
+          "stopToFinalMS": {
+            "n": 1,
+            "p50": 81.2,
+            "p95": 81.2
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/speaking_style/unfinished": {
+          "attempted": 2,
+          "finals": 2,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 34,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 15,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 2,
+          "previewBeforeStop": 2,
+          "firstPartialMS": {
+            "n": 2,
+            "p50": 1178.1,
+            "p95": 1491.1
+          },
+          "stopToFinalMS": {
+            "n": 2,
+            "p50": 373.1,
+            "p95": 592.6
+          }
+        },
+        "new_human/temporal/immediate_stop": {
+          "attempted": 8,
+          "finals": 8,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 50,
+              "edits": 1,
+              "errorPercent": 2.0
+            },
+            "en": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 19,
+              "edits": 1,
+              "errorPercent": 5.26
+            },
+            "mixed": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 33,
+              "edits": 7,
+              "errorPercent": 21.21
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 8,
+          "previewBeforeStop": 8,
+          "firstPartialMS": {
+            "n": 8,
+            "p50": 1603.8,
+            "p95": 1933.9
+          },
+          "stopToFinalMS": {
+            "n": 8,
+            "p50": 284.7,
+            "p95": 1152.3
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/immediate_stop_waveform_screen": {
+          "attempted": 7,
+          "finals": 7,
+          "byLanguage": {
+            "zh": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 16,
+              "edits": 1,
+              "errorPercent": 6.25
+            },
+            "en": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 19,
+              "edits": 1,
+              "errorPercent": 5.26
+            },
+            "mixed": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 33,
+              "edits": 7,
+              "errorPercent": 21.21
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 7,
+          "previewBeforeStop": 7,
+          "firstPartialMS": {
+            "n": 7,
+            "p50": 1716.5,
+            "p95": 1933.9
+          },
+          "stopToFinalMS": {
+            "n": 7,
+            "p50": 293.1,
+            "p95": 1152.3
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/long": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 185,
+              "edits": 1,
+              "errorPercent": 0.54
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 125,
+              "edits": 2,
+              "errorPercent": 1.6
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 181,
+              "edits": 7,
+              "errorPercent": 3.87
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 2269.3,
+            "p95": 2570.4
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 69.7,
+            "p95": 75.2
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/long_pause": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 32,
+              "edits": 1,
+              "errorPercent": 3.12
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 28,
+              "edits": 1,
+              "errorPercent": 3.57
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 25,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 1420.7,
+            "p95": 4161.0
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 118.8,
+            "p95": 125.4
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/long_pause_waveform_screen": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 32,
+              "edits": 1,
+              "errorPercent": 3.12
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 28,
+              "edits": 1,
+              "errorPercent": 3.57
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 25,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 1420.7,
+            "p95": 4161.0
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 118.8,
+            "p95": 125.4
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/standard": {
+          "attempted": 36,
+          "finals": 36,
+          "byLanguage": {
+            "zh": {
+              "expected": 11,
+              "finals": 11,
+              "referenceTokens": 355,
+              "edits": 7,
+              "errorPercent": 1.97
+            },
+            "en": {
+              "expected": 9,
+              "finals": 9,
+              "referenceTokens": 181,
+              "edits": 6,
+              "errorPercent": 3.31
+            },
+            "mixed": {
+              "expected": 12,
+              "finals": 12,
+              "referenceTokens": 270,
+              "edits": 26,
+              "errorPercent": 9.63
+            },
+            "silence": {
+              "expected": 4,
+              "finals": 4,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 32,
+          "previewBeforeStop": 32,
+          "firstPartialMS": {
+            "n": 32,
+            "p50": 1652.7,
+            "p95": 2396.1
+          },
+          "stopToFinalMS": {
+            "n": 32,
+            "p50": 130.7,
+            "p95": 817.2
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 3,
+              "exact": 2
+            },
+            "target": {
+              "expected": 7,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/temporal/very_short": {
+          "attempted": 5,
+          "finals": 5,
+          "byLanguage": {
+            "zh": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 16,
+              "edits": 1,
+              "errorPercent": 6.25
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 4,
+              "edits": 1,
+              "errorPercent": 25.0
+            },
+            "mixed": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 14,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 5,
+          "previewBeforeStop": 5,
+          "firstPartialMS": {
+            "n": 5,
+            "p50": 1716.5,
+            "p95": 1818.4
+          },
+          "stopToFinalMS": {
+            "n": 5,
+            "p50": 276.4,
+            "p95": 1152.3
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "public/linguistic/code_switching": {
+          "attempted": 17,
+          "finals": 17,
+          "byLanguage": {
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 227,
+              "edits": 36,
+              "errorPercent": 15.86
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 17,
+          "previewBeforeStop": 17,
+          "firstPartialMS": {
+            "n": 17,
+            "p50": 673.7,
+            "p95": 1209.3
+          },
+          "stopToFinalMS": {
+            "n": 17,
+            "p50": 311.2,
+            "p95": 1450.5
+          }
+        },
+        "public/linguistic/english": {
+          "attempted": 16,
+          "finals": 16,
+          "byLanguage": {
+            "en": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 292,
+              "edits": 23,
+              "errorPercent": 7.88
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 16,
+          "previewBeforeStop": 16,
+          "firstPartialMS": {
+            "n": 16,
+            "p50": 1178.1,
+            "p95": 2556.6
+          },
+          "stopToFinalMS": {
+            "n": 16,
+            "p50": 181.6,
+            "p95": 1112.4
+          }
+        },
+        "public/linguistic/mandarin": {
+          "attempted": 17,
+          "finals": 17,
+          "byLanguage": {
+            "zh": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 512,
+              "edits": 23,
+              "errorPercent": 4.49
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 17,
+          "previewBeforeStop": 17,
+          "firstPartialMS": {
+            "n": 17,
+            "p50": 1965.2,
+            "p95": 4523.4
+          },
+          "stopToFinalMS": {
+            "n": 17,
+            "p50": 103.2,
+            "p95": 1301.7
+          }
+        },
+        "public/speaking_style/read_aloud": {
+          "attempted": 33,
+          "finals": 33,
+          "byLanguage": {
+            "zh": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 512,
+              "edits": 23,
+              "errorPercent": 4.49
+            },
+            "en": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 292,
+              "edits": 23,
+              "errorPercent": 7.88
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 33,
+          "previewBeforeStop": 33,
+          "firstPartialMS": {
+            "n": 33,
+            "p50": 1439.2,
+            "p95": 4422.1
+          },
+          "stopToFinalMS": {
+            "n": 33,
+            "p50": 130.5,
+            "p95": 1112.4
+          }
+        },
+        "public/speaking_style/spontaneous": {
+          "attempted": 17,
+          "finals": 17,
+          "byLanguage": {
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 227,
+              "edits": 36,
+              "errorPercent": 15.86
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 17,
+          "previewBeforeStop": 17,
+          "firstPartialMS": {
+            "n": 17,
+            "p50": 673.7,
+            "p95": 1209.3
+          },
+          "stopToFinalMS": {
+            "n": 17,
+            "p50": 311.2,
+            "p95": 1450.5
+          }
+        },
+        "public/temporal/standard": {
+          "attempted": 43,
+          "finals": 43,
+          "byLanguage": {
+            "zh": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 512,
+              "edits": 23,
+              "errorPercent": 4.49
+            },
+            "en": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 292,
+              "edits": 23,
+              "errorPercent": 7.88
+            },
+            "mixed": {
+              "expected": 10,
+              "finals": 10,
+              "referenceTokens": 163,
+              "edits": 22,
+              "errorPercent": 13.5
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 43,
+          "previewBeforeStop": 43,
+          "firstPartialMS": {
+            "n": 43,
+            "p50": 1209.3,
+            "p95": 3863.2
+          },
+          "stopToFinalMS": {
+            "n": 43,
+            "p50": 160.5,
+            "p95": 1097.4
+          }
+        },
+        "public/temporal/very_short": {
+          "attempted": 7,
+          "finals": 7,
+          "byLanguage": {
+            "mixed": {
+              "expected": 7,
+              "finals": 7,
+              "referenceTokens": 64,
+              "edits": 14,
+              "errorPercent": 21.88
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 7,
+          "previewBeforeStop": 7,
+          "firstPartialMS": {
+            "n": 7,
+            "p50": 673.7,
+            "p95": 1105.2
+          },
+          "stopToFinalMS": {
+            "n": 7,
+            "p50": 238.0,
+            "p95": 1450.5
+          }
+        }
+      },
+      "model": "qwen3-asr-flash-realtime",
+      "cost": {
+        "currency": "CNY",
+        "hourlyRate": 2.376,
+        "audioSecondsAttempted": 1005.405,
+        "estimatedForSet": 0.6636,
+        "source": "https://help.aliyun.com/en/model-studio/qwen3-asr-flash-realtime"
+      },
+      "worstFinalLatency": [
+        {
+          "id": "H-MIX-02",
+          "ms": 1467.1
+        },
+        {
+          "id": "P-MIX-04",
+          "ms": 1450.5
+        },
+        {
+          "id": "P-ZH-16",
+          "ms": 1301.7
+        },
+        {
+          "id": "H-ZH-01",
+          "ms": 1152.3
+        },
+        {
+          "id": "P-EN-12",
+          "ms": 1112.4
+        }
+      ]
+    },
+    "soniox": {
+      "attempted": 100,
+      "finals": 100,
+      "byLanguage": {
+        "zh": {
+          "expected": 33,
+          "finals": 33,
+          "referenceTokens": 1134,
+          "edits": 65,
+          "errorPercent": 5.73
+        },
+        "en": {
+          "expected": 29,
+          "finals": 29,
+          "referenceTokens": 645,
+          "edits": 39,
+          "errorPercent": 6.05
+        },
+        "mixed": {
+          "expected": 34,
+          "finals": 34,
+          "referenceTokens": 736,
+          "edits": 75,
+          "errorPercent": 10.19
+        },
+        "silence": {
+          "expected": 4,
+          "finals": 4,
+          "nonemptyFinals": []
+        }
+      },
+      "emptySpeech": [],
+      "speechExpected": 96,
+      "previewBeforeStop": 95,
+      "firstPartialMS": {
+        "n": 95,
+        "p50": 3637.6,
+        "p95": 5490.5
+      },
+      "stopToFinalMS": {
+        "n": 96,
+        "p50": 332.9,
+        "p95": 609.3
+      },
+      "strictEntityMatch": {
+        "target": {
+          "expected": 8,
+          "exact": 3
+        },
+        "unprompted": {
+          "expected": 5,
+          "exact": 2
+        },
+        "near_match": {
+          "expected": 3,
+          "exact": 1
+        }
+      },
+      "bySource": {
+        "new_human": {
+          "attempted": 50,
+          "finals": 50,
+          "byLanguage": {
+            "zh": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 622,
+              "edits": 38,
+              "errorPercent": 6.11
+            },
+            "en": {
+              "expected": 13,
+              "finals": 13,
+              "referenceTokens": 353,
+              "edits": 26,
+              "errorPercent": 7.37
+            },
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 509,
+              "edits": 33,
+              "errorPercent": 6.48
+            },
+            "silence": {
+              "expected": 4,
+              "finals": 4,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 46,
+          "previewBeforeStop": 45,
+          "firstPartialMS": {
+            "n": 45,
+            "p50": 3909.1,
+            "p95": 5411.3
+          },
+          "stopToFinalMS": {
+            "n": 46,
+            "p50": 333.9,
+            "p95": 603.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 8,
+              "exact": 3
+            },
+            "unprompted": {
+              "expected": 5,
+              "exact": 2
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "public": {
+          "attempted": 50,
+          "finals": 50,
+          "byLanguage": {
+            "zh": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 512,
+              "edits": 27,
+              "errorPercent": 5.27
+            },
+            "en": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 292,
+              "edits": 13,
+              "errorPercent": 4.45
+            },
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 227,
+              "edits": 42,
+              "errorPercent": 18.5
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 50,
+          "previewBeforeStop": 50,
+          "firstPartialMS": {
+            "n": 50,
+            "p50": 3155.4,
+            "p95": 5490.5
+          },
+          "stopToFinalMS": {
+            "n": 50,
+            "p50": 332.8,
+            "p95": 609.3
+          }
+        }
+      },
+      "byScenario": {
+        "记行动项": {
+          "attempted": 13,
+          "finals": 13,
+          "byLanguage": {
+            "zh": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 97,
+              "edits": 19,
+              "errorPercent": 19.59
+            },
+            "en": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 59,
+              "edits": 13,
+              "errorPercent": 22.03
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 59,
+              "edits": 11,
+              "errorPercent": 18.64
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 13,
+          "previewBeforeStop": 12,
+          "firstPartialMS": {
+            "n": 12,
+            "p50": 3682.4,
+            "p95": 4600.1
+          },
+          "stopToFinalMS": {
+            "n": 13,
+            "p50": 383.4,
+            "p95": 747.0
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "记观察": {
+          "attempted": 11,
+          "finals": 11,
+          "byLanguage": {
+            "zh": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 103,
+              "edits": 6,
+              "errorPercent": 5.83
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 52,
+              "edits": 4,
+              "errorPercent": 7.69
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 91,
+              "edits": 3,
+              "errorPercent": 3.3
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 11,
+          "previewBeforeStop": 11,
+          "firstPartialMS": {
+            "n": 11,
+            "p50": 3754.4,
+            "p95": 6263.0
+          },
+          "stopToFinalMS": {
+            "n": 11,
+            "p50": 329.1,
+            "p95": 446.4
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "口述成稿": {
+          "attempted": 10,
+          "finals": 10,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 138,
+              "edits": 3,
+              "errorPercent": 2.17
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 175,
+              "edits": 8,
+              "errorPercent": 4.57
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 103,
+              "edits": 8,
+              "errorPercent": 7.77
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 10,
+          "previewBeforeStop": 10,
+          "firstPartialMS": {
+            "n": 10,
+            "p50": 3975.3,
+            "p95": 4924.2
+          },
+          "stopToFinalMS": {
+            "n": 10,
+            "p50": 333.4,
+            "p95": 1294.4
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 2
+            }
+          }
+        },
+        "边想边说": {
+          "attempted": 12,
+          "finals": 12,
+          "byLanguage": {
+            "zh": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 284,
+              "edits": 10,
+              "errorPercent": 3.52
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 67,
+              "edits": 1,
+              "errorPercent": 1.49
+            },
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 256,
+              "edits": 11,
+              "errorPercent": 4.3
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 12,
+          "previewBeforeStop": 12,
+          "firstPartialMS": {
+            "n": 12,
+            "p50": 4618.1,
+            "p95": 5693.1
+          },
+          "stopToFinalMS": {
+            "n": 12,
+            "p50": 333.5,
+            "p95": 463.9
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 4,
+              "exact": 2
+            }
+          }
+        },
+        "无目标语音": {
+          "attempted": 4,
+          "finals": 4,
+          "byLanguage": {
+            "silence": {
+              "expected": 4,
+              "finals": 4,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        }
+      },
+      "failures": [],
+      "name": "Soniox v6",
+      "slices": {
+        "new_human/acoustic/clean": {
+          "attempted": 41,
+          "finals": 41,
+          "byLanguage": {
+            "zh": {
+              "expected": 13,
+              "finals": 13,
+              "referenceTokens": 544,
+              "edits": 33,
+              "errorPercent": 6.07
+            },
+            "en": {
+              "expected": 12,
+              "finals": 12,
+              "referenceTokens": 330,
+              "edits": 26,
+              "errorPercent": 7.88
+            },
+            "mixed": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 488,
+              "edits": 33,
+              "errorPercent": 6.76
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 41,
+          "previewBeforeStop": 40,
+          "firstPartialMS": {
+            "n": 40,
+            "p50": 3915.1,
+            "p95": 5050.8
+          },
+          "stopToFinalMS": {
+            "n": 41,
+            "p50": 335.1,
+            "p95": 603.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 8,
+              "exact": 3
+            },
+            "unprompted": {
+              "expected": 5,
+              "exact": 2
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/acoustic/desk_taps": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "silence": {
+              "expected": 1,
+              "finals": 1,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        },
+        "new_human/acoustic/far_mic": {
+          "attempted": 2,
+          "finals": 2,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 27,
+              "edits": 2,
+              "errorPercent": 7.41
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 23,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 2,
+          "previewBeforeStop": 2,
+          "firstPartialMS": {
+            "n": 2,
+            "p50": 3653.2,
+            "p95": 3880.9
+          },
+          "stopToFinalMS": {
+            "n": 2,
+            "p50": 306.9,
+            "p95": 310.5
+          }
+        },
+        "new_human/acoustic/keyboard": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 24,
+              "edits": 1,
+              "errorPercent": 4.17
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 21,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "silence": {
+              "expected": 1,
+              "finals": 1,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 2,
+          "previewBeforeStop": 2,
+          "firstPartialMS": {
+            "n": 2,
+            "p50": 5099.6,
+            "p95": 6263.0
+          },
+          "stopToFinalMS": {
+            "n": 2,
+            "p50": 331.9,
+            "p95": 374.8
+          }
+        },
+        "new_human/acoustic/paper_rustle": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "silence": {
+              "expected": 1,
+              "finals": 1,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        },
+        "new_human/acoustic/room_tone": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "silence": {
+              "expected": 1,
+              "finals": 1,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        },
+        "new_human/acoustic/soft_voice": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 27,
+              "edits": 2,
+              "errorPercent": 7.41
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 1,
+          "previewBeforeStop": 1,
+          "firstPartialMS": {
+            "n": 1,
+            "p50": 3754.4,
+            "p95": 3754.4
+          },
+          "stopToFinalMS": {
+            "n": 1,
+            "p50": 446.4,
+            "p95": 446.4
+          }
+        },
+        "new_human/contextual/dictionary_control": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 27,
+              "edits": 5,
+              "errorPercent": 18.52
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 19,
+              "edits": 5,
+              "errorPercent": 26.32
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 26,
+              "edits": 4,
+              "errorPercent": 15.38
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 4388.9,
+            "p95": 4600.1
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 383.4,
+            "p95": 433.4
+          }
+        },
+        "new_human/contextual/dictionary_near_match": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 27,
+              "edits": 6,
+              "errorPercent": 22.22
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 18,
+              "edits": 3,
+              "errorPercent": 16.67
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 18,
+              "edits": 3,
+              "errorPercent": 16.67
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 4054.3,
+            "p95": 4432.4
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 567.2,
+            "p95": 591.8
+          },
+          "strictEntityMatch": {
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/contextual/dictionary_target": {
+          "attempted": 8,
+          "finals": 8,
+          "byLanguage": {
+            "zh": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 35,
+              "edits": 6,
+              "errorPercent": 17.14
+            },
+            "en": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 42,
+              "edits": 8,
+              "errorPercent": 19.05
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 97,
+              "edits": 11,
+              "errorPercent": 11.34
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 8,
+          "previewBeforeStop": 7,
+          "firstPartialMS": {
+            "n": 7,
+            "p50": 3997.4,
+            "p95": 4676.4
+          },
+          "stopToFinalMS": {
+            "n": 8,
+            "p50": 351.5,
+            "p95": 1294.4
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 8,
+              "exact": 3
+            }
+          }
+        },
+        "new_human/lexical/date_time": {
+          "attempted": 21,
+          "finals": 21,
+          "byLanguage": {
+            "zh": {
+              "expected": 7,
+              "finals": 7,
+              "referenceTokens": 188,
+              "edits": 24,
+              "errorPercent": 12.77
+            },
+            "en": {
+              "expected": 8,
+              "finals": 8,
+              "referenceTokens": 248,
+              "edits": 22,
+              "errorPercent": 8.87
+            },
+            "mixed": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 118,
+              "edits": 13,
+              "errorPercent": 11.02
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 21,
+          "previewBeforeStop": 21,
+          "firstPartialMS": {
+            "n": 21,
+            "p50": 3997.4,
+            "p95": 4924.2
+          },
+          "stopToFinalMS": {
+            "n": 21,
+            "p50": 354.4,
+            "p95": 747.0
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 3,
+              "exact": 2
+            },
+            "target": {
+              "expected": 4,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/lexical/negation": {
+          "attempted": 20,
+          "finals": 20,
+          "byLanguage": {
+            "zh": {
+              "expected": 8,
+              "finals": 8,
+              "referenceTokens": 364,
+              "edits": 28,
+              "errorPercent": 7.69
+            },
+            "en": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 219,
+              "edits": 14,
+              "errorPercent": 6.39
+            },
+            "mixed": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 280,
+              "edits": 14,
+              "errorPercent": 5.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 20,
+          "previewBeforeStop": 19,
+          "firstPartialMS": {
+            "n": 19,
+            "p50": 4388.9,
+            "p95": 6263.0
+          },
+          "stopToFinalMS": {
+            "n": 20,
+            "p50": 356.3,
+            "p95": 591.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 3,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 4,
+              "exact": 2
+            },
+            "near_match": {
+              "expected": 2,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/lexical/person_name": {
+          "attempted": 9,
+          "finals": 9,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 86,
+              "edits": 16,
+              "errorPercent": 18.6
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 60,
+              "edits": 7,
+              "errorPercent": 11.67
+            },
+            "mixed": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 220,
+              "edits": 13,
+              "errorPercent": 5.91
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 9,
+          "previewBeforeStop": 9,
+          "firstPartialMS": {
+            "n": 9,
+            "p50": 4432.4,
+            "p95": 4922.5
+          },
+          "stopToFinalMS": {
+            "n": 9,
+            "p50": 401.7,
+            "p95": 591.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 3,
+              "exact": 2
+            },
+            "near_match": {
+              "expected": 2,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/lexical/product_name": {
+          "attempted": 8,
+          "finals": 8,
+          "byLanguage": {
+            "zh": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 41,
+              "edits": 2,
+              "errorPercent": 4.88
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 24,
+              "edits": 4,
+              "errorPercent": 16.67
+            },
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 110,
+              "edits": 14,
+              "errorPercent": 12.73
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 8,
+          "previewBeforeStop": 7,
+          "firstPartialMS": {
+            "n": 7,
+            "p50": 3909.1,
+            "p95": 5411.3
+          },
+          "stopToFinalMS": {
+            "n": 8,
+            "p50": 336.8,
+            "p95": 1294.4
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 5,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 2,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/lexical/quantity": {
+          "attempted": 23,
+          "finals": 23,
+          "byLanguage": {
+            "zh": {
+              "expected": 10,
+              "finals": 10,
+              "referenceTokens": 470,
+              "edits": 33,
+              "errorPercent": 7.02
+            },
+            "en": {
+              "expected": 8,
+              "finals": 8,
+              "referenceTokens": 263,
+              "edits": 21,
+              "errorPercent": 7.98
+            },
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 260,
+              "edits": 17,
+              "errorPercent": 6.54
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 23,
+          "previewBeforeStop": 23,
+          "firstPartialMS": {
+            "n": 23,
+            "p50": 3909.1,
+            "p95": 5050.8
+          },
+          "stopToFinalMS": {
+            "n": 23,
+            "p50": 331.8,
+            "p95": 567.2
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 2
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 3,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/lexical/technical_terms": {
+          "attempted": 23,
+          "finals": 23,
+          "byLanguage": {
+            "zh": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 316,
+              "edits": 8,
+              "errorPercent": 2.53
+            },
+            "en": {
+              "expected": 7,
+              "finals": 7,
+              "referenceTokens": 246,
+              "edits": 9,
+              "errorPercent": 3.66
+            },
+            "mixed": {
+              "expected": 12,
+              "finals": 12,
+              "referenceTokens": 410,
+              "edits": 22,
+              "errorPercent": 5.37
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 23,
+          "previewBeforeStop": 23,
+          "firstPartialMS": {
+            "n": 23,
+            "p50": 3921.2,
+            "p95": 5693.1
+          },
+          "stopToFinalMS": {
+            "n": 23,
+            "p50": 329.1,
+            "p95": 433.4
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 3,
+              "exact": 2
+            },
+            "unprompted": {
+              "expected": 2,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/linguistic/code_switching": {
+          "attempted": 17,
+          "finals": 17,
+          "byLanguage": {
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 509,
+              "edits": 33,
+              "errorPercent": 6.48
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 17,
+          "previewBeforeStop": 17,
+          "firstPartialMS": {
+            "n": 17,
+            "p50": 3810.1,
+            "p95": 6263.0
+          },
+          "stopToFinalMS": {
+            "n": 17,
+            "p50": 312.5,
+            "p95": 471.2
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 2
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 0
+            },
+            "unprompted": {
+              "expected": 2,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/linguistic/en_dominant": {
+          "attempted": 6,
+          "finals": 6,
+          "byLanguage": {
+            "mixed": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 106,
+              "edits": 11,
+              "errorPercent": 10.38
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 6,
+          "previewBeforeStop": 6,
+          "firstPartialMS": {
+            "n": 6,
+            "p50": 4021.1,
+            "p95": 6263.0
+          },
+          "stopToFinalMS": {
+            "n": 6,
+            "p50": 306.6,
+            "p95": 471.2
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            },
+            "target": {
+              "expected": 1,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/linguistic/english": {
+          "attempted": 13,
+          "finals": 13,
+          "byLanguage": {
+            "en": {
+              "expected": 13,
+              "finals": 13,
+              "referenceTokens": 353,
+              "edits": 26,
+              "errorPercent": 7.37
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 13,
+          "previewBeforeStop": 13,
+          "firstPartialMS": {
+            "n": 13,
+            "p50": 3639.0,
+            "p95": 5693.1
+          },
+          "stopToFinalMS": {
+            "n": 13,
+            "p50": 329.1,
+            "p95": 1294.4
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 2,
+              "exact": 0
+            },
+            "unprompted": {
+              "expected": 1,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/linguistic/mandarin": {
+          "attempted": 16,
+          "finals": 16,
+          "byLanguage": {
+            "zh": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 622,
+              "edits": 38,
+              "errorPercent": 6.11
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 16,
+          "previewBeforeStop": 15,
+          "firstPartialMS": {
+            "n": 15,
+            "p50": 3997.4,
+            "p95": 5411.3
+          },
+          "stopToFinalMS": {
+            "n": 16,
+            "p50": 379.4,
+            "p95": 603.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 2,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 2,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/linguistic/no_target_speech": {
+          "attempted": 4,
+          "finals": 4,
+          "byLanguage": {
+            "silence": {
+              "expected": 4,
+              "finals": 4,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        },
+        "new_human/linguistic/sentence_or_multi_switch": {
+          "attempted": 5,
+          "finals": 5,
+          "byLanguage": {
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 280,
+              "edits": 9,
+              "errorPercent": 3.21
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 5,
+          "previewBeforeStop": 5,
+          "firstPartialMS": {
+            "n": 5,
+            "p50": 3975.3,
+            "p95": 4761.0
+          },
+          "stopToFinalMS": {
+            "n": 5,
+            "p50": 312.5,
+            "p95": 357.6
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            },
+            "target": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/linguistic/zh_dominant": {
+          "attempted": 6,
+          "finals": 6,
+          "byLanguage": {
+            "mixed": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 123,
+              "edits": 13,
+              "errorPercent": 10.57
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 6,
+          "previewBeforeStop": 6,
+          "firstPartialMS": {
+            "n": 6,
+            "p50": 3682.4,
+            "p95": 4388.9
+          },
+          "stopToFinalMS": {
+            "n": 6,
+            "p50": 335.8,
+            "p95": 433.4
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 2,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/speaking_style/composed": {
+          "attempted": 10,
+          "finals": 10,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 138,
+              "edits": 3,
+              "errorPercent": 2.17
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 175,
+              "edits": 8,
+              "errorPercent": 4.57
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 103,
+              "edits": 8,
+              "errorPercent": 7.77
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 10,
+          "previewBeforeStop": 10,
+          "firstPartialMS": {
+            "n": 10,
+            "p50": 3975.3,
+            "p95": 4924.2
+          },
+          "stopToFinalMS": {
+            "n": 10,
+            "p50": 333.4,
+            "p95": 1294.4
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 2
+            }
+          }
+        },
+        "new_human/speaking_style/direct": {
+          "attempted": 14,
+          "finals": 14,
+          "byLanguage": {
+            "zh": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 97,
+              "edits": 19,
+              "errorPercent": 19.59
+            },
+            "en": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 59,
+              "edits": 13,
+              "errorPercent": 22.03
+            },
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 68,
+              "edits": 11,
+              "errorPercent": 16.18
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 14,
+          "previewBeforeStop": 13,
+          "firstPartialMS": {
+            "n": 13,
+            "p50": 3675.3,
+            "p95": 4600.1
+          },
+          "stopToFinalMS": {
+            "n": 14,
+            "p50": 358.0,
+            "p95": 747.0
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/speaking_style/fast": {
+          "attempted": 2,
+          "finals": 2,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 38,
+              "edits": 1,
+              "errorPercent": 2.63
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 26,
+              "edits": 2,
+              "errorPercent": 7.69
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 2,
+          "previewBeforeStop": 2,
+          "firstPartialMS": {
+            "n": 2,
+            "p50": 3707.0,
+            "p95": 4107.7
+          },
+          "stopToFinalMS": {
+            "n": 2,
+            "p50": 356.8,
+            "p95": 386.1
+          }
+        },
+        "new_human/speaking_style/fillers": {
+          "attempted": 7,
+          "finals": 7,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 252,
+              "edits": 5,
+              "errorPercent": 1.98
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 24,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "mixed": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 228,
+              "edits": 9,
+              "errorPercent": 3.95
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 7,
+          "previewBeforeStop": 7,
+          "firstPartialMS": {
+            "n": 7,
+            "p50": 4919.6,
+            "p95": 5411.3
+          },
+          "stopToFinalMS": {
+            "n": 7,
+            "p50": 354.4,
+            "p95": 463.9
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 3,
+              "exact": 2
+            }
+          }
+        },
+        "new_human/speaking_style/observation": {
+          "attempted": 11,
+          "finals": 11,
+          "byLanguage": {
+            "zh": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 103,
+              "edits": 6,
+              "errorPercent": 5.83
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 52,
+              "edits": 4,
+              "errorPercent": 7.69
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 91,
+              "edits": 3,
+              "errorPercent": 3.3
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 11,
+          "previewBeforeStop": 11,
+          "firstPartialMS": {
+            "n": 11,
+            "p50": 3754.4,
+            "p95": 6263.0
+          },
+          "stopToFinalMS": {
+            "n": 11,
+            "p50": 329.1,
+            "p95": 446.4
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/speaking_style/self_correction": {
+          "attempted": 9,
+          "finals": 9,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 252,
+              "edits": 5,
+              "errorPercent": 1.98
+            },
+            "en": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 52,
+              "edits": 1,
+              "errorPercent": 1.92
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 247,
+              "edits": 11,
+              "errorPercent": 4.45
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 9,
+          "previewBeforeStop": 9,
+          "firstPartialMS": {
+            "n": 9,
+            "p50": 4919.6,
+            "p95": 5693.1
+          },
+          "stopToFinalMS": {
+            "n": 9,
+            "p50": 335.1,
+            "p95": 463.9
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 3,
+              "exact": 2
+            }
+          }
+        },
+        "new_human/speaking_style/thinking": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 32,
+              "edits": 5,
+              "errorPercent": 15.62
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 1,
+          "previewBeforeStop": 1,
+          "firstPartialMS": {
+            "n": 1,
+            "p50": 4475.3,
+            "p95": 4475.3
+          },
+          "stopToFinalMS": {
+            "n": 1,
+            "p50": 437.5,
+            "p95": 437.5
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/speaking_style/unfinished": {
+          "attempted": 2,
+          "finals": 2,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 34,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 15,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 2,
+          "previewBeforeStop": 2,
+          "firstPartialMS": {
+            "n": 2,
+            "p50": 4170.7,
+            "p95": 4919.6
+          },
+          "stopToFinalMS": {
+            "n": 2,
+            "p50": 377.3,
+            "p95": 463.9
+          }
+        },
+        "new_human/temporal/immediate_stop": {
+          "attempted": 8,
+          "finals": 8,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 50,
+              "edits": 3,
+              "errorPercent": 6.0
+            },
+            "en": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 19,
+              "edits": 1,
+              "errorPercent": 5.26
+            },
+            "mixed": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 33,
+              "edits": 2,
+              "errorPercent": 6.06
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 8,
+          "previewBeforeStop": 7,
+          "firstPartialMS": {
+            "n": 7,
+            "p50": 3639.0,
+            "p95": 4919.6
+          },
+          "stopToFinalMS": {
+            "n": 8,
+            "p50": 333.9,
+            "p95": 747.0
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/immediate_stop_waveform_screen": {
+          "attempted": 7,
+          "finals": 7,
+          "byLanguage": {
+            "zh": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 16,
+              "edits": 3,
+              "errorPercent": 18.75
+            },
+            "en": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 19,
+              "edits": 1,
+              "errorPercent": 5.26
+            },
+            "mixed": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 33,
+              "edits": 2,
+              "errorPercent": 6.06
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 7,
+          "previewBeforeStop": 6,
+          "firstPartialMS": {
+            "n": 6,
+            "p50": 3638.3,
+            "p95": 3810.1
+          },
+          "stopToFinalMS": {
+            "n": 7,
+            "p50": 332.6,
+            "p95": 747.0
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/long": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 185,
+              "edits": 4,
+              "errorPercent": 2.16
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 125,
+              "edits": 2,
+              "errorPercent": 1.6
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 181,
+              "edits": 5,
+              "errorPercent": 2.76
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 4924.2,
+            "p95": 5050.8
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 306.5,
+            "p95": 375.4
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/long_pause": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 32,
+              "edits": 5,
+              "errorPercent": 15.62
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 28,
+              "edits": 1,
+              "errorPercent": 3.57
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 25,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 4475.3,
+            "p95": 5693.1
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 357.6,
+            "p95": 437.5
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/long_pause_waveform_screen": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 32,
+              "edits": 5,
+              "errorPercent": 15.62
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 28,
+              "edits": 1,
+              "errorPercent": 3.57
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 25,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 4475.3,
+            "p95": 5693.1
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 357.6,
+            "p95": 437.5
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/standard": {
+          "attempted": 36,
+          "finals": 36,
+          "byLanguage": {
+            "zh": {
+              "expected": 11,
+              "finals": 11,
+              "referenceTokens": 355,
+              "edits": 26,
+              "errorPercent": 7.32
+            },
+            "en": {
+              "expected": 9,
+              "finals": 9,
+              "referenceTokens": 181,
+              "edits": 22,
+              "errorPercent": 12.15
+            },
+            "mixed": {
+              "expected": 12,
+              "finals": 12,
+              "referenceTokens": 270,
+              "edits": 26,
+              "errorPercent": 9.63
+            },
+            "silence": {
+              "expected": 4,
+              "finals": 4,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 32,
+          "previewBeforeStop": 32,
+          "firstPartialMS": {
+            "n": 32,
+            "p50": 3895.0,
+            "p95": 5411.3
+          },
+          "stopToFinalMS": {
+            "n": 32,
+            "p50": 334.3,
+            "p95": 591.8
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 3,
+              "exact": 2
+            },
+            "target": {
+              "expected": 7,
+              "exact": 3
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/temporal/very_short": {
+          "attempted": 5,
+          "finals": 5,
+          "byLanguage": {
+            "zh": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 16,
+              "edits": 3,
+              "errorPercent": 18.75
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 4,
+              "edits": 1,
+              "errorPercent": 25.0
+            },
+            "mixed": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 14,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 5,
+          "previewBeforeStop": 4,
+          "firstPartialMS": {
+            "n": 4,
+            "p50": 3638.3,
+            "p95": 3675.3
+          },
+          "stopToFinalMS": {
+            "n": 5,
+            "p50": 332.6,
+            "p95": 747.0
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "public/linguistic/code_switching": {
+          "attempted": 17,
+          "finals": 17,
+          "byLanguage": {
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 227,
+              "edits": 42,
+              "errorPercent": 18.5
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 17,
+          "previewBeforeStop": 17,
+          "firstPartialMS": {
+            "n": 17,
+            "p50": 2538.6,
+            "p95": 3032.7
+          },
+          "stopToFinalMS": {
+            "n": 17,
+            "p50": 300.5,
+            "p95": 345.6
+          }
+        },
+        "public/linguistic/english": {
+          "attempted": 16,
+          "finals": 16,
+          "byLanguage": {
+            "en": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 292,
+              "edits": 13,
+              "errorPercent": 4.45
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 16,
+          "previewBeforeStop": 16,
+          "firstPartialMS": {
+            "n": 16,
+            "p50": 3358.3,
+            "p95": 4093.3
+          },
+          "stopToFinalMS": {
+            "n": 16,
+            "p50": 343.0,
+            "p95": 754.7
+          }
+        },
+        "public/linguistic/mandarin": {
+          "attempted": 17,
+          "finals": 17,
+          "byLanguage": {
+            "zh": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 512,
+              "edits": 27,
+              "errorPercent": 5.27
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 17,
+          "previewBeforeStop": 17,
+          "firstPartialMS": {
+            "n": 17,
+            "p50": 3967.6,
+            "p95": 6524.8
+          },
+          "stopToFinalMS": {
+            "n": 17,
+            "p50": 347.3,
+            "p95": 1608.0
+          }
+        },
+        "public/speaking_style/read_aloud": {
+          "attempted": 33,
+          "finals": 33,
+          "byLanguage": {
+            "zh": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 512,
+              "edits": 27,
+              "errorPercent": 5.27
+            },
+            "en": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 292,
+              "edits": 13,
+              "errorPercent": 4.45
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 33,
+          "previewBeforeStop": 33,
+          "firstPartialMS": {
+            "n": 33,
+            "p50": 3556.5,
+            "p95": 5956.2
+          },
+          "stopToFinalMS": {
+            "n": 33,
+            "p50": 347.0,
+            "p95": 754.7
+          }
+        },
+        "public/speaking_style/spontaneous": {
+          "attempted": 17,
+          "finals": 17,
+          "byLanguage": {
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 227,
+              "edits": 42,
+              "errorPercent": 18.5
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 17,
+          "previewBeforeStop": 17,
+          "firstPartialMS": {
+            "n": 17,
+            "p50": 2538.6,
+            "p95": 3032.7
+          },
+          "stopToFinalMS": {
+            "n": 17,
+            "p50": 300.5,
+            "p95": 345.6
+          }
+        },
+        "public/temporal/standard": {
+          "attempted": 43,
+          "finals": 43,
+          "byLanguage": {
+            "zh": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 512,
+              "edits": 27,
+              "errorPercent": 5.27
+            },
+            "en": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 292,
+              "edits": 13,
+              "errorPercent": 4.45
+            },
+            "mixed": {
+              "expected": 10,
+              "finals": 10,
+              "referenceTokens": 163,
+              "edits": 29,
+              "errorPercent": 17.79
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 43,
+          "previewBeforeStop": 43,
+          "firstPartialMS": {
+            "n": 43,
+            "p50": 3366.7,
+            "p95": 5490.5
+          },
+          "stopToFinalMS": {
+            "n": 43,
+            "p50": 336.4,
+            "p95": 609.3
+          }
+        },
+        "public/temporal/very_short": {
+          "attempted": 7,
+          "finals": 7,
+          "byLanguage": {
+            "mixed": {
+              "expected": 7,
+              "finals": 7,
+              "referenceTokens": 64,
+              "edits": 13,
+              "errorPercent": 20.31
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 7,
+          "previewBeforeStop": 7,
+          "firstPartialMS": {
+            "n": 7,
+            "p50": 2410.9,
+            "p95": 3032.7
+          },
+          "stopToFinalMS": {
+            "n": 7,
+            "p50": 299.2,
+            "p95": 340.7
+          }
+        }
+      },
+      "model": "stt-rt-v6",
+      "cost": {
+        "currency": "USD",
+        "hourlyRate": 0.12,
+        "audioSecondsAttempted": 1005.405,
+        "estimatedForSet": 0.0335,
+        "source": "https://soniox.com/pricing"
+      },
+      "worstFinalLatency": [
+        {
+          "id": "P-ZH-05",
+          "ms": 1608.0
+        },
+        {
+          "id": "H-EN-03",
+          "ms": 1294.4
+        },
+        {
+          "id": "H-NS-02",
+          "ms": 813.4
+        },
+        {
+          "id": "P-EN-02",
+          "ms": 754.7
+        },
+        {
+          "id": "H-EN-01",
+          "ms": 747.0
+        }
+      ]
+    },
+    "elevenlabs": {
+      "attempted": 100,
+      "finals": 100,
+      "byLanguage": {
+        "zh": {
+          "expected": 33,
+          "finals": 33,
+          "referenceTokens": 1134,
+          "edits": 60,
+          "errorPercent": 5.29
+        },
+        "en": {
+          "expected": 29,
+          "finals": 29,
+          "referenceTokens": 645,
+          "edits": 44,
+          "errorPercent": 6.82
+        },
+        "mixed": {
+          "expected": 34,
+          "finals": 34,
+          "referenceTokens": 736,
+          "edits": 81,
+          "errorPercent": 11.01
+        },
+        "silence": {
+          "expected": 4,
+          "finals": 4,
+          "nonemptyFinals": []
+        }
+      },
+      "emptySpeech": [],
+      "speechExpected": 96,
+      "previewBeforeStop": 96,
+      "firstPartialMS": {
+        "n": 96,
+        "p50": 1899.1,
+        "p95": 3970.4
+      },
+      "stopToFinalMS": {
+        "n": 96,
+        "p50": 352.1,
+        "p95": 893.8
+      },
+      "strictEntityMatch": {
+        "target": {
+          "expected": 8,
+          "exact": 2
+        },
+        "unprompted": {
+          "expected": 5,
+          "exact": 0
+        },
+        "near_match": {
+          "expected": 3,
+          "exact": 1
+        }
+      },
+      "bySource": {
+        "new_human": {
+          "attempted": 50,
+          "finals": 50,
+          "byLanguage": {
+            "zh": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 622,
+              "edits": 31,
+              "errorPercent": 4.98
+            },
+            "en": {
+              "expected": 13,
+              "finals": 13,
+              "referenceTokens": 353,
+              "edits": 25,
+              "errorPercent": 7.08
+            },
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 509,
+              "edits": 37,
+              "errorPercent": 7.27
+            },
+            "silence": {
+              "expected": 4,
+              "finals": 4,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 46,
+          "previewBeforeStop": 46,
+          "firstPartialMS": {
+            "n": 46,
+            "p50": 2563.8,
+            "p95": 3189.6
+          },
+          "stopToFinalMS": {
+            "n": 46,
+            "p50": 357.8,
+            "p95": 935.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 8,
+              "exact": 2
+            },
+            "unprompted": {
+              "expected": 5,
+              "exact": 0
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "public": {
+          "attempted": 50,
+          "finals": 50,
+          "byLanguage": {
+            "zh": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 512,
+              "edits": 29,
+              "errorPercent": 5.66
+            },
+            "en": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 292,
+              "edits": 19,
+              "errorPercent": 6.51
+            },
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 227,
+              "edits": 44,
+              "errorPercent": 19.38
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 50,
+          "previewBeforeStop": 50,
+          "firstPartialMS": {
+            "n": 50,
+            "p50": 1626.6,
+            "p95": 4233.9
+          },
+          "stopToFinalMS": {
+            "n": 50,
+            "p50": 345.8,
+            "p95": 477.0
+          }
+        }
+      },
+      "byScenario": {
+        "记行动项": {
+          "attempted": 13,
+          "finals": 13,
+          "byLanguage": {
+            "zh": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 97,
+              "edits": 18,
+              "errorPercent": 18.56
+            },
+            "en": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 59,
+              "edits": 9,
+              "errorPercent": 15.25
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 59,
+              "edits": 11,
+              "errorPercent": 18.64
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 13,
+          "previewBeforeStop": 13,
+          "firstPartialMS": {
+            "n": 13,
+            "p50": 2685.4,
+            "p95": 3970.4
+          },
+          "stopToFinalMS": {
+            "n": 13,
+            "p50": 358.3,
+            "p95": 935.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "记观察": {
+          "attempted": 11,
+          "finals": 11,
+          "byLanguage": {
+            "zh": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 103,
+              "edits": 6,
+              "errorPercent": 5.83
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 52,
+              "edits": 3,
+              "errorPercent": 5.77
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 91,
+              "edits": 5,
+              "errorPercent": 5.49
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 11,
+          "previewBeforeStop": 11,
+          "firstPartialMS": {
+            "n": 11,
+            "p50": 2318.6,
+            "p95": 2924.2
+          },
+          "stopToFinalMS": {
+            "n": 11,
+            "p50": 363.1,
+            "p95": 1841.4
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "口述成稿": {
+          "attempted": 10,
+          "finals": 10,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 138,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 175,
+              "edits": 8,
+              "errorPercent": 4.57
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 103,
+              "edits": 7,
+              "errorPercent": 6.8
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 10,
+          "previewBeforeStop": 10,
+          "firstPartialMS": {
+            "n": 10,
+            "p50": 2442.2,
+            "p95": 3189.6
+          },
+          "stopToFinalMS": {
+            "n": 10,
+            "p50": 351.6,
+            "p95": 1294.9
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 1
+            }
+          }
+        },
+        "边想边说": {
+          "attempted": 12,
+          "finals": 12,
+          "byLanguage": {
+            "zh": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 284,
+              "edits": 7,
+              "errorPercent": 2.46
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 67,
+              "edits": 5,
+              "errorPercent": 7.46
+            },
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 256,
+              "edits": 14,
+              "errorPercent": 5.47
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 12,
+          "previewBeforeStop": 12,
+          "firstPartialMS": {
+            "n": 12,
+            "p50": 2565.3,
+            "p95": 4794.8
+          },
+          "stopToFinalMS": {
+            "n": 12,
+            "p50": 358.2,
+            "p95": 507.0
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 4,
+              "exact": 0
+            }
+          }
+        },
+        "无目标语音": {
+          "attempted": 4,
+          "finals": 4,
+          "byLanguage": {
+            "silence": {
+              "expected": 4,
+              "finals": 4,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        }
+      },
+      "failures": [],
+      "name": "ElevenLabs Scribe v3 Live",
+      "slices": {
+        "new_human/acoustic/clean": {
+          "attempted": 41,
+          "finals": 41,
+          "byLanguage": {
+            "zh": {
+              "expected": 13,
+              "finals": 13,
+              "referenceTokens": 544,
+              "edits": 27,
+              "errorPercent": 4.96
+            },
+            "en": {
+              "expected": 12,
+              "finals": 12,
+              "referenceTokens": 330,
+              "edits": 25,
+              "errorPercent": 7.58
+            },
+            "mixed": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 488,
+              "edits": 37,
+              "errorPercent": 7.58
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 41,
+          "previewBeforeStop": 41,
+          "firstPartialMS": {
+            "n": 41,
+            "p50": 2557.2,
+            "p95": 3189.6
+          },
+          "stopToFinalMS": {
+            "n": 41,
+            "p50": 357.3,
+            "p95": 893.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 8,
+              "exact": 2
+            },
+            "unprompted": {
+              "expected": 5,
+              "exact": 0
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/acoustic/desk_taps": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "silence": {
+              "expected": 1,
+              "finals": 1,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        },
+        "new_human/acoustic/far_mic": {
+          "attempted": 2,
+          "finals": 2,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 27,
+              "edits": 1,
+              "errorPercent": 3.7
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 23,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 2,
+          "previewBeforeStop": 2,
+          "firstPartialMS": {
+            "n": 2,
+            "p50": 1881.2,
+            "p95": 2318.6
+          },
+          "stopToFinalMS": {
+            "n": 2,
+            "p50": 357.2,
+            "p95": 363.1
+          }
+        },
+        "new_human/acoustic/keyboard": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 24,
+              "edits": 2,
+              "errorPercent": 8.33
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 21,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "silence": {
+              "expected": 1,
+              "finals": 1,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 2,
+          "previewBeforeStop": 2,
+          "firstPartialMS": {
+            "n": 2,
+            "p50": 2851.7,
+            "p95": 2854.6
+          },
+          "stopToFinalMS": {
+            "n": 2,
+            "p50": 532.6,
+            "p95": 724.3
+          }
+        },
+        "new_human/acoustic/paper_rustle": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "silence": {
+              "expected": 1,
+              "finals": 1,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        },
+        "new_human/acoustic/room_tone": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "silence": {
+              "expected": 1,
+              "finals": 1,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        },
+        "new_human/acoustic/soft_voice": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 27,
+              "edits": 1,
+              "errorPercent": 3.7
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 1,
+          "previewBeforeStop": 1,
+          "firstPartialMS": {
+            "n": 1,
+            "p50": 2924.2,
+            "p95": 2924.2
+          },
+          "stopToFinalMS": {
+            "n": 1,
+            "p50": 1841.4,
+            "p95": 1841.4
+          }
+        },
+        "new_human/contextual/dictionary_control": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 27,
+              "edits": 5,
+              "errorPercent": 18.52
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 19,
+              "edits": 2,
+              "errorPercent": 10.53
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 26,
+              "edits": 4,
+              "errorPercent": 15.38
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 2573.4,
+            "p95": 3144.6
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 371.4,
+            "p95": 373.8
+          }
+        },
+        "new_human/contextual/dictionary_near_match": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 27,
+              "edits": 6,
+              "errorPercent": 22.22
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 18,
+              "edits": 3,
+              "errorPercent": 16.67
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 18,
+              "edits": 3,
+              "errorPercent": 16.67
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 2006.6,
+            "p95": 2897.9
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 328.9,
+            "p95": 411.7
+          },
+          "strictEntityMatch": {
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/contextual/dictionary_target": {
+          "attempted": 8,
+          "finals": 8,
+          "byLanguage": {
+            "zh": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 35,
+              "edits": 6,
+              "errorPercent": 17.14
+            },
+            "en": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 42,
+              "edits": 7,
+              "errorPercent": 16.67
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 97,
+              "edits": 10,
+              "errorPercent": 10.31
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 8,
+          "previewBeforeStop": 8,
+          "firstPartialMS": {
+            "n": 8,
+            "p50": 2670.4,
+            "p95": 2869.6
+          },
+          "stopToFinalMS": {
+            "n": 8,
+            "p50": 360.2,
+            "p95": 935.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 8,
+              "exact": 2
+            }
+          }
+        },
+        "new_human/lexical/date_time": {
+          "attempted": 21,
+          "finals": 21,
+          "byLanguage": {
+            "zh": {
+              "expected": 7,
+              "finals": 7,
+              "referenceTokens": 188,
+              "edits": 21,
+              "errorPercent": 11.17
+            },
+            "en": {
+              "expected": 8,
+              "finals": 8,
+              "referenceTokens": 248,
+              "edits": 22,
+              "errorPercent": 8.87
+            },
+            "mixed": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 118,
+              "edits": 11,
+              "errorPercent": 9.32
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 21,
+          "previewBeforeStop": 21,
+          "firstPartialMS": {
+            "n": 21,
+            "p50": 2557.2,
+            "p95": 3189.6
+          },
+          "stopToFinalMS": {
+            "n": 21,
+            "p50": 346.7,
+            "p95": 507.0
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 3,
+              "exact": 0
+            },
+            "target": {
+              "expected": 4,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/lexical/negation": {
+          "attempted": 20,
+          "finals": 20,
+          "byLanguage": {
+            "zh": {
+              "expected": 8,
+              "finals": 8,
+              "referenceTokens": 364,
+              "edits": 26,
+              "errorPercent": 7.14
+            },
+            "en": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 219,
+              "edits": 16,
+              "errorPercent": 7.31
+            },
+            "mixed": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 280,
+              "edits": 18,
+              "errorPercent": 6.43
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 20,
+          "previewBeforeStop": 20,
+          "firstPartialMS": {
+            "n": 20,
+            "p50": 2764.9,
+            "p95": 3189.6
+          },
+          "stopToFinalMS": {
+            "n": 20,
+            "p50": 372.6,
+            "p95": 893.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 3,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 4,
+              "exact": 0
+            },
+            "near_match": {
+              "expected": 2,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/lexical/person_name": {
+          "attempted": 9,
+          "finals": 9,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 86,
+              "edits": 13,
+              "errorPercent": 15.12
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 60,
+              "edits": 11,
+              "errorPercent": 18.33
+            },
+            "mixed": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 220,
+              "edits": 15,
+              "errorPercent": 6.82
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 9,
+          "previewBeforeStop": 9,
+          "firstPartialMS": {
+            "n": 9,
+            "p50": 2844.5,
+            "p95": 3970.4
+          },
+          "stopToFinalMS": {
+            "n": 9,
+            "p50": 373.7,
+            "p95": 893.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 3,
+              "exact": 2
+            },
+            "near_match": {
+              "expected": 2,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 3,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/lexical/product_name": {
+          "attempted": 8,
+          "finals": 8,
+          "byLanguage": {
+            "zh": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 41,
+              "edits": 3,
+              "errorPercent": 7.32
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 24,
+              "edits": 3,
+              "errorPercent": 12.5
+            },
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 110,
+              "edits": 17,
+              "errorPercent": 15.45
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 8,
+          "previewBeforeStop": 8,
+          "firstPartialMS": {
+            "n": 8,
+            "p50": 2256.6,
+            "p95": 2746.4
+          },
+          "stopToFinalMS": {
+            "n": 8,
+            "p50": 329.7,
+            "p95": 935.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 5,
+              "exact": 0
+            },
+            "unprompted": {
+              "expected": 2,
+              "exact": 0
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/lexical/quantity": {
+          "attempted": 23,
+          "finals": 23,
+          "byLanguage": {
+            "zh": {
+              "expected": 10,
+              "finals": 10,
+              "referenceTokens": 470,
+              "edits": 27,
+              "errorPercent": 5.74
+            },
+            "en": {
+              "expected": 8,
+              "finals": 8,
+              "referenceTokens": 263,
+              "edits": 18,
+              "errorPercent": 6.84
+            },
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 260,
+              "edits": 24,
+              "errorPercent": 9.23
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 23,
+          "previewBeforeStop": 23,
+          "firstPartialMS": {
+            "n": 23,
+            "p50": 2583.8,
+            "p95": 3189.6
+          },
+          "stopToFinalMS": {
+            "n": 23,
+            "p50": 345.0,
+            "p95": 1294.9
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 3,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/lexical/technical_terms": {
+          "attempted": 23,
+          "finals": 23,
+          "byLanguage": {
+            "zh": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 316,
+              "edits": 5,
+              "errorPercent": 1.58
+            },
+            "en": {
+              "expected": 7,
+              "finals": 7,
+              "referenceTokens": 246,
+              "edits": 9,
+              "errorPercent": 3.66
+            },
+            "mixed": {
+              "expected": 12,
+              "finals": 12,
+              "referenceTokens": 410,
+              "edits": 26,
+              "errorPercent": 6.34
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 23,
+          "previewBeforeStop": 23,
+          "firstPartialMS": {
+            "n": 23,
+            "p50": 2348.5,
+            "p95": 3189.6
+          },
+          "stopToFinalMS": {
+            "n": 23,
+            "p50": 357.3,
+            "p95": 724.3
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 3,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 2,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/linguistic/code_switching": {
+          "attempted": 17,
+          "finals": 17,
+          "byLanguage": {
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 509,
+              "edits": 37,
+              "errorPercent": 7.27
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 17,
+          "previewBeforeStop": 17,
+          "firstPartialMS": {
+            "n": 17,
+            "p50": 2348.5,
+            "p95": 3970.4
+          },
+          "stopToFinalMS": {
+            "n": 17,
+            "p50": 371.4,
+            "p95": 724.3
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 0
+            },
+            "unprompted": {
+              "expected": 2,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/linguistic/en_dominant": {
+          "attempted": 6,
+          "finals": 6,
+          "byLanguage": {
+            "mixed": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 106,
+              "edits": 12,
+              "errorPercent": 11.32
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 6,
+          "previewBeforeStop": 6,
+          "firstPartialMS": {
+            "n": 6,
+            "p50": 2185.9,
+            "p95": 3970.4
+          },
+          "stopToFinalMS": {
+            "n": 6,
+            "p50": 388.8,
+            "p95": 724.3
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            },
+            "target": {
+              "expected": 1,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/linguistic/english": {
+          "attempted": 13,
+          "finals": 13,
+          "byLanguage": {
+            "en": {
+              "expected": 13,
+              "finals": 13,
+              "referenceTokens": 353,
+              "edits": 25,
+              "errorPercent": 7.08
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 13,
+          "previewBeforeStop": 13,
+          "firstPartialMS": {
+            "n": 13,
+            "p50": 2006.6,
+            "p95": 4794.8
+          },
+          "stopToFinalMS": {
+            "n": 13,
+            "p50": 361.0,
+            "p95": 1294.9
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 2,
+              "exact": 0
+            },
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/linguistic/mandarin": {
+          "attempted": 16,
+          "finals": 16,
+          "byLanguage": {
+            "zh": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 622,
+              "edits": 31,
+              "errorPercent": 4.98
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 16,
+          "previewBeforeStop": 16,
+          "firstPartialMS": {
+            "n": 16,
+            "p50": 2641.4,
+            "p95": 3144.6
+          },
+          "stopToFinalMS": {
+            "n": 16,
+            "p50": 355.4,
+            "p95": 1841.4
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 2,
+              "exact": 1
+            },
+            "unprompted": {
+              "expected": 2,
+              "exact": 0
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/linguistic/no_target_speech": {
+          "attempted": 4,
+          "finals": 4,
+          "byLanguage": {
+            "silence": {
+              "expected": 4,
+              "finals": 4,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 0,
+          "previewBeforeStop": 0,
+          "firstPartialMS": null,
+          "stopToFinalMS": null
+        },
+        "new_human/linguistic/sentence_or_multi_switch": {
+          "attempted": 5,
+          "finals": 5,
+          "byLanguage": {
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 280,
+              "edits": 11,
+              "errorPercent": 3.93
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 5,
+          "previewBeforeStop": 5,
+          "firstPartialMS": {
+            "n": 5,
+            "p50": 2298.0,
+            "p95": 2746.4
+          },
+          "stopToFinalMS": {
+            "n": 5,
+            "p50": 377.8,
+            "p95": 507.0
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            },
+            "target": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/linguistic/zh_dominant": {
+          "attempted": 6,
+          "finals": 6,
+          "byLanguage": {
+            "mixed": {
+              "expected": 6,
+              "finals": 6,
+              "referenceTokens": 123,
+              "edits": 14,
+              "errorPercent": 11.38
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 6,
+          "previewBeforeStop": 6,
+          "firstPartialMS": {
+            "n": 6,
+            "p50": 2614.4,
+            "p95": 2847.7
+          },
+          "stopToFinalMS": {
+            "n": 6,
+            "p50": 329.7,
+            "p95": 404.2
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 2,
+              "exact": 0
+            },
+            "near_match": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/speaking_style/composed": {
+          "attempted": 10,
+          "finals": 10,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 138,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 175,
+              "edits": 8,
+              "errorPercent": 4.57
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 103,
+              "edits": 7,
+              "errorPercent": 6.8
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 10,
+          "previewBeforeStop": 10,
+          "firstPartialMS": {
+            "n": 10,
+            "p50": 2442.2,
+            "p95": 3189.6
+          },
+          "stopToFinalMS": {
+            "n": 10,
+            "p50": 351.6,
+            "p95": 1294.9
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/speaking_style/direct": {
+          "attempted": 14,
+          "finals": 14,
+          "byLanguage": {
+            "zh": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 97,
+              "edits": 18,
+              "errorPercent": 18.56
+            },
+            "en": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 59,
+              "edits": 9,
+              "errorPercent": 15.25
+            },
+            "mixed": {
+              "expected": 5,
+              "finals": 5,
+              "referenceTokens": 68,
+              "edits": 12,
+              "errorPercent": 17.65
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 14,
+          "previewBeforeStop": 14,
+          "firstPartialMS": {
+            "n": 14,
+            "p50": 2526.8,
+            "p95": 3970.4
+          },
+          "stopToFinalMS": {
+            "n": 14,
+            "p50": 349.4,
+            "p95": 935.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 4,
+              "exact": 1
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/speaking_style/fast": {
+          "attempted": 2,
+          "finals": 2,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 38,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 26,
+              "edits": 2,
+              "errorPercent": 7.69
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 2,
+          "previewBeforeStop": 2,
+          "firstPartialMS": {
+            "n": 2,
+            "p50": 1916.5,
+            "p95": 2314.0
+          },
+          "stopToFinalMS": {
+            "n": 2,
+            "p50": 821.1,
+            "p95": 1294.9
+          }
+        },
+        "new_human/speaking_style/fillers": {
+          "attempted": 7,
+          "finals": 7,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 252,
+              "edits": 5,
+              "errorPercent": 1.98
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 24,
+              "edits": 4,
+              "errorPercent": 16.67
+            },
+            "mixed": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 228,
+              "edits": 13,
+              "errorPercent": 5.7
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 7,
+          "previewBeforeStop": 7,
+          "firstPartialMS": {
+            "n": 7,
+            "p50": 2573.4,
+            "p95": 2856.4
+          },
+          "stopToFinalMS": {
+            "n": 7,
+            "p50": 345.0,
+            "p95": 497.8
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 3,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/speaking_style/observation": {
+          "attempted": 11,
+          "finals": 11,
+          "byLanguage": {
+            "zh": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 103,
+              "edits": 6,
+              "errorPercent": 5.83
+            },
+            "en": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 52,
+              "edits": 3,
+              "errorPercent": 5.77
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 91,
+              "edits": 5,
+              "errorPercent": 5.49
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 11,
+          "previewBeforeStop": 11,
+          "firstPartialMS": {
+            "n": 11,
+            "p50": 2318.6,
+            "p95": 2924.2
+          },
+          "stopToFinalMS": {
+            "n": 11,
+            "p50": 363.1,
+            "p95": 1841.4
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/speaking_style/self_correction": {
+          "attempted": 9,
+          "finals": 9,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 252,
+              "edits": 5,
+              "errorPercent": 1.98
+            },
+            "en": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 52,
+              "edits": 5,
+              "errorPercent": 9.62
+            },
+            "mixed": {
+              "expected": 4,
+              "finals": 4,
+              "referenceTokens": 247,
+              "edits": 13,
+              "errorPercent": 5.26
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 9,
+          "previewBeforeStop": 9,
+          "firstPartialMS": {
+            "n": 9,
+            "p50": 2573.4,
+            "p95": 4794.8
+          },
+          "stopToFinalMS": {
+            "n": 9,
+            "p50": 371.4,
+            "p95": 507.0
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 3,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/speaking_style/thinking": {
+          "attempted": 1,
+          "finals": 1,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 32,
+              "edits": 2,
+              "errorPercent": 6.25
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 1,
+          "previewBeforeStop": 1,
+          "firstPartialMS": {
+            "n": 1,
+            "p50": 2597.4,
+            "p95": 2597.4
+          },
+          "stopToFinalMS": {
+            "n": 1,
+            "p50": 334.7,
+            "p95": 334.7
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/speaking_style/unfinished": {
+          "attempted": 2,
+          "finals": 2,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 34,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 15,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 2,
+          "previewBeforeStop": 2,
+          "firstPartialMS": {
+            "n": 2,
+            "p50": 2541.7,
+            "p95": 2837.6
+          },
+          "stopToFinalMS": {
+            "n": 2,
+            "p50": 389.4,
+            "p95": 457.2
+          }
+        },
+        "new_human/temporal/immediate_stop": {
+          "attempted": 8,
+          "finals": 8,
+          "byLanguage": {
+            "zh": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 50,
+              "edits": 2,
+              "errorPercent": 4.0
+            },
+            "en": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 19,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "mixed": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 33,
+              "edits": 1,
+              "errorPercent": 3.03
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 8,
+          "previewBeforeStop": 8,
+          "firstPartialMS": {
+            "n": 8,
+            "p50": 2462.7,
+            "p95": 2847.7
+          },
+          "stopToFinalMS": {
+            "n": 8,
+            "p50": 368.3,
+            "p95": 935.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/immediate_stop_waveform_screen": {
+          "attempted": 7,
+          "finals": 7,
+          "byLanguage": {
+            "zh": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 16,
+              "edits": 2,
+              "errorPercent": 12.5
+            },
+            "en": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 19,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "mixed": {
+              "expected": 3,
+              "finals": 3,
+              "referenceTokens": 33,
+              "edits": 1,
+              "errorPercent": 3.03
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 7,
+          "previewBeforeStop": 7,
+          "firstPartialMS": {
+            "n": 7,
+            "p50": 2368.2,
+            "p95": 2847.7
+          },
+          "stopToFinalMS": {
+            "n": 7,
+            "p50": 396.0,
+            "p95": 935.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/long": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 185,
+              "edits": 3,
+              "errorPercent": 1.62
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 125,
+              "edits": 3,
+              "errorPercent": 2.4
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 181,
+              "edits": 9,
+              "errorPercent": 4.97
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 2856.4,
+            "p95": 3189.6
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 314.6,
+            "p95": 345.0
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/long_pause": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 32,
+              "edits": 2,
+              "errorPercent": 6.25
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 28,
+              "edits": 1,
+              "errorPercent": 3.57
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 25,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 2597.4,
+            "p95": 4794.8
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 401.3,
+            "p95": 431.4
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/long_pause_waveform_screen": {
+          "attempted": 3,
+          "finals": 3,
+          "byLanguage": {
+            "zh": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 32,
+              "edits": 2,
+              "errorPercent": 6.25
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 28,
+              "edits": 1,
+              "errorPercent": 3.57
+            },
+            "mixed": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 25,
+              "edits": 0,
+              "errorPercent": 0.0
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 3,
+          "previewBeforeStop": 3,
+          "firstPartialMS": {
+            "n": 3,
+            "p50": 2597.4,
+            "p95": 4794.8
+          },
+          "stopToFinalMS": {
+            "n": 3,
+            "p50": 401.3,
+            "p95": 431.4
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "new_human/temporal/standard": {
+          "attempted": 36,
+          "finals": 36,
+          "byLanguage": {
+            "zh": {
+              "expected": 11,
+              "finals": 11,
+              "referenceTokens": 355,
+              "edits": 24,
+              "errorPercent": 6.76
+            },
+            "en": {
+              "expected": 9,
+              "finals": 9,
+              "referenceTokens": 181,
+              "edits": 21,
+              "errorPercent": 11.6
+            },
+            "mixed": {
+              "expected": 12,
+              "finals": 12,
+              "referenceTokens": 270,
+              "edits": 27,
+              "errorPercent": 10.0
+            },
+            "silence": {
+              "expected": 4,
+              "finals": 4,
+              "nonemptyFinals": []
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 32,
+          "previewBeforeStop": 32,
+          "firstPartialMS": {
+            "n": 32,
+            "p50": 2444.5,
+            "p95": 3144.6
+          },
+          "stopToFinalMS": {
+            "n": 32,
+            "p50": 359.7,
+            "p95": 1294.9
+          },
+          "strictEntityMatch": {
+            "unprompted": {
+              "expected": 3,
+              "exact": 0
+            },
+            "target": {
+              "expected": 7,
+              "exact": 2
+            },
+            "near_match": {
+              "expected": 3,
+              "exact": 1
+            }
+          }
+        },
+        "new_human/temporal/very_short": {
+          "attempted": 5,
+          "finals": 5,
+          "byLanguage": {
+            "zh": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 16,
+              "edits": 2,
+              "errorPercent": 12.5
+            },
+            "en": {
+              "expected": 1,
+              "finals": 1,
+              "referenceTokens": 4,
+              "edits": 0,
+              "errorPercent": 0.0
+            },
+            "mixed": {
+              "expected": 2,
+              "finals": 2,
+              "referenceTokens": 14,
+              "edits": 1,
+              "errorPercent": 7.14
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 5,
+          "previewBeforeStop": 5,
+          "firstPartialMS": {
+            "n": 5,
+            "p50": 2368.2,
+            "p95": 2847.7
+          },
+          "stopToFinalMS": {
+            "n": 5,
+            "p50": 340.6,
+            "p95": 935.8
+          },
+          "strictEntityMatch": {
+            "target": {
+              "expected": 1,
+              "exact": 0
+            }
+          }
+        },
+        "public/linguistic/code_switching": {
+          "attempted": 17,
+          "finals": 17,
+          "byLanguage": {
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 227,
+              "edits": 44,
+              "errorPercent": 19.38
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 17,
+          "previewBeforeStop": 17,
+          "firstPartialMS": {
+            "n": 17,
+            "p50": 942.5,
+            "p95": 1493.6
+          },
+          "stopToFinalMS": {
+            "n": 17,
+            "p50": 342.2,
+            "p95": 450.5
+          }
+        },
+        "public/linguistic/english": {
+          "attempted": 16,
+          "finals": 16,
+          "byLanguage": {
+            "en": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 292,
+              "edits": 19,
+              "errorPercent": 6.51
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 16,
+          "previewBeforeStop": 16,
+          "firstPartialMS": {
+            "n": 16,
+            "p50": 1626.6,
+            "p95": 2405.2
+          },
+          "stopToFinalMS": {
+            "n": 16,
+            "p50": 326.1,
+            "p95": 1007.7
+          }
+        },
+        "public/linguistic/mandarin": {
+          "attempted": 17,
+          "finals": 17,
+          "byLanguage": {
+            "zh": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 512,
+              "edits": 29,
+              "errorPercent": 5.66
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 17,
+          "previewBeforeStop": 17,
+          "firstPartialMS": {
+            "n": 17,
+            "p50": 2527.7,
+            "p95": 5731.0
+          },
+          "stopToFinalMS": {
+            "n": 17,
+            "p50": 354.6,
+            "p95": 594.8
+          }
+        },
+        "public/speaking_style/read_aloud": {
+          "attempted": 33,
+          "finals": 33,
+          "byLanguage": {
+            "zh": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 512,
+              "edits": 29,
+              "errorPercent": 5.66
+            },
+            "en": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 292,
+              "edits": 19,
+              "errorPercent": 6.51
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 33,
+          "previewBeforeStop": 33,
+          "firstPartialMS": {
+            "n": 33,
+            "p50": 1892.5,
+            "p95": 4436.0
+          },
+          "stopToFinalMS": {
+            "n": 33,
+            "p50": 349.7,
+            "p95": 594.8
+          }
+        },
+        "public/speaking_style/spontaneous": {
+          "attempted": 17,
+          "finals": 17,
+          "byLanguage": {
+            "mixed": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 227,
+              "edits": 44,
+              "errorPercent": 19.38
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 17,
+          "previewBeforeStop": 17,
+          "firstPartialMS": {
+            "n": 17,
+            "p50": 942.5,
+            "p95": 1493.6
+          },
+          "stopToFinalMS": {
+            "n": 17,
+            "p50": 342.2,
+            "p95": 450.5
+          }
+        },
+        "public/temporal/standard": {
+          "attempted": 43,
+          "finals": 43,
+          "byLanguage": {
+            "zh": {
+              "expected": 17,
+              "finals": 17,
+              "referenceTokens": 512,
+              "edits": 29,
+              "errorPercent": 5.66
+            },
+            "en": {
+              "expected": 16,
+              "finals": 16,
+              "referenceTokens": 292,
+              "edits": 19,
+              "errorPercent": 6.51
+            },
+            "mixed": {
+              "expected": 10,
+              "finals": 10,
+              "referenceTokens": 163,
+              "edits": 34,
+              "errorPercent": 20.86
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 43,
+          "previewBeforeStop": 43,
+          "firstPartialMS": {
+            "n": 43,
+            "p50": 1844.5,
+            "p95": 4233.9
+          },
+          "stopToFinalMS": {
+            "n": 43,
+            "p50": 349.7,
+            "p95": 477.0
+          }
+        },
+        "public/temporal/very_short": {
+          "attempted": 7,
+          "finals": 7,
+          "byLanguage": {
+            "mixed": {
+              "expected": 7,
+              "finals": 7,
+              "referenceTokens": 64,
+              "edits": 10,
+              "errorPercent": 15.62
+            }
+          },
+          "emptySpeech": [],
+          "speechExpected": 7,
+          "previewBeforeStop": 7,
+          "firstPartialMS": {
+            "n": 7,
+            "p50": 934.9,
+            "p95": 1493.6
+          },
+          "stopToFinalMS": {
+            "n": 7,
+            "p50": 316.7,
+            "p95": 372.3
+          }
+        }
+      },
+      "model": "scribe_v3_live",
+      "cost": {
+        "currency": "USD",
+        "hourlyRate": 0.22,
+        "audioSecondsAttempted": 1005.405,
+        "estimatedForSet": 0.0614,
+        "source": "https://elevenlabs.io/docs/changelog/2026/11/17"
+      },
+      "worstFinalLatency": [
+        {
+          "id": "H-ZH-02",
+          "ms": 1841.4
+        },
+        {
+          "id": "H-EN-09",
+          "ms": 1294.9
+        },
+        {
+          "id": "P-EN-01",
+          "ms": 1007.7
+        },
+        {
+          "id": "H-ZH-01",
+          "ms": 935.8
+        },
+        {
+          "id": "H-ZH-05",
+          "ms": 893.8
+        }
+      ]
+    }
+  },
+  "humanWeightedScore": {
+    "basis": "same weights and anchors as screening; only 50 new product recordings, cost in equivalent USD/hour",
+    "ranking": [
+      "qwen",
+      "elevenlabs",
+      "soniox"
+    ],
+    "scores": {
+      "qwen": {
+        "quality": 43.84230769230769,
+        "realtime": 24.89591111111111,
+        "reliability": 15.0,
+        "cost": 2.5393553223388303,
+        "total": 86.27757412575764
+      },
+      "soniox": {
+        "quality": 32.30579420579421,
+        "realtime": 15.395775845410629,
+        "reliability": 15.0,
+        "cost": 5,
+        "total": 67.70157005120484
+      },
+      "elevenlabs": {
+        "quality": 33.62547452547452,
+        "realtime": 20.450844444444446,
+        "reliability": 15.0,
+        "cost": 3.958333333333334,
+        "total": 73.0346523032523
+      }
+    }
+  }
+}

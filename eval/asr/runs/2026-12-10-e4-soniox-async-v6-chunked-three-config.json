@@ -1,0 +1,34 @@
+{
+  "id": "2026-12-10-e4-soniox-async-v6-chunked-three",
+  "purpose": "Small offline E4 benchmark: Soniox async full-file versus 12-second pseudo-streamed chunks during simulated capture; compare with cached Qwen streaming E0",
+  "sourceDataset": "asr-supplemental20-v1",
+  "model": "stt-async-v6",
+  "cases": [
+    {
+      "id": "R-MIX-02",
+      "wavSHA256": "f9a631beadebbfb9cdd91c261591615da07cab987846dea466913f2961b9b175",
+      "audioSeconds": 55.304
+    },
+    {
+      "id": "R-MIX-09",
+      "wavSHA256": "f99442eb54a4eeb0c287c15c93aba19809c3757ab8a0834c6450cb5d0fb04134",
+      "audioSeconds": 46.997
+    },
+    {
+      "id": "R-MIX-03",
+      "wavSHA256": "39f564b2d70f52b6e22db26fc8d24abfb9ffadc94ee819ff87f599f620130881",
+      "audioSeconds": 10.795
+    }
+  ],
+  "chunkSeconds": 12,
+  "overlapSeconds": 0.35,
+  "maxSegmentsPerCase": 6,
+  "maxWaitSeconds": 75,
+  "concurrentCases": 1,
+  "noContext": true,
+  "noReferenceSent": true,
+  "noProductionIntegration": true,
+  "estimatedAudioSeconds": 231.1,
+  "estimatedSonioxUSD": "about 0.007 at published equivalent $0.10/audio-hour, actual token-based invoice may differ",
+  "latencyMethod": "Replay recorded audio at original speed; chunk upload begins only when all audio in that chunk is available. Full-file upload begins after recording ends. Latency includes file upload, job creation, polling, and fetch."
+}

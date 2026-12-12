@@ -1,0 +1,874 @@
+{
+  "id": "2026-12-11-e2-risk-gate-v4",
+  "methodNote": "Risk-first pure-E2 guard developed after inspecting the same v2 mistakes. No second ASR/model/reference entered the guard. Zero observed introductions on v2 would be training-set fit, not production evidence. Public50 caused no changed output and cannot validate sensitivity. The Mac Swift transliteration subprocess is an offline prototype, not an App integration.",
+  "summary": {
+    "v2Fresh100": {
+      "oldTotalEdits": 100,
+      "riskGateTotalEdits": 99,
+      "changedCases": [
+        "H-ZH-01",
+        "H-ZH-02",
+        "H-ZH-13",
+        "H-MIX-08",
+        "R-ZH-06",
+        "R-MIX-02",
+        "QP-08"
+      ],
+      "byLanguage": {
+        "CER": 1.679,
+        "WER": 2.164,
+        "MER": 4.16
+      }
+    },
+    "public50": {
+      "oldTotalEdits": 74,
+      "riskGateTotalEdits": 74,
+      "changedCases": []
+    }
+  },
+  "rows": [
+    {
+      "id": "H-ZH-01",
+      "language": "zh",
+      "oldEdits": 2,
+      "riskGateEdits": 1,
+      "reason": "edited_with_rejections",
+      "newRejectedEdits": [
+        {
+          "reason": "distant_chinese_substitution",
+          "old": "普格",
+          "proposed": "苹果"
+        }
+      ]
+    },
+    {
+      "id": "H-ZH-02",
+      "language": "zh",
+      "oldEdits": 1,
+      "riskGateEdits": 2,
+      "reason": "edited_with_rejections",
+      "newRejectedEdits": [
+        {
+          "reason": "distant_chinese_substitution",
+          "old": "搜",
+          "proposed": "修"
+        }
+      ]
+    },
+    {
+      "id": "H-ZH-03",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-ZH-04",
+      "language": "zh",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-ZH-05",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-ZH-06",
+      "language": "zh",
+      "oldEdits": 2,
+      "riskGateEdits": 2,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-ZH-07",
+      "language": "zh",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-ZH-08",
+      "language": "zh",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-ZH-09",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-ZH-10",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-ZH-11",
+      "language": "zh",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-ZH-12",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-ZH-13",
+      "language": "zh",
+      "oldEdits": 1,
+      "riskGateEdits": 0,
+      "reason": "edited_with_rejections",
+      "newRejectedEdits": [
+        {
+          "reason": "distant_chinese_substitution",
+          "old": "照",
+          "proposed": "账"
+        }
+      ]
+    },
+    {
+      "id": "H-ZH-14",
+      "language": "zh",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-ZH-15",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-ZH-16",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "edited_with_rejections",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-EN-01",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-EN-02",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-EN-03",
+      "language": "en",
+      "oldEdits": 3,
+      "riskGateEdits": 3,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-EN-04",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-EN-05",
+      "language": "en",
+      "oldEdits": 2,
+      "riskGateEdits": 2,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-EN-06",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "edited_with_rejections",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-EN-07",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-EN-08",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-EN-09",
+      "language": "en",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-EN-10",
+      "language": "en",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-EN-11",
+      "language": "en",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-EN-12",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-EN-13",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-01",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-02",
+      "language": "mixed",
+      "oldEdits": 3,
+      "riskGateEdits": 3,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-03",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-04",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-05",
+      "language": "mixed",
+      "oldEdits": 2,
+      "riskGateEdits": 2,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-06",
+      "language": "mixed",
+      "oldEdits": 2,
+      "riskGateEdits": 2,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-07",
+      "language": "mixed",
+      "oldEdits": 2,
+      "riskGateEdits": 2,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-08",
+      "language": "mixed",
+      "oldEdits": 2,
+      "riskGateEdits": 3,
+      "reason": "edited_with_rejections",
+      "newRejectedEdits": [
+        {
+          "reason": "unsupported_explicit_subject",
+          "old": "我三",
+          "proposed": "I'll send "
+        }
+      ]
+    },
+    {
+      "id": "H-MIX-09",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-10",
+      "language": "mixed",
+      "oldEdits": 3,
+      "riskGateEdits": 3,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-11",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-12",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-13",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-14",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-15",
+      "language": "mixed",
+      "oldEdits": 7,
+      "riskGateEdits": 7,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-16",
+      "language": "mixed",
+      "oldEdits": 2,
+      "riskGateEdits": 2,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-MIX-17",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-NS-01",
+      "language": "silence",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "both_asr_empty",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-NS-02",
+      "language": "silence",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "both_asr_empty",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-NS-03",
+      "language": "silence",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "both_asr_empty",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "H-NS-04",
+      "language": "silence",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "both_asr_empty",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-ZH-01",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-ZH-02",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-ZH-03",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-ZH-04",
+      "language": "zh",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "edited_with_rejections",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-ZH-05",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-ZH-06",
+      "language": "zh",
+      "oldEdits": 2,
+      "riskGateEdits": 3,
+      "reason": "edited_with_rejections",
+      "newRejectedEdits": [
+        {
+          "reason": "distant_chinese_substitution",
+          "old": "子",
+          "proposed": "写"
+        }
+      ]
+    },
+    {
+      "id": "R-ZH-07",
+      "language": "zh",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-ZH-08",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-ZH-09",
+      "language": "zh",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-ZH-10",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-MIX-01",
+      "language": "mixed",
+      "oldEdits": 2,
+      "riskGateEdits": 2,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-MIX-02",
+      "language": "mixed",
+      "oldEdits": 4,
+      "riskGateEdits": 3,
+      "reason": "edited_with_rejections",
+      "newRejectedEdits": [
+        {
+          "reason": "distant_chinese_substitution",
+          "old": "嗯",
+          "proposed": "呃"
+        }
+      ]
+    },
+    {
+      "id": "R-MIX-03",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-MIX-04",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-MIX-05",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-MIX-06",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-MIX-07",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-MIX-08",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-MIX-09",
+      "language": "mixed",
+      "oldEdits": 2,
+      "riskGateEdits": 2,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "R-MIX-10",
+      "language": "mixed",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-01",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-02",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-03",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-04",
+      "language": "zh",
+      "oldEdits": 3,
+      "riskGateEdits": 3,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-05",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "edited_with_rejections",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-06",
+      "language": "zh",
+      "oldEdits": 3,
+      "riskGateEdits": 3,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-07",
+      "language": "mixed",
+      "oldEdits": 3,
+      "riskGateEdits": 3,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-08",
+      "language": "mixed",
+      "oldEdits": 9,
+      "riskGateEdits": 8,
+      "reason": "edited_with_rejections",
+      "newRejectedEdits": [
+        {
+          "reason": "spoken_discourse_repetition",
+          "old": " like",
+          "proposed": ""
+        }
+      ]
+    },
+    {
+      "id": "QP-09",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-10",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-11",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-12",
+      "language": "mixed",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-13",
+      "language": "zh",
+      "oldEdits": 2,
+      "riskGateEdits": 2,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-14",
+      "language": "mixed",
+      "oldEdits": 2,
+      "riskGateEdits": 2,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-15",
+      "language": "mixed",
+      "oldEdits": 2,
+      "riskGateEdits": 2,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-16",
+      "language": "mixed",
+      "oldEdits": 6,
+      "riskGateEdits": 6,
+      "reason": "edited_with_rejections",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-17",
+      "language": "zh",
+      "oldEdits": 2,
+      "riskGateEdits": 2,
+      "reason": "edited_with_rejections",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-18",
+      "language": "en",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-19",
+      "language": "en",
+      "oldEdits": 2,
+      "riskGateEdits": 2,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-20",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-21",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-22",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-23",
+      "language": "zh",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-24",
+      "language": "en",
+      "oldEdits": 3,
+      "riskGateEdits": 3,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-25",
+      "language": "en",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-26",
+      "language": "zh",
+      "oldEdits": 4,
+      "riskGateEdits": 4,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-27",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-28",
+      "language": "zh",
+      "oldEdits": 1,
+      "riskGateEdits": 1,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-29",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "edited_with_rejections",
+      "newRejectedEdits": []
+    },
+    {
+      "id": "QP-30",
+      "language": "zh",
+      "oldEdits": 0,
+      "riskGateEdits": 0,
+      "reason": "accepted",
+      "newRejectedEdits": []
+    }
+  ],
+  "publicRowsChanged": []
+}

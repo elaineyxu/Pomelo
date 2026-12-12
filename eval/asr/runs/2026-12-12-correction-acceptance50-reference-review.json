@@ -1,0 +1,40 @@
+{
+  "dataset": "asr-correction-acceptance50-v1",
+  "source": "User listened to original WAVs after provisional model scoring; not a blinded pre-output reference audit.",
+  "preserveOriginalReferenceSHA256": "2bcdcfc73fd2c90b1113ff7a4d3634ae0e081709353e257dc516965b92038303",
+  "items": [
+    {
+      "id": "A-ZH-14",
+      "script": "下午我又问了",
+      "alternative": "但我又问了",
+      "userReview": "I cannot clearly hear which I said.",
+      "status": "unresolved",
+      "scoringTreatment": "Keep frozen script reference in the original report; show sensitivity to the alternative. A retake cannot establish the old audio's words."
+    },
+    {
+      "id": "A-MIX-15",
+      "script": "because those dates",
+      "alternative": "but those dates",
+      "userReview": "I said but.",
+      "status": "user_audio_confirmed_but",
+      "scoringTreatment": "Keep original frozen report and report an audio-confirmed reference amendment separately."
+    },
+    {
+      "id": "A-ZH-03",
+      "script": "这样明天找起来",
+      "alternative": "让明天找起来",
+      "userReview": "Both sound plausible to me on the original recording.",
+      "status": "unresolved",
+      "scoringTreatment": "Keep frozen script reference in the original report; show sensitivity to the alternative. A retake cannot establish the old audio's words."
+    },
+    {
+      "id": "A-MIX-04",
+      "script": "draft report",
+      "alternative": "draft reports",
+      "userReview": "I think I read it like reports.",
+      "status": "user_tentative_reports",
+      "scoringTreatment": "Keep frozen script reference in the original report; show both singular and plural sensitivity."
+    }
+  ],
+  "retakeRole": "Four new recordings use R IDs in a separate folder and are supplemental diagnostics only. They must not replace original A IDs or be counted in the original independent 50."
+}

@@ -1,0 +1,406 @@
+{
+  "id": "2026-12-12-correction-acceptance50-reference-sensitivity",
+  "method": "Post-output sensitivity, not a revised blinded benchmark. A-MIX-15 but is user-confirmed; A-MIX-04 reports is tentative; A-ZH-03 and A-ZH-14 remain unresolved. Original frozen report remains intact.",
+  "scenarios": [
+    {
+      "referenceAlternatives": {
+        "A-ZH-03": false,
+        "A-ZH-14": false,
+        "A-MIX-04": false,
+        "A-MIX-15": true
+      },
+      "ratesPercent": {
+        "E0": {
+          "zh": 4.271,
+          "en": 3.371,
+          "mixed": 2.802
+        },
+        "E2V4": {
+          "zh": 3.093,
+          "en": 0.843,
+          "mixed": 2.102
+        },
+        "E3Guard": {
+          "zh": 3.093,
+          "en": 2.247,
+          "mixed": 1.051
+        }
+      },
+      "totalEdits": {
+        "E0": 57,
+        "E2V4": 36,
+        "E3Guard": 35
+      },
+      "paired": {
+        "E2vsE0": {
+          "win": 15,
+          "tie": 28,
+          "loss": 3,
+          "signP": 0.007537842
+        },
+        "E3vsE0": {
+          "win": 10,
+          "tie": 36,
+          "loss": 0,
+          "signP": 0.001953125
+        },
+        "E2vsE3": {
+          "win": 9,
+          "tie": 29,
+          "loss": 8,
+          "signP": 1
+        }
+      }
+    },
+    {
+      "referenceAlternatives": {
+        "A-ZH-03": false,
+        "A-ZH-14": false,
+        "A-MIX-04": true,
+        "A-MIX-15": true
+      },
+      "ratesPercent": {
+        "E0": {
+          "zh": 4.271,
+          "en": 3.371,
+          "mixed": 2.977
+        },
+        "E2V4": {
+          "zh": 3.093,
+          "en": 0.843,
+          "mixed": 1.926
+        },
+        "E3Guard": {
+          "zh": 3.093,
+          "en": 2.247,
+          "mixed": 1.226
+        }
+      },
+      "totalEdits": {
+        "E0": 58,
+        "E2V4": 35,
+        "E3Guard": 36
+      },
+      "paired": {
+        "E2vsE0": {
+          "win": 16,
+          "tie": 28,
+          "loss": 2,
+          "signP": 0.001312256
+        },
+        "E3vsE0": {
+          "win": 10,
+          "tie": 36,
+          "loss": 0,
+          "signP": 0.001953125
+        },
+        "E2vsE3": {
+          "win": 10,
+          "tie": 29,
+          "loss": 7,
+          "signP": 0.629058838
+        }
+      }
+    },
+    {
+      "referenceAlternatives": {
+        "A-ZH-03": false,
+        "A-ZH-14": true,
+        "A-MIX-04": false,
+        "A-MIX-15": true
+      },
+      "ratesPercent": {
+        "E0": {
+          "zh": 3.982,
+          "en": 3.371,
+          "mixed": 2.802
+        },
+        "E2V4": {
+          "zh": 2.802,
+          "en": 0.843,
+          "mixed": 2.102
+        },
+        "E3Guard": {
+          "zh": 2.802,
+          "en": 2.247,
+          "mixed": 1.051
+        }
+      },
+      "totalEdits": {
+        "E0": 55,
+        "E2V4": 34,
+        "E3Guard": 33
+      },
+      "paired": {
+        "E2vsE0": {
+          "win": 15,
+          "tie": 28,
+          "loss": 3,
+          "signP": 0.007537842
+        },
+        "E3vsE0": {
+          "win": 10,
+          "tie": 36,
+          "loss": 0,
+          "signP": 0.001953125
+        },
+        "E2vsE3": {
+          "win": 9,
+          "tie": 29,
+          "loss": 8,
+          "signP": 1
+        }
+      }
+    },
+    {
+      "referenceAlternatives": {
+        "A-ZH-03": false,
+        "A-ZH-14": true,
+        "A-MIX-04": true,
+        "A-MIX-15": true
+      },
+      "ratesPercent": {
+        "E0": {
+          "zh": 3.982,
+          "en": 3.371,
+          "mixed": 2.977
+        },
+        "E2V4": {
+          "zh": 2.802,
+          "en": 0.843,
+          "mixed": 1.926
+        },
+        "E3Guard": {
+          "zh": 2.802,
+          "en": 2.247,
+          "mixed": 1.226
+        }
+      },
+      "totalEdits": {
+        "E0": 56,
+        "E2V4": 33,
+        "E3Guard": 34
+      },
+      "paired": {
+        "E2vsE0": {
+          "win": 16,
+          "tie": 28,
+          "loss": 2,
+          "signP": 0.001312256
+        },
+        "E3vsE0": {
+          "win": 10,
+          "tie": 36,
+          "loss": 0,
+          "signP": 0.001953125
+        },
+        "E2vsE3": {
+          "win": 10,
+          "tie": 29,
+          "loss": 7,
+          "signP": 0.629058838
+        }
+      }
+    },
+    {
+      "referenceAlternatives": {
+        "A-ZH-03": true,
+        "A-ZH-14": false,
+        "A-MIX-04": false,
+        "A-MIX-15": true
+      },
+      "ratesPercent": {
+        "E0": {
+          "zh": 3.982,
+          "en": 3.371,
+          "mixed": 2.802
+        },
+        "E2V4": {
+          "zh": 3.392,
+          "en": 0.843,
+          "mixed": 2.102
+        },
+        "E3Guard": {
+          "zh": 2.802,
+          "en": 2.247,
+          "mixed": 1.051
+        }
+      },
+      "totalEdits": {
+        "E0": 55,
+        "E2V4": 38,
+        "E3Guard": 33
+      },
+      "paired": {
+        "E2vsE0": {
+          "win": 14,
+          "tie": 28,
+          "loss": 4,
+          "signP": 0.030883789
+        },
+        "E3vsE0": {
+          "win": 10,
+          "tie": 36,
+          "loss": 0,
+          "signP": 0.001953125
+        },
+        "E2vsE3": {
+          "win": 8,
+          "tie": 29,
+          "loss": 9,
+          "signP": 1
+        }
+      }
+    },
+    {
+      "referenceAlternatives": {
+        "A-ZH-03": true,
+        "A-ZH-14": false,
+        "A-MIX-04": true,
+        "A-MIX-15": true
+      },
+      "ratesPercent": {
+        "E0": {
+          "zh": 3.982,
+          "en": 3.371,
+          "mixed": 2.977
+        },
+        "E2V4": {
+          "zh": 3.392,
+          "en": 0.843,
+          "mixed": 1.926
+        },
+        "E3Guard": {
+          "zh": 2.802,
+          "en": 2.247,
+          "mixed": 1.226
+        }
+      },
+      "totalEdits": {
+        "E0": 56,
+        "E2V4": 37,
+        "E3Guard": 34
+      },
+      "paired": {
+        "E2vsE0": {
+          "win": 15,
+          "tie": 28,
+          "loss": 3,
+          "signP": 0.007537842
+        },
+        "E3vsE0": {
+          "win": 10,
+          "tie": 36,
+          "loss": 0,
+          "signP": 0.001953125
+        },
+        "E2vsE3": {
+          "win": 9,
+          "tie": 29,
+          "loss": 8,
+          "signP": 1
+        }
+      }
+    },
+    {
+      "referenceAlternatives": {
+        "A-ZH-03": true,
+        "A-ZH-14": true,
+        "A-MIX-04": false,
+        "A-MIX-15": true
+      },
+      "ratesPercent": {
+        "E0": {
+          "zh": 3.693,
+          "en": 3.371,
+          "mixed": 2.802
+        },
+        "E2V4": {
+          "zh": 3.102,
+          "en": 0.843,
+          "mixed": 2.102
+        },
+        "E3Guard": {
+          "zh": 2.511,
+          "en": 2.247,
+          "mixed": 1.051
+        }
+      },
+      "totalEdits": {
+        "E0": 53,
+        "E2V4": 36,
+        "E3Guard": 31
+      },
+      "paired": {
+        "E2vsE0": {
+          "win": 14,
+          "tie": 28,
+          "loss": 4,
+          "signP": 0.030883789
+        },
+        "E3vsE0": {
+          "win": 10,
+          "tie": 36,
+          "loss": 0,
+          "signP": 0.001953125
+        },
+        "E2vsE3": {
+          "win": 8,
+          "tie": 29,
+          "loss": 9,
+          "signP": 1
+        }
+      }
+    },
+    {
+      "referenceAlternatives": {
+        "A-ZH-03": true,
+        "A-ZH-14": true,
+        "A-MIX-04": true,
+        "A-MIX-15": true
+      },
+      "ratesPercent": {
+        "E0": {
+          "zh": 3.693,
+          "en": 3.371,
+          "mixed": 2.977
+        },
+        "E2V4": {
+          "zh": 3.102,
+          "en": 0.843,
+          "mixed": 1.926
+        },
+        "E3Guard": {
+          "zh": 2.511,
+          "en": 2.247,
+          "mixed": 1.226
+        }
+      },
+      "totalEdits": {
+        "E0": 54,
+        "E2V4": 35,
+        "E3Guard": 32
+      },
+      "paired": {
+        "E2vsE0": {
+          "win": 15,
+          "tie": 28,
+          "loss": 3,
+          "signP": 0.007537842
+        },
+        "E3vsE0": {
+          "win": 10,
+          "tie": 36,
+          "loss": 0,
+          "signP": 0.001953125
+        },
+        "E2vsE3": {
+          "win": 9,
+          "tie": 29,
+          "loss": 8,
+          "signP": 1
+        }
+      }
+    }
+  ]
+}

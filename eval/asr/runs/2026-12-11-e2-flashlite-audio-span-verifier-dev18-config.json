@@ -1,0 +1,105 @@
+{
+  "id": "2026-12-11-e2-flashlite-audio-span-verifier-dev18",
+  "model": "gemini-3.5-flash-lite",
+  "generationConfig": {
+    "temperature": 0,
+    "maxOutputTokens": 512,
+    "thinkingConfig": {
+      "thinkingLevel": "LOW"
+    }
+  },
+  "purpose": "Independent Gemini Flash Lite audio-span verifier on the same 18 seen development edits; no reference sent.",
+  "samples": [
+    {
+      "id": "H-EN-06",
+      "primary": "quote",
+      "proposed": "quotes"
+    },
+    {
+      "id": "H-MIX-08",
+      "primary": "我三",
+      "proposed": "I'll send"
+    },
+    {
+      "id": "H-ZH-01",
+      "primary": "普格",
+      "proposed": "苹果"
+    },
+    {
+      "id": "H-ZH-13",
+      "primary": "对照",
+      "proposed": "对账"
+    },
+    {
+      "id": "H-ZH-16",
+      "primary": "我再",
+      "proposed": "我再催催"
+    },
+    {
+      "id": "QP-05",
+      "primary": "现在",
+      "proposed": "今天"
+    },
+    {
+      "id": "QP-08",
+      "primary": "like like",
+      "proposed": "like"
+    },
+    {
+      "id": "QP-16",
+      "primary": "you feeling",
+      "proposed": "your feeling"
+    },
+    {
+      "id": "QP-17",
+      "primary": "呃",
+      "proposed": ""
+    },
+    {
+      "id": "QP-29",
+      "primary": "之类",
+      "proposed": "之类的"
+    },
+    {
+      "id": "H-EN-01",
+      "primary": "launch",
+      "proposed": "lunch"
+    },
+    {
+      "id": "H-EN-11",
+      "primary": "expert setting",
+      "proposed": "export setting"
+    },
+    {
+      "id": "H-MIX-09",
+      "primary": "next Friday",
+      "proposed": "下周五"
+    },
+    {
+      "id": "R-ZH-02",
+      "primary": "虽然这两天",
+      "proposed": "先试两天"
+    },
+    {
+      "id": "R-MIX-06",
+      "primary": "Book X Four",
+      "proposed": "bulk export"
+    },
+    {
+      "id": "R-ZH-09",
+      "primary": "夜餐",
+      "proposed": "叶菜"
+    },
+    {
+      "id": "H-ZH-02",
+      "primary": "搜一下",
+      "proposed": "修一下"
+    },
+    {
+      "id": "QP-25",
+      "primary": "Grimmauld",
+      "proposed": "grandma"
+    }
+  ],
+  "prompt": "You are verifying one disputed ASR edit against the original audio. Listen to the audio and locate the phrase in its surrounding context. Decide whether PRIMARY, PROPOSED, or NEITHER is actually spoken. Do not select a phrase because it is more grammatical or plausible. Preserve repetitions and unfinished speech. A proper name's pronunciation may not establish its spelling; choose UNCERTAIN when exact written form cannot be verified from audio. Return only compact JSON with fields choice (PRIMARY, PROPOSED, NEITHER, or UNCERTAIN), heard (short exact phrase if clear, otherwise empty), and reason (one short sentence). Do not use any outside answer key."
+}

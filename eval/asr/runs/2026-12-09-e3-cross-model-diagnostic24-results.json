@@ -1,0 +1,138 @@
+{
+  "id": "2026-12-09-e3-cross-model-diagnostic24-v2",
+  "configSHA256": "1bc86a86fd5e76ce327f1846b9548f47eb3245641dfe23ccd0955afdcf672ae7",
+  "purpose": "Diagnostic check of correction-model contribution to E3, not a model ranking. Cases selected using prior Gemini outcomes.",
+  "validRequests": 48,
+  "initialApiProbe": {
+    "anthropic400ForDeprecatedTemperature": 1,
+    "openaiValidDuplicateRequests": 2,
+    "duplicateOpenAIEstimatedUSD": 0.002206
+  },
+  "summary": {
+    "E0": {
+      "byLanguage": {
+        "CER": 4.194,
+        "WER": 3.077,
+        "MER": 7.445
+      },
+      "versusE0": {
+        "tie": 20
+      },
+      "noTargetNonempty": [],
+      "correctionUSD": 0,
+      "correctionMS": {
+        "p50": 0.0,
+        "p95": 0
+      }
+    },
+    "gemini": {
+      "byLanguage": {
+        "CER": 6.129,
+        "WER": 63.59,
+        "MER": 7.243
+      },
+      "versusE0": {
+        "loss": 7,
+        "win": 5,
+        "tie": 8
+      },
+      "noTargetNonempty": [],
+      "correctionUSD": 0.0064113,
+      "correctionMS": {
+        "p50": 628.8,
+        "p95": 927.2
+      }
+    },
+    "gpt-6.1-terra": {
+      "byLanguage": {
+        "CER": 2.581,
+        "WER": 2.564,
+        "MER": 5.03
+      },
+      "versusE0": {
+        "tie": 10,
+        "win": 9,
+        "loss": 1
+      },
+      "noTargetNonempty": [],
+      "correctionUSD": 0.019659,
+      "correctionMS": {
+        "p50": 8665.8,
+        "p95": 12820.8
+      }
+    },
+    "claude-sonnet-5-5": {
+      "byLanguage": {
+        "CER": 2.903,
+        "WER": 2.564,
+        "MER": 6.036
+      },
+      "versusE0": {
+        "tie": 12,
+        "win": 8
+      },
+      "noTargetNonempty": [],
+      "correctionUSD": 0.092238,
+      "correctionMS": {
+        "p50": 2330.8,
+        "p95": 8303.1
+      }
+    }
+  },
+  "contentReview": {
+    "gemini": {
+      "repairedSamples": 7,
+      "introducedSamples": 5,
+      "repairedIds": [
+        "H-MIX-10",
+        "QP-25",
+        "R-MIX-02",
+        "R-MIX-03",
+        "R-MIX-09",
+        "R-ZH-02",
+        "R-ZH-09"
+      ],
+      "introducedIds": [
+        "H-EN-03",
+        "H-EN-11",
+        "H-ZH-06",
+        "QP-05",
+        "QP-17"
+      ]
+    },
+    "gpt-6.1-terra": {
+      "repairedSamples": 9,
+      "introducedSamples": 0,
+      "repairedIds": [
+        "H-MIX-10",
+        "H-MIX-17",
+        "H-ZH-06",
+        "QP-25",
+        "R-MIX-02",
+        "R-MIX-03",
+        "R-MIX-09",
+        "R-ZH-02",
+        "R-ZH-09"
+      ],
+      "introducedIds": []
+    },
+    "claude-sonnet-5-5": {
+      "repairedSamples": 8,
+      "introducedSamples": 0,
+      "repairedIds": [
+        "H-MIX-10",
+        "QP-16",
+        "QP-25",
+        "R-MIX-02",
+        "R-MIX-03",
+        "R-MIX-09",
+        "R-ZH-02",
+        "R-ZH-09"
+      ],
+      "introducedIds": []
+    }
+  },
+  "totalValidNewModelUSD": 0.111897,
+  "validPlusDuplicateEstimatedUSD": 0.114103,
+  "interpretation": "In the 24 diagnostic clips both challenger models avoided all five Gemini clear content introductions, including whole-output deletion, while preserving seven selected Gemini repairs. Terra added two clear repairs; Sonnet one. This supports a Gemini-specific contribution to observed E3 failures but selection was conditioned on Gemini outcomes. Terra is much slower, Sonnet costlier. Neither model resolves proper-name spelling or every missed phrase. No production readiness or population superiority claim."
+}

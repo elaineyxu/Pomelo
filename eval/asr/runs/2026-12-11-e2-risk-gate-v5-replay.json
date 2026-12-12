@@ -1,0 +1,40 @@
+{
+  "id": "2026-12-11-e2-risk-gate-v5-replay",
+  "methodNote": "Offline post-hoc v5 probe added after seeing S-MIX-02. It uses Qwen and E2 output only, not ground truth or another ASR at inference. This replay is not independent validation. S-MIX-02 PatchPilot is confirmed by the user according to the reading script, without separate audio adjudication. Veto falls back to still-incorrect Qwen wording; it does not recover PatchPilot.",
+  "cohorts": {
+    "v2Fresh100": {
+      "sampleCount": 100,
+      "changedCount": 0,
+      "changed": [],
+      "v4TotalEdits": 99,
+      "v5TotalEdits": 99
+    },
+    "public50": {
+      "sampleCount": 50,
+      "changedCount": 0,
+      "changed": [],
+      "v4TotalEdits": 74,
+      "v5TotalEdits": 74
+    },
+    "screeningCompleted9": {
+      "sampleCount": 9,
+      "changedCount": 1,
+      "changed": [
+        {
+          "id": "S-MIX-02",
+          "qwen": "Apache开了的timeout设成一千五百milliseconds，先跑staging，别动production。",
+          "rawE2": "Apache Kafka的timeout设成一千五百milliseconds，先跑staging，别动production。",
+          "v4": "Apache Kafka的timeout设成一千五百milliseconds，先跑staging，别动production。",
+          "v5": "Apache开了的timeout设成一千五百milliseconds，先跑staging，别动production。",
+          "rejectedEdits": [
+            {
+              "reason": "novel_cross_script_entity",
+              "old": "开了",
+              "proposed": " Kafka"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

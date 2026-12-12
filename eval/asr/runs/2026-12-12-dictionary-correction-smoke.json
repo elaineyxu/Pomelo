@@ -1,0 +1,246 @@
+{
+  "id": "2026-12-12-dictionary-correction-smoke",
+  "scope": "Two clips, three dictionary sizes; compatibility only, not mechanism selection. Empty reuses the fresh 100 run; eight-term ASR reuses the prior paired dictionary run; one-term ASR and nonempty-dictionary correction requests are fresh. Reference text was excluded from all requests and guards.",
+  "models": {
+    "primaryASR": "qwen3-asr-flash-realtime Singapore",
+    "alternativeASR": "elevenlabs scribe_v3_live",
+    "E2": "gemini-3.1-pro-preview",
+    "E3": "claude-sonnet-5-5"
+  },
+  "promptConfigSHA256": "bbe3181b25a68840c2079a7dedcb3d118908ebdf97f9516260a8eb89ce18d509",
+  "asrReplayBinarySHA256": "8c7378bf5b897eb9279fc6234cb3252b056296ee7ba4d6c46ec4db398bfc715a",
+  "audioSHA256": {
+    "H-MIX-02": "4abe3c4b16c65d639182272b59358a1330065427e410bb9f8f34382e04417ae3",
+    "H-MIX-06": "972118d30eddc28cb508fc5df36f40ad4c25fdbf5a50c40ea4ef1e53317a65a7"
+  },
+  "eightDictionaryTerms": [
+    "谱格",
+    "若晨",
+    "FormTide",
+    "Leena Brown",
+    "ScopeNest",
+    "BrightLedger",
+    "陈佳怡",
+    "GridPilot"
+  ],
+  "dictionarySentOnlyToASR": true,
+  "priorDictionaryAB": "eval/asr/runs/2026-12-07-asr-dictionary-paired.json",
+  "rows": [
+    {
+      "id": "H-MIX-02",
+      "condition": "empty",
+      "dictionaryTermCount": 0,
+      "asrFinals": {
+        "qwen": true,
+        "elevenlabs": true
+      },
+      "correctionFinals": {
+        "gemini": true,
+        "sonnet": true
+      },
+      "geminiFailure": null,
+      "guardStatuses": {
+        "E2V4": "accepted",
+        "E3": "accepted"
+      },
+      "edits": {
+        "E0": 3,
+        "E2V4": 3,
+        "E3Guard": 3
+      },
+      "targetSpelling": "ScopeNest",
+      "targetExactSpelling": {
+        "E0": false,
+        "E2V4": false,
+        "E3Guard": false
+      },
+      "targetIgnoringSpaces": {
+        "E0": true,
+        "E2V4": true,
+        "E3Guard": true
+      }
+    },
+    {
+      "id": "H-MIX-02",
+      "condition": "one_term",
+      "dictionaryTermCount": 1,
+      "asrFinals": {
+        "qwen": true,
+        "elevenlabs": true
+      },
+      "correctionFinals": {
+        "gemini": true,
+        "sonnet": true
+      },
+      "geminiFailure": null,
+      "guardStatuses": {
+        "E2V4": "accepted",
+        "E3": "accepted"
+      },
+      "edits": {
+        "E0": 3,
+        "E2V4": 3,
+        "E3Guard": 3
+      },
+      "targetSpelling": "ScopeNest",
+      "targetExactSpelling": {
+        "E0": false,
+        "E2V4": false,
+        "E3Guard": false
+      },
+      "targetIgnoringSpaces": {
+        "E0": true,
+        "E2V4": true,
+        "E3Guard": true
+      }
+    },
+    {
+      "id": "H-MIX-02",
+      "condition": "eight_terms",
+      "dictionaryTermCount": 8,
+      "asrFinals": {
+        "qwen": true,
+        "elevenlabs": true
+      },
+      "correctionFinals": {
+        "gemini": true,
+        "sonnet": true
+      },
+      "geminiFailure": null,
+      "guardStatuses": {
+        "E2V4": "accepted",
+        "E3": "accepted"
+      },
+      "edits": {
+        "E0": 1,
+        "E2V4": 1,
+        "E3Guard": 1
+      },
+      "targetSpelling": "ScopeNest",
+      "targetExactSpelling": {
+        "E0": true,
+        "E2V4": true,
+        "E3Guard": true
+      },
+      "targetIgnoringSpaces": {
+        "E0": true,
+        "E2V4": true,
+        "E3Guard": true
+      }
+    },
+    {
+      "id": "H-MIX-06",
+      "condition": "empty",
+      "dictionaryTermCount": 0,
+      "asrFinals": {
+        "qwen": true,
+        "elevenlabs": true
+      },
+      "correctionFinals": {
+        "gemini": true,
+        "sonnet": true
+      },
+      "geminiFailure": null,
+      "guardStatuses": {
+        "E2V4": "accepted",
+        "E3": "accepted"
+      },
+      "edits": {
+        "E0": 2,
+        "E2V4": 2,
+        "E3Guard": 2
+      },
+      "targetSpelling": "BrightLetter",
+      "targetExactSpelling": {
+        "E0": false,
+        "E2V4": false,
+        "E3Guard": false
+      },
+      "targetIgnoringSpaces": {
+        "E0": true,
+        "E2V4": true,
+        "E3Guard": true
+      }
+    },
+    {
+      "id": "H-MIX-06",
+      "condition": "one_term",
+      "dictionaryTermCount": 1,
+      "asrFinals": {
+        "qwen": true,
+        "elevenlabs": true
+      },
+      "correctionFinals": {
+        "gemini": true,
+        "sonnet": true
+      },
+      "geminiFailure": null,
+      "guardStatuses": {
+        "E2V4": "accepted",
+        "E3": "accepted"
+      },
+      "edits": {
+        "E0": 2,
+        "E2V4": 2,
+        "E3Guard": 2
+      },
+      "targetSpelling": "BrightLetter",
+      "targetExactSpelling": {
+        "E0": false,
+        "E2V4": false,
+        "E3Guard": false
+      },
+      "targetIgnoringSpaces": {
+        "E0": false,
+        "E2V4": true,
+        "E3Guard": false
+      }
+    },
+    {
+      "id": "H-MIX-06",
+      "condition": "eight_terms",
+      "dictionaryTermCount": 8,
+      "asrFinals": {
+        "qwen": true,
+        "elevenlabs": true
+      },
+      "correctionFinals": {
+        "gemini": true,
+        "sonnet": true
+      },
+      "geminiFailure": null,
+      "guardStatuses": {
+        "E2V4": "accepted",
+        "E3": "accepted"
+      },
+      "edits": {
+        "E0": 2,
+        "E2V4": 2,
+        "E3Guard": 2
+      },
+      "targetSpelling": "BrightLetter",
+      "targetExactSpelling": {
+        "E0": false,
+        "E2V4": false,
+        "E3Guard": false
+      },
+      "targetIgnoringSpaces": {
+        "E0": false,
+        "E2V4": true,
+        "E3Guard": false
+      }
+    }
+  ],
+  "newCalls": {
+    "qwenStreaming": 2,
+    "elevenLabsStreaming": 2,
+    "geminiE2": 4,
+    "sonnetE3": 4
+  },
+  "newInferenceCostEstimate": {
+    "qwenCNY": 0.011662,
+    "elevenLabsUSD": 0.00108,
+    "geminiUSD": 0.016584,
+    "sonnetUSD": 0.011936
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-11-e2-edit-gate-replay",
+  "methodNote": "Reference-free edit gate applied to 100 saved E2 Pro outputs, then scored against existing references. Rules were developed after reviewing these errors; this is a retrospective feasibility probe, not independent validation. Content labels are prior unblinded manual reviews; audio was not re-audited.",
+  "sampleCount": 100,
+  "speechCount": 96,
+  "baselineE2Edits": 107,
+  "gatedE2Edits": 99,
+  "baselineContentRepairCases": 18,
+  "gatedContentRepairCasesBasedOnPriorLabels": 17,
+  "baselineContentIntroductionCases": 10,
+  "gatedContentIntroductionCasesBasedOnPriorLabels": 4,
+  "blockedIntroductions": ["H-EN-06", "H-ZH-16", "QP-05", "QP-16", "QP-17", "QP-29"],
+  "remainingIntroductions": ["H-MIX-08", "H-ZH-01", "H-ZH-13", "QP-08"],
+  "blockedValidRepair": ["R-ZH-04"],
+  "changedRows": [
+    {"id": "R-ZH-04", "oldEdits": 0, "gatedEdits": 1, "reason": "unsupported_particle"},
+    {"id": "QP-05", "oldEdits": 3, "gatedEdits": 0, "reason": "time_anchor"},
+    {"id": "QP-16", "oldEdits": 7, "gatedEdits": 6, "reason": "grammar_cleanup"},
+    {"id": "QP-17", "oldEdits": 3, "gatedEdits": 2, "reason": "spoken_filler"},
+    {"id": "QP-29", "oldEdits": 1, "gatedEdits": 0, "reason": "unsupported_particle"},
+    {"id": "H-ZH-16", "oldEdits": 2, "gatedEdits": 0, "reason": "completed_fragment"},
+    {"id": "H-EN-06", "oldEdits": 1, "gatedEdits": 0, "reason": "grammar_cleanup"}
+  ]
+}

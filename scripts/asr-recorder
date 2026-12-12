@@ -20,13 +20,32 @@ case "${1:-screening}" in
         prefix="T"
         count=4
         ;;
+    acceptance)
+        name="Pomelo ASR Acceptance Recorder"
+        display_name="Pomelo ASR 验收录音"
+        bundle_id="app.pomelo.asr-recorder.acceptance"
+        dataset="asr-correction-acceptance50-v1"
+        prefix="A"
+        count=50
+        ;;
+    retake)
+        name="Pomelo ASR Retake Recorder"
+        display_name="Pomelo ASR 补录"
+        bundle_id="app.pomelo.asr-recorder.retake"
+        dataset="asr-correction-acceptance50-retakes-v1"
+        prefix="R"
+        count=4
+        ;;
     *)
-        printf 'Usage: %s [screening|temporal]\n' "$0" >&2
+        printf 'Usage: %s [screening|temporal|acceptance|retake]\n' "$0" >&2
         exit 2
         ;;
 esac
 app="$local_dir/$name.app"
 script="$repo/docs/features/streaming-asr/recording-script.md"
+if [[ "${1:-screening}" == retake ]]; then
+    script="$repo/docs/features/streaming-asr/acceptance-retake-script.md"
+fi
 build="$(mktemp -d)"
 trap 'rm -r "$build"' EXIT
 

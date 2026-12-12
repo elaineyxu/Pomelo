@@ -1,0 +1,138 @@
+{
+  "id": "2026-12-11-e2-screening20",
+  "methodNote": "Partial application of frozen pure-E2 v4 to prior screening recordings not used in its rule development. Gemini quota exhaustion interrupted this run. Historical Qwen finals reused. Source reference is null and every status is needs_review; no CER/WER/MER or confirmed content error rate is reported. Draft scripts are private review aids, not adjudicated ground truth.",
+  "plannedSampleCount": 20,
+  "completedSampleCount": 9,
+  "failedIds": [
+    "S-MIX-03",
+    "S-MIX-04",
+    "S-MIX-05",
+    "S-MIX-06",
+    "S-MIX-07",
+    "S-LONG-01"
+  ],
+  "missingIds": [
+    "S-LONG-02",
+    "S-NEG-01",
+    "S-NEG-02",
+    "S-NS-01",
+    "S-NS-02"
+  ],
+  "finishReasons": {
+    "STOP": 9
+  },
+  "gateReasons": {
+    "accepted": 9
+  },
+  "changedCounts": {
+    "qwenToRawChanged": 1,
+    "qwenToFinalChanged": 1,
+    "rawToFinalChanged": 0
+  },
+  "correctionUSD": 0.040582,
+  "correctionMS": {
+    "p50": 5194.8,
+    "p95": 7658.4
+  },
+  "rows": [
+    {
+      "id": "S-ZH-01",
+      "language": "zh",
+      "qwenToRawChanged": false,
+      "qwenToFinalChanged": false,
+      "rawToFinalChanged": false,
+      "gateReason": "accepted",
+      "rejectedEdits": [],
+      "finishReason": "STOP",
+      "correctionMS": 7423.7
+    },
+    {
+      "id": "S-ZH-02",
+      "language": "zh",
+      "qwenToRawChanged": false,
+      "qwenToFinalChanged": false,
+      "rawToFinalChanged": false,
+      "gateReason": "accepted",
+      "rejectedEdits": [],
+      "finishReason": "STOP",
+      "correctionMS": 7577.1
+    },
+    {
+      "id": "S-ZH-03",
+      "language": "zh",
+      "qwenToRawChanged": false,
+      "qwenToFinalChanged": false,
+      "rawToFinalChanged": false,
+      "gateReason": "accepted",
+      "rejectedEdits": [],
+      "finishReason": "STOP",
+      "correctionMS": 4804.4
+    },
+    {
+      "id": "S-ZH-04",
+      "language": "zh",
+      "qwenToRawChanged": false,
+      "qwenToFinalChanged": false,
+      "rawToFinalChanged": false,
+      "gateReason": "accepted",
+      "rejectedEdits": [],
+      "finishReason": "STOP",
+      "correctionMS": 5477.0
+    },
+    {
+      "id": "S-EN-01",
+      "language": "en",
+      "qwenToRawChanged": false,
+      "qwenToFinalChanged": false,
+      "rawToFinalChanged": false,
+      "gateReason": "accepted",
+      "rejectedEdits": [],
+      "finishReason": "STOP",
+      "correctionMS": 3924.3
+    },
+    {
+      "id": "S-EN-02",
+      "language": "en",
+      "qwenToRawChanged": false,
+      "qwenToFinalChanged": false,
+      "rawToFinalChanged": false,
+      "gateReason": "accepted",
+      "rejectedEdits": [],
+      "finishReason": "STOP",
+      "correctionMS": 7658.4
+    },
+    {
+      "id": "S-EN-03",
+      "language": "en",
+      "qwenToRawChanged": false,
+      "qwenToFinalChanged": false,
+      "rawToFinalChanged": false,
+      "gateReason": "accepted",
+      "rejectedEdits": [],
+      "finishReason": "STOP",
+      "correctionMS": 5194.8
+    },
+    {
+      "id": "S-MIX-01",
+      "language": "mixed",
+      "qwenToRawChanged": false,
+      "qwenToFinalChanged": false,
+      "rawToFinalChanged": false,
+      "gateReason": "accepted",
+      "rejectedEdits": [],
+      "finishReason": "STOP",
+      "correctionMS": 3668.1
+    },
+    {
+      "id": "S-MIX-02",
+      "language": "mixed",
+      "qwenToRawChanged": true,
+      "qwenToFinalChanged": true,
+      "rawToFinalChanged": false,
+      "gateReason": "accepted",
+      "rejectedEdits": [],
+      "finishReason": "STOP",
+      "correctionMS": 4938.9
+    }
+  ]
+}

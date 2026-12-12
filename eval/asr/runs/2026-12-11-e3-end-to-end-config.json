@@ -1,0 +1,21 @@
+{
+  "id": "2026-12-11-e3-end-to-end",
+  "purpose": "Real matched-v2 100-clip Qwen Singapore plus ElevenLabs Scribe v3 Live to Sonnet 5.5 fusion and frozen structural output guard. Ground truth is excluded from requests.",
+  "sampleCount": 100,
+  "manifestSHA256": "9b78e07ec11bbc9db61f32b1a1eaa3fe5715b986461462b5cdd079c447ee3da2",
+  "sourceCorrectionConfig": "2026-12-09-correction-full100-v2-config.json",
+  "sourceCorrectionConfigSHA256": "bbe3181b25a68840c2079a7dedcb3d118908ebdf97f9516260a8eb89ce18d509",
+  "primary": "qwen3-asr-flash-realtime Singapore",
+  "alternative": "elevenlabs scribe_v3_live",
+  "asrReplayBinarySHA256": "bc21c5d45123dcfde89f3681f669f8640eef237b8cbfd204a5a17e81eddcc895",
+  "correctionProvider": "anthropic-direct",
+  "correctionModel": "claude-sonnet-5-5",
+  "maxOutputTokens": 2048,
+  "concurrentCorrectionRequests": 2,
+  "outputGuard": "scripts/asr-correction-output-guard.py",
+  "inputUSDPerMillion": 2.0,
+  "outputUSDPerMillion": 10.0,
+  "noGroundTruthSent": true,
+  "estimatedAdditionalUSD": "About US$0.40 for 100 clips, based on the previously observed ElevenLabs plus Sonnet paired-v2 run; actual ASR duration and correction token usage will be recorded.",
+  "analysisPlan": "Pair the fresh Qwen->Gemini E2+v4 run and this fresh Qwen+ElevenLabs->Sonnet+guard run on the same 100 audio hashes. Score against references only after all outputs are final. Report content repair/introduction, CER/WER/MER, separately measured API phases, simulated parallel-ASR stop-to-final, observed spend, and guard decisions. This is still an offline audio replay, not an App end-to-end measurement."
+}

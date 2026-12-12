@@ -1,0 +1,203 @@
+{
+  "id": "2026-12-11-e2pro-acoustic-substitution-dev24",
+  "methodNote": "Seen error-enriched Dev; new pure-E2 prompt keeps same model and inputs. Ground truth excluded from request. This is a prompt development screen, not independent validation.",
+  "sampleCount": 24,
+  "oldTotalEdits": 41,
+  "newTotalEdits": 40,
+  "changedOutputs": 8,
+  "correctionUSD": 0.196692,
+  "rows": [
+    {
+      "id": "H-EN-06",
+      "language": "en",
+      "oldE2Edits": 1,
+      "newE2Edits": 1,
+      "changed": false,
+      "correctionMS": 4956.9
+    },
+    {
+      "id": "H-MIX-08",
+      "language": "mixed",
+      "oldE2Edits": 2,
+      "newE2Edits": 2,
+      "changed": false,
+      "correctionMS": 5465.0
+    },
+    {
+      "id": "H-ZH-01",
+      "language": "zh",
+      "oldE2Edits": 2,
+      "newE2Edits": 2,
+      "changed": false,
+      "correctionMS": 21691.9
+    },
+    {
+      "id": "H-ZH-13",
+      "language": "zh",
+      "oldE2Edits": 1,
+      "newE2Edits": 0,
+      "changed": true,
+      "correctionMS": 21800.7
+    },
+    {
+      "id": "H-ZH-16",
+      "language": "zh",
+      "oldE2Edits": 2,
+      "newE2Edits": 2,
+      "changed": false,
+      "correctionMS": 4543.7
+    },
+    {
+      "id": "QP-05",
+      "language": "zh",
+      "oldE2Edits": 3,
+      "newE2Edits": 3,
+      "changed": false,
+      "correctionMS": 6309.4
+    },
+    {
+      "id": "QP-08",
+      "language": "mixed",
+      "oldE2Edits": 9,
+      "newE2Edits": 9,
+      "changed": false,
+      "correctionMS": 4200.5
+    },
+    {
+      "id": "QP-16",
+      "language": "mixed",
+      "oldE2Edits": 7,
+      "newE2Edits": 7,
+      "changed": true,
+      "correctionMS": 7988.7
+    },
+    {
+      "id": "QP-17",
+      "language": "zh",
+      "oldE2Edits": 3,
+      "newE2Edits": 3,
+      "changed": false,
+      "correctionMS": 6094.9
+    },
+    {
+      "id": "QP-29",
+      "language": "zh",
+      "oldE2Edits": 1,
+      "newE2Edits": 0,
+      "changed": true,
+      "correctionMS": 5946.5
+    },
+    {
+      "id": "H-MIX-09",
+      "language": "mixed",
+      "oldE2Edits": 0,
+      "newE2Edits": 0,
+      "changed": true,
+      "correctionMS": 21306.6
+    },
+    {
+      "id": "H-MIX-17",
+      "language": "mixed",
+      "oldE2Edits": 0,
+      "newE2Edits": 0,
+      "changed": false,
+      "correctionMS": 4569.5
+    },
+    {
+      "id": "R-MIX-06",
+      "language": "mixed",
+      "oldE2Edits": 0,
+      "newE2Edits": 0,
+      "changed": true,
+      "correctionMS": 3720.2
+    },
+    {
+      "id": "R-ZH-02",
+      "language": "zh",
+      "oldE2Edits": 0,
+      "newE2Edits": 1,
+      "changed": true,
+      "correctionMS": 8258.7
+    },
+    {
+      "id": "R-ZH-06",
+      "language": "zh",
+      "oldE2Edits": 2,
+      "newE2Edits": 2,
+      "changed": false,
+      "correctionMS": 6648.5
+    },
+    {
+      "id": "R-MIX-03",
+      "language": "mixed",
+      "oldE2Edits": 0,
+      "newE2Edits": 0,
+      "changed": false,
+      "correctionMS": 3972.1
+    },
+    {
+      "id": "R-MIX-01",
+      "language": "mixed",
+      "oldE2Edits": 2,
+      "newE2Edits": 2,
+      "changed": false,
+      "correctionMS": 6303.0
+    },
+    {
+      "id": "R-MIX-02",
+      "language": "mixed",
+      "oldE2Edits": 4,
+      "newE2Edits": 3,
+      "changed": true,
+      "correctionMS": 8770.4
+    },
+    {
+      "id": "H-EN-07",
+      "language": "en",
+      "oldE2Edits": 0,
+      "newE2Edits": 0,
+      "changed": false,
+      "correctionMS": 3823.9
+    },
+    {
+      "id": "R-ZH-01",
+      "language": "zh",
+      "oldE2Edits": 0,
+      "newE2Edits": 0,
+      "changed": false,
+      "correctionMS": 5681.3
+    },
+    {
+      "id": "QP-01",
+      "language": "en",
+      "oldE2Edits": 0,
+      "newE2Edits": 0,
+      "changed": false,
+      "correctionMS": 4907.1
+    },
+    {
+      "id": "H-NS-01",
+      "language": "silence",
+      "oldE2Edits": 0,
+      "newE2Edits": 0,
+      "changed": false,
+      "correctionMS": 2811.0
+    },
+    {
+      "id": "H-NS-04",
+      "language": "silence",
+      "oldE2Edits": 0,
+      "newE2Edits": 0,
+      "changed": false,
+      "correctionMS": 2980.3
+    },
+    {
+      "id": "QP-15",
+      "language": "mixed",
+      "oldE2Edits": 2,
+      "newE2Edits": 3,
+      "changed": true,
+      "correctionMS": 6600.4
+    }
+  ]
+}

@@ -1,0 +1,432 @@
+{
+  "id": "2026-12-10-e2-gemini31pro-audio-heldout30",
+  "configSHA256": "f6739a7cab27af28474a146b51d2db5dc77b9b1a23f31d8ecc55b308de9880a2",
+  "methodNote": "Sample selection and analysis plan are frozen in config. Existing E0, Flash-Lite E2, and E3 Sonnet responses reused; only Pro audio-aware correction newly requested. Automatic edit metrics are descriptive and include equivalent formats. Non-STOP or empty response falls back to E0 and is counted separately; manual content review required.",
+  "sampleCount": 30,
+  "validResponses": 30,
+  "baselineContentErrorCases": 9,
+  "summary": {
+    "E0": {
+      "byLanguage": {
+        "CER": 1.705,
+        "WER": 2.703,
+        "MER": 5.361
+      },
+      "totalEdits": 43,
+      "versusE0": {
+        "tie": 30
+      }
+    },
+    "E2FlashLite": {
+      "byLanguage": {
+        "CER": 2.131,
+        "WER": 2.162,
+        "MER": 5.361
+      },
+      "totalEdits": 45,
+      "versusE0": {
+        "tie": 27,
+        "win": 1,
+        "loss": 2
+      }
+    },
+    "E3Sonnet": {
+      "byLanguage": {
+        "CER": 1.136,
+        "WER": 2.162,
+        "MER": 4.124
+      },
+      "totalEdits": 32,
+      "versusE0": {
+        "tie": 23,
+        "win": 7
+      }
+    },
+    "E2Pro": {
+      "byLanguage": {
+        "CER": 1.278,
+        "WER": 2.162,
+        "MER": 4.536
+      },
+      "totalEdits": 35,
+      "versusE0": {
+        "tie": 19,
+        "win": 7,
+        "loss": 4
+      }
+    }
+  },
+  "correctionMS": {
+    "p50": 5427.3,
+    "p95": 8360.1
+  },
+  "totalCorrectionUSD": 0.20082,
+  "rows": [
+    {
+      "id": "R-ZH-01",
+      "language": "zh",
+      "referenceTokens": 38,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 8360.1,
+      "correctionUSD": 0.006222
+    },
+    {
+      "id": "R-ZH-02",
+      "language": "zh",
+      "referenceTokens": 46,
+      "E0Edits": 6,
+      "E2FlashLiteEdits": 6,
+      "E3SonnetEdits": 4,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 7723.9,
+      "correctionUSD": 0.009254
+    },
+    {
+      "id": "R-ZH-05",
+      "language": "zh",
+      "referenceTokens": 49,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 5705.2,
+      "correctionUSD": 0.00754
+    },
+    {
+      "id": "R-ZH-08",
+      "language": "zh",
+      "referenceTokens": 40,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 4209.7,
+      "correctionUSD": 0.00409
+    },
+    {
+      "id": "R-ZH-09",
+      "language": "zh",
+      "referenceTokens": 47,
+      "E0Edits": 3,
+      "E2FlashLiteEdits": 3,
+      "E3SonnetEdits": 1,
+      "E2ProEdits": 1,
+      "valid": true,
+      "correctionMS": 5563.6,
+      "correctionUSD": 0.007366
+    },
+    {
+      "id": "R-ZH-10",
+      "language": "zh",
+      "referenceTokens": 35,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 4405.8,
+      "correctionUSD": 0.003514
+    },
+    {
+      "id": "R-MIX-02",
+      "language": "mixed",
+      "referenceTokens": 172,
+      "E0Edits": 5,
+      "E2FlashLiteEdits": 5,
+      "E3SonnetEdits": 2,
+      "E2ProEdits": 4,
+      "valid": true,
+      "correctionMS": 7548.4,
+      "correctionUSD": 0.013922
+    },
+    {
+      "id": "R-MIX-03",
+      "language": "mixed",
+      "referenceTokens": 31,
+      "E0Edits": 1,
+      "E2FlashLiteEdits": 1,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 4592.2,
+      "correctionUSD": 0.004752
+    },
+    {
+      "id": "R-MIX-05",
+      "language": "mixed",
+      "referenceTokens": 44,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 5815.1,
+      "correctionUSD": 0.007006
+    },
+    {
+      "id": "R-MIX-07",
+      "language": "mixed",
+      "referenceTokens": 14,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 4933.4,
+      "correctionUSD": 0.004346
+    },
+    {
+      "id": "R-MIX-09",
+      "language": "mixed",
+      "referenceTokens": 131,
+      "E0Edits": 4,
+      "E2FlashLiteEdits": 4,
+      "E3SonnetEdits": 3,
+      "E2ProEdits": 2,
+      "valid": true,
+      "correctionMS": 7107.1,
+      "correctionUSD": 0.013642
+    },
+    {
+      "id": "R-MIX-10",
+      "language": "mixed",
+      "referenceTokens": 40,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 5320.7,
+      "correctionUSD": 0.006438
+    },
+    {
+      "id": "QP-03",
+      "language": "zh",
+      "referenceTokens": 40,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 5113.4,
+      "correctionUSD": 0.002998
+    },
+    {
+      "id": "QP-05",
+      "language": "zh",
+      "referenceTokens": 58,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 3,
+      "valid": true,
+      "correctionMS": 7526.6,
+      "correctionUSD": 0.009214
+    },
+    {
+      "id": "QP-08",
+      "language": "mixed",
+      "referenceTokens": 19,
+      "E0Edits": 8,
+      "E2FlashLiteEdits": 8,
+      "E3SonnetEdits": 8,
+      "E2ProEdits": 9,
+      "valid": true,
+      "correctionMS": 5600.4,
+      "correctionUSD": 0.007458
+    },
+    {
+      "id": "QP-09",
+      "language": "zh",
+      "referenceTokens": 35,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 5454.2,
+      "correctionUSD": 0.007108
+    },
+    {
+      "id": "QP-10",
+      "language": "en",
+      "referenceTokens": 23,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 5190.8,
+      "correctionUSD": 0.004538
+    },
+    {
+      "id": "QP-11",
+      "language": "en",
+      "referenceTokens": 25,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 5014.9,
+      "correctionUSD": 0.00315
+    },
+    {
+      "id": "QP-16",
+      "language": "mixed",
+      "referenceTokens": 34,
+      "E0Edits": 8,
+      "E2FlashLiteEdits": 8,
+      "E3SonnetEdits": 7,
+      "E2ProEdits": 7,
+      "valid": true,
+      "correctionMS": 9574.8,
+      "correctionUSD": 0.013046
+    },
+    {
+      "id": "QP-17",
+      "language": "zh",
+      "referenceTokens": 66,
+      "E0Edits": 2,
+      "E2FlashLiteEdits": 2,
+      "E3SonnetEdits": 2,
+      "E2ProEdits": 3,
+      "valid": true,
+      "correctionMS": 6374.8,
+      "correctionUSD": 0.00815
+    },
+    {
+      "id": "QP-18",
+      "language": "en",
+      "referenceTokens": 28,
+      "E0Edits": 1,
+      "E2FlashLiteEdits": 1,
+      "E3SonnetEdits": 1,
+      "E2ProEdits": 1,
+      "valid": true,
+      "correctionMS": 5353.7,
+      "correctionUSD": 0.00497
+    },
+    {
+      "id": "QP-20",
+      "language": "en",
+      "referenceTokens": 28,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 5063.1,
+      "correctionUSD": 0.00565
+    },
+    {
+      "id": "QP-21",
+      "language": "en",
+      "referenceTokens": 29,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 4912.6,
+      "correctionUSD": 0.004316
+    },
+    {
+      "id": "QP-22",
+      "language": "zh",
+      "referenceTokens": 45,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 5400.4,
+      "correctionUSD": 0.004504
+    },
+    {
+      "id": "QP-24",
+      "language": "en",
+      "referenceTokens": 24,
+      "E0Edits": 3,
+      "E2FlashLiteEdits": 3,
+      "E3SonnetEdits": 3,
+      "E2ProEdits": 3,
+      "valid": true,
+      "correctionMS": 6618.4,
+      "correctionUSD": 0.00834
+    },
+    {
+      "id": "QP-25",
+      "language": "en",
+      "referenceTokens": 28,
+      "E0Edits": 1,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 4858.0,
+      "correctionUSD": 0.003892
+    },
+    {
+      "id": "QP-27",
+      "language": "zh",
+      "referenceTokens": 52,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 1,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 5072.4,
+      "correctionUSD": 0.004726
+    },
+    {
+      "id": "QP-28",
+      "language": "zh",
+      "referenceTokens": 83,
+      "E0Edits": 1,
+      "E2FlashLiteEdits": 1,
+      "E3SonnetEdits": 1,
+      "E2ProEdits": 1,
+      "valid": true,
+      "correctionMS": 4875.5,
+      "correctionUSD": 0.0054
+    },
+    {
+      "id": "QP-29",
+      "language": "zh",
+      "referenceTokens": 35,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 2,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 1,
+      "valid": true,
+      "correctionMS": 5929.7,
+      "correctionUSD": 0.006748
+    },
+    {
+      "id": "QP-30",
+      "language": "zh",
+      "referenceTokens": 35,
+      "E0Edits": 0,
+      "E2FlashLiteEdits": 0,
+      "E3SonnetEdits": 0,
+      "E2ProEdits": 0,
+      "valid": true,
+      "correctionMS": 5789.2,
+      "correctionUSD": 0.00852
+    }
+  ],
+  "contentReview": {
+    "repairCases": 6,
+    "introductionCases": 5,
+    "uncertainCases": 1,
+    "changedCasesReviewed": 15
+  }
+}

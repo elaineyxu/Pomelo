@@ -1,0 +1,23 @@
+{
+  "id": "2026-12-12-correction-retakes4",
+  "dataset": "asr-correction-acceptance50-retakes-v1",
+  "role": "Post-output selected supplemental retakes. The revised 50 replaces A-ZH-03, A-ZH-14, A-MIX-04, and A-MIX-15 with the corresponding R IDs, but is not an independent held-out estimate.",
+  "sourceOriginal50": "2026-12-12-correction-acceptance50-results.json",
+  "sourceOriginal50SHA256": "e14bd84809a55b5ed2313a8b1a3eea58f4d384025b691d0a7e965e1d9a347ada",
+  "sourceOriginal50Immutable": true,
+  "sampleIDs": ["R-ZH-03", "R-ZH-14", "R-MIX-04", "R-MIX-15"],
+  "recordingScriptSHA256": "5dc01fd545ae7ec337c9da501a8019707bd44ec388650abacffb0fbecae1e06e",
+  "manifestSHA256": "f6a898ca667c64b18d3e9539eafe34b5f190283e41eec3767caeeaca88023b5f",
+  "referencesSHA256": "cc685db7a650325e6825d28b80175049afc96b3b780f90d9951787d97a52b2fc",
+  "revisedManifestSHA256": "34e5c35ce9526b7e31e1036849dabe5c5a55fb4575e2aed7c2c63edd556bcace",
+  "referenceSource": "User confirmed all four retakes match the fixed retake script after rerecording R-MIX-04, before any retake model output was inspected.",
+  "modelInputs": {
+    "E0": "Fresh Qwen Singapore streaming on each retake, dictionary off",
+    "E2": "Same fresh Qwen transcript plus original retake audio to Gemini 3.1 Pro Preview, then unchanged pure-E2 v4 guard",
+    "E3": "Same fresh Qwen plus fresh ElevenLabs Scribe v3 Live text to Sonnet 5.5, then unchanged structural output guard"
+  },
+  "frozenModelAndGuardSources": "Identical to 2026-12-12-correction-acceptance50-config.json; no prompt, model, or guard changes.",
+  "noReferenceSentToModels": true,
+  "analysis": "First report each retake separately; then score a transparent 46 original + 4 retake revised 50 beside, not in place of, the original independent 50. Report paired CER/WER/MER, win/tie/loss, exact sign p, latency, cost, and content changes. Do not treat the revised 50 as a fresh held-out test or tune on it.",
+  "execution": "Qwen, ElevenLabs, Gemini E2, and Sonnet E3 returned 4/4 valid new outputs each. The 46 unaffected original cases were reused, not recalled. Both guards and all 50 scores were recomputed in a separate revised result."
+}

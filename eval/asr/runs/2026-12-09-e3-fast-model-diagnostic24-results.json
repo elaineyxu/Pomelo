@@ -1,0 +1,150 @@
+{
+  "id": "2026-12-09-e3-fast-model-diagnostic24",
+  "configSHA256": "bcaf4114ba5fa22d6439dfc9edb4b1d7b78ab024d0d58354b2bea132e89e5382",
+  "sampleSelection": "same 24 diagnostic cases selected from Gemini outcomes; descriptive only, not independent model ranking",
+  "validRequests": 48,
+  "summary": {
+    "E0": {
+      "byLanguage": {
+        "CER": 4.194,
+        "WER": 3.077,
+        "MER": 7.445
+      },
+      "versusE0": {
+        "tie": 20
+      },
+      "noTargetNonempty": [],
+      "correctionUSD": 0,
+      "correctionMS": {
+        "p50": 0.0,
+        "p95": 0
+      }
+    },
+    "gemini": {
+      "byLanguage": {
+        "CER": 6.129,
+        "WER": 63.59,
+        "MER": 7.243
+      },
+      "versusE0": {
+        "loss": 7,
+        "win": 5,
+        "tie": 8
+      },
+      "noTargetNonempty": [],
+      "correctionUSD": 0.0064113,
+      "correctionMS": {
+        "p50": 628.8,
+        "p95": 927.2
+      }
+    },
+    "gpt-6-luna": {
+      "byLanguage": {
+        "CER": 4.839,
+        "WER": 2.564,
+        "MER": 9.256
+      },
+      "versusE0": {
+        "tie": 11,
+        "win": 5,
+        "loss": 4
+      },
+      "noTargetNonempty": [],
+      "correctionUSD": 0.0019634,
+      "correctionMS": {
+        "p50": 2531.4,
+        "p95": 4733.1
+      }
+    },
+    "claude-haiku-5-5": {
+      "byLanguage": {
+        "CER": 3.226,
+        "WER": 3.077,
+        "MER": 5.634
+      },
+      "versusE0": {
+        "tie": 13,
+        "win": 7
+      },
+      "noTargetNonempty": [
+        "H-NS-01",
+        "H-NS-02",
+        "H-NS-03",
+        "H-NS-04"
+      ],
+      "correctionUSD": 0.0074474,
+      "correctionMS": {
+        "p50": 2510.9,
+        "p95": 5134.6
+      }
+    }
+  },
+  "comparison": {
+    "gemini": {
+      "byLanguage": {
+        "CER": 6.129,
+        "WER": 63.59,
+        "MER": 7.243
+      },
+      "versusE0": {
+        "loss": 7,
+        "win": 5,
+        "tie": 8
+      },
+      "noTargetNonempty": [],
+      "correctionUSD": 0.0064113,
+      "correctionMS": {
+        "p50": 628.8,
+        "p95": 927.2
+      }
+    },
+    "gpt-6.1-terra": {
+      "byLanguage": {
+        "CER": 2.581,
+        "WER": 2.564,
+        "MER": 5.03
+      },
+      "versusE0": {
+        "tie": 10,
+        "win": 9,
+        "loss": 1
+      },
+      "noTargetNonempty": [],
+      "correctionUSD": 0.019659,
+      "correctionMS": {
+        "p50": 8665.8,
+        "p95": 12820.8
+      }
+    },
+    "claude-sonnet-5-5": {
+      "byLanguage": {
+        "CER": 2.903,
+        "WER": 2.564,
+        "MER": 6.036
+      },
+      "versusE0": {
+        "tie": 12,
+        "win": 8
+      },
+      "noTargetNonempty": [],
+      "correctionUSD": 0.092238,
+      "correctionMS": {
+        "p50": 2330.8,
+        "p95": 8303.1
+      }
+    }
+  },
+  "manualFindings": {
+    "gpt-6-luna": [
+      "QP-05 adopts incorrect watch over correct 握持",
+      "QP-16 translates Chinese content into English, violating preserve-language instruction",
+      "R-MIX-03 adopts seeing that from alternative and loses 新的"
+    ],
+    "claude-haiku-5-5": [
+      "All four empty-transcript controls produce nonempty explanations or JSON",
+      "H-MIX-17 partially repairs English phrase",
+      "QP-25 leaves Grimmauld uncorrected"
+    ]
+  },
+  "interpretation": "Neither fast candidate delivers a material measured latency improvement over Sonnet on this diagnostic set. Haiku violates empty-output behavior in 4/4 no-target controls; Luna introduces content/language errors. Keep Sonnet as the stronger measured alternative, subject to new independent validation. No production integration."
+}

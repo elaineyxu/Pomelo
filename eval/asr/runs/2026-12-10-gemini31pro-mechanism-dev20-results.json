@@ -1,0 +1,684 @@
+{
+  "id": "2026-12-10-gemini31pro-mechanism-dev20",
+  "configSHA256": {
+    "E1": "bd19e7af9cb12e7ace0528ca93c89a25955dc6ef9632c846891b361c71db720d",
+    "E2": "292becaf1037c2dd4b8b8f2df52c208ff64755403583dc14ca3b43176678e616",
+    "E3-elevenlabs": "bd19e7af9cb12e7ace0528ca93c89a25955dc6ef9632c846891b361c71db720d",
+    "E5-audio-elevenlabs": "9eae31d8919f4118436358c25529f4daed444e4bfc96ad2d5cf4fd0c14a08075"
+  },
+  "methodNote": "Selected 20-case development set. All Gemini Pro arms share the same model, prompt and generation settings; inputs vary as E1 Qwen text, E2 Qwen+audio, E3 Qwen+ElevenLabs, E5 all three. E3 Sonnet is a different-model comparison. Automatic edits include format differences; manual content review follows. Costs exclude ASR.",
+  "summary": {
+    "E0": {
+      "byLanguage": {
+        "CER": 3.276,
+        "WER": 2.752,
+        "MER": 6.071
+      },
+      "totalEdits": 39,
+      "versusE0": {
+        "tie": 20
+      },
+      "correctionMS": {
+        "p50": 0.0,
+        "p95": 0
+      },
+      "correctionUSD": 0,
+      "validResponses": 20
+    },
+    "E1": {
+      "byLanguage": {
+        "CER": 3.276,
+        "WER": 2.752,
+        "MER": 5.357
+      },
+      "totalEdits": 37,
+      "versusE0": {
+        "tie": 17,
+        "win": 2,
+        "loss": 1
+      },
+      "correctionMS": {
+        "p50": 5141.7,
+        "p95": 8559.8
+      },
+      "correctionUSD": 0.136996,
+      "validResponses": 20
+    },
+    "E2": {
+      "byLanguage": {
+        "CER": 2.759,
+        "WER": 1.835,
+        "MER": 3.571
+      },
+      "totalEdits": 28,
+      "versusE0": {
+        "win": 6,
+        "tie": 14
+      },
+      "correctionMS": {
+        "p50": 5665.0,
+        "p95": 8040.3
+      },
+      "correctionUSD": 0.127194,
+      "validResponses": 20
+    },
+    "E3-elevenlabs": {
+      "byLanguage": {
+        "CER": 2.759,
+        "WER": 3.67,
+        "MER": 3.571
+      },
+      "totalEdits": 30,
+      "versusE0": {
+        "win": 6,
+        "tie": 13,
+        "loss": 1
+      },
+      "correctionMS": {
+        "p50": 4497.6,
+        "p95": 6242.5
+      },
+      "correctionUSD": 0.096868,
+      "validResponses": 20
+    },
+    "E5-audio-elevenlabs": {
+      "byLanguage": {
+        "CER": 2.414,
+        "WER": 3.67,
+        "MER": 3.571
+      },
+      "totalEdits": 28,
+      "versusE0": {
+        "win": 7,
+        "tie": 11,
+        "loss": 2
+      },
+      "correctionMS": {
+        "p50": 4827.5,
+        "p95": 6912.0
+      },
+      "correctionUSD": 0.128262,
+      "validResponses": 20
+    },
+    "E3-Sonnet": {
+      "byLanguage": {
+        "CER": 3.103,
+        "WER": 2.752,
+        "MER": 4.286
+      },
+      "totalEdits": 33,
+      "versusE0": {
+        "win": 4,
+        "tie": 16
+      },
+      "correctionMS": {
+        "p50": 2093.7,
+        "p95": 3840.4
+      },
+      "correctionUSD": 0.06673,
+      "validResponses": 20
+    }
+  },
+  "rows": [
+    {
+      "id": "R-ZH-04",
+      "language": "zh",
+      "edits": {
+        "E0": 1,
+        "E3-Sonnet": 0,
+        "E1": 1,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "E5-audio-elevenlabs": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 1173.5,
+        "E1": 5264.7,
+        "E2": 5552.2,
+        "E3-elevenlabs": 4400.7,
+        "E5-audio-elevenlabs": 4673.5
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.002592,
+        "E1": 0.006486,
+        "E2": 0.005794,
+        "E3-elevenlabs": 0.004008,
+        "E5-audio-elevenlabs": 0.005272
+      }
+    },
+    {
+      "id": "R-ZH-06",
+      "language": "zh",
+      "edits": {
+        "E0": 4,
+        "E3-Sonnet": 4,
+        "E1": 4,
+        "E2": 2,
+        "E3-elevenlabs": 2,
+        "E5-audio-elevenlabs": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 2147.8,
+        "E1": 5305.8,
+        "E2": 10853.6,
+        "E3-elevenlabs": 5985.4,
+        "E5-audio-elevenlabs": 7582.7
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.00527,
+        "E1": 0.008982,
+        "E2": 0.012382,
+        "E3-elevenlabs": 0.010762,
+        "E5-audio-elevenlabs": 0.013574
+      }
+    },
+    {
+      "id": "R-ZH-07",
+      "language": "zh",
+      "edits": {
+        "E0": 1,
+        "E3-Sonnet": 1,
+        "E1": 1,
+        "E2": 1,
+        "E3-elevenlabs": 1,
+        "E5-audio-elevenlabs": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 1065.7,
+        "E1": 4767.8,
+        "E2": 4914.8,
+        "E3-elevenlabs": 4330.5,
+        "E5-audio-elevenlabs": 4656.5
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.00202,
+        "E1": 0.005448,
+        "E2": 0.002898,
+        "E3-elevenlabs": 0.002364,
+        "E5-audio-elevenlabs": 0.003414
+      }
+    },
+    {
+      "id": "R-MIX-01",
+      "language": "mixed",
+      "edits": {
+        "E0": 2,
+        "E3-Sonnet": 0,
+        "E1": 2,
+        "E2": 2,
+        "E3-elevenlabs": 0,
+        "E5-audio-elevenlabs": 2
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 2399.0,
+        "E1": 8054.8,
+        "E2": 5356.1,
+        "E3-elevenlabs": 4492.1,
+        "E5-audio-elevenlabs": 5397.6
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.00248,
+        "E1": 0.009438,
+        "E2": 0.00625,
+        "E3-elevenlabs": 0.005068,
+        "E5-audio-elevenlabs": 0.007232
+      }
+    },
+    {
+      "id": "R-MIX-06",
+      "language": "mixed",
+      "edits": {
+        "E0": 3,
+        "E3-Sonnet": 3,
+        "E1": 2,
+        "E2": 0,
+        "E3-elevenlabs": 1,
+        "E5-audio-elevenlabs": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 4773.2,
+        "E1": 9903.3,
+        "E2": 5492.5,
+        "E3-elevenlabs": 4637.0,
+        "E5-audio-elevenlabs": 6038.2
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.00617,
+        "E1": 0.012954,
+        "E2": 0.004392,
+        "E3-elevenlabs": 0.003842,
+        "E5-audio-elevenlabs": 0.008744
+      }
+    },
+    {
+      "id": "R-MIX-08",
+      "language": "mixed",
+      "edits": {
+        "E0": 2,
+        "E3-Sonnet": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "E5-audio-elevenlabs": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 3840.4,
+        "E1": 5454.6,
+        "E2": 6920.7,
+        "E3-elevenlabs": 4503.1,
+        "E5-audio-elevenlabs": 4136.6
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.0047,
+        "E1": 0.005606,
+        "E2": 0.006474,
+        "E3-elevenlabs": 0.005214,
+        "E5-audio-elevenlabs": 0.005326
+      }
+    },
+    {
+      "id": "QP-02",
+      "language": "en",
+      "edits": {
+        "E0": 1,
+        "E3-Sonnet": 1,
+        "E1": 1,
+        "E2": 0,
+        "E3-elevenlabs": 1,
+        "E5-audio-elevenlabs": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 2017.7,
+        "E1": 4307.6,
+        "E2": 5161.9,
+        "E3-elevenlabs": 4098.8,
+        "E5-audio-elevenlabs": 3528.5
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.002328,
+        "E1": 0.004836,
+        "E2": 0.003536,
+        "E3-elevenlabs": 0.00308,
+        "E5-audio-elevenlabs": 0.003196
+      }
+    },
+    {
+      "id": "QP-04",
+      "language": "zh",
+      "edits": {
+        "E0": 3,
+        "E3-Sonnet": 3,
+        "E1": 3,
+        "E2": 3,
+        "E3-elevenlabs": 3,
+        "E5-audio-elevenlabs": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 3146.6,
+        "E1": 4103.9,
+        "E2": 4711.2,
+        "E3-elevenlabs": 4162.2,
+        "E5-audio-elevenlabs": 4638.6
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.004964,
+        "E1": 0.00425,
+        "E2": 0.004334,
+        "E3-elevenlabs": 0.004588,
+        "E5-audio-elevenlabs": 0.006184
+      }
+    },
+    {
+      "id": "QP-06",
+      "language": "zh",
+      "edits": {
+        "E0": 3,
+        "E3-Sonnet": 3,
+        "E1": 3,
+        "E2": 3,
+        "E3-elevenlabs": 3,
+        "E5-audio-elevenlabs": 3
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 1131.8,
+        "E1": 6030.8,
+        "E2": 5777.9,
+        "E3-elevenlabs": 5030.3,
+        "E5-audio-elevenlabs": 5990.3
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.00237,
+        "E1": 0.007576,
+        "E2": 0.005474,
+        "E3-elevenlabs": 0.005852,
+        "E5-audio-elevenlabs": 0.005958
+      }
+    },
+    {
+      "id": "QP-07",
+      "language": "mixed",
+      "edits": {
+        "E0": 3,
+        "E3-Sonnet": 3,
+        "E1": 3,
+        "E2": 3,
+        "E3-elevenlabs": 3,
+        "E5-audio-elevenlabs": 3
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 1664.5,
+        "E1": 4741.2,
+        "E2": 5827.3,
+        "E3-elevenlabs": 4174.2,
+        "E5-audio-elevenlabs": 4796.1
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.002754,
+        "E1": 0.006834,
+        "E2": 0.007632,
+        "E3-elevenlabs": 0.004678,
+        "E5-audio-elevenlabs": 0.007096
+      }
+    },
+    {
+      "id": "QP-12",
+      "language": "mixed",
+      "edits": {
+        "E0": 1,
+        "E3-Sonnet": 1,
+        "E1": 1,
+        "E2": 1,
+        "E3-elevenlabs": 1,
+        "E5-audio-elevenlabs": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 2521.8,
+        "E1": 5594.0,
+        "E2": 4328.0,
+        "E3-elevenlabs": 4299.7,
+        "E5-audio-elevenlabs": 4182.0
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.00366,
+        "E1": 0.007452,
+        "E2": 0.005864,
+        "E3-elevenlabs": 0.003432,
+        "E5-audio-elevenlabs": 0.00434
+      }
+    },
+    {
+      "id": "QP-13",
+      "language": "zh",
+      "edits": {
+        "E0": 2,
+        "E3-Sonnet": 2,
+        "E1": 2,
+        "E2": 2,
+        "E3-elevenlabs": 2,
+        "E5-audio-elevenlabs": 2
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 1480.9,
+        "E1": 4388.3,
+        "E2": 7246.4,
+        "E3-elevenlabs": 4275.2,
+        "E5-audio-elevenlabs": 6418.7
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.002568,
+        "E1": 0.00395,
+        "E2": 0.010312,
+        "E3-elevenlabs": 0.002922,
+        "E5-audio-elevenlabs": 0.007364
+      }
+    },
+    {
+      "id": "QP-14",
+      "language": "mixed",
+      "edits": {
+        "E0": 2,
+        "E3-Sonnet": 2,
+        "E1": 2,
+        "E2": 2,
+        "E3-elevenlabs": 2,
+        "E5-audio-elevenlabs": 2
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 1912.5,
+        "E1": 4984.2,
+        "E2": 5299.9,
+        "E3-elevenlabs": 15631.4,
+        "E5-audio-elevenlabs": 4310.5
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.002188,
+        "E1": 0.005868,
+        "E2": 0.005802,
+        "E3-elevenlabs": 0.004272,
+        "E5-audio-elevenlabs": 0.00567
+      }
+    },
+    {
+      "id": "QP-15",
+      "language": "mixed",
+      "edits": {
+        "E0": 4,
+        "E3-Sonnet": 3,
+        "E1": 5,
+        "E2": 2,
+        "E3-elevenlabs": 3,
+        "E5-audio-elevenlabs": 2
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 2818.9,
+        "E1": 7055.6,
+        "E2": 6631.1,
+        "E3-elevenlabs": 5216.6,
+        "E5-audio-elevenlabs": 5883.7
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.004384,
+        "E1": 0.010184,
+        "E2": 0.009886,
+        "E3-elevenlabs": 0.007164,
+        "E5-audio-elevenlabs": 0.009434
+      }
+    },
+    {
+      "id": "QP-19",
+      "language": "en",
+      "edits": {
+        "E0": 2,
+        "E3-Sonnet": 2,
+        "E1": 2,
+        "E2": 2,
+        "E3-elevenlabs": 3,
+        "E5-audio-elevenlabs": 4
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 2288.2,
+        "E1": 6149.7,
+        "E2": 6270.7,
+        "E3-elevenlabs": 6242.5,
+        "E5-audio-elevenlabs": 6912.0
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.003342,
+        "E1": 0.008048,
+        "E2": 0.007564,
+        "E3-elevenlabs": 0.00848,
+        "E5-audio-elevenlabs": 0.009832
+      }
+    },
+    {
+      "id": "QP-23",
+      "language": "zh",
+      "edits": {
+        "E0": 1,
+        "E3-Sonnet": 1,
+        "E1": 1,
+        "E2": 1,
+        "E3-elevenlabs": 1,
+        "E5-audio-elevenlabs": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 1143.7,
+        "E1": 5018.7,
+        "E2": 4965.8,
+        "E3-elevenlabs": 4528.4,
+        "E5-audio-elevenlabs": 5033.6
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.002428,
+        "E1": 0.003952,
+        "E2": 0.00467,
+        "E3-elevenlabs": 0.004314,
+        "E5-audio-elevenlabs": 0.004036
+      }
+    },
+    {
+      "id": "QP-26",
+      "language": "zh",
+      "edits": {
+        "E0": 4,
+        "E3-Sonnet": 4,
+        "E1": 4,
+        "E2": 4,
+        "E3-elevenlabs": 4,
+        "E5-audio-elevenlabs": 5
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 2736.9,
+        "E1": 8559.8,
+        "E2": 6424.7,
+        "E3-elevenlabs": 4917.0,
+        "E5-audio-elevenlabs": 5621.0
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.00508,
+        "E1": 0.011674,
+        "E2": 0.008996,
+        "E3-elevenlabs": 0.006428,
+        "E5-audio-elevenlabs": 0.009654
+      }
+    },
+    {
+      "id": "R-ZH-03",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E3-Sonnet": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "E5-audio-elevenlabs": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 2039.5,
+        "E1": 5018.5,
+        "E2": 6225.3,
+        "E3-elevenlabs": 4826.4,
+        "E5-audio-elevenlabs": 4858.8
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.00237,
+        "E1": 0.003548,
+        "E2": 0.00397,
+        "E3-elevenlabs": 0.00332,
+        "E5-audio-elevenlabs": 0.004126
+      }
+    },
+    {
+      "id": "R-MIX-04",
+      "language": "mixed",
+      "edits": {
+        "E0": 0,
+        "E3-Sonnet": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "E5-audio-elevenlabs": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 1797.7,
+        "E1": 4927.4,
+        "E2": 8040.3,
+        "E3-elevenlabs": 3831.3,
+        "E5-audio-elevenlabs": 4168.8
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.002594,
+        "E1": 0.005092,
+        "E2": 0.005696,
+        "E3-elevenlabs": 0.003116,
+        "E5-audio-elevenlabs": 0.00414
+      }
+    },
+    {
+      "id": "QP-01",
+      "language": "en",
+      "edits": {
+        "E0": 0,
+        "E3-Sonnet": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "E5-audio-elevenlabs": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E3-Sonnet": 2275.2,
+        "E1": 4359.4,
+        "E2": 5497.1,
+        "E3-elevenlabs": 4213.9,
+        "E5-audio-elevenlabs": 3920.9
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E3-Sonnet": 0.002468,
+        "E1": 0.004818,
+        "E2": 0.005268,
+        "E3-elevenlabs": 0.003964,
+        "E5-audio-elevenlabs": 0.00367
+      }
+    }
+  ]
+}

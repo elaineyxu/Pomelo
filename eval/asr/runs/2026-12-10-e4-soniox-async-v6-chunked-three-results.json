@@ -1,0 +1,103 @@
+{
+  "id": "2026-12-10-e4-soniox-async-v6-chunked-three",
+  "sourceDataset": "asr-supplemental20-v1",
+  "method": "Three selected clips, all mixed Chinese-English; fixed 12-second chunks versus full file, plus one pause-aware chunk follow-up. Existing Qwen and Soniox streaming outputs reused. Audio sent to Soniox; no reference or transcripts sent. No fusion LLM.",
+  "rows": [
+    {
+      "id": "R-MIX-02",
+      "language": "mixed",
+      "audioSeconds": 55.304,
+      "referenceUnits": 172,
+      "qwenE0Edits": 5,
+      "sonioxStreamingEdits": 4,
+      "sonioxAsyncWholeEdits": 4,
+      "sonioxAsyncFixedChunkEdits": 15,
+      "fixedChunkStopToReadyMS": 6230,
+      "wholeStopToReadyMS": 6977,
+      "fixedRunActualUSD": 0.003158,
+      "fixedChunkRequestMS": [
+        6156,
+        6181,
+        6167,
+        6013,
+        6220
+      ],
+      "fixedChunkBoundariesSeconds": [
+        12,
+        24,
+        36,
+        48,
+        55.3
+      ],
+      "pauseChunkEdits": 7,
+      "pauseChunkStopToReadyMS": 4920,
+      "pauseRunActualUSD": 0.0016325,
+      "pauseChunkBoundariesSeconds": [
+        9.8,
+        23.3,
+        33.8,
+        46.1,
+        55.3
+      ]
+    },
+    {
+      "id": "R-MIX-09",
+      "language": "mixed",
+      "audioSeconds": 46.997,
+      "referenceUnits": 131,
+      "qwenE0Edits": 4,
+      "sonioxStreamingEdits": 8,
+      "sonioxAsyncWholeEdits": 8,
+      "sonioxAsyncFixedChunkEdits": 13,
+      "fixedChunkStopToReadyMS": 9884,
+      "wholeStopToReadyMS": 14315,
+      "fixedRunActualUSD": 0.0028295,
+      "fixedChunkRequestMS": [
+        6102,
+        6083,
+        6082,
+        9870
+      ],
+      "fixedChunkBoundariesSeconds": [
+        12,
+        24,
+        36,
+        47.0
+      ]
+    },
+    {
+      "id": "R-MIX-03",
+      "language": "mixed",
+      "audioSeconds": 10.795,
+      "referenceUnits": 31,
+      "qwenE0Edits": 1,
+      "sonioxStreamingEdits": 3,
+      "sonioxAsyncWholeEdits": 1,
+      "sonioxAsyncFixedChunkEdits": 1,
+      "fixedChunkStopToReadyMS": 6237,
+      "wholeStopToReadyMS": 6241,
+      "fixedRunActualUSD": 0.000621,
+      "fixedChunkRequestMS": [
+        6229
+      ],
+      "fixedChunkBoundariesSeconds": [
+        10.79
+      ]
+    }
+  ],
+  "aggregateEditCounts": {
+    "qwenE0Edits": 10,
+    "sonioxStreamingEdits": 15,
+    "sonioxAsyncWholeEdits": 13,
+    "sonioxAsyncFixedChunkEdits": 29
+  },
+  "referenceUnits": 334,
+  "fixedRunActualUSD": 0.0066085,
+  "pauseRunActualUSD": 0.0016325,
+  "limitations": [
+    "Selected samples are not an independent model ranking",
+    "No clip exceeds 60 seconds",
+    "Fixed chunks can bisect speech; pause-aware follow-up uses offline whole-audio energy minima, so its cuts are optimistic rather than causal online VAD",
+    "Small sample and network load vary; timing is observed replay, not App end-to-end"
+  ]
+}

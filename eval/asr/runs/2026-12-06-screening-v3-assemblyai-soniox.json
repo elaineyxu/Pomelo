@@ -1,0 +1,1052 @@
+{
+  "id": "2026-12-06-screening-v3-assemblyai-soniox",
+  "dataset": "asr-screening-v3",
+  "previousRun": "2026-12-05-screening-v3-baseline",
+  "pcmChecksumManifestSHA256": "dc063adab8074d58e8837061b57f928338d70ea4b489ffba4cab65667035dff2",
+  "scoring": {
+    "referenceStatus": "provisional fixed script; no manual audio verification",
+    "normalization": "Simplified Chinese, NFKC, casefold, punctuation ignored; ITN equivalents not merged",
+    "dictionary": "off, no hotwords",
+    "latency": "from start before connection to first nonempty preview; from stop to Soniox finished or final AssemblyAI Turn (clamped at zero); nearest-rank p95",
+    "priceBasis": "published rate × audio or session input estimate, not invoices"
+  },
+  "configuration": {
+    "frameMS": 100,
+    "encoding": "16 kHz mono PCM16, realtime pace",
+    "connection": "one service websocket per sample",
+    "hotwords": [],
+    "soniox": {
+      "endpointDetection": false,
+      "stop": "empty text frame"
+    },
+    "assemblyai": {
+      "mode": "standard",
+      "stop": "Terminate",
+      "minFrameMS": 50,
+      "padShortLastFrameWithSilence": true
+    }
+  },
+  "providers": {
+    "soniox": {
+      "model": "stt-rt-v6",
+      "attempted": 20,
+      "finals": 20,
+      "byLanguage": {
+        "zh": {
+          "finals": 6,
+          "expected": 6,
+          "edits": 16,
+          "referenceTokens": 412,
+          "errorPercent": 3.88
+        },
+        "en": {
+          "finals": 6,
+          "expected": 6,
+          "edits": 9,
+          "referenceTokens": 134,
+          "errorPercent": 6.72
+        },
+        "mixed": {
+          "finals": 6,
+          "expected": 6,
+          "edits": 10,
+          "referenceTokens": 155,
+          "errorPercent": 6.45
+        },
+        "silence": {
+          "finals": 2,
+          "expected": 2,
+          "nonemptyFinals": [
+            "S-NS-02"
+          ]
+        }
+      },
+      "firstPartialMS": {
+        "n": 18,
+        "p50": 3697.8,
+        "p95": 4653.0
+      },
+      "stopToFinalMS": {
+        "n": 18,
+        "p50": 279.7,
+        "p95": 313.9
+      },
+      "audioSeconds": 249.78,
+      "cost": {
+        "currency": "USD",
+        "hourlyRate": 0.12,
+        "estimatedForSet": 0.0083,
+        "basis": "published token estimate",
+        "source": "https://soniox.com/pricing"
+      },
+      "failures": [],
+      "slices": {
+        "linguistic/mandarin": {
+          "zh": {
+            "finals": 6,
+            "expected": 6,
+            "edits": 16,
+            "referenceTokens": 412,
+            "errorPercent": 3.88
+          }
+        },
+        "lexical/technical_terms": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 7,
+            "errorPercent": 0.0
+          },
+          "en": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 3,
+            "referenceTokens": 57,
+            "errorPercent": 5.26
+          },
+          "mixed": {
+            "finals": 4,
+            "expected": 4,
+            "edits": 10,
+            "referenceTokens": 87,
+            "errorPercent": 11.49
+          }
+        },
+        "speaking_style/read_aloud": {
+          "zh": {
+            "finals": 6,
+            "expected": 6,
+            "edits": 16,
+            "referenceTokens": 412,
+            "errorPercent": 3.88
+          },
+          "en": {
+            "finals": 6,
+            "expected": 6,
+            "edits": 9,
+            "referenceTokens": 134,
+            "errorPercent": 6.72
+          },
+          "mixed": {
+            "finals": 6,
+            "expected": 6,
+            "edits": 10,
+            "referenceTokens": 155,
+            "errorPercent": 6.45
+          }
+        },
+        "temporal/short_clip": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 7,
+            "errorPercent": 0.0
+          },
+          "en": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 4,
+            "errorPercent": 0.0
+          },
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 5,
+            "errorPercent": 0.0
+          },
+          "silence": {
+            "finals": 1,
+            "expected": 1,
+            "nonemptyFinals": []
+          }
+        },
+        "lexical/quantity": {
+          "zh": {
+            "finals": 4,
+            "expected": 4,
+            "edits": 16,
+            "referenceTokens": 360,
+            "errorPercent": 4.44
+          },
+          "en": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 1,
+            "referenceTokens": 26,
+            "errorPercent": 3.85
+          },
+          "mixed": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 8,
+            "referenceTokens": 46,
+            "errorPercent": 17.39
+          }
+        },
+        "lexical/uncertainty": {
+          "zh": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 7,
+            "referenceTokens": 314,
+            "errorPercent": 2.23
+          },
+          "mixed": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 1,
+            "referenceTokens": 77,
+            "errorPercent": 1.3
+          }
+        },
+        "contextual/dictionary_control": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 2,
+            "referenceTokens": 59,
+            "errorPercent": 3.39
+          },
+          "en": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 1,
+            "referenceTokens": 26,
+            "errorPercent": 3.85
+          }
+        },
+        "temporal/standard_clip": {
+          "zh": {
+            "finals": 4,
+            "expected": 4,
+            "edits": 11,
+            "referenceTokens": 150,
+            "errorPercent": 7.33
+          },
+          "en": {
+            "finals": 5,
+            "expected": 5,
+            "edits": 9,
+            "referenceTokens": 130,
+            "errorPercent": 6.92
+          },
+          "mixed": {
+            "finals": 5,
+            "expected": 5,
+            "edits": 10,
+            "referenceTokens": 150,
+            "errorPercent": 6.67
+          },
+          "silence": {
+            "finals": 1,
+            "expected": 1,
+            "nonemptyFinals": [
+              "S-NS-02"
+            ]
+          }
+        },
+        "lexical/person_name": {
+          "zh": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 9,
+            "referenceTokens": 46,
+            "errorPercent": 19.57
+          },
+          "en": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 1,
+            "referenceTokens": 26,
+            "errorPercent": 3.85
+          },
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 20,
+            "errorPercent": 0.0
+          }
+        },
+        "lexical/date_time": {
+          "zh": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 9,
+            "referenceTokens": 46,
+            "errorPercent": 19.57
+          },
+          "en": {
+            "finals": 4,
+            "expected": 4,
+            "edits": 3,
+            "referenceTokens": 61,
+            "errorPercent": 4.92
+          },
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 48,
+            "errorPercent": 0.0
+          }
+        },
+        "lexical/negation": {
+          "zh": {
+            "finals": 3,
+            "expected": 3,
+            "edits": 14,
+            "referenceTokens": 301,
+            "errorPercent": 4.65
+          },
+          "en": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 1,
+            "referenceTokens": 26,
+            "errorPercent": 3.85
+          },
+          "mixed": {
+            "finals": 3,
+            "expected": 3,
+            "edits": 10,
+            "referenceTokens": 82,
+            "errorPercent": 12.2
+          }
+        },
+        "contextual/dictionary_target": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 5,
+            "referenceTokens": 23,
+            "errorPercent": 21.74
+          },
+          "en": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 13,
+            "errorPercent": 0.0
+          },
+          "mixed": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 7,
+            "referenceTokens": 37,
+            "errorPercent": 18.92
+          }
+        },
+        "linguistic/english": {
+          "en": {
+            "finals": 6,
+            "expected": 6,
+            "edits": 9,
+            "referenceTokens": 134,
+            "errorPercent": 6.72
+          }
+        },
+        "linguistic/code_switching": {
+          "mixed": {
+            "finals": 6,
+            "expected": 6,
+            "edits": 10,
+            "referenceTokens": 155,
+            "errorPercent": 6.45
+          }
+        },
+        "linguistic/zh_dominant": {
+          "mixed": {
+            "finals": 5,
+            "expected": 5,
+            "edits": 10,
+            "referenceTokens": 135,
+            "errorPercent": 7.41
+          }
+        },
+        "linguistic/embedded_english": {
+          "mixed": {
+            "finals": 4,
+            "expected": 4,
+            "edits": 10,
+            "referenceTokens": 87,
+            "errorPercent": 11.49
+          }
+        },
+        "lexical/product_name": {
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 7,
+            "referenceTokens": 17,
+            "errorPercent": 41.18
+          }
+        },
+        "lexical/unit": {
+          "mixed": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 8,
+            "referenceTokens": 46,
+            "errorPercent": 17.39
+          },
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 5,
+            "referenceTokens": 255,
+            "errorPercent": 1.96
+          }
+        },
+        "linguistic/en_dominant": {
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 20,
+            "errorPercent": 0.0
+          }
+        },
+        "linguistic/embedded_chinese": {
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 20,
+            "errorPercent": 0.0
+          }
+        },
+        "linguistic/sentence_switch": {
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 48,
+            "errorPercent": 0.0
+          }
+        },
+        "speaking_style/quoted_speech": {
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 48,
+            "errorPercent": 0.0
+          }
+        },
+        "speaking_style/scripted_fillers": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 5,
+            "referenceTokens": 255,
+            "errorPercent": 1.96
+          }
+        },
+        "speaking_style/scripted_self_correction": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 5,
+            "referenceTokens": 255,
+            "errorPercent": 1.96
+          }
+        },
+        "temporal/long_clip": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 5,
+            "referenceTokens": 255,
+            "errorPercent": 1.96
+          }
+        },
+        "lexical/confusable_name": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 4,
+            "referenceTokens": 23,
+            "errorPercent": 17.39
+          },
+          "en": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 1,
+            "referenceTokens": 13,
+            "errorPercent": 7.69
+          }
+        },
+        "contextual/dictionary_near_match": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 4,
+            "referenceTokens": 23,
+            "errorPercent": 17.39
+          },
+          "en": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 1,
+            "referenceTokens": 13,
+            "errorPercent": 7.69
+          }
+        },
+        "linguistic/no_target_speech": {
+          "silence": {
+            "finals": 2,
+            "expected": 2,
+            "nonemptyFinals": [
+              "S-NS-02"
+            ]
+          }
+        },
+        "acoustic/room_tone": {
+          "silence": {
+            "finals": 1,
+            "expected": 1,
+            "nonemptyFinals": []
+          }
+        },
+        "acoustic/keyboard_noise": {
+          "silence": {
+            "finals": 1,
+            "expected": 1,
+            "nonemptyFinals": []
+          }
+        },
+        "acoustic/background_speech": {
+          "silence": {
+            "finals": 1,
+            "expected": 1,
+            "nonemptyFinals": [
+              "S-NS-02"
+            ]
+          }
+        }
+      }
+    },
+    "assemblyai": {
+      "model": "assemblyai-stt-3-7-realtime",
+      "attempted": 20,
+      "finals": 20,
+      "byLanguage": {
+        "zh": {
+          "finals": 6,
+          "expected": 6,
+          "edits": 13,
+          "referenceTokens": 412,
+          "errorPercent": 3.16
+        },
+        "en": {
+          "finals": 6,
+          "expected": 6,
+          "edits": 5,
+          "referenceTokens": 134,
+          "errorPercent": 3.73
+        },
+        "mixed": {
+          "finals": 6,
+          "expected": 6,
+          "edits": 9,
+          "referenceTokens": 155,
+          "errorPercent": 5.81
+        },
+        "silence": {
+          "finals": 2,
+          "expected": 2,
+          "nonemptyFinals": [
+            "S-NS-02"
+          ]
+        }
+      },
+      "firstPartialMS": {
+        "n": 15,
+        "p50": 3971.9,
+        "p95": 41970.8
+      },
+      "stopToFinalMS": {
+        "n": 18,
+        "p50": 281.0,
+        "p95": 376.2
+      },
+      "audioSeconds": 249.78,
+      "cost": {
+        "currency": "USD",
+        "hourlyRate": 0.3,
+        "estimatedForSet": 0.0223,
+        "basis": "sum of AssemblyAI Termination session_duration_seconds × US$0.30/hour",
+        "billedSeconds": 268,
+        "source": "https://www.assemblyai.com/blog/which-assemblyai-stt-3-7-model"
+      },
+      "failures": [],
+      "slices": {
+        "linguistic/mandarin": {
+          "zh": {
+            "finals": 6,
+            "expected": 6,
+            "edits": 13,
+            "referenceTokens": 412,
+            "errorPercent": 3.16
+          }
+        },
+        "lexical/technical_terms": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 7,
+            "errorPercent": 0.0
+          },
+          "en": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 5,
+            "referenceTokens": 57,
+            "errorPercent": 8.77
+          },
+          "mixed": {
+            "finals": 4,
+            "expected": 4,
+            "edits": 5,
+            "referenceTokens": 87,
+            "errorPercent": 5.75
+          }
+        },
+        "speaking_style/read_aloud": {
+          "zh": {
+            "finals": 6,
+            "expected": 6,
+            "edits": 13,
+            "referenceTokens": 412,
+            "errorPercent": 3.16
+          },
+          "en": {
+            "finals": 6,
+            "expected": 6,
+            "edits": 5,
+            "referenceTokens": 134,
+            "errorPercent": 3.73
+          },
+          "mixed": {
+            "finals": 6,
+            "expected": 6,
+            "edits": 9,
+            "referenceTokens": 155,
+            "errorPercent": 5.81
+          }
+        },
+        "temporal/short_clip": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 7,
+            "errorPercent": 0.0
+          },
+          "en": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 4,
+            "errorPercent": 0.0
+          },
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 2,
+            "referenceTokens": 5,
+            "errorPercent": 40.0
+          },
+          "silence": {
+            "finals": 1,
+            "expected": 1,
+            "nonemptyFinals": []
+          }
+        },
+        "lexical/quantity": {
+          "zh": {
+            "finals": 4,
+            "expected": 4,
+            "edits": 10,
+            "referenceTokens": 360,
+            "errorPercent": 2.78
+          },
+          "en": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 2,
+            "referenceTokens": 26,
+            "errorPercent": 7.69
+          },
+          "mixed": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 3,
+            "referenceTokens": 46,
+            "errorPercent": 6.52
+          }
+        },
+        "lexical/uncertainty": {
+          "zh": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 10,
+            "referenceTokens": 314,
+            "errorPercent": 3.18
+          },
+          "mixed": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 1,
+            "referenceTokens": 77,
+            "errorPercent": 1.3
+          }
+        },
+        "contextual/dictionary_control": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 3,
+            "referenceTokens": 59,
+            "errorPercent": 5.08
+          },
+          "en": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 2,
+            "referenceTokens": 26,
+            "errorPercent": 7.69
+          }
+        },
+        "temporal/standard_clip": {
+          "zh": {
+            "finals": 4,
+            "expected": 4,
+            "edits": 6,
+            "referenceTokens": 150,
+            "errorPercent": 4.0
+          },
+          "en": {
+            "finals": 5,
+            "expected": 5,
+            "edits": 5,
+            "referenceTokens": 130,
+            "errorPercent": 3.85
+          },
+          "mixed": {
+            "finals": 5,
+            "expected": 5,
+            "edits": 7,
+            "referenceTokens": 150,
+            "errorPercent": 4.67
+          },
+          "silence": {
+            "finals": 1,
+            "expected": 1,
+            "nonemptyFinals": [
+              "S-NS-02"
+            ]
+          }
+        },
+        "lexical/person_name": {
+          "zh": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 0,
+            "referenceTokens": 46,
+            "errorPercent": 0.0
+          },
+          "en": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 0,
+            "referenceTokens": 26,
+            "errorPercent": 0.0
+          },
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 3,
+            "referenceTokens": 20,
+            "errorPercent": 15.0
+          }
+        },
+        "lexical/date_time": {
+          "zh": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 0,
+            "referenceTokens": 46,
+            "errorPercent": 0.0
+          },
+          "en": {
+            "finals": 4,
+            "expected": 4,
+            "edits": 3,
+            "referenceTokens": 61,
+            "errorPercent": 4.92
+          },
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 1,
+            "referenceTokens": 48,
+            "errorPercent": 2.08
+          }
+        },
+        "lexical/negation": {
+          "zh": {
+            "finals": 3,
+            "expected": 3,
+            "edits": 7,
+            "referenceTokens": 301,
+            "errorPercent": 2.33
+          },
+          "en": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 0,
+            "referenceTokens": 26,
+            "errorPercent": 0.0
+          },
+          "mixed": {
+            "finals": 3,
+            "expected": 3,
+            "edits": 3,
+            "referenceTokens": 82,
+            "errorPercent": 3.66
+          }
+        },
+        "contextual/dictionary_target": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 23,
+            "errorPercent": 0.0
+          },
+          "en": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 13,
+            "errorPercent": 0.0
+          },
+          "mixed": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 6,
+            "referenceTokens": 37,
+            "errorPercent": 16.22
+          }
+        },
+        "linguistic/english": {
+          "en": {
+            "finals": 6,
+            "expected": 6,
+            "edits": 5,
+            "referenceTokens": 134,
+            "errorPercent": 3.73
+          }
+        },
+        "linguistic/code_switching": {
+          "mixed": {
+            "finals": 6,
+            "expected": 6,
+            "edits": 9,
+            "referenceTokens": 155,
+            "errorPercent": 5.81
+          }
+        },
+        "linguistic/zh_dominant": {
+          "mixed": {
+            "finals": 5,
+            "expected": 5,
+            "edits": 6,
+            "referenceTokens": 135,
+            "errorPercent": 4.44
+          }
+        },
+        "linguistic/embedded_english": {
+          "mixed": {
+            "finals": 4,
+            "expected": 4,
+            "edits": 5,
+            "referenceTokens": 87,
+            "errorPercent": 5.75
+          }
+        },
+        "lexical/product_name": {
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 3,
+            "referenceTokens": 17,
+            "errorPercent": 17.65
+          }
+        },
+        "lexical/unit": {
+          "mixed": {
+            "finals": 2,
+            "expected": 2,
+            "edits": 3,
+            "referenceTokens": 46,
+            "errorPercent": 6.52
+          },
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 7,
+            "referenceTokens": 255,
+            "errorPercent": 2.75
+          }
+        },
+        "linguistic/en_dominant": {
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 3,
+            "referenceTokens": 20,
+            "errorPercent": 15.0
+          }
+        },
+        "linguistic/embedded_chinese": {
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 3,
+            "referenceTokens": 20,
+            "errorPercent": 15.0
+          }
+        },
+        "linguistic/sentence_switch": {
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 1,
+            "referenceTokens": 48,
+            "errorPercent": 2.08
+          }
+        },
+        "speaking_style/quoted_speech": {
+          "mixed": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 1,
+            "referenceTokens": 48,
+            "errorPercent": 2.08
+          }
+        },
+        "speaking_style/scripted_fillers": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 7,
+            "referenceTokens": 255,
+            "errorPercent": 2.75
+          }
+        },
+        "speaking_style/scripted_self_correction": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 7,
+            "referenceTokens": 255,
+            "errorPercent": 2.75
+          }
+        },
+        "temporal/long_clip": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 7,
+            "referenceTokens": 255,
+            "errorPercent": 2.75
+          }
+        },
+        "lexical/confusable_name": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 23,
+            "errorPercent": 0.0
+          },
+          "en": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 13,
+            "errorPercent": 0.0
+          }
+        },
+        "contextual/dictionary_near_match": {
+          "zh": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 23,
+            "errorPercent": 0.0
+          },
+          "en": {
+            "finals": 1,
+            "expected": 1,
+            "edits": 0,
+            "referenceTokens": 13,
+            "errorPercent": 0.0
+          }
+        },
+        "linguistic/no_target_speech": {
+          "silence": {
+            "finals": 2,
+            "expected": 2,
+            "nonemptyFinals": [
+              "S-NS-02"
+            ]
+          }
+        },
+        "acoustic/room_tone": {
+          "silence": {
+            "finals": 1,
+            "expected": 1,
+            "nonemptyFinals": []
+          }
+        },
+        "acoustic/keyboard_noise": {
+          "silence": {
+            "finals": 1,
+            "expected": 1,
+            "nonemptyFinals": []
+          }
+        },
+        "acoustic/background_speech": {
+          "silence": {
+            "finals": 1,
+            "expected": 1,
+            "nonemptyFinals": [
+              "S-NS-02"
+            ]
+          }
+        }
+      },
+      "initialFailures": [
+        {
+          "id": "S-MIX-03",
+          "reason": "no AssemblyAI Begin event",
+          "retrySucceeded": true
+        },
+        {
+          "id": "S-MIX-04",
+          "reason": "no AssemblyAI Begin event",
+          "retrySucceeded": true
+        }
+      ]
+    }
+  }
+}

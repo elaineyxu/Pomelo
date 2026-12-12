@@ -1,0 +1,3977 @@
+{
+  "inputsSHA256": {
+    "case-manifest.json": "9b78e07ec11bbc9db61f32b1a1eaa3fe5715b986461462b5cdd079c447ee3da2",
+    "scored-transcripts.json": "d0eff9e0036ba6fae70f575b0038d63578641a9d7eca1d257cad2b720d49ddd2",
+    "bad-case-tags.json": "9926eae21b39ca8d85fb67c5abbf84ba9ac1df69ed3774a4c2d1e0401bcb279b"
+  },
+  "all": {
+    "speech": 96,
+    "scoredErrorOverlap": {
+      "qwen+elevenlabs+soniox": 45,
+      "none": 14,
+      "elevenlabs+soniox": 17,
+      "soniox": 10,
+      "qwen+soniox": 4,
+      "elevenlabs": 2,
+      "qwen": 4
+    },
+    "overlapExcludingFormatOnly": {
+      "qwen+elevenlabs+soniox": 37,
+      "qwen": 6,
+      "none": 25,
+      "qwen+elevenlabs": 2,
+      "soniox": 9,
+      "elevenlabs+soniox": 10,
+      "qwen+soniox": 4,
+      "elevenlabs": 3
+    },
+    "microErrorPercent": {
+      "CER": {
+        "qwen": 2.1511,
+        "elevenlabs": 5.0367,
+        "soniox": 6.086,
+        "qwen+elevenlabs": 1.8888,
+        "qwen+soniox": 1.8363
+      },
+      "WER": {
+        "qwen": 2.7821,
+        "elevenlabs": 6.9552,
+        "soniox": 7.4189,
+        "qwen+elevenlabs": 2.0093,
+        "qwen+soniox": 2.1638
+      },
+      "MER": {
+        "qwen": 6.5149,
+        "elevenlabs": 6.5934,
+        "soniox": 6.9859,
+        "qwen+elevenlabs": 4.3956,
+        "qwen+soniox": 4.7881
+      }
+    },
+    "speechWinTieLoss": {
+      "qwen+elevenlabs": {
+        "tie": 39,
+        "win": 41,
+        "loss": 16
+      },
+      "qwen+soniox": {
+        "tie": 29,
+        "win": 52,
+        "loss": 15
+      },
+      "elevenlabs+soniox": {
+        "tie": 42,
+        "win": 34,
+        "loss": 20
+      }
+    },
+    "noTargetSpeechNonempty": {
+      "qwen": 0,
+      "elevenlabs": 0,
+      "soniox": 0
+    }
+  },
+  "bySource": {
+    "human_original": {
+      "speech": 46,
+      "scoredErrorOverlap": {
+        "qwen+elevenlabs+soniox": 21,
+        "none": 9,
+        "elevenlabs+soniox": 8,
+        "soniox": 3,
+        "qwen+soniox": 2,
+        "elevenlabs": 2,
+        "qwen": 1
+      },
+      "overlapExcludingFormatOnly": {
+        "qwen+elevenlabs+soniox": 18,
+        "qwen": 3,
+        "none": 13,
+        "qwen+elevenlabs": 1,
+        "soniox": 3,
+        "elevenlabs+soniox": 4,
+        "qwen+soniox": 2,
+        "elevenlabs": 2
+      },
+      "microErrorPercent": {
+        "CER": {
+          "qwen": 1.6077,
+          "elevenlabs": 4.9839,
+          "soniox": 6.1093,
+          "qwen+elevenlabs": 1.6077,
+          "qwen+soniox": 1.4469
+        },
+        "WER": {
+          "qwen": 2.8329,
+          "elevenlabs": 7.0822,
+          "soniox": 7.3654,
+          "qwen+elevenlabs": 2.5496,
+          "qwen+soniox": 2.8329
+        },
+        "MER": {
+          "qwen": 7.8585,
+          "elevenlabs": 7.2692,
+          "soniox": 6.4833,
+          "qwen+elevenlabs": 4.7151,
+          "qwen+soniox": 5.1081
+        }
+      },
+      "speechWinTieLoss": {
+        "qwen+elevenlabs": {
+          "tie": 18,
+          "win": 24,
+          "loss": 4
+        },
+        "qwen+soniox": {
+          "tie": 19,
+          "win": 22,
+          "loss": 5
+        },
+        "elevenlabs+soniox": {
+          "tie": 24,
+          "win": 13,
+          "loss": 9
+        }
+      },
+      "noTargetSpeechNonempty": {
+        "qwen": 0,
+        "elevenlabs": 0,
+        "soniox": 0
+      }
+    },
+    "human_supplemental": {
+      "speech": 20,
+      "scoredErrorOverlap": {
+        "elevenlabs+soniox": 5,
+        "qwen+elevenlabs+soniox": 9,
+        "qwen+soniox": 1,
+        "none": 2,
+        "soniox": 2,
+        "qwen": 1
+      },
+      "overlapExcludingFormatOnly": {
+        "elevenlabs": 1,
+        "qwen+elevenlabs+soniox": 7,
+        "none": 6,
+        "qwen+soniox": 2,
+        "soniox": 2,
+        "qwen+elevenlabs": 1,
+        "elevenlabs+soniox": 1
+      },
+      "microErrorPercent": {
+        "CER": {
+          "qwen": 2.5952,
+          "elevenlabs": 5.1903,
+          "soniox": 5.1903,
+          "qwen+elevenlabs": 1.9031,
+          "qwen+soniox": 1.7301
+        },
+        "MER": {
+          "qwen": 2.9982,
+          "elevenlabs": 4.9383,
+          "soniox": 5.1146,
+          "qwen+elevenlabs": 2.4691,
+          "qwen+soniox": 2.4691
+        }
+      },
+      "speechWinTieLoss": {
+        "qwen+elevenlabs": {
+          "win": 8,
+          "loss": 5,
+          "tie": 7
+        },
+        "qwen+soniox": {
+          "win": 13,
+          "loss": 4,
+          "tie": 3
+        },
+        "elevenlabs+soniox": {
+          "loss": 6,
+          "win": 7,
+          "tie": 7
+        }
+      },
+      "noTargetSpeechNonempty": {
+        "qwen": 0,
+        "elevenlabs": 0,
+        "soniox": 0
+      }
+    },
+    "public": {
+      "speech": 30,
+      "scoredErrorOverlap": {
+        "soniox": 5,
+        "qwen": 2,
+        "none": 3,
+        "qwen+elevenlabs+soniox": 15,
+        "elevenlabs+soniox": 4,
+        "qwen+soniox": 1
+      },
+      "overlapExcludingFormatOnly": {
+        "soniox": 4,
+        "qwen": 3,
+        "none": 6,
+        "qwen+elevenlabs+soniox": 12,
+        "elevenlabs+soniox": 5
+      },
+      "microErrorPercent": {
+        "CER": {
+          "qwen": 2.2663,
+          "elevenlabs": 4.9575,
+          "soniox": 6.7989,
+          "qwen+elevenlabs": 2.1246,
+          "qwen+soniox": 2.2663
+        },
+        "WER": {
+          "qwen": 2.7211,
+          "elevenlabs": 6.8027,
+          "soniox": 7.483,
+          "qwen+elevenlabs": 1.3605,
+          "qwen+soniox": 1.3605
+        },
+        "MER": {
+          "qwen": 13.1313,
+          "elevenlabs": 9.596,
+          "soniox": 13.6364,
+          "qwen+elevenlabs": 9.0909,
+          "qwen+soniox": 10.6061
+        }
+      },
+      "speechWinTieLoss": {
+        "qwen+elevenlabs": {
+          "tie": 14,
+          "loss": 7,
+          "win": 9
+        },
+        "qwen+soniox": {
+          "win": 17,
+          "loss": 6,
+          "tie": 7
+        },
+        "elevenlabs+soniox": {
+          "win": 14,
+          "tie": 11,
+          "loss": 5
+        }
+      },
+      "noTargetSpeechNonempty": {
+        "qwen": 0,
+        "elevenlabs": 0,
+        "soniox": 0
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "H-ZH-01",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 8,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "专名"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 1152.328916
+        },
+        "elevenlabs": {
+          "edits": 1,
+          "tags": [
+            "专名"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 935.848584
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "专名"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 603.834584
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-ZH-02",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 27,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "实词误听",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 817.207291
+        },
+        "elevenlabs": {
+          "edits": 1,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 1841.383333
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 446.404292
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "H-ZH-03",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 31,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 182.062209
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 353.368292
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 339.394583
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-ZH-04",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 33,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "语气词或重复"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 72.026208
+        },
+        "elevenlabs": {
+          "edits": 2,
+          "tags": [
+            "语气词或重复",
+            "专名"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 325.105666
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "语气词或重复"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 354.38775
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "H-ZH-05",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 27,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 104.052791
+        },
+        "elevenlabs": {
+          "edits": 5,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 893.78275
+        },
+        "soniox": {
+          "edits": 5,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 288.466625
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-ZH-06",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 27,
+      "models": {
+        "qwen": {
+          "edits": 2,
+          "tags": [
+            "专名",
+            "实词误听",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 712.096209
+        },
+        "elevenlabs": {
+          "edits": 6,
+          "tags": [
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 411.680292
+        },
+        "soniox": {
+          "edits": 6,
+          "tags": [
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 567.159667
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-ZH-07",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 27,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "实词误听",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 214.829
+        },
+        "elevenlabs": {
+          "edits": 5,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 358.338875
+        },
+        "soniox": {
+          "edits": 5,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 383.351542
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-ZH-08",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 25,
+      "models": {
+        "qwen": {
+          "edits": 2,
+          "tags": [
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 210.524375
+        },
+        "elevenlabs": {
+          "edits": 2,
+          "tags": [
+            "实词误听",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 412.016334
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 294.608625
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "H-ZH-09",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 27,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 100.092542
+        },
+        "elevenlabs": {
+          "edits": 1,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 363.08625
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 303.43775
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "H-ZH-10",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 38,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 560.32725
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 347.301166
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "实词误听",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 386.081417
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "H-ZH-11",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 32,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "专名"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 81.170708
+        },
+        "elevenlabs": {
+          "edits": 2,
+          "tags": [
+            "专名"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 334.66325
+        },
+        "soniox": {
+          "edits": 5,
+          "tags": [
+            "专名",
+            "实词误听"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 437.544708
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "H-ZH-12",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 8,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 252.518083
+        },
+        "elevenlabs": {
+          "edits": 1,
+          "tags": [
+            "实词误听"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 340.555375
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "实词误听",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 332.648166
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "H-ZH-13",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 69,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 93.179625
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 357.337167
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 452.002084
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "H-ZH-14",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 185,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "内容漏增"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 69.716583
+        },
+        "elevenlabs": {
+          "edits": 3,
+          "tags": [
+            "内容漏增",
+            "等义格式",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 345.014083
+        },
+        "soniox": {
+          "edits": 4,
+          "tags": [
+            "内容漏增",
+            "语气词或重复",
+            "等义格式",
+            "实词误听"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 375.369791
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "H-ZH-15",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 24,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 226.278167
+        },
+        "elevenlabs": {
+          "edits": 2,
+          "tags": [
+            "实词误听",
+            "动作或术语",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 340.785166
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "实词误听",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 374.821833
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "H-ZH-16",
+      "source": "human_original",
+      "language": "zh",
+      "referenceTokens": 34,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 153.621834
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 321.487583
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 463.932708
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-EN-01",
+      "source": "human_original",
+      "language": "en",
+      "referenceTokens": 4,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "实词误听"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 226.642125
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 396.000666
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "实词误听"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 747.024834
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "H-EN-02",
+      "source": "human_original",
+      "language": "en",
+      "referenceTokens": 13,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 139.568291
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 360.964834
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "实词误听"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 329.11525
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "H-EN-03",
+      "source": "human_original",
+      "language": "en",
+      "referenceTokens": 24,
+      "models": {
+        "qwen": {
+          "edits": 3,
+          "tags": [
+            "专名",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 59.549
+        },
+        "elevenlabs": {
+          "edits": 3,
+          "tags": [
+            "专名",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 346.692833
+        },
+        "soniox": {
+          "edits": 4,
+          "tags": [
+            "专名",
+            "实词误听",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 1294.436583
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "H-EN-04",
+      "source": "human_original",
+      "language": "en",
+      "referenceTokens": 24,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 161.11125
+        },
+        "elevenlabs": {
+          "edits": 4,
+          "tags": [
+            "语气词或重复",
+            "专名",
+            "实词误听"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 437.527958
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 314.113708
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "H-EN-05",
+      "source": "human_original",
+      "language": "en",
+      "referenceTokens": 18,
+      "models": {
+        "qwen": {
+          "edits": 2,
+          "tags": [
+            "专名",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 103.982333
+        },
+        "elevenlabs": {
+          "edits": 4,
+          "tags": [
+            "专名",
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 285.656541
+        },
+        "soniox": {
+          "edits": 4,
+          "tags": [
+            "专名",
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 401.662792
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-EN-06",
+      "source": "human_original",
+      "language": "en",
+      "referenceTokens": 18,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 61.148917
+        },
+        "elevenlabs": {
+          "edits": 3,
+          "tags": [
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 328.709708
+        },
+        "soniox": {
+          "edits": 3,
+          "tags": [
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 591.828791
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-EN-07",
+      "source": "human_original",
+      "language": "en",
+      "referenceTokens": 19,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 179.109708
+        },
+        "elevenlabs": {
+          "edits": 2,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 373.754708
+        },
+        "soniox": {
+          "edits": 5,
+          "tags": [
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 269.313666
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "H-EN-08",
+      "source": "human_original",
+      "language": "en",
+      "referenceTokens": 16,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 585.019125
+        },
+        "elevenlabs": {
+          "edits": 3,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 289.772667
+        },
+        "soniox": {
+          "edits": 3,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 367.882125
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-EN-09",
+      "source": "human_original",
+      "language": "en",
+      "referenceTokens": 26,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 270.078708
+        },
+        "elevenlabs": {
+          "edits": 2,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 1294.943
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 327.463208
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-EN-10",
+      "source": "human_original",
+      "language": "en",
+      "referenceTokens": 28,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 118.847417
+        },
+        "elevenlabs": {
+          "edits": 1,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 431.350416
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 331.779208
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-EN-11",
+      "source": "human_original",
+      "language": "en",
+      "referenceTokens": 125,
+      "models": {
+        "qwen": {
+          "edits": 2,
+          "tags": [
+            "实词误听",
+            "动作或术语",
+            "断句变化"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 75.249042
+        },
+        "elevenlabs": {
+          "edits": 3,
+          "tags": [
+            "实词误听",
+            "动作或术语",
+            "内容漏增"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 299.630208
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 306.478667
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "H-EN-12",
+      "source": "human_original",
+      "language": "en",
+      "referenceTokens": 23,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 59.415791
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 351.288
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 310.453458
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-EN-13",
+      "source": "human_original",
+      "language": "en",
+      "referenceTokens": 15,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 592.559083
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 457.226916
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 290.658709
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-MIX-01",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 5,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 276.367292
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 310.202125
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 299.65875
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-MIX-02",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 27,
+      "models": {
+        "qwen": {
+          "edits": 3,
+          "tags": [
+            "专名",
+            "等义格式",
+            "内容漏增"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 1467.082375
+        },
+        "elevenlabs": {
+          "edits": 4,
+          "tags": [
+            "实词误听",
+            "内容漏增",
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 330.584458
+        },
+        "soniox": {
+          "edits": 3,
+          "tags": [
+            "实词误听",
+            "内容漏增",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 389.521083
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "H-MIX-03",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 29,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 207.733458
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 404.181417
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 358.153
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-MIX-04",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 26,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 67.460541
+        },
+        "elevenlabs": {
+          "edits": 4,
+          "tags": [
+            "语气词或重复",
+            "片段改写",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 371.417417
+        },
+        "soniox": {
+          "edits": 4,
+          "tags": [
+            "中英切换",
+            "实词误听",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 433.397708
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-MIX-05",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 18,
+      "models": {
+        "qwen": {
+          "edits": 2,
+          "tags": [
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 92.03
+        },
+        "elevenlabs": {
+          "edits": 3,
+          "tags": [
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 325.694417
+        },
+        "soniox": {
+          "edits": 3,
+          "tags": [
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 313.541958
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-MIX-06",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 18,
+      "models": {
+        "qwen": {
+          "edits": 2,
+          "tags": [
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 79.4805
+        },
+        "elevenlabs": {
+          "edits": 3,
+          "tags": [
+            "专名",
+            "实词误听",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 328.873708
+        },
+        "soniox": {
+          "edits": 3,
+          "tags": [
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 311.286583
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-MIX-07",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 16,
+      "models": {
+        "qwen": {
+          "edits": 3,
+          "tags": [
+            "专名",
+            "实词误听",
+            "动作或术语",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 136.044166
+        },
+        "elevenlabs": {
+          "edits": 5,
+          "tags": [
+            "专名",
+            "实词误听",
+            "动作或术语",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 307.855583
+        },
+        "soniox": {
+          "edits": 3,
+          "tags": [
+            "片段改写",
+            "实词误听",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 319.271333
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "H-MIX-08",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 21,
+      "models": {
+        "qwen": {
+          "edits": 5,
+          "tags": [
+            "中英切换",
+            "专名",
+            "实词误听",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 99.32775
+        },
+        "elevenlabs": {
+          "edits": 1,
+          "tags": [
+            "中英切换",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 373.737625
+        },
+        "soniox": {
+          "edits": 3,
+          "tags": [
+            "中英切换",
+            "动作或术语",
+            "断句变化"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 305.046459
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "H-MIX-09",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 21,
+      "models": {
+        "qwen": {
+          "edits": 5,
+          "tags": [
+            "中英切换",
+            "语气词或重复"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 124.204959
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 497.7625
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 297.864417
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-MIX-10",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 18,
+      "models": {
+        "qwen": {
+          "edits": 4,
+          "tags": [
+            "中英切换",
+            "专名",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 116.568791
+        },
+        "elevenlabs": {
+          "edits": 5,
+          "tags": [
+            "中英切换",
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 403.936875
+        },
+        "soniox": {
+          "edits": 5,
+          "tags": [
+            "中英切换",
+            "专名",
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 471.222167
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-MIX-11",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 21,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 102.592625
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 724.331958
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 289.002542
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-MIX-12",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 9,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 300.637583
+        },
+        "elevenlabs": {
+          "edits": 1,
+          "tags": [
+            "实词误听",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 328.002375
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 308.169417
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "H-MIX-13",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 24,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 125.404167
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 349.863333
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 312.529584
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-MIX-14",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 25,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 125.435792
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 401.261833
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 357.613583
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-MIX-15",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 181,
+      "models": {
+        "qwen": {
+          "edits": 7,
+          "tags": [
+            "专名",
+            "语气词或重复",
+            "等义格式",
+            "实词误听",
+            "内容漏增",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 60.131834
+        },
+        "elevenlabs": {
+          "edits": 9,
+          "tags": [
+            "专名",
+            "语气词或重复",
+            "等义格式",
+            "实词误听",
+            "片段改写",
+            "内容漏增",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 314.6495
+        },
+        "soniox": {
+          "edits": 5,
+          "tags": [
+            "专名",
+            "语气词或重复",
+            "等义格式",
+            "实词误听",
+            "内容漏增"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 284.925
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "H-MIX-16",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 31,
+      "models": {
+        "qwen": {
+          "edits": 2,
+          "tags": [
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 289.416458
+        },
+        "elevenlabs": {
+          "edits": 2,
+          "tags": [
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 377.814792
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 294.290833
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-MIX-17",
+      "source": "human_original",
+      "language": "mixed",
+      "referenceTokens": 19,
+      "models": {
+        "qwen": {
+          "edits": 7,
+          "tags": [
+            "中英切换",
+            "片段改写"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 293.076375
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 506.962542
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "实词误听",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 335.141167
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "H-NS-01",
+      "source": "human_original",
+      "language": "silence",
+      "referenceTokens": 0,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 262.146292
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 498.404916
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 358.594
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-NS-02",
+      "source": "human_original",
+      "language": "silence",
+      "referenceTokens": 0,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 94.094291
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 363.02275
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 813.415708
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-NS-03",
+      "source": "human_original",
+      "language": "silence",
+      "referenceTokens": 0,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 176.665041
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 316.223708
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 343.018125
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "H-NS-04",
+      "source": "human_original",
+      "language": "silence",
+      "referenceTokens": 0,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 87.970208
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 315.823583
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 320.386833
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "R-ZH-01",
+      "source": "human_supplemental",
+      "language": "zh",
+      "referenceTokens": 38,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 225.42425
+        },
+        "elevenlabs": {
+          "edits": 6,
+          "tags": [
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 295.266583
+        },
+        "soniox": {
+          "edits": 4,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 431.5995
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "R-ZH-02",
+      "source": "human_supplemental",
+      "language": "zh",
+      "referenceTokens": 46,
+      "models": {
+        "qwen": {
+          "edits": 6,
+          "tags": [
+            "实词误听",
+            "片段改写",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 280.466
+        },
+        "elevenlabs": {
+          "edits": 5,
+          "tags": [
+            "语气词或重复",
+            "实词误听",
+            "片段改写",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 358.3025
+        },
+        "soniox": {
+          "edits": 3,
+          "tags": [
+            "实词误听",
+            "片段改写",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 488.822708
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "R-ZH-03",
+      "source": "human_supplemental",
+      "language": "zh",
+      "referenceTokens": 38,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 242.8365
+        },
+        "elevenlabs": {
+          "edits": 3,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 320.613333
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 459.700125
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "R-ZH-04",
+      "source": "human_supplemental",
+      "language": "zh",
+      "referenceTokens": 50,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 354.629833
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 317.224875
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "专名"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 500.161792
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "R-ZH-05",
+      "source": "human_supplemental",
+      "language": "zh",
+      "referenceTokens": 49,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 668.533083
+        },
+        "elevenlabs": {
+          "edits": 4,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 307.528958
+        },
+        "soniox": {
+          "edits": 4,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 439.991917
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "R-ZH-06",
+      "source": "human_supplemental",
+      "language": "zh",
+      "referenceTokens": 217,
+      "models": {
+        "qwen": {
+          "edits": 4,
+          "tags": [
+            "功能词或词形",
+            "实词误听",
+            "断句变化"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 179.200291
+        },
+        "elevenlabs": {
+          "edits": 4,
+          "tags": [
+            "实词误听",
+            "功能词或词形",
+            "片段改写"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 310.42875
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "实词误听",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 507.765333
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "R-ZH-07",
+      "source": "human_supplemental",
+      "language": "zh",
+      "referenceTokens": 18,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "专名"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 321.559375
+        },
+        "elevenlabs": {
+          "edits": 1,
+          "tags": [
+            "专名"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 341.294125
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "专名"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 467.773083
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "R-ZH-08",
+      "source": "human_supplemental",
+      "language": "zh",
+      "referenceTokens": 40,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 278.718334
+        },
+        "elevenlabs": {
+          "edits": 6,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 382.22975
+        },
+        "soniox": {
+          "edits": 6,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 473.045708
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "R-ZH-09",
+      "source": "human_supplemental",
+      "language": "zh",
+      "referenceTokens": 47,
+      "models": {
+        "qwen": {
+          "edits": 3,
+          "tags": [
+            "功能词或词形",
+            "实词误听",
+            "动作或术语",
+            "断句变化"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 454.437875
+        },
+        "elevenlabs": {
+          "edits": 1,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 329.352916
+        },
+        "soniox": {
+          "edits": 6,
+          "tags": [
+            "功能词或词形",
+            "实词误听",
+            "等义格式",
+            "数值改变"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 459.253125
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "R-ZH-10",
+      "source": "human_supplemental",
+      "language": "zh",
+      "referenceTokens": 35,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 240.810291
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 369.549334
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 489.15175
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "R-MIX-01",
+      "source": "human_supplemental",
+      "language": "mixed",
+      "referenceTokens": 29,
+      "models": {
+        "qwen": {
+          "edits": 2,
+          "tags": [
+            "中英切换",
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 157.473708
+        },
+        "elevenlabs": {
+          "edits": 1,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 345.248583
+        },
+        "soniox": {
+          "edits": 4,
+          "tags": [
+            "中英切换",
+            "专名",
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 507.937875
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "R-MIX-02",
+      "source": "human_supplemental",
+      "language": "mixed",
+      "referenceTokens": 172,
+      "models": {
+        "qwen": {
+          "edits": 5,
+          "tags": [
+            "功能词或词形",
+            "实词误听",
+            "动作或术语",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 111.535458
+        },
+        "elevenlabs": {
+          "edits": 9,
+          "tags": [
+            "语气词或重复",
+            "功能词或词形",
+            "内容漏增",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 352.086459
+        },
+        "soniox": {
+          "edits": 4,
+          "tags": [
+            "语气词或重复",
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 577.264583
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "R-MIX-03",
+      "source": "human_supplemental",
+      "language": "mixed",
+      "referenceTokens": 31,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "实词误听",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 86.175833
+        },
+        "elevenlabs": {
+          "edits": 3,
+          "tags": [
+            "中英切换",
+            "片段改写",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 370.236334
+        },
+        "soniox": {
+          "edits": 3,
+          "tags": [
+            "中英切换",
+            "专名",
+            "等义格式",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 491.139792
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "R-MIX-04",
+      "source": "human_supplemental",
+      "language": "mixed",
+      "referenceTokens": 33,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 319.527125
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 369.52625
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "等义格式",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 511.490833
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "R-MIX-05",
+      "source": "human_supplemental",
+      "language": "mixed",
+      "referenceTokens": 44,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 231.464292
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 313.288208
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 465.56575
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "R-MIX-06",
+      "source": "human_supplemental",
+      "language": "mixed",
+      "referenceTokens": 41,
+      "models": {
+        "qwen": {
+          "edits": 3,
+          "tags": [
+            "中英切换",
+            "实词误听",
+            "动作或术语",
+            "片段改写"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 100.075334
+        },
+        "elevenlabs": {
+          "edits": 10,
+          "tags": [
+            "功能词或词形",
+            "实词误听",
+            "动作或术语",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 325.064375
+        },
+        "soniox": {
+          "edits": 5,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 463.091459
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "R-MIX-07",
+      "source": "human_supplemental",
+      "language": "mixed",
+      "referenceTokens": 14,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 207.888458
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 374.297
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "中英切换",
+            "功能词或词形",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 469.491125
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "R-MIX-08",
+      "source": "human_supplemental",
+      "language": "mixed",
+      "referenceTokens": 32,
+      "models": {
+        "qwen": {
+          "edits": 2,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 66.937875
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 314.97925
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 544.269375
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "R-MIX-09",
+      "source": "human_supplemental",
+      "language": "mixed",
+      "referenceTokens": 131,
+      "models": {
+        "qwen": {
+          "edits": 4,
+          "tags": [
+            "专名",
+            "功能词或词形",
+            "实词误听"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 126.224125
+        },
+        "elevenlabs": {
+          "edits": 4,
+          "tags": [
+            "专名",
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 301.390167
+        },
+        "soniox": {
+          "edits": 8,
+          "tags": [
+            "专名",
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 487.911833
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "R-MIX-10",
+      "source": "human_supplemental",
+      "language": "mixed",
+      "referenceTokens": 40,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 234.221875
+        },
+        "elevenlabs": {
+          "edits": 1,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 309.863625
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 528.869583
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "QP-01",
+      "source": "public",
+      "language": "en",
+      "referenceTokens": 26,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 218.166583
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 309.069541
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 524.420709
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "QP-02",
+      "source": "public",
+      "language": "en",
+      "referenceTokens": 24,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "语气词或重复"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 1089.132208
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 471.656917
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 803.155
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "QP-03",
+      "source": "public",
+      "language": "zh",
+      "referenceTokens": 40,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 185.297666
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 298.538625
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 425.419875
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "QP-04",
+      "source": "public",
+      "language": "zh",
+      "referenceTokens": 61,
+      "models": {
+        "qwen": {
+          "edits": 3,
+          "tags": [
+            "等义格式",
+            "语气词或重复"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 205.50175
+        },
+        "elevenlabs": {
+          "edits": 2,
+          "tags": [
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 336.745584
+        },
+        "soniox": {
+          "edits": 4,
+          "tags": [
+            "专名",
+            "等义格式",
+            "语气词或重复"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 476.138125
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "QP-05",
+      "source": "public",
+      "language": "zh",
+      "referenceTokens": 58,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 234.976292
+        },
+        "elevenlabs": {
+          "edits": 7,
+          "tags": [
+            "中英切换",
+            "实词误听",
+            "动作或术语",
+            "片段改写"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 332.48325
+        },
+        "soniox": {
+          "edits": 6,
+          "tags": [
+            "中英切换",
+            "实词误听",
+            "动作或术语",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 450.549041
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "QP-06",
+      "source": "public",
+      "language": "zh",
+      "referenceTokens": 32,
+      "models": {
+        "qwen": {
+          "edits": 3,
+          "tags": [
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 192.757917
+        },
+        "elevenlabs": {
+          "edits": 3,
+          "tags": [
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 296.086333
+        },
+        "soniox": {
+          "edits": 3,
+          "tags": [
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 481.905083
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "QP-07",
+      "source": "public",
+      "language": "mixed",
+      "referenceTokens": 41,
+      "models": {
+        "qwen": {
+          "edits": 3,
+          "tags": [
+            "语气词或重复",
+            "参考稿待核",
+            "功能词或词形",
+            "断句变化"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 371.236291
+        },
+        "elevenlabs": {
+          "edits": 3,
+          "tags": [
+            "语气词或重复",
+            "参考稿待核",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 420.893
+        },
+        "soniox": {
+          "edits": 5,
+          "tags": [
+            "语气词或重复",
+            "参考稿待核",
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 439.20225
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "QP-08",
+      "source": "public",
+      "language": "mixed",
+      "referenceTokens": 19,
+      "models": {
+        "qwen": {
+          "edits": 8,
+          "tags": [
+            "中英切换",
+            "专名",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 375.96925
+        },
+        "elevenlabs": {
+          "edits": 2,
+          "tags": [
+            "专名",
+            "语气词或重复",
+            "参考稿待核"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 538.637708
+        },
+        "soniox": {
+          "edits": 10,
+          "tags": [
+            "中英切换",
+            "专名",
+            "语气词或重复",
+            "参考稿待核",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 538.336875
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "QP-09",
+      "source": "public",
+      "language": "zh",
+      "referenceTokens": 35,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 187.058583
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 306.742375
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 457.208625
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "QP-10",
+      "source": "public",
+      "language": "en",
+      "referenceTokens": 23,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 282.592834
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 521.896458
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "实词误听",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 646.179834
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "QP-11",
+      "source": "public",
+      "language": "en",
+      "referenceTokens": 25,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 336.089666
+        },
+        "elevenlabs": {
+          "edits": 12,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 392.244333
+        },
+        "soniox": {
+          "edits": 13,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 618.17625
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "QP-12",
+      "source": "public",
+      "language": "mixed",
+      "referenceTokens": 45,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "语气词或重复"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 197.547584
+        },
+        "elevenlabs": {
+          "edits": 1,
+          "tags": [
+            "语气词或重复"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 305.095333
+        },
+        "soniox": {
+          "edits": 3,
+          "tags": [
+            "语气词或重复",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 434.311792
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "QP-13",
+      "source": "public",
+      "language": "zh",
+      "referenceTokens": 54,
+      "models": {
+        "qwen": {
+          "edits": 2,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 175.38775
+        },
+        "elevenlabs": {
+          "edits": 2,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 337.385666
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 460.650458
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "QP-14",
+      "source": "public",
+      "language": "mixed",
+      "referenceTokens": 21,
+      "models": {
+        "qwen": {
+          "edits": 2,
+          "tags": [
+            "参考稿待核",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 631.549959
+        },
+        "elevenlabs": {
+          "edits": 2,
+          "tags": [
+            "参考稿待核",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 744.169584
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "参考稿待核"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 837.71675
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "QP-15",
+      "source": "public",
+      "language": "mixed",
+      "referenceTokens": 38,
+      "models": {
+        "qwen": {
+          "edits": 4,
+          "tags": [
+            "语气词或重复",
+            "实词误听",
+            "中英切换",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 328.846792
+        },
+        "elevenlabs": {
+          "edits": 5,
+          "tags": [
+            "语气词或重复",
+            "实词误听",
+            "中英切换",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 460.749583
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "实词误听",
+            "中英切换",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 527.502125
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "QP-16",
+      "source": "public",
+      "language": "mixed",
+      "referenceTokens": 34,
+      "models": {
+        "qwen": {
+          "edits": 8,
+          "tags": [
+            "语气词或重复",
+            "中英切换",
+            "参考稿待核",
+            "断句变化"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 434.422875
+        },
+        "elevenlabs": {
+          "edits": 6,
+          "tags": [
+            "语气词或重复",
+            "参考稿待核"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 447.249292
+        },
+        "soniox": {
+          "edits": 6,
+          "tags": [
+            "语气词或重复",
+            "中英切换",
+            "功能词或词形",
+            "参考稿待核"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 871.162375
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "QP-17",
+      "source": "public",
+      "language": "zh",
+      "referenceTokens": 66,
+      "models": {
+        "qwen": {
+          "edits": 2,
+          "tags": [
+            "语气词或重复",
+            "实词误听"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 189.007042
+        },
+        "elevenlabs": {
+          "edits": 2,
+          "tags": [
+            "语气词或重复",
+            "实词误听"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 291.470042
+        },
+        "soniox": {
+          "edits": 5,
+          "tags": [
+            "语气词或重复",
+            "实词误听",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 467.402916
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "QP-18",
+      "source": "public",
+      "language": "en",
+      "referenceTokens": 28,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 438.9265
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 524.650667
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 443.187458
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "QP-19",
+      "source": "public",
+      "language": "en",
+      "referenceTokens": 59,
+      "models": {
+        "qwen": {
+          "edits": 2,
+          "tags": [
+            "专名",
+            "断句变化"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 248.537708
+        },
+        "elevenlabs": {
+          "edits": 5,
+          "tags": [
+            "专名",
+            "语气词或重复",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 307.735333
+        },
+        "soniox": {
+          "edits": 2,
+          "tags": [
+            "专名",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 430.688708
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "QP-20",
+      "source": "public",
+      "language": "en",
+      "referenceTokens": 28,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 265.921291
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 380.370625
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 464.614083
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "QP-21",
+      "source": "public",
+      "language": "en",
+      "referenceTokens": 29,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 177.107833
+        },
+        "elevenlabs": {
+          "edits": 1,
+          "tags": [
+            "实词误听"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 368.401792
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "实词误听"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 481.099541
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "QP-22",
+      "source": "public",
+      "language": "zh",
+      "referenceTokens": 45,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 203.175041
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 297.092167
+        },
+        "soniox": {
+          "edits": 4,
+          "tags": [
+            "语气词或重复",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 465.022709
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "QP-23",
+      "source": "public",
+      "language": "zh",
+      "referenceTokens": 44,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "语气词或重复"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 237.998042
+        },
+        "elevenlabs": {
+          "edits": 7,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 292.446542
+        },
+        "soniox": {
+          "edits": 7,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 419.297041
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "QP-24",
+      "source": "public",
+      "language": "en",
+      "referenceTokens": 24,
+      "models": {
+        "qwen": {
+          "edits": 3,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 237.838708
+        },
+        "elevenlabs": {
+          "edits": 2,
+          "tags": [
+            "实词误听",
+            "动作或术语",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 344.232458
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "实词误听",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 456.354875
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "loss",
+        "elevenlabs+soniox": "loss"
+      }
+    },
+    {
+      "id": "QP-25",
+      "source": "public",
+      "language": "en",
+      "referenceTokens": 28,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "实词误听"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 626.078625
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 471.093625
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 514.862084
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "loss",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "QP-26",
+      "source": "public",
+      "language": "zh",
+      "referenceTokens": 66,
+      "models": {
+        "qwen": {
+          "edits": 4,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 190.841125
+        },
+        "elevenlabs": {
+          "edits": 9,
+          "tags": [
+            "功能词或词形",
+            "实词误听",
+            "片段改写",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 311.8975
+        },
+        "soniox": {
+          "edits": 9,
+          "tags": [
+            "功能词或词形",
+            "实词误听",
+            "片段改写",
+            "动作或术语"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 467.979041
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "tie"
+      }
+    },
+    {
+      "id": "QP-27",
+      "source": "public",
+      "language": "zh",
+      "referenceTokens": 52,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 232.8505
+        },
+        "elevenlabs": {
+          "edits": 1,
+          "tags": [
+            "语气词或重复",
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 294.35025
+        },
+        "soniox": {
+          "edits": 4,
+          "tags": [
+            "语气词或重复",
+            "片段改写",
+            "功能词或词形",
+            "实词误听"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 508.198333
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "QP-28",
+      "source": "public",
+      "language": "zh",
+      "referenceTokens": 83,
+      "models": {
+        "qwen": {
+          "edits": 1,
+          "tags": [
+            "等义格式"
+          ],
+          "formatOnly": true,
+          "stopToFinalMS": 391.928583
+        },
+        "elevenlabs": {
+          "edits": 2,
+          "tags": [
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 304.088458
+        },
+        "soniox": {
+          "edits": 3,
+          "tags": [
+            "功能词或词形",
+            "等义格式"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 440.593708
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "win",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "QP-29",
+      "source": "public",
+      "language": "zh",
+      "referenceTokens": 35,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 209.743625
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 299.106708
+        },
+        "soniox": {
+          "edits": 1,
+          "tags": [
+            "功能词或词形"
+          ],
+          "formatOnly": false,
+          "stopToFinalMS": 419.203625
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "win",
+        "elevenlabs+soniox": "win"
+      }
+    },
+    {
+      "id": "QP-30",
+      "source": "public",
+      "language": "zh",
+      "referenceTokens": 35,
+      "models": {
+        "qwen": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 225.819625
+        },
+        "elevenlabs": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 315.153375
+        },
+        "soniox": {
+          "edits": 0,
+          "tags": [],
+          "formatOnly": false,
+          "stopToFinalMS": 446.898084
+        }
+      },
+      "pairs": {
+        "qwen+elevenlabs": "tie",
+        "qwen+soniox": "tie",
+        "elevenlabs+soniox": "tie"
+      }
+    }
+  ]
+}

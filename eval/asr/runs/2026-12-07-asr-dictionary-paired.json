@@ -1,0 +1,604 @@
+{
+  "id": "2026-12-07-asr-dictionary-paired",
+  "dataset": "asr-full100-v1",
+  "dictionarySize": 8,
+  "sampleIDs": [
+    "H-ZH-01",
+    "H-ZH-04",
+    "H-ZH-05",
+    "H-ZH-06",
+    "H-ZH-07",
+    "H-ZH-11",
+    "H-EN-03",
+    "H-EN-04",
+    "H-EN-05",
+    "H-EN-06",
+    "H-EN-07",
+    "H-MIX-02",
+    "H-MIX-04",
+    "H-MIX-05",
+    "H-MIX-06",
+    "H-MIX-07",
+    "H-MIX-08",
+    "H-MIX-15",
+    "H-MIX-16"
+  ],
+  "audioSecondsPerArm": 250.087,
+  "configuration": {
+    "pace": "real time",
+    "freshConnectionPerAttempt": true,
+    "concurrencyPerProvider": 2,
+    "armOrder": "alternating by original sample index",
+    "onRequestFields": {
+      "qwen": "session.input_audio_transcription.corpus.text",
+      "soniox": "context.terms",
+      "elevenlabs": "keyterms query parameters"
+    }
+  },
+  "providers": {
+    "qwen": {
+      "off": {
+        "finals": 19,
+        "failures": {},
+        "byLanguage": {
+          "zh": {
+            "n": 6,
+            "edits": 6,
+            "referenceTokens": 154,
+            "percent": 3.9
+          },
+          "en": {
+            "n": 5,
+            "edits": 5,
+            "referenceTokens": 103,
+            "percent": 4.85
+          },
+          "mixed": {
+            "n": 8,
+            "edits": 24,
+            "referenceTokens": 338,
+            "percent": 7.1
+          }
+        },
+        "byRole": {
+          "target": {
+            "n": 8,
+            "edits": 18,
+            "referenceTokens": 174,
+            "percent": 10.34,
+            "entityHits": 1,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          },
+          "near_match": {
+            "n": 3,
+            "edits": 4,
+            "referenceTokens": 63,
+            "percent": 6.35,
+            "entityHits": 1,
+            "confusableTriggers": 1,
+            "clipsWithUnexpectedTerms": 1
+          },
+          "control": {
+            "n": 3,
+            "edits": 1,
+            "referenceTokens": 72,
+            "percent": 1.39,
+            "entityHits": 0,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          },
+          "unprompted": {
+            "n": 5,
+            "edits": 12,
+            "referenceTokens": 286,
+            "percent": 4.2,
+            "entityHits": 2,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          }
+        },
+        "previewBeforeStop": 19,
+        "firstPartialMS": {
+          "n": 19,
+          "p50": 1542.8,
+          "p95": 2495.3
+        },
+        "stopToFinalMS": {
+          "n": 19,
+          "p50": 75.6,
+          "p95": 378.5
+        }
+      },
+      "on": {
+        "finals": 19,
+        "failures": {},
+        "byLanguage": {
+          "zh": {
+            "n": 6,
+            "edits": 6,
+            "referenceTokens": 154,
+            "percent": 3.9
+          },
+          "en": {
+            "n": 5,
+            "edits": 7,
+            "referenceTokens": 103,
+            "percent": 6.8
+          },
+          "mixed": {
+            "n": 8,
+            "edits": 20,
+            "referenceTokens": 338,
+            "percent": 5.92
+          }
+        },
+        "byRole": {
+          "target": {
+            "n": 8,
+            "edits": 13,
+            "referenceTokens": 174,
+            "percent": 7.47,
+            "entityHits": 5,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          },
+          "near_match": {
+            "n": 3,
+            "edits": 5,
+            "referenceTokens": 63,
+            "percent": 7.94,
+            "entityHits": 1,
+            "confusableTriggers": 1,
+            "clipsWithUnexpectedTerms": 1
+          },
+          "control": {
+            "n": 3,
+            "edits": 1,
+            "referenceTokens": 72,
+            "percent": 1.39,
+            "entityHits": 0,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          },
+          "unprompted": {
+            "n": 5,
+            "edits": 14,
+            "referenceTokens": 286,
+            "percent": 4.9,
+            "entityHits": 1,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          }
+        },
+        "previewBeforeStop": 19,
+        "firstPartialMS": {
+          "n": 19,
+          "p50": 1468.3,
+          "p95": 2278.6
+        },
+        "stopToFinalMS": {
+          "n": 19,
+          "p50": 112.7,
+          "p95": 271.5
+        }
+      },
+      "name": "Qwen 新加坡",
+      "model": "qwen3-asr-flash-realtime",
+      "pairs": 19,
+      "cost": {
+        "currency": "USD",
+        "baselineHourlyRate": 0.324,
+        "enabledHourlyAudioRate": 0.324,
+        "baselineEstimateUSD": 0.02251,
+        "enabledAudioEstimateUSD": 0.02251,
+        "source": "https://www.alibabacloud.com/help/en/model-studio/qwen3-asr-flash-realtime"
+      },
+      "pairedLatencyDeltaMS": {
+        "firstPartial": {
+          "n": 19,
+          "p50": -16.6,
+          "p95": 393.1
+        },
+        "stopToFinal": {
+          "n": 19,
+          "p50": 15.5,
+          "p95": 73.9
+        }
+      },
+      "changes": {
+        "targetGains": [
+          "H-ZH-01",
+          "H-EN-05",
+          "H-MIX-02",
+          "H-MIX-08"
+        ],
+        "targetLosses": [],
+        "newConfusableTriggers": [],
+        "newUnexpectedTermClips": []
+      }
+    },
+    "soniox": {
+      "off": {
+        "finals": 19,
+        "failures": {},
+        "byLanguage": {
+          "zh": {
+            "n": 6,
+            "edits": 23,
+            "referenceTokens": 154,
+            "percent": 14.94
+          },
+          "en": {
+            "n": 5,
+            "edits": 14,
+            "referenceTokens": 103,
+            "percent": 13.59
+          },
+          "mixed": {
+            "n": 8,
+            "edits": 26,
+            "referenceTokens": 338,
+            "percent": 7.69
+          }
+        },
+        "byRole": {
+          "target": {
+            "n": 8,
+            "edits": 25,
+            "referenceTokens": 174,
+            "percent": 14.37,
+            "entityHits": 3,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          },
+          "near_match": {
+            "n": 3,
+            "edits": 12,
+            "referenceTokens": 63,
+            "percent": 19.05,
+            "entityHits": 1,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          },
+          "control": {
+            "n": 3,
+            "edits": 12,
+            "referenceTokens": 72,
+            "percent": 16.67,
+            "entityHits": 0,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          },
+          "unprompted": {
+            "n": 5,
+            "edits": 14,
+            "referenceTokens": 286,
+            "percent": 4.9,
+            "entityHits": 3,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          }
+        },
+        "previewBeforeStop": 19,
+        "firstPartialMS": {
+          "n": 18,
+          "p50": 3816.7,
+          "p95": 5331.9
+        },
+        "stopToFinalMS": {
+          "n": 19,
+          "p50": 289.9,
+          "p95": 326.1
+        }
+      },
+      "on": {
+        "finals": 19,
+        "failures": {},
+        "byLanguage": {
+          "zh": {
+            "n": 6,
+            "edits": 22,
+            "referenceTokens": 154,
+            "percent": 14.29
+          },
+          "en": {
+            "n": 5,
+            "edits": 14,
+            "referenceTokens": 103,
+            "percent": 13.59
+          },
+          "mixed": {
+            "n": 8,
+            "edits": 17,
+            "referenceTokens": 338,
+            "percent": 5.03
+          }
+        },
+        "byRole": {
+          "target": {
+            "n": 8,
+            "edits": 16,
+            "referenceTokens": 174,
+            "percent": 9.2,
+            "entityHits": 8,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          },
+          "near_match": {
+            "n": 3,
+            "edits": 12,
+            "referenceTokens": 63,
+            "percent": 19.05,
+            "entityHits": 0,
+            "confusableTriggers": 3,
+            "clipsWithUnexpectedTerms": 3
+          },
+          "control": {
+            "n": 3,
+            "edits": 14,
+            "referenceTokens": 72,
+            "percent": 19.44,
+            "entityHits": 0,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          },
+          "unprompted": {
+            "n": 5,
+            "edits": 11,
+            "referenceTokens": 286,
+            "percent": 3.85,
+            "entityHits": 3,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          }
+        },
+        "previewBeforeStop": 18,
+        "firstPartialMS": {
+          "n": 18,
+          "p50": 4106.0,
+          "p95": 5449.4
+        },
+        "stopToFinalMS": {
+          "n": 19,
+          "p50": 332.2,
+          "p95": 862.9
+        }
+      },
+      "name": "Soniox v6",
+      "model": "stt-rt-v6",
+      "pairs": 19,
+      "cost": {
+        "currency": "USD",
+        "baselineHourlyRate": 0.12,
+        "enabledHourlyAudioRate": 0.12,
+        "baselineEstimateUSD": 0.00834,
+        "enabledAudioEstimateUSD": 0.00834,
+        "source": "https://soniox.com/pricing",
+        "additionalEnabledContextUSDPerMillionInputTokens": 4,
+        "enabledAudioEstimateExcludesContext": true
+      },
+      "pairedLatencyDeltaMS": {
+        "firstPartial": {
+          "n": 18,
+          "p50": 11.7,
+          "p95": 1013.5
+        },
+        "stopToFinal": {
+          "n": 19,
+          "p50": 42.0,
+          "p95": 539.3
+        }
+      },
+      "changes": {
+        "targetGains": [
+          "H-ZH-01",
+          "H-EN-03",
+          "H-EN-05",
+          "H-MIX-05",
+          "H-MIX-16"
+        ],
+        "targetLosses": [],
+        "newConfusableTriggers": [
+          "H-ZH-06",
+          "H-EN-06",
+          "H-MIX-06"
+        ],
+        "newUnexpectedTermClips": [
+          "H-ZH-06",
+          "H-EN-06",
+          "H-MIX-06"
+        ]
+      }
+    },
+    "elevenlabs": {
+      "off": {
+        "finals": 19,
+        "failures": {},
+        "byLanguage": {
+          "zh": {
+            "n": 6,
+            "edits": 24,
+            "referenceTokens": 154,
+            "percent": 15.58
+          },
+          "en": {
+            "n": 5,
+            "edits": 15,
+            "referenceTokens": 103,
+            "percent": 14.56
+          },
+          "mixed": {
+            "n": 8,
+            "edits": 31,
+            "referenceTokens": 338,
+            "percent": 9.17
+          }
+        },
+        "byRole": {
+          "target": {
+            "n": 8,
+            "edits": 23,
+            "referenceTokens": 174,
+            "percent": 13.22,
+            "entityHits": 2,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          },
+          "near_match": {
+            "n": 3,
+            "edits": 12,
+            "referenceTokens": 63,
+            "percent": 19.05,
+            "entityHits": 1,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          },
+          "control": {
+            "n": 3,
+            "edits": 11,
+            "referenceTokens": 72,
+            "percent": 15.28,
+            "entityHits": 0,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          },
+          "unprompted": {
+            "n": 5,
+            "edits": 24,
+            "referenceTokens": 286,
+            "percent": 8.39,
+            "entityHits": 0,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          }
+        },
+        "previewBeforeStop": 19,
+        "firstPartialMS": {
+          "n": 19,
+          "p50": 2301.2,
+          "p95": 3237.3
+        },
+        "stopToFinalMS": {
+          "n": 19,
+          "p50": 318.0,
+          "p95": 866.4
+        }
+      },
+      "on": {
+        "finals": 19,
+        "failures": {},
+        "byLanguage": {
+          "zh": {
+            "n": 6,
+            "edits": 22,
+            "referenceTokens": 154,
+            "percent": 14.29
+          },
+          "en": {
+            "n": 5,
+            "edits": 15,
+            "referenceTokens": 103,
+            "percent": 14.56
+          },
+          "mixed": {
+            "n": 8,
+            "edits": 21,
+            "referenceTokens": 338,
+            "percent": 6.21
+          }
+        },
+        "byRole": {
+          "target": {
+            "n": 8,
+            "edits": 14,
+            "referenceTokens": 174,
+            "percent": 8.05,
+            "entityHits": 7,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          },
+          "near_match": {
+            "n": 3,
+            "edits": 11,
+            "referenceTokens": 63,
+            "percent": 17.46,
+            "entityHits": 1,
+            "confusableTriggers": 2,
+            "clipsWithUnexpectedTerms": 2
+          },
+          "control": {
+            "n": 3,
+            "edits": 12,
+            "referenceTokens": 72,
+            "percent": 16.67,
+            "entityHits": 0,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          },
+          "unprompted": {
+            "n": 5,
+            "edits": 21,
+            "referenceTokens": 286,
+            "percent": 7.34,
+            "entityHits": 1,
+            "confusableTriggers": 0,
+            "clipsWithUnexpectedTerms": 0
+          }
+        },
+        "previewBeforeStop": 19,
+        "firstPartialMS": {
+          "n": 19,
+          "p50": 2214.8,
+          "p95": 3346.6
+        },
+        "stopToFinalMS": {
+          "n": 19,
+          "p50": 326.0,
+          "p95": 445.0
+        }
+      },
+      "name": "ElevenLabs Scribe v3 Live",
+      "model": "scribe_v3_live",
+      "pairs": 19,
+      "cost": {
+        "currency": "USD",
+        "baselineHourlyRate": 0.22,
+        "enabledHourlyAudioRate": 0.27,
+        "baselineEstimateUSD": 0.01528,
+        "enabledAudioEstimateUSD": 0.01876,
+        "source": "https://elevenlabs.io/pricing/api"
+      },
+      "pairedLatencyDeltaMS": {
+        "firstPartial": {
+          "n": 19,
+          "p50": -74.0,
+          "p95": 1460.3
+        },
+        "stopToFinal": {
+          "n": 19,
+          "p50": -2.2,
+          "p95": 98.9
+        }
+      },
+      "changes": {
+        "targetGains": [
+          "H-ZH-01",
+          "H-EN-05",
+          "H-MIX-02",
+          "H-MIX-05",
+          "H-MIX-16"
+        ],
+        "targetLosses": [],
+        "newConfusableTriggers": [
+          "H-ZH-06",
+          "H-MIX-06"
+        ],
+        "newUnexpectedTermClips": [
+          "H-ZH-06",
+          "H-MIX-06"
+        ]
+      }
+    }
+  }
+}
