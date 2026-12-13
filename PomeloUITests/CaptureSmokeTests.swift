@@ -201,6 +201,35 @@ final class CaptureSmokeTests: XCTestCase {
       XCTAssertEqual(XCTWaiter.wait(for: [written], timeout: 5), .completed,
         "Export not found. Directory contains \((try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? [])")
       XCTAssertTrue(try String(contentsOf: exported, encoding: .utf8).contains(final))
+
+      let search = app.textFields["archive.search_body"]
+      try require(search, "Archive search missing")
+      search.click()
+      search.typeText("no matching capture")
+      let empty = app.descendants(matching: .any)["archive.empty"].firstMatch
+      try require(empty, "Search did not show an empty result")
+      XCTAssertFalse(export.isEnabled)
+      search.click()
+      search.typeKey("a", modifierFlags: .command)
+      search.typeText("QA sample")
+      try require(preview, "Matching archived record did not return")
+      app.buttons["archive.selection_mode"].click()
+      app.buttons["archive.select_all_results"].click()
+      let selected = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+        export.isEnabled && export.label.contains("(1)")
+      }, object: nil)
+      XCTAssertEqual(XCTWaiter.wait(for: [selected], timeout: 5), .completed)
+
+      let recordExport = app.buttons["archive.export_single"].firstMatch
+      try require(recordExport, "Single record export missing")
+      recordExport.click()
+      let cancelSave = app.buttons["CancelButton"].firstMatch
+      try require(cancelSave, "Single record export did not open a save panel")
+      cancelSave.click()
+      XCTAssertTrue(cancelSave.waitForNonExistence(timeout: 5))
+      XCTAssertTrue(export.label.contains("(1)"), "Canceling should preserve the selected result")
+      let files = try FileManager.default.contentsOfDirectory(atPath: root.path)
+      XCTAssertEqual(files.filter { $0.hasSuffix(".md") }, ["Pomelo-Archive.md"])
     }
   }
 

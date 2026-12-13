@@ -6,6 +6,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+
+        F70000000000000000000001 = {isa = PBXBuildFile; fileRef = F70000000000000000000003; };
+        F70000000000000000000002 = {isa = PBXBuildFile; fileRef = F70000000000000000000004; };
+        F70000000000000000000005 = {isa = PBXBuildFile; fileRef = F70000000000000000000003; };
+        F70000000000000000000006 = {isa = PBXBuildFile; fileRef = F70000000000000000000007; };
+        F70000000000000000000008 = {isa = PBXBuildFile; fileRef = F70000000000000000000009; settings = {ATTRIBUTES = (CodeSignOnCopy); }; };
         B5A000000000000000000001 = {isa = PBXBuildFile; fileRef = B5A000000000000000000002; };
         B5A000000000000000000003 = {isa = PBXBuildFile; fileRef = B5A000000000000000000004; };
         F40000000000000000000002 /* VolcStreamingASR.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000001; };
@@ -65,7 +71,25 @@
         A90000000000000000000004 /* CaptureSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A90000000000000000000003; };
 /* End PBXBuildFile section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+
+        F70000000000000000000010 /* Embed Archive CLI */ = {
+            isa = PBXCopyFilesBuildPhase;
+            buildActionMask = 2147483647;
+            dstPath = Contents/Helpers;
+            dstSubfolderSpec = 1;
+            files = (F70000000000000000000008,);
+            name = "Embed Archive CLI";
+            runOnlyForDeploymentPostprocessing = 0;
+        };
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXContainerItemProxy section */
+
+        F70000000000000000000011 = {isa = PBXContainerItemProxy;
+            containerPortal = 000000000000000000000001; proxyType = 1;
+            remoteGlobalIDString = F7000000000000000000000A; remoteInfo = PomeloCLI;
+        };
 		000000000000000000000009 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 000000000000000000000001 /* Project object */;
@@ -77,6 +101,11 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+
+        F70000000000000000000003 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ArchiveCLI/ArchiveCLIWire.swift; sourceTree = "<group>"; };
+        F70000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ArchiveCLI/ArchiveCLIService.swift; sourceTree = "<group>"; };
+        F70000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PomeloCLI/main.swift; sourceTree = "<group>"; };
+        F70000000000000000000009 = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; path = pomelo; sourceTree = BUILT_PRODUCTS_DIR; };
         B5A000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = image.svg; path = ../docs/design/assets/brand/logo.svg; sourceTree = "<group>"; };
         B5A000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Resources/Pomelo.icns; sourceTree = "<group>"; };
         F40000000000000000000001 /* VolcStreamingASR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/VolcStreamingASR.swift; sourceTree = "<group>"; };
@@ -184,6 +213,7 @@
 			isa = PBXGroup;
 			children = (
 				000000000000000000000005 /* Pomelo */,
+                F70000000000000000000007,
 				000000000000000000000006 /* PomeloTests */,
 				A90000000000000000000005 /* PomeloUITests */,
 				000000000000000000000007 /* Products */,
@@ -217,6 +247,8 @@
                 C4A4D9D97B564FB2D8163C49 /* CaptureEditor.swift */,
                 0AE685EEFDDF931B995888A7 /* ShortcutPreferencesStore.swift */,
                 F50000000000000000000045 /* CaptureArchiveStore.swift */,
+                F70000000000000000000003,
+                F70000000000000000000004,
                 A1A2E09128C734069A9AA356 /* CaptureDraftStore.swift */,
                 9F839C270442ACC7E21DFD3A /* ShortcutGestureMachine.swift */,
                 DB425499A7951C759938AAED /* MarkdownCodec.swift */,
@@ -247,6 +279,7 @@
 			isa = PBXGroup;
 			children = (
 				000000000000000000000010 /* Pomelo.app */,
+                F70000000000000000000009,
 				000000000000000000000011 /* PomeloTests.xctest */,
 				A90000000000000000000002 /* PomeloUITests.xctest */,
 			);
@@ -257,6 +290,18 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+
+        F7000000000000000000000A /* PomeloCLI */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = F7000000000000000000000B;
+            buildPhases = (F7000000000000000000000C,);
+            buildRules = ();
+            dependencies = ();
+            name = PomeloCLI;
+            productName = pomelo;
+            productReference = F70000000000000000000009;
+            productType = "com.apple.product-type.tool";
+        };
 		000000000000000000000002 /* Pomelo */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 000000000000000000000041 /* Build configuration list for Pomelo */;
@@ -264,9 +309,10 @@
 				000000000000000000000030 /* Sources */,
                 F10000000000000000000003 /* Frameworks */,
                 F10000000000000000000007 /* Resources */,
+                F70000000000000000000010,
 			);
 			buildRules = ();
-			dependencies = ();
+			dependencies = (F70000000000000000000012,);
 			packageProductDependencies = (F10000000000000000000002,);
             name = Pomelo;
 			productName = Pomelo;
@@ -327,6 +373,7 @@
             projectDirPath = "";
 			projectRoot = "";
 			targets = (
+                F7000000000000000000000A,
 				000000000000000000000002 /* Pomelo */,
 				000000000000000000000003 /* PomeloTests */,
 				A90000000000000000000001 /* PomeloUITests */,
@@ -335,6 +382,13 @@
 /* End PBXProject section */
 
 /* Begin PBXSourcesBuildPhase section */
+
+        F7000000000000000000000C = {
+            isa = PBXSourcesBuildPhase;
+            buildActionMask = 2147483647;
+            files = (F70000000000000000000005, F70000000000000000000006,);
+            runOnlyForDeploymentPostprocessing = 0;
+        };
 		000000000000000000000030 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -359,6 +413,8 @@
                 2A5FBA763842DEA213E4CD26 /* CaptureEditor.swift in Sources */,
                 C84298F8D853BDA5C4BC2658 /* ShortcutPreferencesStore.swift in Sources */,
                 F50000000000000000000046 /* CaptureArchiveStore.swift in Sources */,
+                F70000000000000000000001,
+                F70000000000000000000002,
                 1734DCAB4C587E39F035E87A /* CaptureDraftStore.swift in Sources */,
                 79D598162FB3B0DE1B1E9736 /* ShortcutGestureMachine.swift in Sources */,
                 BB21ED53DB92A8E1D239400B /* MarkdownCodec.swift in Sources */,
@@ -389,6 +445,10 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+
+        F70000000000000000000012 = {isa = PBXTargetDependency;
+            target = F7000000000000000000000A; targetProxy = F70000000000000000000011;
+        };
 		000000000000000000000008 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 000000000000000000000002 /* Pomelo */;
@@ -409,6 +469,20 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
+
+        F7000000000000000000000D = {isa = XCBuildConfiguration; buildSettings = {
+            PRODUCT_NAME = pomelo; PRODUCT_MODULE_NAME = PomeloArchiveCommand; MACOSX_DEPLOYMENT_TARGET = 15.0; SWIFT_VERSION = 5.0;
+            CODE_SIGN_STYLE = Automatic; CODE_SIGN_IDENTITY = "-"; SKIP_INSTALL = YES;
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+        }; name = Debug; };
+        F7000000000000000000000E = {isa = XCBuildConfiguration; buildSettings = {
+            PRODUCT_NAME = pomelo; PRODUCT_MODULE_NAME = PomeloArchiveCommand; MACOSX_DEPLOYMENT_TARGET = 15.0; SWIFT_VERSION = 5.0;
+            CODE_SIGN_STYLE = Automatic; CODE_SIGN_IDENTITY = "-"; SKIP_INSTALL = YES;
+        }; name = Release; };
+        F7000000000000000000000F = {isa = XCBuildConfiguration; buildSettings = {
+            PRODUCT_NAME = pomelo; PRODUCT_MODULE_NAME = PomeloArchiveCommand; MACOSX_DEPLOYMENT_TARGET = 15.0; SWIFT_VERSION = 5.0;
+            CODE_SIGN_STYLE = Automatic; CODE_SIGN_IDENTITY = "-"; SKIP_INSTALL = YES;
+        }; name = Smoke; };
 		000000000000000000000050 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -553,6 +627,12 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+
+        F7000000000000000000000B = {isa = XCConfigurationList;
+            buildConfigurations = (F7000000000000000000000D, F7000000000000000000000E, F7000000000000000000000F,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
 		000000000000000000000040 /* Build configuration list for project */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

@@ -9,7 +9,7 @@
 构建一款 **macOS 原生的轻量级 Thought Capture 工具**：用户通过一个全局快捷键唤起统一的文字／语音输入入口，将想法和待办 **Direct Send** 至已有应用，随后立即回到原本的工作中。
 
 **MVP 里程碑：** 跑通「快捷键唤起 → 文字或语音输入 → Obsidian Direct Send」的端到端流程；先使用一个经过验证的 ASR Provider。  
-**V1 交付目标：** 在 MVP 基础上交付 Apple Notes、Obsidian、Todoist、BYOK、本地存档与可选的语音纠错定稿。Captures、Home 和 External Agent CLI 沿用本地产品规划，发布前完成异常恢复和系统回归。
+**V1 交付目标：** 在 MVP 基础上交付 Apple Notes、Obsidian、Todoist、BYOK、本地存档与可选的语音纠错定稿，并交付存档筛选导出与面向外部 Agent 的只读 CLI。发布前完成异常恢复和系统回归。
 
 ## V1 验收标准
 
@@ -18,9 +18,8 @@
 3. **转录纠错：** Basic 停录后交付单路识别稿，Full 先显示初稿，再用双路转录纠错并开放编辑。保留原意和措辞，用户可跳过纠错，失败时保留原稿。以固定测试集、内容误改率、时延和实机验收为依据。
 4. **真实应用体验：** 能在实际 macOS 使用场景中向 Apple Notes、Obsidian、Todoist 完成交付，无需手动切换到目标应用；基础快捷键、输入焦点、权限、取消及重复操作经实机验证。
 5. **存档与可靠性：** 已取得的文字保存在本地，支持重启后查阅、复制、导出或重发。发送失败时保留可恢复的内容。
-6. **Captures：** 组合日期、目的地和搜索条件，按筛选范围导出，保留可供外部 Agent 引用的记录 ID。
-7. **Home：** 为与既有问题相关的新记录提供可核对来源的简短提示，支持整理、保存或交接。
-8. **External Agent CLI：** 在用户授权范围内查找原文和增量记录，支持撤销连接。
+6. **Advanced Export** 支持组合正文文字匹配、存档日期、目的地和状态。支持导出完整匹配集、勾选的记录或单条记录，提供 Markdown、CSV 与单条快速复制。
+7. **CLI** 允许用户常用的 AI Agent 在授权后按需检索、遍历及读取全部 Pomelo 存档，以已保存的正文作为上下文。
 
 ## Feature Roadmap
 
@@ -33,14 +32,14 @@
 | F4 | Destination Integrations | Apple Notes、Todoist 集成；后台默认目的地设置与 `@destination` 单次覆盖 | V1 | Done | [产品设计](features/destination-integrations/product-design.md) · [开发设计](features/destination-integrations/development-design.md) |
 | F5 | Settings & BYOK | 正式设置与多语言界面、模型与 API Key 配置、各 App 目的地设置、SQLite 文字存档及复制、导出和重发 | V1 | Done | [产品设计](features/settings-byok/product-design.md) · [开发验收](features/settings-byok/development-design.md#交付结论与发布验收) |
 | F6 | ASR Correction | Basic 单模型转录、Full 双路纠错定稿、立即编辑或发送原稿、失败回退 | V1 | Done | [产品设计](features/streaming-asr/product-design.md#e3-前台定稿扩展--主路径已验收) · [开发验收](features/streaming-asr/development-design.md#2026-12-13-e3-主路径验收结论) · [ASR 评测](../eval/asr/eval-dashboard.md) |
-| F7 | Captures & Agents | 基于现有存档完善检索和筛选导出，规划 Home 提示与 External Agent CLI | V1 | Planned | 待创建 |
+| F7 | Advanced Export & CLI | 存档正文检索、日期、目的地和状态筛选、按筛选结果或勾选范围导出 Markdown／CSV、单条导出与快速复制，以及供外部 Agent 按需读取存档的 CLI | V1 | Testing | [产品设计](features/advanced-export-cli/product-design.md) · [开发设计](features/advanced-export-cli/development-design.md) |
 | F8 | Reliability & Release | 完整异常恢复、正式 Todoist OAuth、签名与系统权限回归、辅助功能和发布打包 | V1 | Planned | 待创建 |
 
 > F0–F5 已进入远端 `main`。F5 的 SQLite 存档及设置已完成开发验收，VoiceOver 实听、正式 Todoist OAuth 和签名包回归归入发布验收。
 >
 > F6 收束于 Correction。原 Voice Polish、按目的地改写和自定义 Instructions 从 V1 交付范围移除。E3 直连主路径已在功能分支实机验收。OpenRouter 的 ElevenLabs Scribe 实时预览单独待验。
 >
-> F7、F8 沿用本地产品规划的编号。早期设计里提到的 F7 发布验收对应现表中的 F8。F5 已交付的文字存档能力可作为 Captures 的基础，Home 和 External Agent CLI 仍属规划。发布阶段继续跟踪 [F1 系统回归](features/quick-capture/development-design.md#交付结论与后续回归)、[F2 交付回归](features/direct-send-core/development-design.md#交付结论与后续回归) 和 [F4 发布验收](features/destination-integrations/development-design.md#交付结论与发布验收)。
+> F7、F8 沿用本地产品规划的编号。早期设计里提到的 F7 发布验收对应现表中的 F8。F5 已交付的文字存档能力可作为 Captures 的基础，CLI 随 F7 交付。Home 主动提示、内建问答与整理、任务交接及定期读取新增记录留待独立规划。发布阶段继续跟踪 [F1 系统回归](features/quick-capture/development-design.md#交付结论与后续回归)、[F2 交付回归](features/direct-send-core/development-design.md#交付结论与后续回归) 和 [F4 发布验收](features/destination-integrations/development-design.md#交付结论与发布验收)。
 
 ## 表格规范
 

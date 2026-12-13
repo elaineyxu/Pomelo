@@ -123,6 +123,38 @@ final class CaptureCoordinator: ObservableObject {
   @Published private(set) var archiveEntries: [CaptureArchiveEntry] = []
   @Published private(set) var archiveLoading = false
   @Published private(set) var archivePageBoundary: UUID?
+  @Published private(set) var archiveCLIEnabled = false
+  @Published private(set) var archiveCLIError: String?
+  private var archiveCLI: ArchiveCLIService?
+  var archiveCLIAvailable: Bool { archiveCLI != nil }
+  var archiveCLIPath: String? {
+    let path = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/pomelo").path
+    return FileManager.default.isExecutableFile(atPath: path) ? path : nil
+  }
+
+  func startArchiveCLI() {
+    let service = ArchiveCLIService(store: archiveStore)
+    archiveCLI = service
+    setArchiveCLIEnabled(UserDefaults.standard.bool(forKey: "archive.cli.enabled"))
+  }
+
+  func setArchiveCLIEnabled(_ enabled: Bool) {
+    guard let archiveCLI else { return }
+    do {
+      try archiveCLI.start()
+      archiveCLI.setAuthorized(enabled)
+      archiveCLIEnabled = enabled
+      UserDefaults.standard.set(enabled, forKey: "archive.cli.enabled")
+      archiveCLIError = nil
+    } catch {
+      archiveCLI.setAuthorized(false)
+      archiveCLIEnabled = false
+      archiveCLIError = L10n.text("archive.cli_error")
+    }
+  }
+
+  private var archiveQuery = CaptureArchiveQuery()
+  private var archiveRequest = UUID()
   private var archiveCursor: CaptureArchiveStore.Cursor?
   private var archiveOpened = false
   private var archiveCheckpoint: Task<Void, Never>?
@@ -493,6 +525,30 @@ final class CaptureCoordinator: ObservableObject {
     }
   }
 
+  func filterArchive(_ query: CaptureArchiveQuery) async {
+    if archiveQuery != query {
+      archiveQuery = query
+      archiveRequest = UUID()
+      archiveCursor = nil
+      archiveEntries = []
+      archivePageBoundary = nil
+      archiveOpened = false
+      archiveLoading = false
+      archiveError = nil
+    }
+    await loadArchive()
+  }
+
+  func matchingArchiveIDs(_ query: CaptureArchiveQuery) async throws -> Set<UUID> {
+    try await archiveStore.matchingIDs(query: query)
+  }
+
+  func exportArchive(to url: URL, format: CaptureArchiveExportFormat,
+    scope: CaptureArchiveExportScope
+  ) async throws {
+    try await archiveStore.export(to: url, format: format, scope: scope)
+  }
+
   func loadArchive() async {
     guard !archiveOpened || archiveError != nil else { return }
     await fetchArchivePage()
@@ -506,9 +562,11 @@ final class CaptureCoordinator: ObservableObject {
   private func fetchArchivePage() async {
     guard !archiveLoading else { return }
     archiveLoading = true
-    defer { archiveLoading = false }
+    let request = archiveRequest
+    defer { if archiveRequest == request { archiveLoading = false } }
     do {
-      let page = try await archiveStore.page(after: archiveCursor)
+      let page = try await archiveStore.page(query: archiveQuery, after: archiveCursor)
+      guard request == archiveRequest else { return }
       // A write may have returned while this page was loading. Keep the more recent result.
       let knownIDs = Set(archiveEntries.map(\.id))
       archiveEntries.append(contentsOf: page.entries.filter { !knownIDs.contains($0.id) })
@@ -517,7 +575,9 @@ final class CaptureCoordinator: ObservableObject {
       archivePageBoundary = page.next?.id
       archiveOpened = true
       archiveError = nil
-    } catch { archiveError = L10n.text("archive.read_failed") }
+    } catch {
+      if request == archiveRequest { archiveError = L10n.text("archive.read_failed") }
+    }
   }
 
   private nonisolated static func archiveOrder(_ first: CaptureArchiveEntry, _ second: CaptureArchiveEntry) -> Bool {
@@ -526,6 +586,16 @@ final class CaptureCoordinator: ObservableObject {
   }
 
   private func presentArchiveEntry(_ entry: CaptureArchiveEntry) {
+    if archiveQuery != CaptureArchiveQuery() {
+      archiveRequest = UUID()
+      archiveCursor = nil
+      archiveEntries = []
+      archivePageBoundary = nil
+      archiveOpened = false
+      archiveLoading = false
+      Task { await loadArchive() }
+      return
+    }
     if let index = archiveEntries.firstIndex(where: { $0.id == entry.id }) {
       archiveEntries[index] = entry
     } else {
@@ -1050,6 +1120,7 @@ final class CaptureCoordinator: ObservableObject {
     }
   }
   func shutdown() {
+    archiveCLI?.stop()
     gestureTimer?.invalidate()
     shortcutService.unregister()
     if let service = shortcutService as? GlobalShortcutService { service.shutdown() }

@@ -106,7 +106,7 @@ struct CaptureSendRequest: Equatable, Sendable {
 }
 
 struct CaptureArchiveEntry: Codable, Equatable, Identifiable, Sendable {
-  enum Status: String, Codable, Sendable { case draft, interrupted, pending, sent, failed }
+  enum Status: String, Codable, CaseIterable, Sendable { case draft, interrupted, pending, sent, failed }
 
   let id: UUID
   let date: Date

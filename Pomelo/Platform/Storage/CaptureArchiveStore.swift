@@ -2,14 +2,76 @@ import Darwin
 import Foundation
 import SQLite3
 
+struct CaptureArchiveQuery: Equatable, Sendable {
+  enum Destination: Hashable, Sendable {
+    case any, none, specific(CaptureDestination)
+  }
+
+  var text = ""
+  var from: Date?
+  var before: Date?
+  var destination: Destination = .any
+  var status: CaptureArchiveEntry.Status?
+
+  private static func foldASCII(_ text: String) -> String {
+    String(decoding: text.utf8.map { (65...90).contains($0) ? $0 + 32 : $0 }, as: UTF8.self)
+  }
+
+  fileprivate var bodyMatches: (CaptureArchiveEntry) -> Bool {
+    let needle = Self.foldASCII(text.trimmingCharacters(in: .whitespacesAndNewlines))
+    return { entry in
+      needle.isEmpty || Self.foldASCII(entry.document.text).range(of: needle, options: .literal) != nil
+    }
+  }
+}
+
+enum CaptureArchiveExportFormat: String, CaseIterable, Sendable {
+  case markdown, csv
+
+  var fileExtension: String { self == .markdown ? "md" : "csv" }
+
+  fileprivate func encode(_ entry: CaptureArchiveEntry, single: Bool) -> String {
+    switch self {
+    case .markdown:
+      if single { return entry.markdown }
+      return """
+        ## \(entry.date.ISO8601Format())
+
+        ID: \(entry.id.uuidString)
+        Destination: \(entry.destination?.rawValue ?? "—")
+
+        \(entry.markdown)
+        """
+    case .csv:
+      let body = entry.markdown
+      let significant = body.drop(while: { $0.isWhitespace })
+      let formula = significant.first.map { "=+-@＝＋－＠".contains($0) } ?? false
+      let cells = [entry.id.uuidString, entry.date.ISO8601Format(),
+        entry.destination?.rawValue ?? "", formula ? "'" + body : body]
+      return cells.map { "\"" + $0.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+        .joined(separator: ",") + "\r\n"
+    }
+  }
+}
+
+enum CaptureArchiveExportScope: Sendable {
+  case results(CaptureArchiveQuery)
+  case selected(Set<UUID>, CaptureArchiveQuery)
+  case single(UUID)
+}
+
 actor CaptureArchiveStore {
   struct Cursor: Sendable {
     let date: Date
     let id: UUID
 
     init(_ entry: CaptureArchiveEntry) {
-      date = entry.date
-      id = entry.id
+      self.init(date: entry.date, id: entry.id)
+    }
+
+    init(date: Date, id: UUID) {
+      self.date = date
+      self.id = id
     }
   }
 
@@ -25,16 +87,28 @@ actor CaptureArchiveStore {
     url = root.appendingPathComponent("capture-archive.sqlite3")
   }
 
-  func page(after cursor: Cursor? = nil, limit: Int = 50) throws -> Page {
+  func page(query: CaptureArchiveQuery = .init(), after cursor: Cursor? = nil,
+    limit: Int = 50
+  ) throws -> Page {
     let database = try open()
-    let filter = cursor == nil ? "" : "WHERE (created_at, id) < (?, ?)"
-    let bindings = cursor.map { [ArchiveValue.real($0.date.timeIntervalSinceReferenceDate), .text($0.id.uuidString)] } ?? []
-    var entries = try database.entries(
-      "SELECT \(ArchiveConnection.columns) FROM captures \(filter) ORDER BY created_at DESC, id DESC LIMIT ?",
-      bindings + [.integer(limit + 1)])
+    let limit = max(1, min(limit, 100))
+    var entries: [CaptureArchiveEntry] = []
+    try database.scan(query: query, after: cursor) { entry in
+      entries.append(entry)
+      return entries.count <= limit
+    }
     guard entries.count > limit else { return Page(entries: entries, next: nil) }
     entries.removeLast()
     return Page(entries: entries, next: entries.last.map(Cursor.init))
+  }
+
+  func matchingIDs(query: CaptureArchiveQuery) throws -> Set<UUID> {
+    var ids: Set<UUID> = []
+    try open().scan(query: query) { entry in
+      ids.insert(entry.id)
+      return true
+    }
+    return ids
   }
 
   func entry(id: UUID) throws -> CaptureArchiveEntry? {
@@ -80,6 +154,22 @@ actor CaptureArchiveStore {
       let database = try ArchiveConnection(url: databaseURL, readOnly: true)
       try database.exportMarkdown(to: destination, entryID: entryID)
     }.value
+  }
+
+  func export(to destination: URL, format: CaptureArchiveExportFormat,
+    scope: CaptureArchiveExportScope
+  ) async throws {
+    _ = try open()
+    let databaseURL = url
+    let task = Task.detached(priority: .utility) {
+      let database = try ArchiveConnection(url: databaseURL, readOnly: true)
+      try database.export(to: destination, format: format, scope: scope)
+    }
+    try await withTaskCancellationHandler {
+      try await task.value
+    } onCancel: {
+      task.cancel()
+    }
   }
 
   private func open() throws -> ArchiveConnection {
@@ -230,7 +320,103 @@ private final class ArchiveConnection {
     ])
   }
 
+  func scan(query: CaptureArchiveQuery, after cursor: CaptureArchiveStore.Cursor? = nil,
+    visit: (CaptureArchiveEntry) throws -> Bool
+  ) throws {
+    var clauses: [String] = []
+    var values: [ArchiveValue] = []
+    if let cursor {
+      clauses.append("(created_at, id) < (?, ?)")
+      values += [.real(cursor.date.timeIntervalSinceReferenceDate), .text(cursor.id.uuidString)]
+    }
+    if let from = query.from {
+      clauses.append("created_at >= ?")
+      values.append(.real(from.timeIntervalSinceReferenceDate))
+    }
+    if let before = query.before {
+      clauses.append("created_at < ?")
+      values.append(.real(before.timeIntervalSinceReferenceDate))
+    }
+    switch query.destination {
+    case .any: break
+    case .none: clauses.append("destination IS NULL")
+    case .specific(let destination):
+      clauses.append("destination = ?")
+      values.append(.text(destination.rawValue))
+    }
+    if let status = query.status {
+      clauses.append("status = ?")
+      values.append(.text(status.rawValue))
+    }
+    let filter = clauses.isEmpty ? "" : "WHERE " + clauses.joined(separator: " AND ")
+    let matches = query.bodyMatches
+    try withStatement(
+      "SELECT \(Self.columns) FROM captures \(filter) ORDER BY created_at DESC, id DESC", values
+    ) { statement in
+      while try next(statement) {
+        try Task.checkCancellation()
+        let entry = try decode(statement)
+        if matches(entry), try !visit(entry) { break }
+      }
+    }
+  }
+
   func exportMarkdown(to url: URL, entryID: UUID?) throws {
+    try writeExport(to: url) { file in
+      let filter = entryID == nil ? "" : "WHERE id = ?"
+      let bindings = entryID.map { [ArchiveValue.text($0.uuidString)] } ?? []
+      try withStatement(
+        "SELECT \(Self.columns) FROM captures \(filter) ORDER BY created_at DESC, id DESC", bindings
+      ) { statement in
+        var first = true
+        while try next(statement) {
+          let entry = try decode(statement)
+          if !first { try file.write(contentsOf: Data("\n\n---\n\n".utf8)) }
+          let text = entryID == nil ? entry.markdownSection : entry.markdown
+          try file.write(contentsOf: Data(text.utf8))
+          first = false
+        }
+        if entryID != nil, first { throw ArchiveStorageError.missingEntry }
+      }
+    }
+  }
+
+  func export(to url: URL, format: CaptureArchiveExportFormat, scope: CaptureArchiveExportScope) throws {
+    try writeExport(to: url) { file in
+      if format == .csv {
+        try file.write(contentsOf: Data("id,created_at,destination,body\r\n".utf8))
+      }
+      if case .single(let id) = scope {
+        guard let entry = try entry(id: id) else { throw ArchiveStorageError.missingEntry }
+        try file.write(contentsOf: Data(format.encode(entry, single: true).utf8))
+        return
+      }
+
+      let query: CaptureArchiveQuery
+      var remaining: Set<UUID>?
+      switch scope {
+      case .results(let conditions): query = conditions
+      case .selected(let ids, let conditions):
+        query = conditions
+        remaining = ids
+      case .single: return
+      }
+
+      var wroteRecord = false
+      try scan(query: query) { entry in
+        if remaining != nil, remaining?.remove(entry.id) == nil { return true }
+        if wroteRecord, format == .markdown {
+          try file.write(contentsOf: Data("\n\n---\n\n".utf8))
+        }
+        try file.write(contentsOf: Data(format.encode(entry, single: false).utf8))
+        wroteRecord = true
+        return remaining?.isEmpty != true
+      }
+      guard wroteRecord, remaining?.isEmpty != false else { throw ArchiveStorageError.missingEntry }
+    }
+  }
+
+  private func writeExport(to url: URL, write: (FileHandle) throws -> Void) throws {
     let scoped = url.startAccessingSecurityScopedResource()
     defer { if scoped { url.stopAccessingSecurityScopedResource() } }
     let files = FileManager.default
@@ -240,21 +426,8 @@ private final class ArchiveConnection {
     defer { try? files.removeItem(at: temporary) }
     let file = try FileHandle(forWritingTo: temporary)
     defer { try? file.close() }
-    let filter = entryID == nil ? "" : "WHERE id = ?"
-    let bindings = entryID.map { [ArchiveValue.text($0.uuidString)] } ?? []
-    try withStatement(
-      "SELECT \(Self.columns) FROM captures \(filter) ORDER BY created_at DESC, id DESC", bindings
-    ) { statement in
-      var first = true
-      while try next(statement) {
-        let entry = try decode(statement)
-        if !first { try file.write(contentsOf: Data("\n\n---\n\n".utf8)) }
-        let text = entryID == nil ? entry.markdownSection : entry.markdown
-        try file.write(contentsOf: Data(text.utf8))
-        first = false
-      }
-      if entryID != nil, first { throw ArchiveStorageError.missingEntry }
-    }
+    try write(file)
+    try Task.checkCancellation()
     try file.synchronize()
     try file.close()
     guard Darwin.rename(temporary.path, url.path) == 0 else {
