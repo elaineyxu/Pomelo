@@ -187,6 +187,17 @@ final class CaptureDomainTests: XCTestCase {
       trigger: "patch pilot", replacement: "", existing: []))
   }
 
+  func testE3OutputGuardRejectsIncompleteOrTruncatedGeneration() {
+    XCTAssertEqual(E3OutputGuard.select(primary: "send the report", alternative: "send the reports",
+                                        correction: "send the reports", stopReason: "end_turn"), "send the reports")
+    XCTAssertNil(E3OutputGuard.select(primary: "send the report", alternative: "send the reports",
+                                      correction: "", stopReason: "end_turn"))
+    XCTAssertNil(E3OutputGuard.select(primary: "send the report", alternative: "send the reports",
+                                      correction: "send the reports", stopReason: "max_tokens"))
+    XCTAssertNil(E3OutputGuard.select(primary: "send the report", alternative: "send the reports",
+                                      correction: "x", stopReason: "end_turn"))
+  }
+
   func testVoiceVocabularyLoadsLegacyWordsAndSwitchesOnlyPersonalHotwords() throws {
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

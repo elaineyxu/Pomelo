@@ -79,22 +79,44 @@ struct CapturePanelView: View {
           .help(coordinator.isTranscribing ? L10n.text("voice.finishing")
             : L10n.text(coordinator.isRecording ? "voice.review" : "voice.start"))
           Button {
-            coordinator.submit()
+            if coordinator.isRefining { coordinator.sendOriginalNow() }
+            else { coordinator.submit() }
           } label: {
             if case .sending = coordinator.phase {
               ProgressView().controlSize(.small).frame(width: 28, height: 28)
             } else {
               Image(systemName: "return").font(.system(size: 15)).frame(width: 28, height: 28)
-                .foregroundStyle(coordinator.canSend ? Color.primary : Color.secondary.opacity(0.5))
+                .foregroundStyle(coordinator.canSend || coordinator.canSendOriginal
+                  ? Color.primary : Color.secondary.opacity(0.5))
             }
           }
-          .buttonStyle(.plain).disabled(!coordinator.canSend)
-          .accessibilityLabel(L10n.text("send.title"))
-          .help(coordinator.delivery == nil ? L10n.text("send.unavailable_help") : L10n.text("send.help"))
+          .buttonStyle(.plain).disabled(!coordinator.canSend && !coordinator.canSendOriginal)
+          .accessibilityLabel(L10n.text(coordinator.isRefining ? "voice.send_original" : "send.title"))
+          .help(coordinator.isRefining ? L10n.text("voice.send_original")
+            : coordinator.delivery == nil ? L10n.text("send.unavailable_help") : L10n.text("send.help"))
         }
         .frame(width: 60, height: 28)
       }
-      if let feedback = coordinator.feedback, coordinator.showsSendFailureActions {
+      if coordinator.isRefining {
+        HStack(spacing: 5) {
+          ProgressView().controlSize(.mini)
+          TimelineView(.periodic(from: .now, by: 3)) { context in
+            let index = Int(context.date.timeIntervalSince1970 / 3) % 4
+            Text(L10n.text("voice.refining_\(index)"))
+              .font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+              .frame(maxWidth: .infinity, alignment: .leading)
+          }
+          .accessibilityLabel(L10n.text("voice.finalizing"))
+          Button { coordinator.editOriginalNow() } label: {
+            Image(systemName: "pencil").font(.system(size: 11)).frame(width: 24, height: 24)
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel(L10n.text("voice.edit_original"))
+          .help(L10n.text("voice.edit_original"))
+        }
+        .controlSize(.mini)
+        .frame(height: 32)
+      } else if let feedback = coordinator.feedback, coordinator.showsSendFailureActions {
         VStack(alignment: .leading, spacing: 4) {
           Text(feedback).font(.system(size: 11)).foregroundStyle(.secondary)
             .lineLimit(3).fixedSize(horizontal: false, vertical: true)

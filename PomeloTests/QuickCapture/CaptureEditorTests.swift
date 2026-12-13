@@ -334,6 +334,20 @@ final class CaptureEditorTests: XCTestCase {
     editor.history.undo()
     XCTAssertEqual(editor.document.blocks[1].kind, .checklist)
   }
+  func testFrozenTranscriptAlsoDisablesChecklistControls() async throws {
+    let editor = CaptureEditorController(document: MarkdownCodec.decode("- [ ] Follow up"))
+    let id = editor.document.blocks[0].id
+    let checkbox = try XCTUnwrap(editor.accessibilityCheckboxes.first)
+    editor.setEditable(false)
+    XCTAssertFalse(editor.textView.isEditable)
+    XCTAssertFalse(checkbox.isEnabled)
+    editor.toggleChecklist(id)
+    XCTAssertFalse(editor.document.blocks[0].checked)
+    editor.setEditable(true)
+    XCTAssertTrue(checkbox.isEnabled)
+    editor.toggleChecklist(id)
+    XCTAssertTrue(editor.document.blocks[0].checked)
+  }
   func testInputMethodCompositionDoesNotSubmitOrPersistUntilCommit() async {
     let editor = CaptureEditorController()
     var commits = 0

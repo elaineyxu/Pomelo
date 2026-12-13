@@ -1,0 +1,41 @@
+{
+  "id": "2026-12-13-e3-release-acceptance",
+  "scope": "Physical microphone in Pomelo Release. Direct recording plan and isolated local Obsidian delivery. Measurements are single observations, not latency distributions.",
+  "plan": {
+    "primary": "Qwen Beijing direct",
+    "secondary": "ElevenLabs direct",
+    "correction": "Claude Sonnet 5.5 direct"
+  },
+  "scenarios": {
+    "editableCorrection": {
+      "stopToProvisionalMS": 152,
+      "stopToCorrectedMS": 1528,
+      "sameCaptureForBothEvents": true,
+      "sent": false
+    },
+    "silence": {
+      "approximateSeconds": 2,
+      "uiNoSpeechDetected": true,
+      "recordingStopped": true,
+      "existingDraftPreserved": true,
+      "latencyEventAvailable": false
+    },
+    "deliveryOfSeparateVoiceDraft": {
+      "destination": "isolated local Obsidian vault",
+      "submitToDestinationMS": 22,
+      "stopToDestinationMS": 864196,
+      "intervalIncludesWaitForAuthorization": true,
+      "notesWritten": 1,
+      "settingsRestored": true,
+      "provisionalAndCorrectedEventsRetained": false
+    }
+  },
+  "openRouterCorrectionRoutesWaived": [
+    "Claude Sonnet",
+    "Gemini",
+    "GPT-6.1 Terra"
+  ],
+  "separatelyPending": [
+    "ElevenLabs Scribe OpenRouter realtime preview"
+  ]
+}

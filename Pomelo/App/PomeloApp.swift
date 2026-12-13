@@ -36,6 +36,10 @@ struct PomeloApp: App {
         CaptureExperimentCommands()
       #endif
     }
+    Settings {
+      if let coordinator = runtime.coordinator { SettingsView(coordinator: coordinator) }
+    }
+    .windowStyle(.hiddenTitleBar)
     #if DEBUG
       Window("Quick Capture 实验", id: "capture-experiment") {
         if !PomeloRuntime.isTesting {

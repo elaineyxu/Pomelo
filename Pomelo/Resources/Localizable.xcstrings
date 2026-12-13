@@ -1,6 +1,90 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "settings.title": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Settings"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "设置"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "設定"}}}},
+    "settings.shortcut_help": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Press the shortcut to open Quick Capture. Press it again to hide it."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "按一次快捷键打开 Quick Capture，再按一次收起。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "按一次快捷鍵開啟 Quick Capture，再按一次收起。"}}}},
+    "settings.general": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "General"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "通用"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "一般"}}}},
+    "settings.destinations": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Destinations"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "目的地"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "目的地"}}}},
+    "settings.voice": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Voice"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "语音"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "語音"}}}},
+    "settings.words": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Words"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "词汇"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "詞彙"}}}},
+    "settings.voice_unavailable": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Voice settings are unavailable."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "语音设置不可用。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "語音設定無法使用。"}}}},
+    "voice.provider_volcengine": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Volcengine"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "火山引擎"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "火山引擎"}}}},
+    "voice.provider_e3": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "E3 · Qwen + ElevenLabs + Sonnet"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "E3 · 千问＋ElevenLabs＋Sonnet"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "E3 · 千問＋ElevenLabs＋Sonnet"}}}},
+    "voice.recognition_group": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Transcription"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "转录"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "轉錄"}}}},
+    "voice.setup.key": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%@ API key"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "%@ API 密钥"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "%@ API 金鑰"}}}},
+    "voice.setup.replace_key": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%@ key saved · paste to replace"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "已保存 %@ 密钥，可粘贴新密钥替换"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "已儲存 %@ 金鑰，可貼上新金鑰替換"}}}},
+    "voice.setup.qwen_region": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Qwen (Singapore)"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "千问（新加坡）"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "千問（新加坡）"}}}},
+    "voice.direct.transcribe": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Speech recognition"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "语音识别"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "語音辨識"}}}},
+    "voice.direct.two": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Connect two services"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "连接两家服务"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "連接兩家服務"}}}},
+    "voice.direct.review": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Transcript correction"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "转录纠错"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "轉錄校正"}}}},
+    "voice.direct.one": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Choose one model"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "选择一个模型"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "選擇一個模型"}}}},
+    "voice.direct.recommended": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Recommended"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "推荐"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "推薦"}}}},
+    "voice.direct.in_use": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "In use"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "使用中"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "使用中"}}}},
+    "voice.direct.use": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Use model"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "使用此模型"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "使用此模型"}}}},
+    "voice.direct.save_use": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Save and use"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "保存并使用"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "儲存並使用"}}}},
+    "voice.direct.get_key": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Get API key from %@ ↗"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "获取 %@ 密钥 ↗"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "取得 %@ 金鑰 ↗"}}}},
+    "voice.provider.model_detail": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Model: %@"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "模型：%@"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "模型：%@"}}}},
+    "voice.qwen.region": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Region"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "地区"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "地區"}}}},
+    "voice.qwen.beijing": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Beijing (Default)"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "北京（默认）"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "北京（預設）"}}}},
+    "voice.qwen.singapore": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Singapore (International)"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "新加坡（国际版）"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "新加坡（國際版）"}}}},
+    "voice.qwen.beijing_key": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Qwen (Beijing)"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "千问（北京）"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "千問（北京）"}}}},
+    "voice.qwen.use_region": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Use region"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "使用此地区"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "使用此地區"}}}},
+    "voice.plan.title": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Recording setup"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "录音方案"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "錄音方案"}}}},
+    "voice.plan.keys": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "API keys"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "API 密钥"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "API 金鑰"}}}},
+    "voice.plan.basic": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Basic · 1 model"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "基础 · 1 个模型"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "基礎 · 1 個模型"}}}},
+    "voice.plan.full": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Full · 3 models"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "完整 · 3 个模型"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "完整 · 3 個模型"}}}},
+    "voice.plan.basic_help": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Get an editable transcript sooner."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "更快拿到可编辑的转录稿。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "更快拿到可編輯的轉錄稿。"}}}},
+    "voice.plan.full_help": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Get a more accurate transcript with a little extra wait."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "定稿通常更准确，停录后会多等一会儿。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "定稿通常更準確，停止錄音後會多等一下。"}}}},
+    "voice.plan.primary": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Primary recognition"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "主识别"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "主辨識"}}}},
+    "voice.plan.secondary": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Second recognition"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "第二路识别"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "第二路辨識"}}}},
+    "voice.plan.distinct": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Choose two different speech recognition services."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "请选择两家不同的语音识别服务。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "請選擇兩家不同的語音辨識服務。"}}}},
+    "voice.plan.keys_help": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "You only need keys for the models you select above."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "只需给上面选中的模型配密钥。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "只需為上方選中的模型設定金鑰。"}}}},
+    "voice.plan.direct_keys": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Direct provider keys"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "服务商直连密钥"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "服務商直連金鑰"}}}},
+    "voice.router.key_heading": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "OpenRouter shared key"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "OpenRouter 共享密钥"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "OpenRouter 共用金鑰"}}}},
+    "voice.plan.missing_key": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Missing %@ API key. Add it below or choose another connection."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "缺少 %@ 的 API 密钥。请在下方添加，或切换连接。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "缺少 %@ 的 API 金鑰。請在下方新增，或切換連線。"}}}},
+    "voice.plan.capture_missing_key": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Add your %@ API key under General → API keys, or choose another connection in Recording setup."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "语音输入需要 %@ 的 API 密钥。请在「通用 → API 密钥」中添加，或在录音方案中切换连接。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "語音輸入需要 %@ 的 API 金鑰。請在「一般 → API 金鑰」中新增，或在錄音方案中切換連線。"}}}},
+    "voice.plan.capture_missing_model_key": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "To use %1$@, add the %2$@ API key under General → API keys or choose another connection in Recording setup."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "%1$@ 需要 %2$@ 的 API 密钥。请在「通用 → API 密钥」中添加，或在录音方案中切换连接。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "%1$@ 需要 %2$@ 的 API 金鑰。請在「一般 → API 金鑰」中新增，或在錄音方案中切換連線。"}}}},
+    "voice.correction_route_unavailable": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "%1$@ is unavailable through %2$@. Your original transcript was kept. Check this connection in General."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "%1$@ 无法通过 %2$@ 使用。原始转录已保留，请在「通用」中检查这条连接。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "%1$@ 無法透過 %2$@ 使用。原始轉錄已保留，請在「一般」中檢查這條連線。"}}}},
+    "voice.plan.key_required": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "API key required"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "需要 API 密钥"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "需要 API 金鑰"}}}},
+    "voice.plan.saved_missing_key": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Setup saved. Add the missing API key before recording."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "方案已保存。添加缺少的 API 密钥后即可录音。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "方案已儲存。新增缺少的 API 金鑰後即可錄音。"}}}},
+    "voice.plan.saved": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Recording setup saved"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "录音方案已保存"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "錄音方案已儲存"}}}},
+    "voice.router.shared_key": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "OpenRouter connects models from different providers with one key. Add it if you selected an OpenRouter option above."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "OpenRouter 让你用一把密钥连接多家模型。上面选了标有 OpenRouter 的选项才需要添加。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "OpenRouter 讓你用一把金鑰連接多家模型。上方選了標有 OpenRouter 的選項才需要加入。"}}}},
+    "voice.router.get_key": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Get API key ↗"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "获取 API 密钥 ↗"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "取得 API 金鑰 ↗"}}}},
+    "voice.router.transcription": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "ElevenLabs Scribe v2 Realtime (Preview)"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "ElevenLabs Scribe v2 实时版（预览）"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "ElevenLabs Scribe v2 即時版（預覽）"}}}},
+    "voice.router.direct": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Use direct services"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "使用直连服务"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "使用直連服務"}}}},
+    "voice.router.key_ready": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Using the saved OpenRouter key"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "使用已保存的 OpenRouter 密钥"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "使用已儲存的 OpenRouter 金鑰"}}}},
+    "voice.router.setup_key": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Set up OpenRouter key"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "配置 OpenRouter 密钥"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "設定 OpenRouter 金鑰"}}}},
+    "voice.provider.direct": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Direct"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "直连"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "直連"}}}},
+    "voice.router.test": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Test"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "测试"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "測試"}}}},
+    "voice.connection_title": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Voice input"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "语音输入"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "語音輸入"}}}},
+    "voice.correction_model": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Merge model"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "合并模型"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "合併模型"}}}},
+    "voice.qwen_short": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Qwen"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "千问"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "千問"}}}},
+    "voice.add_two_services": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Add 2 services"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "添加 2 个服务"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "加入 2 個服務"}}}},
+    "voice.add_one_service": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Add 1 more service"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "再添加 1 个服务"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "再加入 1 個服務"}}}},
+    "voice.credential_configured": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Key saved"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "已保存密钥"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "已儲存金鑰"}}}},
+    "voice.setup_needed": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Set up"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "待设置"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "待設定"}}}},
+    "voice.correction_key": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Model API key"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "模型 API 密钥"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "模型 API 金鑰"}}}},
+    "voice.key_save_short": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Save"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "保存"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "儲存"}}}},
+    "voice.expanded": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Expanded"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "已展开"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "已展開"}}}},
+    "voice.collapsed": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Collapsed"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "已收起"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "已收合"}}}},
+    "voice.correction_group": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Correction · fusion model"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "纠错 · 融合模型"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "糾錯 · 融合模型"}}}},
+    "voice.finalizing": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Finalizing transcript…"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "正在定稿…"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "正在定稿…"}}}},
+    "voice.refining_0": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Peeling away errors…"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "正在剥去识别错误…"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "正在剝去辨識錯誤…"}}}},
+    "voice.refining_1": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Finding the right words…"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "正在核对词句…"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "正在核對詞句…"}}}},
+    "voice.refining_2": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Squeezing out the typos…"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "正在修正转录…"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "正在修正轉錄…"}}}},
+    "voice.refining_3": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Almost ripe…"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "快定稿了…"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "快定稿了…"}}}},
+    "voice.edit_original": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Edit now"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "立即编辑"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "立即編輯"}}}},
+    "voice.send_original": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Send original"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "发送原稿"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "傳送原稿"}}}},
+    "voice.waiting_to_send": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Finalizing transcript before sending…"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "正在定稿，完成后发送…"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "正在定稿，完成後傳送…"}}}},
+    "voice.correction_fallback": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Correction unavailable. Kept the first transcript."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "纠错未完成，已保留第一版转录。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "糾錯未完成，已保留第一版轉錄。"}}}},
+    "voice.alternative_fallback": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Kept the transcript from one service."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "已保留其中一个服务的转录。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "已保留其中一個服務的轉錄。"}}}},
+    "voice.e3_eleven_key": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "ElevenLabs API Key"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "ElevenLabs API Key"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "ElevenLabs API Key"}}}},
+    "voice.e3_sonnet_key": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Anthropic API Key"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "Anthropic API Key"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "Anthropic API Key"}}}},
+    "voice.e3_help": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "The first key above is Qwen Singapore. The first transcript appears immediately and is saved. Editing opens when correction finishes; Edit now or Send original skips correction. On failure or after 18 seconds, the first transcript is kept."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "上方第一项填写千问新加坡 Key。初稿立即显示并保存；纠错完成后开放编辑。立即编辑或发送原稿可跳过纠错；失败或超过 18 秒时保留初稿。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "上方第一項填寫千問新加坡 Key。初稿立即顯示並儲存；糾錯完成後開放編輯。立即編輯或傳送原稿可略過糾錯；失敗或超過 18 秒時保留初稿。"}}}},
+    "voice.e3_save_eleven": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Save ElevenLabs API Key"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "保存 ElevenLabs API Key"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "儲存 ElevenLabs API Key"}}}},
+    "voice.e3_remove_eleven": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Remove ElevenLabs API Key"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "移除 ElevenLabs API Key"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "移除 ElevenLabs API Key"}}}},
+    "voice.e3_save_sonnet": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Save Anthropic API Key"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "保存 Anthropic API Key"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "儲存 Anthropic API Key"}}}},
+    "voice.e3_remove_sonnet": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Remove Anthropic API Key"}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "移除 Anthropic API Key"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "移除 Anthropic API Key"}}}},
     "destination.suggestions": {
       "extractionState": "manual",
       "localizations": {
@@ -760,25 +844,178 @@
         }
       }
     },
-    "voice.provider_volcengine": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volcengine"
+    "voice.connection_passed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection successful."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "火山引擎"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接成功。"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "火山引擎"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連線成功。"
+          }
+        }
+      }
+    },
+    "voice.connection_test_failed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection failed. Check the API key, region, billing, and network."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接失败。请检查 API Key、地区、账单和网络。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連線失敗。請檢查 API Key、地區、帳單與網路。"
+          }
+        }
+      }
+    },
+    "voice.connection_testing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testing connection…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在测试连接…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在測試連線…"
+          }
+        }
+      }
+    },
+    "voice.provider_elevenlabs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ElevenLabs · Scribe v3 Live"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ElevenLabs · Scribe v3 Live"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ElevenLabs · Scribe v3 Live"
+          }
+        }
+      }
+    },
+    "voice.provider_qwen_beijing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qwen · Beijing (Default)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "千问 · 北京（默认）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "千問 · 北京（預設）"
+          }
+        }
+      }
+    },
+    "voice.provider_qwen_singapore" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qwen · Singapore (International)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "千问 · 新加坡（国际）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "千問 · 新加坡（國際）"
+          }
+        }
+      }
+    },
+    "voice.provider_soniox" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soniox · v6"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soniox · v6"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soniox · v6"
+          }
+        }
+      }
+    },
+    "voice.test_connection" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test Connection"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "测试连接"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "測試連線"
           }
         }
       }
@@ -950,19 +1187,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Volcengine API Key"
+            "value": "API Key"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "火山引擎 API Key"
+            "value": "API Key"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "火山引擎 API Key"
+            "value": "API Key"
           }
         }
       }
@@ -1042,19 +1279,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Press once to show or hide · Shift-Return for a new line\nVoice is not available yet. Drafts are saved on this Mac."
+            "value": "Press once to show or hide · Shift-Return for a new line\nDrafts are saved on this Mac."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "单按显示或收起 · Shift-Return 换行\n语音暂不可用，草稿会保存在本机。"
+            "value": "单按显示或收起 · Shift-Return 换行\n草稿会保存在本机。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "按一下顯示或收起 · Shift-Return 換行\n語音暫不可用，草稿會儲存在此 Mac。"
+            "value": "按一下顯示或收起 · Shift-Return 換行\n草稿會儲存在此 Mac。"
           }
         }
       }
@@ -1289,29 +1526,7 @@
         }
       }
     },
-    "voice.configure": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add a Volcengine API Key in Voice Settings. You can still type."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请在语音设置中添加火山引擎 API Key。仍可继续输入文字。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請在語音設定中加入火山引擎 API Key。仍可繼續輸入文字。"
-          }
-        }
-      }
-    },
+    "voice.configure": {"localizations": {"en": {"stringUnit": {"state": "translated", "value": "Set up voice input in General. You can still type."}}, "zh-Hans": {"stringUnit": {"state": "translated", "value": "请在通用设置中配置语音输入。仍可继续打字。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "請在一般設定中配置語音輸入。仍可繼續打字。"}}}},
     "voice.interrupted": {
       "extractionState": "manual",
       "localizations": {

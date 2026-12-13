@@ -1,0 +1,71 @@
+{
+  "id": "2026-12-13-e3-production-asr-silence-probe",
+  "scope": "Production Swift ASR transport. Wall-clock PCM replay via direct provider APIs. No microphone, editor, correction model, or destination.",
+  "transportSources": [
+    "Pomelo/Platform/ASR/ASRProvider.swift",
+    "Pomelo/Platform/ASR/JSONRealtimeASR.swift"
+  ],
+  "playback": {
+    "frameBytes": 3200,
+    "frameIntervalMS": 100,
+    "hotwords": []
+  },
+  "silence": {
+    "seconds": 2,
+    "sampleRateHz": 16000,
+    "channels": 1,
+    "bytes": 64000,
+    "source": "generated zero-valued signed 16-bit PCM",
+    "sha256": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+    "generation": "bytes(2 * 16000 * 2)",
+    "results": [
+      {
+        "provider": "qwenSingapore",
+        "outcome": "empty-speech",
+        "nonemptyPartialEvents": 0,
+        "stopToFinalMS": 348,
+        "elapsedMS": 2439
+      },
+      {
+        "provider": "elevenlabs",
+        "outcome": "empty-speech",
+        "nonemptyPartialEvents": 0,
+        "stopToFinalMS": 250,
+        "elapsedMS": 2329
+      },
+      {
+        "provider": "soniox",
+        "outcome": "empty-speech",
+        "nonemptyPartialEvents": 0,
+        "stopToFinalMS": 403,
+        "elapsedMS": 2494
+      },
+      {
+        "provider": "qwenBeijing",
+        "input": "generated-silence",
+        "outcome": "empty-speech",
+        "nonemptyPartialEvents": 0,
+        "stopToFinalMS": 62,
+        "elapsedMS": 2166
+      }
+    ]
+  },
+  "positiveControl": {
+    "sha256": "c7d60abb3cf9e99488d6956469a3222f4051d08625dd7f06ece495fb478ac8fe",
+    "source": "macOS synthesized speech, 16 kHz mono S16LE",
+    "seconds": 1.931125,
+    "result": {
+      "provider": "qwenBeijing",
+      "input": "generated-speech",
+      "outcome": "pass",
+      "nonemptyPartialEvents": 11,
+      "stopToFinalMS": 226,
+      "elapsedMS": 2314
+    }
+  },
+  "calls": {
+    "asr": 5,
+    "correction": 0,
+    "invoiceReviewed": false
+  }
+}

@@ -9,38 +9,318 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
   var onEvent: ((CaptureRecordingEvent) -> Void)?
   private let vocabularyURL: URL
   private let replacementsURL: URL
-  private var apiKey: String?
+  private let correctionModelURL: URL
+  private let qwenRegionURL: URL
+  private let planURL: URL
+  private var savedPlan: RecordingPlan?
+  private var preferredQwenRegion: ASRProviderID?
+  struct VoiceRoutes: Codable {
+    var correction: E3CorrectionModel = .sonnet
+    var correctionViaOpenRouter = false
+    var elevenLabsViaOpenRouter = false
+  }
+  struct RecordingPlan: Codable, Equatable {
+    enum Recognizer: String, Codable, CaseIterable, Identifiable {
+      case qwenBeijing, qwenSingapore, elevenlabs, routerScribe, soniox
+      var id: Self { self }
+      var provider: ASRProviderID {
+        switch self {
+        case .qwenBeijing: .qwenBeijing
+        case .qwenSingapore: .qwenSingapore
+        case .elevenlabs, .routerScribe: .elevenlabs
+        case .soniox: .soniox
+        }
+      }
+      var viaOpenRouter: Bool { self == .routerScribe }
+      var keyIssuer: String {
+        switch self {
+        case .qwenBeijing: L10n.text("voice.qwen.beijing_key")
+        case .qwenSingapore: L10n.text("voice.setup.qwen_region")
+        case .elevenlabs: "ElevenLabs"
+        case .routerScribe: "OpenRouter"
+        case .soniox: "Soniox"
+        }
+      }
+      var family: ASRProviderID { provider.isQwen ? .qwenBeijing : provider }
+    }
+
+    var primary: Recognizer = .qwenBeijing
+    var full = false
+    var secondary: Recognizer = .elevenlabs
+    var correction: E3CorrectionModel = .sonnet
+    var correctionViaOpenRouter = false
+    var distinctRecognizers: Bool { primary.family != secondary.family }
+    var correctionCredential: E3Credential { correctionViaOpenRouter ? .openrouter : correction.credential }
+
+    func configurationMessage(
+      hasRecognizer: (Recognizer) -> Bool, hasCorrection: (E3Credential) -> Bool
+    ) -> String? {
+      if full && !distinctRecognizers { return L10n.text("voice.plan.distinct") }
+      if !hasRecognizer(primary) { return L10n.format("voice.plan.capture_missing_key", primary.keyIssuer) }
+      guard full else { return nil }
+      if !hasRecognizer(secondary) { return L10n.format("voice.plan.capture_missing_key", secondary.keyIssuer) }
+      if !hasCorrection(correctionCredential) {
+        return L10n.format("voice.plan.capture_missing_model_key", correction.title, correctionCredential.keyIssuer)
+      }
+      return nil
+    }
+  }
+
+  var recordingPlan: RecordingPlan {
+    if let savedPlan { return savedPlan }
+    let configured = configuredRecognitionProviders
+    let region = qwenRegion
+    let ordered = [region, .elevenlabs, .soniox].filter { configured.contains($0) }
+    func recognize(_ provider: ASRProviderID) -> RecordingPlan.Recognizer {
+      if provider == .elevenlabs, routes.elevenLabsViaOpenRouter { return .routerScribe }
+      return RecordingPlan.Recognizer(rawValue: provider.rawValue) ?? .qwenBeijing
+    }
+    let primary = recognize(ordered.first ?? region)
+    let secondary = ordered.dropFirst().first.map(recognize) ?? (primary.family == .elevenlabs ? .soniox : .elevenlabs)
+    return RecordingPlan(primary: primary,
+      full: ordered.count >= 2 && e3KeyConfigured(correctionCredential),
+      secondary: secondary, correction: correctionModel,
+      correctionViaOpenRouter: routes.correctionViaOpenRouter)
+  }
+
+  func saveRecordingPlan(_ plan: RecordingPlan) throws {
+    guard !plan.full || plan.distinctRecognizers else { throw VoiceConfigurationError.missingKey }
+    try CaptureAtomicFile.write(plan, to: planURL)
+    savedPlan = plan
+  }
+
+  func recognizerConfigured(_ recognizer: RecordingPlan.Recognizer) -> Bool {
+    Self.hasKey(service: recognizerService(recognizer))
+  }
+
+  private func recognizerService(_ recognizer: RecordingPlan.Recognizer) -> String {
+    recognizer.viaOpenRouter ? E3Credential.openrouter.service : recognizer.provider.keychainService
+  }
+
+  private(set) var routes: VoiceRoutes
+  var correctionModel: E3CorrectionModel { routes.correction }
+  var correctionCredential: E3Credential {
+    routes.correctionViaOpenRouter ? .openrouter : correctionModel.credential
+  }
   private(set) var vocabulary: VoiceVocabulary
   private(set) var replacements: [VoiceTextReplacement]
   private var activeID: UUID?
   private var work: Task<Void, Never>?
+  private var correctionWork: Task<Void, Never>?
+  private var correctionWorkID: UUID?
+  private var alternativeWork: Task<String, Error>?
+  private var alternativeWorkID: UUID?
   private var microphone: AVAudioEngine?
   private var inputHealth: MicrophoneInputHealth?
   private var microphoneMonitor: Task<Void, Never>?
   private var input: AsyncThrowingStream<Data, Error>.Continuation?
   private var stopping = false
-  private static let keychainService = "com.elaineyxu.Pomelo.Volcengine"
   private static let logger = Logger(subsystem: "com.elaineyxu.Pomelo", category: "VoiceCapture")
 
   init(root: URL) {
+    planURL = root.appendingPathComponent("voice-recording-plan.json")
+    savedPlan = (try? Data(contentsOf: planURL)).flatMap {
+      try? JSONDecoder().decode(RecordingPlan.self, from: $0)
+    }
     vocabularyURL = root.appendingPathComponent("voice-vocabulary.json")
     replacementsURL = root.appendingPathComponent("voice-replacements.json")
     vocabulary = VoiceVocabulary.load(from: vocabularyURL)
     replacements = (try? JSONDecoder().decode(
       [VoiceTextReplacement].self, from: Data(contentsOf: replacementsURL))) ?? []
-    apiKey = Self.readKey()
+    qwenRegionURL = root.appendingPathComponent("voice-qwen-region.json")
+    if let data = try? Data(contentsOf: qwenRegionURL),
+      let raw = try? JSONDecoder().decode(String.self, from: data),
+      let region = ASRProviderID(rawValue: raw), region.isQwen {
+      preferredQwenRegion = region
+    }
+    correctionModelURL = root.appendingPathComponent("voice-correction-model.json")
+    let data = try? Data(contentsOf: correctionModelURL)
+    routes = Self.restoreRoutes(from: data)
   }
 
-  var availability: CaptureVoiceAvailability { apiKey == nil ? .needsConfiguration : .ready }
+  static func restoreRoutes(from data: Data?) -> VoiceRoutes {
+    guard let data else { return VoiceRoutes() }
+    let decoder = JSONDecoder()
+    if let saved = try? decoder.decode(VoiceRoutes.self, from: data) { return saved }
+    let legacy = (try? decoder.decode(E3CorrectionModel.self, from: data)) ?? .sonnet
+    return VoiceRoutes(correction: legacy, correctionViaOpenRouter: legacy == .glm)
+  }
 
-  func saveKey(_ value: String) throws {
+  var availability: CaptureVoiceAvailability {
+    if let message = recordingPlan.configurationMessage(
+      hasRecognizer: recognizerConfigured, hasCorrection: e3KeyConfigured)
+    {
+      return .needsConfiguration(message)
+    }
+    return .ready
+  }
+  var continuesAfterClose: Bool { true }
+
+  var configuredRecognitionProviders: Set<ASRProviderID> {
+    Set(VoiceRecognitionPair.supported.filter { Self.hasKey(service: recognitionService($0)) })
+  }
+
+  var qwenRegion: ASRProviderID {
+    preferredQwenRegion ?? VoiceRecognitionPair.defaultQwenRegion(configured: configuredRecognitionProviders)
+  }
+
+  func selectQwenRegion(_ region: ASRProviderID) throws {
+    precondition(region.isQwen)
+    guard region != preferredQwenRegion else { return }
+    try CaptureAtomicFile.write(region.rawValue, to: qwenRegionURL)
+    preferredQwenRegion = region
+  }
+
+  private func recognitionService(_ provider: ASRProviderID) -> String {
+    if provider == .elevenlabs && routes.elevenLabsViaOpenRouter { return E3Credential.openrouter.service }
+    return provider.keychainService
+  }
+
+  func directRecognitionConfigured(_ provider: ASRProviderID) -> Bool {
+    Self.hasKey(service: provider.keychainService)
+  }
+
+  func saveRecognitionKey(_ value: String, for provider: ASRProviderID) throws {
+    precondition(VoiceRecognitionPair.supported.contains(provider))
+    if savedPlan == nil { try saveRecordingPlan(recordingPlan) }
+    try Self.saveKey(value, service: provider.keychainService)
+  }
+
+  struct FusionConfiguration {
+    let pair: VoiceRecognitionPair
+    let primaryKey: String
+    let secondaryKey: String
+    let correctionModel: E3CorrectionModel
+    let correctionKey: String
+    var correctionViaOpenRouter = false
+    var elevenLabsViaOpenRouter = false
+
+    init(pair: VoiceRecognitionPair, primaryKey: String, secondaryKey: String,
+      correctionModel: E3CorrectionModel, correctionKey: String) {
+      self.pair = pair
+      self.primaryKey = primaryKey
+      self.secondaryKey = secondaryKey
+      self.correctionModel = correctionModel
+      self.correctionKey = correctionKey
+    }
+
+    init?(keys: [ASRProviderID: String], correctionModel: E3CorrectionModel, correctionKey: String?) {
+      guard let pair = VoiceRecognitionPair(configured: Set(keys.keys)),
+        let primaryKey = keys[pair.primary], let secondaryKey = keys[pair.secondary],
+        let correctionKey
+      else { return nil }
+      self.pair = pair
+      self.primaryKey = primaryKey
+      self.secondaryKey = secondaryKey
+      self.correctionModel = correctionModel
+      self.correctionKey = correctionKey
+    }
+  }
+
+  private func fusionConfiguration() -> FusionConfiguration? {
+    let plan = recordingPlan
+    let credential = plan.correctionCredential
+    guard plan.full, plan.distinctRecognizers,
+      let primaryKey = Self.readKey(service: recognizerService(plan.primary)),
+      let secondaryKey = Self.readKey(service: recognizerService(plan.secondary)),
+      let correctionKey = Self.readKey(service: credential.service)
+    else { return nil }
+    let pair = VoiceRecognitionPair(primary: plan.primary.provider, secondary: plan.secondary.provider)
+    var configuration = FusionConfiguration(pair: pair, primaryKey: primaryKey, secondaryKey: secondaryKey,
+      correctionModel: plan.correction, correctionKey: correctionKey)
+    configuration.correctionViaOpenRouter = plan.correctionViaOpenRouter
+    configuration.elevenLabsViaOpenRouter = plan.primary.viaOpenRouter || plan.secondary.viaOpenRouter
+    return configuration
+  }
+
+  enum E3Credential: String, CaseIterable {
+    case sonnet, google, zhipu, openrouter, openai
+    var keyIssuer: String {
+      switch self {
+      case .sonnet: "Anthropic"
+      case .google: "Google AI Studio"
+      case .zhipu: "Z.ai"
+      case .openrouter: "OpenRouter"
+      case .openai: "OpenAI"
+      }
+    }
+    var service: String {
+      switch self {
+      case .sonnet: "com.elaineyxu.Pomelo.Anthropic"
+      case .google: "com.elaineyxu.Pomelo.Google"
+      case .zhipu: "com.elaineyxu.Pomelo.Zhipu"
+      case .openrouter: "com.elaineyxu.Pomelo.OpenRouter"
+      case .openai: "com.elaineyxu.Pomelo.OpenAI"
+      }
+    }
+  }
+
+  func selectCorrectionModel(_ model: E3CorrectionModel) throws {
+    try saveRoutes(VoiceRoutes(correction: model, correctionViaOpenRouter: false,
+      elevenLabsViaOpenRouter: routes.elevenLabsViaOpenRouter))
+  }
+
+  func configureOpenRouter(transcription: Bool, correction: E3CorrectionModel?) throws {
+    try saveRoutes(VoiceRoutes(correction: correction ?? (routes.correction == .glm ? .sonnet : routes.correction),
+      correctionViaOpenRouter: correction != nil,
+      elevenLabsViaOpenRouter: transcription))
+  }
+
+  private func saveRoutes(_ value: VoiceRoutes) throws {
+    try CaptureAtomicFile.write(value, to: correctionModelURL)
+    routes = value
+  }
+
+  func testOpenRouterKey() async throws {
+    guard let key = Self.readKey(service: E3Credential.openrouter.service)
+    else { throw VoiceConfigurationError.missingKey }
+    var request = URLRequest(url: URL(string: "https://openrouter.ai/api/v1/key")!)
+    request.timeoutInterval = 15
+    request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+    let (_, response) = try await URLSession.shared.data(for: request)
+    guard let http = response as? HTTPURLResponse else { throw E3CorrectionError.invalidResponse }
+    guard (200..<300).contains(http.statusCode) else { throw E3CorrectionError.http(http.statusCode) }
+  }
+
+  func testRecognition(_ provider: ASRProviderID, viaOpenRouter: Bool) async throws {
+    let service = viaOpenRouter ? E3Credential.openrouter.service : provider.keychainService
+    guard let key = Self.readKey(service: service) else { throw VoiceConfigurationError.missingKey }
+    try await provider.testConnection(key: key, viaOpenRouter: viaOpenRouter)
+  }
+
+  func testCorrection(_ model: E3CorrectionModel, viaOpenRouter: Bool) async throws {
+    let credential = viaOpenRouter ? E3Credential.openrouter : model.credential
+    guard let key = Self.readKey(service: credential.service) else { throw VoiceConfigurationError.missingKey }
+    _ = try await E3CorrectionClient().correct(primary: "Hello.", alternative: "Hello.",
+      key: key, model: model, viaOpenRouter: viaOpenRouter)
+  }
+
+  func e3KeyConfigured(_ credential: E3Credential) -> Bool {
+    Self.hasKey(service: credential.service)
+  }
+
+  func saveE3Key(_ value: String, for credential: E3Credential) throws {
+    if savedPlan == nil { try saveRecordingPlan(recordingPlan) }
+    try Self.saveKey(value, service: credential.service)
+  }
+
+  func testConnection() async throws {
+    guard let configuration = fusionConfiguration() else { throw VoiceConfigurationError.missingKey }
+    try await configuration.pair.primary.testConnection(key: configuration.primaryKey,
+      viaOpenRouter: configuration.elevenLabsViaOpenRouter)
+    try await configuration.pair.secondary.testConnection(key: configuration.secondaryKey,
+      viaOpenRouter: configuration.elevenLabsViaOpenRouter)
+    _ = try await E3CorrectionClient().correct(primary: "test", alternative: "test",
+      key: configuration.correctionKey, model: configuration.correctionModel, viaOpenRouter: configuration.correctionViaOpenRouter)
+  }
+
+  private static func saveKey(_ value: String, service: String) throws {
     let key = value.trimmingCharacters(in: .whitespacesAndNewlines)
-    let query = Self.keychainQuery
+    let query = keychainQuery(service: service)
     let status: OSStatus
     if key.isEmpty {
       status = SecItemDelete(query as CFDictionary)
       guard status == errSecSuccess || status == errSecItemNotFound else { throw VoiceConfigurationError.keychain }
-      apiKey = nil
     } else {
       let data = Data(key.utf8)
       let attributes = [kSecValueData as String: data]
@@ -49,7 +329,6 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
         ? SecItemAdd(query.merging(attributes) { _, new in new } as CFDictionary, nil)
         : updated
       guard status == errSecSuccess else { throw VoiceConfigurationError.keychain }
-      apiKey = key
     }
   }
 
@@ -92,21 +371,71 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
   }
 
   func start(id: UUID, mode: CaptureRecordingMode) throws {
-    guard let apiKey else { throw VoiceConfigurationError.missingKey }
     guard activeID == nil else { return }
+    let plan = recordingPlan
+    if plan.full {
+      guard let configuration = fusionConfiguration() else { throw VoiceConfigurationError.missingKey }
+      startE3(id: id, configuration: configuration)
+    } else {
+      guard let key = Self.readKey(service: recognizerService(plan.primary))
+      else { throw VoiceConfigurationError.missingKey }
+      startSingle(id: id, recognizer: plan.primary, key: key)
+    }
+  }
+
+  private func startSingle(id: UUID, recognizer: RecordingPlan.Recognizer, key: String) {
     activeID = id
     stopping = false
-    let provider: any StreamingASRProvider = VolcASRProvider(key: apiKey)
+    let provider = recognizer.provider.makeProvider(key: key, viaOpenRouter: recognizer.viaOpenRouter)
     let hotwords = vocabulary.hotwords
     let replacements = replacements
     let previous = work
     work = Task { [weak self] in
       guard let self else { return }
-      // A discarded request may still be closing its socket.
       await previous?.value
-      guard self.activeID == id && !Task.isCancelled else { return }
+      guard self.activeID == id, !Task.isCancelled else { return }
       let allowed = await AVCaptureDevice.requestAccess(for: .audio)
-      guard self.activeID == id && !Task.isCancelled else { return }
+      guard self.activeID == id, !Task.isCancelled else { return }
+      guard allowed else {
+        self.finish(id, event: .failed(id, L10n.text("voice.permission")))
+        return
+      }
+      do {
+        if self.stopping {
+          self.finish(id, event: .final(id, ""))
+          return
+        }
+        guard let audio = try await self.openMicrophone(id: id) else {
+          self.finish(id, event: .final(id, ""))
+          return
+        }
+        guard self.activeID == id, !Task.isCancelled else { return }
+        self.onEvent?(.started(id))
+        let final = try await provider.transcribe(id: id, hotwords: hotwords, audio: audio) { [weak self] text in
+          await self?.emitPartial(id: id, text: text)
+        }
+        guard self.activeID == id, !Task.isCancelled else { return }
+        guard self.stopping else { throw ASRFailure.network }
+        self.finish(id, event: .final(id, VoiceTextReplacement.apply(replacements, to: final)))
+      } catch {
+        guard self.activeID == id, !Task.isCancelled else { return }
+        self.finish(id, event: .failed(id, L10n.text("voice.connection_failed")))
+      }
+    }
+  }
+
+  private func startE3(id: UUID, configuration: FusionConfiguration) {
+    activeID = id
+    stopping = false
+    let hotwords = vocabulary.hotwords
+    let replacements = replacements
+    let previous = work
+    work = Task { [weak self] in
+      guard let self else { return }
+      await previous?.value
+      guard self.activeID == id, !Task.isCancelled else { return }
+      let allowed = await AVCaptureDevice.requestAccess(for: .audio)
+      guard self.activeID == id, !Task.isCancelled else { return }
       guard allowed else {
         self.finish(id, event: .failed(id, L10n.text("voice.permission")))
         return
@@ -116,32 +445,117 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
         return
       }
       do {
-        guard let stream = try await self.openMicrophone(id: id) else {
+        guard let microphone = try await self.openMicrophone(id: id) else {
           self.finish(id, event: .final(id, ""))
           return
         }
-        guard self.activeID == id && !Task.isCancelled else { return }
+        guard self.activeID == id, !Task.isCancelled else { return }
         self.onEvent?(.started(id))
-        let text = try await provider.transcribe(id: id, hotwords: hotwords, audio: stream) { [weak self] text in
-          await self?.emitPartial(id: id, text: text)
+        let primaryAudio = AsyncThrowingStream<Data, Error>.makeStream(bufferingPolicy: .bufferingOldest(64))
+        let secondaryAudio = AsyncThrowingStream<Data, Error>.makeStream(bufferingPolicy: .bufferingOldest(64))
+        let fanout = Task {
+          do {
+            for try await frame in microphone {
+              if case .dropped = primaryAudio.continuation.yield(frame) { throw ASRFailure.bufferOverflow }
+              if case .dropped = secondaryAudio.continuation.yield(frame) { throw ASRFailure.bufferOverflow }
+            }
+            primaryAudio.continuation.finish()
+            secondaryAudio.continuation.finish()
+          } catch {
+            primaryAudio.continuation.finish(throwing: error)
+            secondaryAudio.continuation.finish(throwing: error)
+          }
         }
-        guard self.activeID == id else { return }
-        guard self.stopping else { throw ASRFailure.network }
-        let output = VoiceTextReplacement.apply(replacements, to: text)
-        self.finish(id, event: .final(id, output))
+        let primaryProvider = configuration.pair.primary.makeProvider(key: configuration.primaryKey,
+          viaOpenRouter: configuration.elevenLabsViaOpenRouter)
+        let secondaryProvider = configuration.pair.secondary.makeProvider(key: configuration.secondaryKey,
+          viaOpenRouter: configuration.elevenLabsViaOpenRouter)
+        let primaryTask = Task { [weak self] in
+          try await primaryProvider.transcribe(id: id, hotwords: hotwords, audio: primaryAudio.stream) { [weak self] text in
+            await self?.emitPartial(id: id, text: text)
+          }
+        }
+        let alternativeTask = Task {
+          try await secondaryProvider.transcribe(id: id, hotwords: [], audio: secondaryAudio.stream) { _ in }
+        }
+        self.alternativeWork = alternativeTask
+        self.alternativeWorkID = id
+        var primary: String?
+        do {
+          primary = try await withTaskCancellationHandler {
+            try await primaryTask.value
+          } onCancel: {
+            primaryTask.cancel()
+            alternativeTask.cancel()
+            fanout.cancel()
+          }
+        } catch {
+          Self.logger.error("Primary transcription failed: \(String(describing: error), privacy: .public)")
+        }
+        guard self.activeID == id, !Task.isCancelled else {
+          fanout.cancel(); primaryTask.cancel(); alternativeTask.cancel()
+          if self.alternativeWorkID == id {
+            self.alternativeWork = nil
+            self.alternativeWorkID = nil
+          }
+          return
+        }
+        guard self.stopping else {
+          fanout.cancel(); alternativeTask.cancel()
+          throw ASRFailure.network
+        }
+        let alternative: String?
+        if let primary, !primary.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+          let provisional = VoiceTextReplacement.apply(replacements, to: primary)
+          self.finish(id, event: .provisional(id, provisional))
+          self.correctionWorkID = id
+          self.correctionWork = Task { [weak self] in
+            guard let self else { return }
+            defer {
+              if self.correctionWorkID == id { self.correctionWork = nil; self.correctionWorkID = nil }
+              if self.alternativeWorkID == id { self.alternativeWork = nil; self.alternativeWorkID = nil }
+            }
+            do {
+              let alternative = try await alternativeTask.value
+              await fanout.value
+              guard !Task.isCancelled, !alternative.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+              else { self.onEvent?(.correctionFailed(id)); return }
+              let corrected = try await E3CorrectionClient().correct(
+                primary: primary, alternative: alternative, key: configuration.correctionKey,
+                model: configuration.correctionModel, viaOpenRouter: configuration.correctionViaOpenRouter)
+              guard !Task.isCancelled else { return }
+              self.onEvent?(.corrected(id, VoiceTextReplacement.apply(replacements, to: corrected)))
+            } catch {
+              Self.logger.error("E3 correction failed: \(String(describing: error), privacy: .public)")
+              guard !Task.isCancelled else { return }
+              let message: String?
+              switch error as? E3CorrectionError {
+              case .http(401), .http(403), .http(404):
+                let issuer = configuration.correctionViaOpenRouter
+                  ? E3Credential.openrouter.keyIssuer : configuration.correctionModel.credential.keyIssuer
+                message = L10n.format("voice.correction_route_unavailable", configuration.correctionModel.title, issuer)
+              default:
+                message = nil
+              }
+              self.onEvent?(.correctionFailed(id, message: message))
+            }
+          }
+          return
+        }
+        do { alternative = try await alternativeTask.value } catch { alternative = nil }
+        self.alternativeWork = nil
+        self.alternativeWorkID = nil
+        await fanout.value
+        if let alternative, !alternative.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+          self.finish(id, event: .singleModelFallback(id, VoiceTextReplacement.apply(replacements, to: alternative)))
+        } else if primary != nil {
+          self.finish(id, event: .final(id, ""))
+        } else {
+          self.finish(id, event: .failed(id, L10n.text("voice.connection_failed")))
+        }
       } catch {
-        guard self.activeID == id && !Task.isCancelled else { return }
-        let details = error as NSError
-        let failure = (error as? ASRFailure).map { String(describing: $0) } ?? details.domain
-        Self.logger.error("Session \(id.uuidString, privacy: .public) failed: \(failure, privacy: .public) [\(details.code)]")
-        let key: String
-        switch error as? ASRFailure {
-        case .audio: key = "voice.device"
-        case .timeout: key = "voice.timeout"
-        case .provider: key = "voice.provider_error"
-        default: key = "voice.connection_failed"
-        }
-        self.finish(id, event: .failed(id, L10n.text(key)))
+        guard self.activeID == id, !Task.isCancelled else { return }
+        self.finish(id, event: .failed(id, L10n.text("voice.connection_failed")))
       }
     }
   }
@@ -157,6 +571,18 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
     activeID = nil
     stopMicrophone()
     work?.cancel()
+    alternativeWork?.cancel()
+    alternativeWork = nil
+    alternativeWorkID = nil
+  }
+
+  func cancelCorrection() {
+    correctionWork?.cancel()
+    correctionWork = nil
+    correctionWorkID = nil
+    alternativeWork?.cancel()
+    alternativeWork = nil
+    alternativeWorkID = nil
   }
 
   private func emitPartial(id: UUID, text: String) {
@@ -277,16 +703,21 @@ final class VoiceCaptureService: CaptureRecordingAdapter {
     inputHealth = nil
   }
 
-  private static var keychainQuery: [String: Any] {
+  private static func keychainQuery(service: String) -> [String: Any] {
     [
       kSecClass as String: kSecClassGenericPassword,
-      kSecAttrService as String: keychainService,
+      kSecAttrService as String: service,
       kSecAttrAccount as String: "api-key",
     ]
   }
 
-  private static func readKey() -> String? {
-    let query = keychainQuery.merging([kSecReturnData as String: true]) { _, new in new }
+  private static func hasKey(service: String) -> Bool {
+    let query = keychainQuery(service: service)
+    return SecItemCopyMatching(query as CFDictionary, nil) == errSecSuccess
+  }
+
+  private static func readKey(service: String) -> String? {
+    let query = keychainQuery(service: service).merging([kSecReturnData as String: true]) { _, new in new }
     var result: CFTypeRef?
     guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,
       let data = result as? Data

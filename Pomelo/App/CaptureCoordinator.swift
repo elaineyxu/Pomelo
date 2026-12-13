@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import OSLog
 
 @MainActor
 final class CaptureCoordinator: ObservableObject {
@@ -11,6 +12,7 @@ final class CaptureCoordinator: ObservableObject {
   let notesDelivery: AppleNotesDelivery?
   let todoistDelivery: TodoistDelivery?
   private let destinationSettingsURL: URL
+  private let correctionTimeout: Duration
   @Published private(set) var defaultDestination: CaptureDestination = .obsidian
   @Published private(set) var destinationSuggestion: CaptureDestinationSuggestion? {
     didSet {
@@ -107,6 +109,7 @@ final class CaptureCoordinator: ObservableObject {
   @Published private(set) var phase: CaptureInputPhase = .editing {
     didSet { if phase != .editing { updateDestinationSuggestion() } }
   }
+  @Published private(set) var voiceWorkflowPhase: CaptureVoiceWorkflowPhase = .editing
   @Published private(set) var shortcut: CaptureShortcut?
   @Published private(set) var shortcutStatus = L10n.text("shortcut.loading")
   @Published private(set) var isRecordingShortcut = false
@@ -158,6 +161,22 @@ final class CaptureCoordinator: ObservableObject {
   private var activeSend: CaptureSendRequest?
   private var successFeedbackPendingClear = false
   private var pendingFinal: CaptureRecordingEvent?
+  private var deferredCorrectionResult: CaptureRecordingEvent?
+  private struct PendingCorrection {
+    let id: UUID
+    let range: NSRange
+    let insertedText: String
+    let revision: UInt64
+    let document: CaptureDocument
+  }
+  private var pendingCorrection: PendingCorrection?
+  private var correctionDeadline: Task<Void, Never>?
+  private var sendAfterCorrection = false
+  private var applyingCorrection = false
+  private var restoringFrozenDraft = false
+  private var stoppedAt: TimeInterval?
+  private var lastInsertedRecording: (id: UUID, stoppedAt: TimeInterval)?
+  private static let correctionLogger = Logger(subsystem: "com.elaineyxu.Pomelo", category: "CorrectionLatency")
   lazy var panelController = CapturePanelController(editor: editor)
 
   var document: CaptureDocument { editor.document }
@@ -171,15 +190,18 @@ final class CaptureCoordinator: ObservableObject {
     }
   }
   var canSend: Bool {
-    isLoaded && phase == .editing && document.hasSendableContent && delivery != nil
+    isLoaded && phase == .editing && pendingCorrection == nil && document.hasSendableContent && delivery != nil
   }
+  var isRefining: Bool { voiceWorkflowPhase == .refining && pendingCorrection != nil }
+  var canSendOriginal: Bool { isRefining && document.hasSendableContent && delivery != nil }
 
   init(
     root: URL, shortcutService: any CaptureShortcutService,
     delivery: (any CaptureDeliveryAdapter)? = nil,
     notesDelivery: AppleNotesDelivery? = nil, todoistDelivery: TodoistDelivery? = nil,
     recording: (any CaptureRecordingAdapter)? = nil, usesWindows: Bool = true,
-    preferences: ShortcutPreferencesStore? = nil, draftStore: CaptureDraftStore? = nil
+    preferences: ShortcutPreferencesStore? = nil, draftStore: CaptureDraftStore? = nil,
+    correctionTimeout: Duration = .seconds(18)
   ) {
     if PomeloRuntime.isTesting {
       let temporary = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().path + "/"
@@ -190,6 +212,7 @@ final class CaptureCoordinator: ObservableObject {
         !(shortcutService is GlobalShortcutService), "Tests must inject a shortcut service")
     }
     self.shortcutService = shortcutService
+    self.correctionTimeout = correctionTimeout
     self.delivery = delivery
     self.notesDelivery = notesDelivery
     self.todoistDelivery = todoistDelivery
@@ -208,7 +231,7 @@ final class CaptureCoordinator: ObservableObject {
     self.usesWindows = usesWindows
     self.preferences = preferences ?? ShortcutPreferencesStore(root: root)
     self.draftStore = draftStore ?? CaptureDraftStore(root: root)
-    editor.textView.isEditable = false
+    editor.setEditable(false)
     if let voice = recording as? VoiceCaptureService {
       editor.textView.onAddDictionaryTerm = { [weak self, weak voice] term in
         guard let self, let voice else { return }
@@ -221,6 +244,7 @@ final class CaptureCoordinator: ObservableObject {
       }
     }
     editor.onChange = { [weak self] _ in self?.didEdit() }
+    editor.onCompositionEnded = { [weak self] in self?.resumeDeferredRecordingResult() }
     editor.onSubmit = { [weak self] in self?.submit() }
     editor.onDestinationCommand = { [weak self] in self?.handleDestinationCommand($0) ?? false }
     editor.onDestinationConverted = { [weak self] range in
@@ -286,7 +310,7 @@ final class CaptureCoordinator: ObservableObject {
       editor.replaceDocument(snapshot.document, resetHistory: true, placeCaretAtEnd: true)
       wasEmpty = document.isEmpty
       isLoaded = true
-      editor.textView.isEditable = true
+      editor.setEditable(true)
       saveError = nil
       if loaded.recovered {
         feedback = L10n.text("draft.recovered")
@@ -326,7 +350,7 @@ final class CaptureCoordinator: ObservableObject {
   }
   func close() {
     if case .sending = phase { return }
-    cancelRecording()
+    if !(isTranscribing && recording?.continuesAfterClose == true) { cancelRecording() }
     destinationSuggestion = nil
     dismissedDestinationSuggestionStart = nil
     hideTask?.cancel()
@@ -344,13 +368,33 @@ final class CaptureCoordinator: ObservableObject {
 
   func setDocument(_ value: CaptureDocument, resetHistory: Bool = false) {
     guard isLoaded, value != document else { return }
+    if isRefining { editOriginalNow() }
     editor.replaceDocument(value, resetHistory: resetHistory)
     didEdit()
   }
   private func didEdit() {
-    guard isLoaded else { return }
+    guard isLoaded, !restoringFrozenDraft else { return }
+    if let pending = pendingCorrection, voiceWorkflowPhase == .refining, !applyingCorrection {
+      if document != pending.document {
+        restoringFrozenDraft = true
+        editor.replaceDocument(pending.document, resetHistory: true)
+        restoringFrozenDraft = false
+      }
+      return
+    }
+    if pendingCorrection != nil && !applyingCorrection {
+      abandonCorrection()
+      if sendAfterCorrection {
+        sendAfterCorrection = false
+        Task { [weak self] in self?.submit() }
+      }
+    }
+    if !applyingCorrection { voiceWorkflowPhase = .editing }
     successFeedbackPendingClear = false
-    if document.isEmpty && !wasEmpty { generationID = UUID() }
+    if document.isEmpty && !wasEmpty {
+      generationID = UUID()
+      lastInsertedRecording = nil
+    }
     wasEmpty = document.isEmpty
     revision += 1
     if saveError == nil && activeRecordingID == nil { feedback = nil }
@@ -358,10 +402,15 @@ final class CaptureCoordinator: ObservableObject {
       CaptureSnapshot(
         generationID: generationID, draftID: draftID, revision: revision, document: document))
     drainSaves()
-    if let final = pendingFinal, !editor.textView.hasMarkedText() {
-      pendingFinal = nil
-      handleRecordingEvent(final)
-    }
+    resumeDeferredRecordingResult()
+  }
+  private func resumeDeferredRecordingResult() {
+    guard let final = pendingFinal, !editor.textView.hasMarkedText() else { return }
+    let correction = deferredCorrectionResult
+    pendingFinal = nil
+    deferredCorrectionResult = nil
+    handleRecordingEvent(final)
+    if let correction { handleRecordingEvent(correction) }
   }
   private func drainSaves() {
     guard saveTask == nil, !saveQueue.isEmpty else { return }
@@ -430,6 +479,11 @@ final class CaptureCoordinator: ObservableObject {
       stopRecording()
       return
     }
+    if pendingCorrection != nil {
+      sendAfterCorrection = true
+      feedback = L10n.text("voice.waiting_to_send")
+      return
+    }
     guard phase == .editing else { return }
     guard isLoaded, document.hasSendableContent else { return }
     guard let delivery else {
@@ -467,6 +521,8 @@ final class CaptureCoordinator: ObservableObject {
       draftID: draftID, sourceRevision: revision, markdown: MarkdownCodec.encode(payload),
       document: notesDelivery == nil && todoistDelivery == nil ? nil : payload,
       todoistDefaults: destination == .todoist ? todoistDefaults : nil)
+    let submittedAt = ProcessInfo.processInfo.systemUptime
+    let insertedRecording = lastInsertedRecording
     destinationSuggestion = nil
     activeSend = request
     sendFailed = false
@@ -481,6 +537,11 @@ final class CaptureCoordinator: ObservableObject {
       do {
         try await adapter.send(request)
         guard self.activeSend?.id == request.id else { return }
+        let deliveredAt = ProcessInfo.processInfo.systemUptime
+        let recordingID = insertedRecording?.id.uuidString ?? "none"
+        let stopToDelivery = insertedRecording.map { Int((deliveredAt - $0.stoppedAt) * 1_000) } ?? -1
+        Self.correctionLogger.info("capture=\(recordingID, privacy: .public) send=\(request.id.uuidString, privacy: .public) outcome=delivered submit_to_destination_ms=\(Int((deliveredAt - submittedAt) * 1_000)) stop_to_destination_ms=\(stopToDelivery)")
+        self.lastInsertedRecording = nil
         self.destinationPath = (delivery as? ObsidianDeliveryAdapter)?.destination?.path
         self.activeSend = nil
         self.phase = .editing
@@ -511,7 +572,39 @@ final class CaptureCoordinator: ObservableObject {
   func microphone() {
     if isRecording { stopRecording() } else { startRecording(.continuous, fromPanel: true) }
   }
+  func editOriginalNow() {
+    guard isRefining, let id = pendingCorrection?.id else { return }
+    logStopLatency("edit_original", id: id)
+    abandonCorrection()
+    sendAfterCorrection = false
+    voiceWorkflowPhase = .editing
+    feedback = nil
+    editor.textView.window?.makeFirstResponder(editor.textView)
+  }
+
+  func sendOriginalNow() {
+    guard canSendOriginal, let id = pendingCorrection?.id else { return }
+    logStopLatency("send_original", id: id)
+    abandonCorrection()
+    sendAfterCorrection = false
+    voiceWorkflowPhase = .ready
+    feedback = nil
+    submit()
+  }
+
+  private func abandonCorrection() {
+    pendingCorrection = nil
+    correctionDeadline?.cancel()
+    correctionDeadline = nil
+    (recording as? VoiceCaptureService)?.cancelCorrection()
+    editor.setEditable(true)
+  }
   private func startRecording(_ mode: CaptureRecordingMode, fromPanel: Bool = false) {
+    if pendingCorrection != nil {
+      feedback = L10n.text("voice.finalizing")
+      machine.rejectRecording()
+      return
+    }
     guard isLoaded, phase == .editing else {
       machine.rejectRecording()
       return
@@ -523,16 +616,18 @@ final class CaptureCoordinator: ObservableObject {
     case .unavailable:
       feedback = L10n.text("voice.unavailable")
       machine.rejectRecording()
-    case .needsConfiguration:
-      feedback = L10n.text("voice.configure")
+    case .needsConfiguration(let message):
+      feedback = message
       machine.rejectRecording()
     case .ready:
       let id = UUID()
       phase = .recording(id)
+      voiceWorkflowPhase = .listening
       voicePreview = ""
       feedback = nil
       do { try recording?.start(id: id, mode: mode) } catch {
         phase = .editing
+        voiceWorkflowPhase = .editing
         feedback = error.localizedDescription
         machine.rejectRecording()
       }
@@ -541,6 +636,7 @@ final class CaptureCoordinator: ObservableObject {
   private func stopRecording() {
     guard case .recording(let id) = phase else { return }
     phase = .transcribing(id)
+    stoppedAt = ProcessInfo.processInfo.systemUptime
     microphoneIsCapturing = false
     if usesWindows, isVisible, panelController.accessibilityEnabled() {
       Task { [weak self] in
@@ -554,10 +650,13 @@ final class CaptureCoordinator: ObservableObject {
   private func cancelRecording() {
     guard let id = activeRecordingID else { return }
     phase = .editing
+    voiceWorkflowPhase = .editing
     pendingFinal = nil
+    deferredCorrectionResult = nil
     microphoneIsCapturing = false
     voicePreview = ""
     feedback = nil
+    stoppedAt = nil
     recording?.discard(id: id)
   }
 
@@ -570,7 +669,27 @@ final class CaptureCoordinator: ObservableObject {
     case .partial(let id, let text):
       guard activeRecordingID == id, pendingFinal == nil else { return }
       voicePreview = text
-    case .final(let id, let text):
+    case .final(let id, let text), .singleModelFallback(let id, let text):
+      guard phase == .transcribing(id) else { return }
+      if editor.textView.hasMarkedText() {
+        if pendingFinal == nil { pendingFinal = event }
+        return
+      }
+      phase = .editing
+      voiceWorkflowPhase = .ready
+      voicePreview = ""
+      if editor.insertTranscript(text) {
+        if let stoppedAt { lastInsertedRecording = (id, stoppedAt) }
+        logStopLatency("single_model_final", id: id)
+        if case .singleModelFallback = event { feedback = L10n.text("voice.alternative_fallback") }
+        // Queue completion behind the finishing announcement without delaying the text.
+        announceVoiceStatus("voice.complete", priority: .low)
+      } else {
+        voiceWorkflowPhase = .editing
+        logStopLatency("no_speech", id: id)
+        feedback = L10n.text("voice.empty")
+      }
+    case .provisional(let id, let text):
       guard phase == .transcribing(id) else { return }
       if editor.textView.hasMarkedText() {
         if pendingFinal == nil { pendingFinal = event }
@@ -578,11 +697,34 @@ final class CaptureCoordinator: ObservableObject {
       }
       phase = .editing
       voicePreview = ""
-      if editor.insertTranscript(text) {
-        // Queue completion behind the finishing announcement without delaying the text.
-        announceVoiceStatus("voice.complete", priority: .low)
-      } else {
+      guard let range = editor.insertTranscriptRange(text) else {
+        logStopLatency("no_speech", id: id)
         feedback = L10n.text("voice.empty")
+        return
+      }
+      let inserted = (editor.textView.string as NSString).substring(with: range)
+      pendingCorrection = PendingCorrection(id: id, range: range, insertedText: inserted,
+        revision: revision, document: document)
+      voiceWorkflowPhase = .refining
+      editor.setEditable(false)
+      if let stoppedAt { lastInsertedRecording = (id, stoppedAt) }
+      logStopLatency("provisional", id: id)
+      feedback = L10n.text("voice.finalizing")
+      correctionDeadline = Task { [weak self] in
+        try? await Task.sleep(for: self?.correctionTimeout ?? .seconds(18))
+        guard let self, !Task.isCancelled, self.pendingCorrection?.id == id else { return }
+        (self.recording as? VoiceCaptureService)?.cancelCorrection()
+        self.completeCorrection(id: id, corrected: nil)
+      }
+    case .corrected(let id, _), .correctionFailed(let id, _):
+      if case .provisional(let deferredID, _) = pendingFinal, deferredID == id {
+        if deferredCorrectionResult == nil { deferredCorrectionResult = event }
+        return
+      }
+      if case .corrected(_, let text) = event {
+        completeCorrection(id: id, corrected: text)
+      } else if case .correctionFailed(_, let message) = event {
+        completeCorrection(id: id, corrected: nil, message: message)
       }
     case .failed(let id, let message):
       guard activeRecordingID == id, pendingFinal == nil else { return }
@@ -591,12 +733,43 @@ final class CaptureCoordinator: ObservableObject {
         return
       }
       phase = .editing
+      voiceWorkflowPhase = .editing
       microphoneIsCapturing = false
       let partial = voicePreview
       voicePreview = ""
       feedback = editor.insertTranscript(partial) ? L10n.format("voice.partial_failure", message) : message
       machine.rejectRecording()
     }
+  }
+
+  private func completeCorrection(id: UUID, corrected: String?, message: String? = nil) {
+    guard let pending = pendingCorrection, pending.id == id else { return }
+    correctionDeadline?.cancel()
+    correctionDeadline = nil
+    pendingCorrection = nil
+    editor.setEditable(true)
+    var appliedCorrection = false
+    if let corrected, revision == pending.revision {
+      applyingCorrection = true
+      appliedCorrection = editor.replaceTranscript(corrected, at: pending.range, expected: pending.insertedText)
+      applyingCorrection = false
+      logStopLatency(appliedCorrection ? "corrected" : "fallback_edited", id: id)
+    } else {
+      logStopLatency("fallback_single_model", id: id)
+    }
+    feedback = appliedCorrection ? nil : (message ?? L10n.text("voice.correction_fallback"))
+    voiceWorkflowPhase = .ready
+    if sendAfterCorrection {
+      sendAfterCorrection = false
+      submit()
+    }
+  }
+
+  private func logStopLatency(_ outcome: String, id: UUID) {
+    guard let stoppedAt else { return }
+    let elapsed = Int((ProcessInfo.processInfo.systemUptime - stoppedAt) * 1_000)
+    Self.correctionLogger.info("capture=\(id.uuidString, privacy: .public) outcome=\(outcome, privacy: .public) stop_to_event_ms=\(elapsed)")
+    if outcome != "provisional" { self.stoppedAt = nil }
   }
 
   private func announceVoiceStatus(_ key: String, priority: NSAccessibilityPriorityLevel = .medium) {
@@ -701,6 +874,8 @@ final class CaptureCoordinator: ObservableObject {
     shortcutService.unregister()
     if let service = shortcutService as? GlobalShortcutService { service.shutdown() }
     recording?.onEvent = nil
+    correctionDeadline?.cancel()
+    (recording as? VoiceCaptureService)?.cancelCorrection()
     cancelRecording()
     if usesWindows { panelController.shutdown() }
   }

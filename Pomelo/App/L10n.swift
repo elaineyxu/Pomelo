@@ -7,7 +7,7 @@ enum L10n {
     String(localized: String.LocalizationValue(key), bundle: bundle)
   }
 
-  static func format(_ key: String, _ value: String, bundle: Bundle = .main) -> String {
-    String(format: text(key, bundle: bundle), locale: Locale.current, value)
+  static func format(_ key: String, _ values: String..., bundle: Bundle = .main) -> String {
+    String(format: text(key, bundle: bundle), locale: Locale.current, arguments: values)
   }
 }

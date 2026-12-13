@@ -9,6 +9,9 @@
         F40000000000000000000002 /* VolcStreamingASR.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000001; };
         F40000000000000000000004 /* VoiceCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000003; };
         F40000000000000000000006 /* VoiceTextReplacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000005; };
+        F4000000000000000000000A /* JSONRealtimeASR.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000009; };
+        F40000000000000000000008 /* ASRProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000007; };
+        F4000000000000000000000C /* E3Correction.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4000000000000000000000B; };
         F10000000000000000000001 /* Markdown in Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000002; };
         000000000000000000000024 /* CaptureMarkdownPreview.swift in Sources */ = {
             isa = PBXBuildFile;
@@ -73,6 +76,9 @@
         F40000000000000000000001 /* VolcStreamingASR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/VolcStreamingASR.swift; sourceTree = "<group>"; };
         F40000000000000000000003 /* VoiceCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/VoiceCaptureService.swift; sourceTree = "<group>"; };
         F40000000000000000000005 /* VoiceTextReplacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/VoiceTextReplacement.swift; sourceTree = "<group>"; };
+        F40000000000000000000009 /* JSONRealtimeASR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/JSONRealtimeASR.swift; sourceTree = "<group>"; };
+        F40000000000000000000007 /* ASRProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/ASRProvider.swift; sourceTree = "<group>"; };
+        F4000000000000000000000B /* E3Correction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/E3Correction.swift; sourceTree = "<group>"; };
         000000000000000000000016 /* CaptureMarkdownPreview.swift */ = {
             isa = PBXFileReference;
             lastKnownFileType = sourcecode.swift;
@@ -186,6 +192,9 @@
                 F40000000000000000000001 /* VolcStreamingASR.swift */,
                 F40000000000000000000003 /* VoiceCaptureService.swift */,
                 F40000000000000000000005 /* VoiceTextReplacement.swift */,
+                F40000000000000000000009 /* JSONRealtimeASR.swift */,
+                F40000000000000000000007 /* ASRProvider.swift */,
+                F4000000000000000000000B /* E3Correction.swift */,
                 F10000000000000000000005 /* ThirdPartyNotices.txt */,
                 EC11EC674A84FFC6C640CA37 /* ShortcutStatusView.swift */,
                 820A099771FF7D53C2C8F558 /* CapturePanelView.swift */,
@@ -324,6 +333,9 @@
                 F40000000000000000000002 /* VolcStreamingASR.swift in Sources */,
                 F40000000000000000000004 /* VoiceCaptureService.swift in Sources */,
                 F40000000000000000000006 /* VoiceTextReplacement.swift in Sources */,
+                F4000000000000000000000A /* JSONRealtimeASR.swift in Sources */,
+                F40000000000000000000008 /* ASRProvider.swift in Sources */,
+                F4000000000000000000000C /* E3Correction.swift in Sources */,
                 593CBDBE42BA7409418D277C /* ShortcutStatusView.swift in Sources */,
                 B538300F837768D5B9E58B91 /* CapturePanelView.swift in Sources */,
                 05F2B48A95823C127838EE1D /* FormattingPanelController.swift in Sources */,

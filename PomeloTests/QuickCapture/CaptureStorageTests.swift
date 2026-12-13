@@ -19,6 +19,182 @@ private final class StorageFault: @unchecked Sendable {
   }
 }
 
+final class E3ASRRoutingTests: XCTestCase {
+  func testLegacyProviderRestoresToCurrentVoicePathAndE3QwenRegion() {
+    XCTAssertEqual(ASRProviderID.restored(from: nil), .e3)
+    XCTAssertEqual(ASRProviderID.restored(from: "volcengine"), .e3)
+    let qwen = RealtimeASRBackend.qwen.request(key: "test", hotwords: [], region: .qwenSingapore)
+    XCTAssertEqual(qwen.url?.host, "dashscope-intl.aliyuncs.com")
+    XCTAssertEqual(qwen.url?.query, "model=qwen3-asr-flash-realtime")
+    let eleven = RealtimeASRBackend.elevenlabs.request(key: "test", hotwords: [], region: .elevenlabs)
+    XCTAssertEqual(eleven.url?.host, "api.elevenlabs.io")
+    XCTAssertEqual(eleven.value(forHTTPHeaderField: "xi-api-key"), "test")
+  }
+
+  func testInlineSetupSuggestsMissingServiceThenRecommendedSonnet() {
+    XCTAssertEqual(VoiceSetupTarget.next(providers: [], modelConfigured: false),
+      .recognition(.qwenBeijing))
+    XCTAssertEqual(VoiceSetupTarget.next(providers: [.qwenSingapore], modelConfigured: false),
+      .recognition(.elevenlabs))
+    XCTAssertEqual(VoiceSetupTarget.next(providers: [.soniox], modelConfigured: true),
+      .recognition(.qwenBeijing))
+    XCTAssertEqual(VoiceSetupTarget.next(providers: [.elevenlabs, .soniox], modelConfigured: false),
+      .model(.sonnet))
+    XCTAssertNil(VoiceSetupTarget.next(providers: [.qwenSingapore, .soniox], modelConfigured: true))
+  }
+
+  func testRecognitionPairUsesQwenFirstAndAcceptsAnyTwoServices() {
+    typealias Provider = ASRProviderID
+    let combinations: [(Set<Provider>, Provider, Provider)] = [
+      ([.qwenSingapore, .elevenlabs], .qwenSingapore, .elevenlabs),
+      ([.qwenSingapore, .soniox], .qwenSingapore, .soniox),
+      ([.elevenlabs, .soniox], .elevenlabs, .soniox),
+      ([.qwenSingapore, .elevenlabs, .soniox], .qwenSingapore, .elevenlabs),
+    ]
+    for (configured, first, second) in combinations {
+      let pair = VoiceRecognitionPair(configured: configured)
+      XCTAssertEqual(pair?.primary, first)
+      XCTAssertEqual(pair?.secondary, second)
+    }
+    XCTAssertNil(VoiceRecognitionPair(configured: []))
+    for provider in VoiceRecognitionPair.priority {
+      XCTAssertNil(VoiceRecognitionPair(configured: [provider]))
+    }
+    XCTAssertNil(VoiceRecognitionPair(configured: [.volcengine, .soniox]))
+  }
+
+  @MainActor
+  func testQwenRegionDefaultAndExplicitSelection() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let service = VoiceCaptureService(root: root)
+    XCTAssertEqual(VoiceRecognitionPair.defaultQwenRegion(configured: []), .qwenBeijing)
+    let configured: Set<ASRProviderID> = [.qwenBeijing, .qwenSingapore, .elevenlabs]
+    XCTAssertEqual(VoiceRecognitionPair(configured: configured)?.primary, .qwenBeijing)
+    XCTAssertNil(VoiceRecognitionPair(configured: [.qwenBeijing, .qwenSingapore]))
+    try service.selectQwenRegion(.qwenSingapore)
+    let restored = VoiceCaptureService(root: root)
+    XCTAssertEqual(restored.qwenRegion, .qwenSingapore)
+    XCTAssertEqual(VoiceRecognitionPair(configured: configured, qwenRegion: restored.qwenRegion)?.primary,
+      .qwenSingapore)
+    let beijing = RealtimeASRBackend.qwen.request(key: "test", hotwords: [], region: .qwenBeijing)
+    XCTAssertEqual(beijing.url?.host, "dashscope.aliyuncs.com")
+  }
+
+  @MainActor
+  func testFusionRequiresTwoRecognizerKeysAndTheSelectedMergeKey() throws {
+    typealias Configuration = VoiceCaptureService.FusionConfiguration
+    XCTAssertNil(Configuration(keys: [.qwenSingapore: "qwen"], correctionModel: .sonnet,
+      correctionKey: "merge"))
+    let keys: [ASRProviderID: String] = [.elevenlabs: "eleven", .soniox: "soniox"]
+    XCTAssertNil(Configuration(keys: keys, correctionModel: .gemini, correctionKey: nil))
+
+    let configuration = try XCTUnwrap(Configuration(keys: keys, correctionModel: .gemini,
+      correctionKey: "merge"))
+    XCTAssertEqual(configuration.pair.primary, .elevenlabs)
+    XCTAssertEqual(configuration.primaryKey, "eleven")
+    XCTAssertEqual(configuration.pair.secondary, .soniox)
+    XCTAssertEqual(configuration.secondaryKey, "soniox")
+    XCTAssertEqual(configuration.correctionModel, .gemini)
+  }
+
+  @MainActor
+  func testCorrectionModelSelectionPersistsAndUsesProviderSpecificCredentials() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let service = VoiceCaptureService(root: root)
+    XCTAssertEqual(service.correctionModel, .sonnet)
+    XCTAssertEqual(E3CorrectionModel.allCases.map(\.credential), [.sonnet, .google, .zhipu, .openai])
+    try service.selectCorrectionModel(.glm)
+    XCTAssertEqual(service.correctionModel, .glm)
+    XCTAssertEqual(VoiceCaptureService(root: root).correctionModel, .glm)
+  }
+
+  @MainActor
+  func testLegacyGLMMigratesToOpenRouterAndScribeUsesItsRealtimeEndpoint() throws {
+    let old = try JSONEncoder().encode(E3CorrectionModel.glm)
+    let restored = VoiceCaptureService.restoreRoutes(from: old)
+    XCTAssertEqual(restored.correction, .glm)
+    XCTAssertTrue(restored.correctionViaOpenRouter)
+    XCTAssertFalse(restored.elevenLabsViaOpenRouter)
+    let request = RealtimeASRBackend.elevenlabs.request(key: "test", hotwords: [], region: .elevenlabs,
+      viaOpenRouter: true)
+    XCTAssertEqual(request.url?.host, "openrouter.ai")
+    XCTAssertEqual(request.url?.path, "/api/alpha/realtime")
+    XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer test")
+    XCTAssertEqual(URLComponents(url: try XCTUnwrap(request.url), resolvingAgainstBaseURL: false)?
+      .queryItems?.first { $0.name == "model" }?.value, "elevenlabs/scribe-v2-realtime")
+  }
+
+  @MainActor
+  func testChangingCorrectionConnectionKeepsOpenRouterTranscription() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let service = VoiceCaptureService(root: root)
+    try service.configureOpenRouter(transcription: true, correction: .gemini)
+    try service.selectCorrectionModel(.sonnet)
+    let restored = VoiceCaptureService(root: root)
+    XCTAssertTrue(restored.routes.elevenLabsViaOpenRouter)
+    XCTAssertFalse(restored.routes.correctionViaOpenRouter)
+    XCTAssertEqual(restored.correctionModel, .sonnet)
+  }
+
+  @MainActor
+  func testRecordingPlanReportsTheMissingCredentialForTheSelectedRoute() {
+    typealias Recognizer = VoiceCaptureService.RecordingPlan.Recognizer
+    var configured: Set<Recognizer> = [.qwenSingapore, .elevenlabs]
+    var plan = VoiceCaptureService.RecordingPlan(primary: .qwenBeijing, full: true,
+      secondary: .elevenlabs, correction: .sonnet, correctionViaOpenRouter: true)
+    func configurationMessage() -> String? {
+      plan.configurationMessage(hasRecognizer: configured.contains, hasCorrection: { $0 == .sonnet })
+    }
+
+    XCTAssertEqual(configurationMessage(),
+      L10n.format("voice.plan.capture_missing_key", Recognizer.qwenBeijing.keyIssuer))
+    plan.primary = .qwenSingapore
+    configured.remove(.elevenlabs)
+    XCTAssertEqual(configurationMessage(), L10n.format("voice.plan.capture_missing_key", "ElevenLabs"))
+    configured.insert(.elevenlabs)
+    XCTAssertEqual(configurationMessage(),
+      L10n.format("voice.plan.capture_missing_model_key", E3CorrectionModel.sonnet.title, "OpenRouter"))
+    plan.full = false
+    XCTAssertNil(configurationMessage())
+    plan.full = true
+    plan.correctionViaOpenRouter = false
+    XCTAssertNil(configurationMessage())
+  }
+
+  @MainActor
+  func testRecordingPlanPersistsIndependentChoicesAndRejectsDuplicateServices() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let service = VoiceCaptureService(root: root)
+    var plan = VoiceCaptureService.RecordingPlan(primary: .routerScribe, full: false,
+      secondary: .elevenlabs, correction: .glm, correctionViaOpenRouter: true)
+    try service.saveRecordingPlan(plan)
+    XCTAssertEqual(VoiceCaptureService(root: root).recordingPlan, plan)
+    plan.full = true
+    XCTAssertThrowsError(try service.saveRecordingPlan(plan))
+    plan.secondary = .qwenBeijing
+    try service.saveRecordingPlan(plan)
+    XCTAssertEqual(VoiceCaptureService(root: root).recordingPlan, plan)
+  }
+
+  func testQwenFinalWaitsForSessionFinishedAndElevenCommits() throws {
+    var qwen = JSONRealtimeTranscript(backend: .qwen)
+    XCTAssertEqual(try qwen.consume(Data(#"{"type":"session.updated"}"#.utf8), stopping: false), .ready)
+    XCTAssertEqual(try qwen.consume(Data(#"{"type":"conversation.item.input_audio_transcription.completed","item_id":"a","transcript":"发报告"}"#.utf8), stopping: false), .preview("发报告"))
+    XCTAssertEqual(try qwen.consume(Data(#"{"type":"session.finished"}"#.utf8), stopping: true), .finished("发报告"))
+    var eleven = JSONRealtimeTranscript(backend: .elevenlabs)
+    XCTAssertEqual(try eleven.consume(Data(#"{"message_type":"session_started"}"#.utf8), stopping: false), .ready)
+    XCTAssertEqual(try eleven.consume(Data(#"{"message_type":"committed_transcript","text":"发报表"}"#.utf8), stopping: true), .finished("发报表"))
+  }
+}
+
 final class CaptureStorageTests: XCTestCase {
   private func directory() throws -> URL {
     let url = FileManager.default.temporaryDirectory.appendingPathComponent("PomeloTests-\(UUID())")

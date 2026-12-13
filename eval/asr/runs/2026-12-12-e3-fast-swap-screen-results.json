@@ -1,0 +1,70 @@
+{
+  "id": "2026-12-12-e3-fast-swap-screen",
+  "status": "exploratory, selected cases; not a model ranking or statistical test",
+  "runner": "scripts/asr-e3-fast-swap-screen.py",
+  "privateResponses": "eval/asr/local/runs/2026-12-12-e3-fast-swap-screen/",
+  "source": "Revised independent human 50: identical saved Qwen and ElevenLabs transcripts and audio hashes; no ASR recall, audio, ground truth, or context sent to correction models.",
+  "prompt": "Unchanged frozen E3 prompt from 2026-12-09-correction-full100-v2-config.json",
+  "sampleIds": ["A-ZH-01", "A-ZH-08", "A-ZH-15", "A-ZH-16", "A-EN-02", "A-EN-04", "A-EN-10", "A-MIX-05", "A-MIX-09", "A-MIX-12", "A-MIX-16", "A-NS-01"],
+  "results": {
+    "glm53FlashX": {
+      "attempted": 12, "complete": 12, "correctionP50MS": 2722, "correctionP95MS": 6124,
+      "sameCaseSonnetP50MS": 2453, "sameCaseSonnetP95MS": 5177,
+      "sameCaseEdits": {"E0": 20, "SonnetGuard": 5, "candidateRaw": 10},
+      "actualOpenRouterCostUSD": 0.00216446,
+      "contentObservation": "Improved A-MIX-09 beyond Sonnet but missed Sonnet repairs in A-ZH-08 and A-ZH-16. Dual-empty control emitted '(empty transcript)'. The earlier 63-case validation also found three confirmed introduced content errors.",
+      "decision": "Best Chinese-provider model to keep in research, but current content risk is higher than Terra or Gemini 3.8; not a user-facing equal-quality choice yet."
+    },
+    "openaiTerra": {
+      "attempted": 12, "complete": 12, "correctionP50MS": 2082, "correctionP95MS": 3216,
+      "sameCaseSonnetP50MS": 2453, "sameCaseSonnetP95MS": 5177,
+      "sameCaseEdits": {"E0": 20, "SonnetGuard": 5, "candidateRaw": 10},
+      "usage": {"inputTokens": 6613, "outputTokens": 352},
+      "estimatedCorrectionUSDAtStandardRate": 0.008373,
+      "contentObservation": "Kept all originally correct tested speech cases, but missed Sonnet repairs in A-ZH-08 and A-ZH-16. The dual-empty control returned empty text.",
+      "decision": "Plausible OpenAI provider alternative with a quality tradeoff; needs broader same-audio validation before user-facing selection."
+    },
+    "gemini38Default": {
+      "attempted": 12, "complete": 12, "correctionP50MS": 5336, "correctionP95MS": 9537,
+      "sameCaseSonnetP50MS": 2453, "sameCaseSonnetP95MS": 5177,
+      "sameCaseEdits": {"E0": 20, "SonnetGuard": 5, "candidateRaw": 4},
+      "usage": {"inputTokens": 6663, "outputTokens": 295, "thinkingTokens": 5697},
+      "estimatedCorrectionUSDAt2026StandardRate": 0.02746725,
+      "contentObservation": "Matched Sonnet on 11 cases and additionally repaired A-MIX-09; no new content error found in this small selected set. The dual-empty control returned empty text.",
+      "decision": "Plausible Google quality alternative, with materially longer correction latency; needs broader same-audio validation before user-facing selection."
+    },
+    "gemini36MinimalThinking": {
+      "attempted": 12, "complete": 12, "correctionP50MS": 1329, "correctionP95MS": 1647,
+      "sameCaseSonnetP50MS": 2453, "sameCaseSonnetP95MS": 5177,
+      "sameCaseEdits": {"E0": 20, "SonnetGuard": 5, "candidateRaw": 14},
+      "usage": {"inputTokens": 6663, "outputTokens": 298, "thinkingTokens": 0},
+      "contentObservation": "Missed Sonnet repairs in A-ZH-08, A-ZH-16, A-MIX-05 and A-MIX-16; improved A-MIX-09 beyond Sonnet. A-EN-02 changed only number formatting.",
+      "decision": "Fast enough to investigate as a speed tier, but quality on this selected set is materially below Sonnet; not ready as an equal-quality user choice."
+    },
+    "haiku55ThinkingDisabled": {
+      "attempted": 12, "complete": 12, "correctionP50MS": 1025, "correctionP95MS": 1171,
+      "sameCaseSonnetP50MS": 2453, "sameCaseSonnetP95MS": 5177,
+      "sameCaseEdits": {"E0": 20, "SonnetGuard": 5, "candidateRaw": 19},
+      "usage": {"inputTokens": 11128, "outputTokens": 445},
+      "contentObservation": "Missed Sonnet repairs in A-EN-04, A-MIX-05, A-ZH-08, A-ZH-15 and A-ZH-16. Dual-empty A-NS-01 returned JSON instead of empty text; production can skip correction for dual-empty ASR inputs.",
+      "decision": "Clearly faster but almost no correction benefit on this selected set; not ready as an equal-quality user choice."
+    },
+    "gemini38LowThinking": {
+      "attempted": 4, "complete": 4, "correctionP50MS": 3434, "correctionP95MS": 4967,
+      "sameCaseSonnetP50MS": 3375, "sameCaseSonnetP95MS": 4247,
+      "sameCaseEdits": {"E0": 10, "SonnetGuard": 2, "candidateRaw": 420},
+      "outputIssue": "One STOP response contained 681 characters of analysis rather than only a transcript; the existing 2.5x expansion guard would reject it and fall back to Qwen.",
+      "decision": "No demonstrated latency advantage; output format unstable in this probe."
+    },
+    "minimaxM31Flash": {
+      "attempted": 12, "complete": 11, "provider429": 1,
+      "correctionP50MSOnComplete": 2600, "correctionP95MSOnComplete": 5775,
+      "sameCaseSonnetP50MS": 2778, "sameCaseSonnetP95MS": 5177,
+      "sameCaseEditsOnComplete": {"E0": 18, "SonnetGuard": 5, "candidateRaw": 14},
+      "actualOpenRouterCostUSDOnComplete": 0.00049536,
+      "outputIssue": "One dual-empty silence case returned '(empty)'; production should skip the correction API when both ASR finals are empty. A-EN-04 returned provider 429 and has no quality score.",
+      "contentObservation": "Missed Sonnet repairs on A-ZH-08, A-ZH-15, A-ZH-16, and A-MIX-16; improved A-MIX-09 beyond Sonnet. Selected cases are too few for significance claims.",
+      "decision": "Cost is low; median speed advantage is only 0.18 s on the same completed cases, with worse quality and one rate limit. Do not replace Sonnet."
+    }
+  }
+}
