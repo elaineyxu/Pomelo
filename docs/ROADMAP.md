@@ -32,7 +32,7 @@
 | F3 | Audio Capture & Streaming ASR | 麦克风采集、增量转录、可编辑结果；先接一个参考 Provider | MVP | Done | [产品设计](features/streaming-asr/product-design.md) · [开发设计](features/streaming-asr/development-design.md) |
 | F4 | Destination Integrations | Apple Notes、Todoist 集成；后台默认目的地设置与 `@destination` 单次覆盖 | V1 | Done | [产品设计](features/destination-integrations/product-design.md) · [开发设计](features/destination-integrations/development-design.md) |
 | F5 | Settings & BYOK | 正式设置与多语言界面、模型与 API Key 配置、各 App 目的地设置、SQLite 文字存档及复制、导出和重发 | V1 | Done | [产品设计](features/settings-byok/product-design.md) · [开发验收](features/settings-byok/development-design.md#交付结论与发布验收) |
-| F6 | ASR Correction（E3） | Basic 单模型转录、Full 双路纠错定稿、立即编辑或发送原稿、失败回退 | V1 | Done | [产品设计](features/streaming-asr/product-design.md#e3-前台定稿扩展--主路径已验收) · [开发验收](features/streaming-asr/development-design.md#2026-12-13-e3-主路径验收结论) · [ASR 评测](../eval/asr/eval-dashboard.md) |
+| F6 | ASR Correction | Basic 单模型转录、Full 双路纠错定稿、立即编辑或发送原稿、失败回退 | V1 | Done | [产品设计](features/streaming-asr/product-design.md#e3-前台定稿扩展--主路径已验收) · [开发验收](features/streaming-asr/development-design.md#2026-12-13-e3-主路径验收结论) · [ASR 评测](../eval/asr/eval-dashboard.md) |
 | F7 | Captures & Agents | 基于现有存档完善检索和筛选导出，规划 Home 提示与 External Agent CLI | V1 | Planned | 待创建 |
 | F8 | Reliability & Release | 完整异常恢复、正式 Todoist OAuth、签名与系统权限回归、辅助功能和发布打包 | V1 | Planned | 待创建 |
 
