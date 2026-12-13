@@ -80,6 +80,7 @@ final class PomeloRuntime: ObservableObject {
       let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("com.elaineyxu.Pomelo")
       coordinator = Self.makeCoordinator(root: root)
+      coordinator?.startArchiveCLI()
     #endif
   }
 

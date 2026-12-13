@@ -615,17 +615,69 @@ private struct CaptureArchiveSettingsView: View {
   @State private var feedback: String?
   @State private var failure: String?
 
+  @State private var query = CaptureArchiveQuery()
+  @State private var startDate = Date()
+  @State private var endDate = Date()
+  @State private var selecting = false
+  @State private var selectedIDs: Set<UUID> = []
+  @State private var selectionLoading = false
+  @State private var selectionRequest = UUID()
+  @State private var format: CaptureArchiveExportFormat = .markdown
+
+  private var filtered: Bool { query != CaptureArchiveQuery() }
+  private var exportTitle: String {
+    if selecting { return L10n.format("archive.export_selected", String(selectedIDs.count)) }
+    return L10n.text(filtered ? "archive.export_results" : "archive.export_all")
+  }
+
   var body: some View {
     LazyVStack(alignment: .leading, spacing: 16) {
-      HStack(alignment: .top, spacing: 16) {
-        Text(L10n.text("archive.description")).modifier(SettingsHelpText())
-        Spacer(minLength: 0)
-        Button(L10n.text("archive.export_all")) {
-          export(filename: "Pomelo-Archive")
+      Text(L10n.text("archive.description")).modifier(SettingsHelpText())
+      if coordinator.archiveCLIAvailable {
+        Toggle(L10n.text("archive.cli_access"), isOn: Binding(
+          get: { coordinator.archiveCLIEnabled },
+          set: { coordinator.setArchiveCLIEnabled($0) }
+        ))
+        Text(L10n.text("archive.cli_help")).modifier(SettingsHelpText())
+        if let error = coordinator.archiveCLIError {
+          Text(error).modifier(SettingsHelpText()).foregroundStyle(.red)
+        }
+        if let path = coordinator.archiveCLIPath, coordinator.archiveCLIEnabled {
+          Button(L10n.text("archive.cli_copy_command")) {
+            let quoted = "'" + path.replacingOccurrences(of: "'", with: "'\"'\"'") + "'"
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(quoted + " --help", forType: .string)
+            failure = nil
+            feedback = L10n.text("archive.cli_command_copied")
+          }
+        }
+      }
+      filters
+      HStack {
+        Button(L10n.text(selecting ? "archive.end_selection" : "archive.select")) {
+          selecting.toggle()
+          selectionRequest = UUID()
+          selectedIDs.removeAll()
+        }
+        .disabled(selectionLoading)
+        .accessibilityIdentifier("archive.selection_mode")
+        if selecting {
+          Button(L10n.text("archive.select_all_results")) { selectResults(replacing: true) }
+            .accessibilityIdentifier("archive.select_all_results")
+            .disabled(selectionLoading || coordinator.archiveLoading || coordinator.archiveEntries.isEmpty)
+        }
+        Spacer()
+        Picker(L10n.text("archive.format"), selection: $format) {
+          Text("Markdown").tag(CaptureArchiveExportFormat.markdown)
+          Text("CSV").tag(CaptureArchiveExportFormat.csv)
         }
         .fixedSize()
-        .disabled(exporting || coordinator.archiveEntries.isEmpty || coordinator.archiveError != nil)
-        .accessibilityIdentifier("archive.export_all")
+        Button(exportTitle) { export(filename: "Pomelo-Archive") }
+          .fixedSize()
+          .disabled(exporting || selectionLoading || coordinator.archiveLoading
+            || coordinator.archiveError != nil
+            || (selecting ? selectedIDs.isEmpty : coordinator.archiveEntries.isEmpty))
+          .accessibilityIdentifier("archive.export_all")
       }
       if let archiveError = coordinator.archiveError {
         HStack {
@@ -642,7 +694,7 @@ private struct CaptureArchiveSettingsView: View {
         Text(feedback).modifier(SettingsHelpText())
       }
       if coordinator.archiveEntries.isEmpty && coordinator.archiveError == nil && !coordinator.archiveLoading {
-        Label(L10n.text("archive.empty"), systemImage: "archivebox")
+        Label(L10n.text(filtered ? "archive.no_matches" : "archive.empty"), systemImage: "archivebox")
           .modifier(SettingsHelpText())
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(16).modifier(SettingsGroupSurface())
@@ -659,7 +711,15 @@ private struct CaptureArchiveSettingsView: View {
     }
     .padding(18)
     .frame(maxWidth: .infinity, alignment: .topLeading)
-    .task { await coordinator.loadArchive() }
+    .task(id: query) {
+      let current = query
+      await coordinator.filterArchive(current)
+      if !Task.isCancelled, current == query, !selectedIDs.isEmpty { selectResults(replacing: false) }
+    }
+    .onChange(of: query) { _, _ in
+      selectionRequest = UUID()
+      selectionLoading = false
+    }
     .alert(L10n.text("archive.confirm_title"), isPresented: $confirmingSend, presenting: selection) { selection in
       Button(L10n.text("archive.send")) {
         Task {
@@ -677,9 +737,86 @@ private struct CaptureArchiveSettingsView: View {
     }
   }
 
+  private var filters: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      TextField(L10n.text("archive.search_body"), text: $query.text)
+        .accessibilityIdentifier("archive.search_body")
+      HStack {
+        Picker(L10n.text("archive.destination_filter"), selection: $query.destination) {
+          Text(L10n.text("archive.filter_all")).tag(CaptureArchiveQuery.Destination.any)
+          Text(L10n.text("archive.no_destination")).tag(CaptureArchiveQuery.Destination.none)
+          ForEach(CaptureDestination.allCases, id: \.self) { destination in
+            Text(destination.title).tag(CaptureArchiveQuery.Destination.specific(destination))
+          }
+        }
+        Picker(L10n.text("archive.status_filter"), selection: $query.status) {
+          Text(L10n.text("archive.filter_all")).tag(Optional<CaptureArchiveEntry.Status>.none)
+          ForEach(CaptureArchiveEntry.Status.allCases, id: \.self) { status in
+            Text(L10n.text("archive.status_" + status.rawValue)).tag(Optional(status))
+          }
+        }
+      }
+      HStack {
+        dateFilter("archive.from_date", date: $startDate, boundary: $query.from, inclusiveEnd: false)
+        dateFilter("archive.to_date", date: $endDate, boundary: $query.before, inclusiveEnd: true)
+        if filtered {
+          Button(L10n.text("archive.clear_filters")) { query = .init() }
+        }
+      }
+    }
+  }
+
+  private func dateFilter(_ key: String, date: Binding<Date>, boundary: Binding<Date?>,
+    inclusiveEnd: Bool
+  ) -> some View {
+    let normalize: (Date) -> Date? = { value in
+      let calendar = Calendar.current
+      let day = calendar.startOfDay(for: value)
+      return inclusiveEnd ? calendar.date(byAdding: .day, value: 1, to: day) : day
+    }
+    return VStack(alignment: .leading) {
+      Toggle(L10n.text(key), isOn: Binding(
+        get: { boundary.wrappedValue != nil },
+        set: { boundary.wrappedValue = $0 ? normalize(date.wrappedValue) : nil }
+      ))
+      if boundary.wrappedValue != nil {
+        DatePicker(L10n.text(key), selection: date, displayedComponents: .date)
+          .labelsHidden()
+          .onChange(of: date.wrappedValue) { _, value in boundary.wrappedValue = normalize(value) }
+      }
+    }
+  }
+
+  private func selectResults(replacing: Bool) {
+    let current = query
+    let request = UUID()
+    selectionRequest = request
+    selectionLoading = true
+    Task {
+      defer { if request == selectionRequest { selectionLoading = false } }
+      do {
+        let ids = try await coordinator.matchingArchiveIDs(current)
+        guard request == selectionRequest, current == query else { return }
+        if replacing { selectedIDs = ids } else { selectedIDs.formIntersection(ids) }
+      } catch {
+        if request == selectionRequest { failure = L10n.text("archive.read_failed") }
+      }
+    }
+  }
+
   private func entryCard(_ entry: CaptureArchiveEntry) -> some View {
     VStack(alignment: .leading, spacing: 10) {
       HStack(spacing: 8) {
+        if selecting {
+          Toggle(L10n.text("archive.select_entry"), isOn: Binding(
+            get: { selectedIDs.contains(entry.id) },
+            set: { checked in
+              if checked { selectedIDs.insert(entry.id) } else { selectedIDs.remove(entry.id) }
+            }
+          ))
+          .labelsHidden()
+          .disabled(selectionLoading)
+        }
         Text(entry.date, format: .dateTime.year().month().day().hour().minute())
           .font(.system(size: 13, weight: .medium))
         Text(L10n.text("archive.status_" + entry.status.rawValue))
@@ -719,6 +856,7 @@ private struct CaptureArchiveSettingsView: View {
           let date = entry.date.formatted(.iso8601.year().month().day().dateSeparator(.dash))
           export(filename: "Pomelo-" + date, entryID: entry.id)
         }
+        .accessibilityIdentifier("archive.export_single")
         .disabled(exporting)
         Spacer()
         Menu(L10n.text("archive.actions")) {
@@ -748,9 +886,14 @@ private struct CaptureArchiveSettingsView: View {
   private func export(filename: String, entryID: UUID? = nil) {
     failure = nil
     feedback = nil
+    let scope: CaptureArchiveExportScope
+    if let entryID { scope = .single(entryID) }
+    else if selecting { scope = .selected(selectedIDs, query) }
+    else { scope = .results(query) }
+    let chosenFormat = format
     let panel = NSSavePanel()
-    panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
-    panel.nameFieldStringValue = filename + ".md"
+    panel.allowedContentTypes = [UTType(filenameExtension: chosenFormat.fileExtension) ?? .plainText]
+    panel.nameFieldStringValue = filename + "." + chosenFormat.fileExtension
     panel.canCreateDirectories = true
 #if POMELO_SMOKE
     if let root = ProcessInfo.processInfo.environment["POMELO_SMOKE_ROOT"] {
@@ -761,7 +904,7 @@ private struct CaptureArchiveSettingsView: View {
     exporting = true
     Task {
       defer { exporting = false }
-      do { try await coordinator.exportArchive(to: url, entryID: entryID) }
+      do { try await coordinator.exportArchive(to: url, format: chosenFormat, scope: scope) }
       catch { failure = L10n.format("archive.export_failed", error.localizedDescription) }
     }
   }

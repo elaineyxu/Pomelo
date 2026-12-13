@@ -30,6 +30,10 @@ for marker in markers:
     assert marker.encode() in debug, f"Debug positive control missing: {marker}"
 architectures = subprocess.check_output(["xcrun", "lipo", "-archs", str(release_binary)], text=True).split()
 assert {"arm64", "x86_64"}.issubset(architectures), f"Missing Release architecture: {architectures}"
+release_cli = args.release_app / "Contents/Helpers/pomelo"
+cli_architectures = subprocess.check_output(["xcrun", "lipo", "-archs", str(release_cli)], text=True).split()
+assert {"arm64", "x86_64"}.issubset(cli_architectures), f"Missing CLI architecture: {cli_architectures}"
+subprocess.run(["codesign", "--verify", "--strict", str(release_cli)], check=True)
 for arch in ["arm64", "x86_64"]:
     symbols = subprocess.check_output(["xcrun", "nm", "-arch", arch, str(release_binary)], stderr=subprocess.DEVNULL)
     symbols = subprocess.check_output(["xcrun", "swift-demangle", "--compact"], input=symbols)
@@ -37,7 +41,7 @@ for arch in ["arm64", "x86_64"]:
         assert marker.encode() not in symbols, f"{arch} leaked experimental type: {marker}"
 release = b"".join(path.read_bytes() for path in code_files(args.release_app))
 for marker in markers + ["POMELO_TESTING", "Pomelo Test Host", "SmokeShortcutService", "POMELO_SMOKE_ROOT",
-                         "POMELO_F4_TEST_ROOT", "Todoist test API token",
+                         "POMELO_F4_TEST_ROOT", "POMELO_CLI_TEST_SOCKET", "Todoist test API token",
                          "Smoke requires an existing", "气泡尺寸实验", "Markdown 原文（仅实验用）"]:
     assert marker.encode() not in release, f"Release leaked experiment/test marker: {marker}"
 for path in args.release_app.rglob("*"):
@@ -63,6 +67,7 @@ if args.release_settings:
     settings = json.loads(args.release_settings.read_text())
     main = next(item["buildSettings"] for item in settings if item["target"] == "Pomelo")
     assert "DEBUG" not in main.get("SWIFT_ACTIVE_COMPILATION_CONDITIONS", "").split()
-print(json.dumps({"releaseArchitectures": sorted(architectures), "debugPositiveControls": markers,
+print(json.dumps({"releaseArchitectures": sorted(architectures), "cliArchitectures": sorted(cli_architectures),
+                  "debugPositiveControls": markers,
                   "experimentAndTestMarkersAbsent": True, "bundledLicenses": True,
                   "bundledLanguages": ["en", "zh-Hans", "zh-Hant"]}, ensure_ascii=False, indent=2))

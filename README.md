@@ -30,6 +30,20 @@ Pomelo 是一款 macOS 原生的快速捕捉工具。用全局快捷键打开悬
 
 首发通过 CLI 连接外部 Agent，MCP 留作后续探索。各项能力的发布范围见[产品定义](PRODUCT.md)。
 
+## 从 CLI 读取存档
+
+打开 Pomelo 的 Archive 设置，启用本机 CLI 访问，点击「复制 CLI 帮助命令」。命令中的可执行文件路径可以直接交给能够执行本机命令的 Agent。Pomelo 需要保持运行，可以关闭窗口。
+
+以安装在 `/Applications` 为例：
+
+```sh
+/Applications/Pomelo.app/Contents/Helpers/pomelo list --limit 10
+/Applications/Pomelo.app/Contents/Helpers/pomelo search --query '访谈' --destination notes
+/Applications/Pomelo.app/Contents/Helpers/pomelo get "$RECORD_ID"
+```
+
+将 `RECORD_ID` 设为列表或搜索返回的记录 ID。列表与搜索输出 JSON，并可将返回的 `nextCursor` 传给同一命令的 `--cursor` 获取下一页。在 Archive 设置关闭访问，可停止后续读取。
+
 ## 本地运行
 
 用 Xcode 27.2（27B52）打开 `Pomelo.xcodeproj`，选择 `Pomelo` scheme 并运行。Debug 使用本地 ad hoc 签名，无需 Apple Developer Team。

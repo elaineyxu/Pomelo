@@ -495,4 +495,196 @@ final class CaptureStorageTests: XCTestCase {
     XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), expected.last?.markdown)
   }
 
+  func testArchiveQueryAcrossPagesAndSelectedExport() async throws {
+    let root = try directory()
+    let base = Date(timeIntervalSince1970: 1_700_000_000)
+    let entries = (0..<110).map { index in
+      CaptureArchiveEntry(id: UUID(), date: base.addingTimeInterval(Double(index)),
+        generationID: UUID(), document: MarkdownCodec.decode("訪談 MATCH \(index)"),
+        destination: .notes, status: index.isMultiple(of: 2) ? .interrupted : .failed)
+    }
+    try JSONEncoder().encode(entries).write(to: root.appendingPathComponent("capture-archive.json"))
+    let store = CaptureArchiveStore(root: root)
+    let query = CaptureArchiveQuery(text: " 訪談 match ", from: base,
+      before: base.addingTimeInterval(108), destination: .specific(.notes), status: .interrupted)
+    let expected = Array(entries.prefix(108).filter { $0.status == .interrupted }.reversed())
+    let first = try await store.page(query: query)
+    let second = try await store.page(query: query, after: try XCTUnwrap(first.next))
+    XCTAssertEqual(first.entries + second.entries, expected)
+    XCTAssertNil(second.next)
+    let matching = try await store.matchingIDs(query: query)
+    XCTAssertEqual(matching, Set(expected.map(\.id)))
+
+    let url = root.appendingPathComponent("selection.md")
+    let ids = Set([try XCTUnwrap(expected.first).id, try XCTUnwrap(expected.last).id])
+    try await store.export(to: url, format: .markdown, scope: .selected(ids, query))
+    let selected = try String(contentsOf: url, encoding: .utf8)
+    for entry in entries {
+      XCTAssertEqual(selected.contains(entry.id.uuidString), ids.contains(entry.id))
+    }
+    do {
+      try await store.export(to: url, format: .markdown, scope: .selected(ids.union([UUID()]), query))
+      XCTFail("A stale selection should fail")
+    } catch {}
+    XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), selected)
+  }
+
+  func testArchiveCSVQuotesMultilineTextAndProtectsFormulaCell() async throws {
+    let root = try directory()
+    let store = CaptureArchiveStore(root: root)
+    let document = MarkdownCodec.decode("=1+1, \"訪談\"\n\nSecond line")
+    let entry = try await store.record(document, generation: UUID(), destination: nil, status: .draft)
+    let url = root.appendingPathComponent("record.csv")
+    try await store.export(to: url, format: .csv, scope: .single(entry.id))
+    let csv = try String(contentsOf: url, encoding: .utf8)
+    let sample = XCTAttachment(contentsOfFile: url)
+    sample.name = "F7 CSV compatibility sample"
+    sample.lifetime = .keepAlways
+    add(sample)
+    XCTAssertEqual(csv, "id,created_at,destination,body\r\n"
+      + "\"\(entry.id.uuidString)\",\"\(entry.date.ISO8601Format())\",\"\","
+      + "\"'\(entry.markdown.replacingOccurrences(of: "\"", with: "\"\""))\"\r\n")
+  }
+
+  @MainActor
+  func testArchiveCLISharedAuthorizationAndCursor() async throws {
+    let root = try directory()
+    let store = CaptureArchiveStore(root: root)
+    for index in 1...3 {
+      _ = try await store.record(MarkdownCodec.decode("Context \(index)"),
+        generation: UUID(), destination: .notes, status: .sent)
+    }
+    _ = try await store.record(MarkdownCodec.decode("Context excluded"),
+      generation: UUID(), destination: .notes, status: .failed)
+    let calendar = Calendar.current
+    let today = calendar.startOfDay(for: .now)
+    let tomorrow = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: today))
+    let dayFormatter = DateFormatter()
+    dayFormatter.locale = Locale(identifier: "en_US_POSIX")
+    dayFormatter.calendar = Calendar(identifier: .gregorian)
+    dayFormatter.timeZone = calendar.timeZone
+    dayFormatter.dateFormat = "yyyy-MM-dd"
+    let date = dayFormatter.string(from: today)
+    let matching = try await store.matchingIDs(query: .init(text: "context",
+      from: today, before: tomorrow, destination: .specific(.notes), status: .sent))
+    let socketDirectory = "/private/tmp/pomelo-test-\(UUID().uuidString.prefix(12))"
+    let path = socketDirectory + "/archive.sock"
+    let service = ArchiveCLIService(store: store, path: path)
+    try service.start()
+    defer {
+      service.stop()
+      try? FileManager.default.removeItem(atPath: socketDirectory)
+    }
+
+    let request = ArchiveCLIRequest(command: "search", text: "context", from: date,
+      through: date, destination: "notes", status: "sent", limit: 1)
+    let blocked = try await Self.archiveCLICall(path, request)
+    XCTAssertEqual(blocked.error?.code, "unauthorized")
+    service.setAuthorized(true)
+    let first = try await Self.archiveCLICall(path, request)
+    let firstRecord = try XCTUnwrap(first.items?.first)
+    var next = request
+    next.cursor = try XCTUnwrap(first.nextCursor)
+    let second = try await Self.archiveCLICall(path, next)
+    let secondRecord = try XCTUnwrap(second.items?.first)
+    XCTAssertNotEqual(firstRecord.id, secondRecord.id)
+    next.cursor = try XCTUnwrap(second.nextCursor)
+    let third = try await Self.archiveCLICall(path, next)
+    let thirdRecord = try XCTUnwrap(third.items?.first)
+    XCTAssertNil(third.nextCursor)
+    XCTAssertEqual(matching, Set([firstRecord.id, secondRecord.id, thirdRecord.id]))
+    var invalid = next
+    invalid.status = "draft"
+    let invalidResult = try await Self.archiveCLICall(path, invalid)
+    XCTAssertEqual(invalidResult.error?.code, "invalid_arguments")
+    let fetched = try await Self.archiveCLICall(path, .init(command: "get", id: firstRecord.id))
+    XCTAssertEqual(fetched.record?.markdown, firstRecord.markdown)
+    let executable = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/pomelo")
+    let externalSearch = try await Self.archiveCLIProcess(executable, path: path,
+      arguments: ["search", "--query", "Context", "--status", "sent", "--limit", "1"])
+    XCTAssertEqual(externalSearch.exitCode, 0)
+    let externalPage = try JSONDecoder().decode(ArchiveCLIResponse.self, from: externalSearch.output)
+    XCTAssertEqual(externalPage.items?.first?.id, firstRecord.id)
+    let externalGet = try await Self.archiveCLIProcess(executable, path: path,
+      arguments: ["get", firstRecord.id.uuidString])
+    XCTAssertEqual(externalGet.exitCode, 0)
+    let externalRecord = try JSONDecoder().decode(ArchiveCLIRecord.self, from: externalGet.output)
+    XCTAssertEqual(externalRecord.markdown, firstRecord.markdown)
+    let absent = try await Self.archiveCLICall(path, .init(command: "get", id: UUID()))
+    XCTAssertEqual(absent.error?.code, "not_found")
+    let empty = try await Self.archiveCLICall(path, .init(command: "search", text: "absent"))
+    XCTAssertEqual(empty.items?.count, 0)
+    service.setAuthorized(false)
+    let revoked = try await Self.archiveCLICall(path, request)
+    XCTAssertEqual(revoked.error?.code, "unauthorized")
+    XCTAssertNil(revoked.items)
+    let externalRevoked = try await Self.archiveCLIProcess(executable, path: path, arguments: ["list"])
+    XCTAssertEqual(externalRevoked.exitCode, 3)
+    XCTAssertTrue(externalRevoked.output.isEmpty)
+    let externalError = try JSONDecoder().decode(ArchiveCLIResponse.self, from: externalRevoked.error)
+    XCTAssertEqual(externalError.error?.code, "unauthorized")
+  }
+
+  @MainActor
+  func testArchiveCLIServiceDistinguishesReadFailureFromDisconnect() async throws {
+    let root = try directory()
+    try FileManager.default.createDirectory(
+      at: root.appendingPathComponent("capture-archive.sqlite3"), withIntermediateDirectories: false)
+    let socketDirectory = "/private/tmp/pomelo-test-\(UUID().uuidString.prefix(12))"
+    let path = socketDirectory + "/archive.sock"
+    defer { try? FileManager.default.removeItem(atPath: socketDirectory) }
+    let service = ArchiveCLIService(store: CaptureArchiveStore(root: root), path: path)
+    try service.start()
+    defer { service.stop() }
+    service.setAuthorized(true)
+
+    let executable = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/pomelo")
+    let failure = try await Self.archiveCLIProcess(executable, path: path, arguments: ["list"])
+    XCTAssertEqual(failure.exitCode, 6)
+    XCTAssertTrue(failure.output.isEmpty)
+    let response = try JSONDecoder().decode(ArchiveCLIResponse.self, from: failure.error)
+    XCTAssertEqual(response.error?.code, "read_failed")
+
+    service.stop()
+    let detachedPath = socketDirectory + "/unavailable/archive.sock"
+    let disconnect = try await Self.archiveCLIProcess(executable, path: detachedPath, arguments: ["list"])
+    XCTAssertEqual(disconnect.exitCode, 5)
+    XCTAssertTrue(disconnect.output.isEmpty)
+  }
+
+  private static func archiveCLIProcess(_ executable: URL, path: String, arguments: [String])
+    async throws -> (exitCode: Int32, output: Data, error: Data)
+  {
+    try await Task.detached {
+      let process = Process()
+      let output = Pipe()
+      let error = Pipe()
+      process.executableURL = executable
+      process.arguments = arguments
+      process.environment = ["POMELO_CLI_TEST_SOCKET": path]
+      process.standardOutput = output
+      process.standardError = error
+      try process.run()
+      let data = output.fileHandleForReading.readDataToEndOfFile()
+      let diagnostic = error.fileHandleForReading.readDataToEndOfFile()
+      process.waitUntilExit()
+      return (process.terminationStatus, data, diagnostic)
+    }.value
+  }
+
+  private static func archiveCLICall(_ path: String, _ request: ArchiveCLIRequest) async throws -> ArchiveCLIResponse {
+    try await Task.detached {
+      let fd = socket(AF_UNIX, SOCK_STREAM, 0)
+      guard fd >= 0 else { throw ArchiveCLIError(code: "unavailable") }
+      defer { close(fd) }
+      ArchiveCLISocket.configure(fd)
+      let result = try ArchiveCLISocket.withAddress(path: path) { connect(fd, $0, $1) }
+      guard result == 0 else { throw ArchiveCLIError(code: "unavailable") }
+      try ArchiveCLISocket.write(JSONEncoder().encode(request), to: fd)
+      shutdown(fd, SHUT_WR)
+      let data = try ArchiveCLISocket.read(fd, limit: ArchiveCLISocket.responseLimit)
+      return try JSONDecoder().decode(ArchiveCLIResponse.self, from: data)
+    }.value
+  }
+
 }
