@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import SwiftUI
 import XCTest
 import Synchronization
 
@@ -38,6 +39,7 @@ private final class TestDelivery: CaptureDeliveryAdapter {
 @MainActor
 private final class TestRecording: CaptureRecordingAdapter {
   var availability: CaptureVoiceAvailability = .ready
+  var continuesAfterClose = false
   var onEvent: ((CaptureRecordingEvent) -> Void)?
   var started: [UUID] = [], stopped: [UUID] = [], discarded: [UUID] = []
   func start(id: UUID, mode: CaptureRecordingMode) throws { started.append(id) }
@@ -132,33 +134,6 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertEqual(window.titleVisibility, .hidden)
     XCTAssertTrue(window.titlebarAppearsTransparent)
     XCTAssertTrue(window.styleMask.contains(.fullSizeContentView))
-
-  }
-
-  func testSettingsSidebarTitlesShareLeadingEdgeDespiteDifferentSymbols() async throws {
-    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
-    await coordinator.start()
-    defer { coordinator.shutdown() }
-    let measured = Mutex<[String: CGRect]>([:])
-    let content = NSHostingView(rootView: SettingsView(coordinator: coordinator)
-      .onPreferenceChange(SettingsSidebarTitleFrames.self) { frames in
-        measured.withLock { $0 = frames }
-      })
-    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 840, height: 620),
-      styleMask: [.titled], backing: .buffered, defer: false)
-    window.isReleasedWhenClosed = false
-    window.contentView = content
-    window.orderFront(nil)
-    defer { window.close() }
-    await waitUntil { measured.withLock { $0.count } == SettingsView.Page.allCases.count }
-    let frames = measured.withLock { $0 }
-    XCTAssertEqual(Set(frames.keys), ["general", "destinations", "voice", "dictionary", "archive"])
-    let leading = try XCTUnwrap(frames[SettingsView.Page.general.rawValue]).minX
-    for page in SettingsView.Page.allCases {
-      let frame = try XCTUnwrap(frames[page.rawValue], page.rawValue)
-      XCTAssertEqual(frame.minX, leading, accuracy: 0.5, page.rawValue)
-      XCTAssertGreaterThan(frame.width, 0, page.rawValue)
-    }
   }
 
   func testVoiceSettingsRenderBothProvidersWithoutProductionCredentials() async throws {
@@ -172,8 +147,10 @@ final class CaptureCoordinatorTests: XCTestCase {
     await coordinator.start()
     defer { coordinator.shutdown() }
     for provider in ASRProviderID.selectable {
-      try service.selectProvider(provider)
-      let pages = provider == .qwen ? SettingsView.Page.allCases : [.voice]
+      var plan = service.recordingPlan
+      plan.primary = try XCTUnwrap(VoiceCaptureService.RecordingPlan.Recognizer(rawValue: provider.rawValue))
+      try service.saveRecordingPlan(plan)
+      let pages = provider == .qwen ? SettingsView.Page.allCases : [.general]
       for page in pages {
         for variant in ["light", "dark", "reduced-transparency"] {
           let dark = variant == "dark"
@@ -483,7 +460,11 @@ final class CaptureCoordinatorTests: XCTestCase {
     if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
       XCTAssertLessThan(panel.frame.height, coordinator.panelSize.height)
     }
-    try await Task.sleep(for: .milliseconds(250))
+    // AppKit animation commits can lag behind the nominal duration in a busy desktop session.
+    for _ in 0..<30 {
+      if abs(panel.frame.height - coordinator.panelSize.height) <= 0.5 { break }
+      try await Task.sleep(for: .milliseconds(50))
+    }
     XCTAssertEqual(panel.frame.height, coordinator.panelSize.height, accuracy: 0.5)
     panel.contentView?.layoutSubtreeIfNeeded()
     await settle()
@@ -899,7 +880,8 @@ final class CaptureCoordinatorTests: XCTestCase {
 
   func testVoiceNeedsConfigurationPreservesTextAndConsumesGesture() async throws {
     let recording = TestRecording()
-    recording.availability = .needsConfiguration
+    let setupMessage = L10n.format("voice.plan.capture_missing_key", "OpenRouter")
+    recording.availability = .needsConfiguration(setupMessage)
     let coordinator = CaptureCoordinator(
       root: try root(), shortcutService: TestShortcutService(), recording: recording,
       usesWindows: false)
@@ -913,7 +895,7 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertTrue(coordinator.isVisible)
     XCTAssertEqual(coordinator.phase, .editing)
     XCTAssertTrue(recording.started.isEmpty)
-    XCTAssertTrue(coordinator.feedback?.contains(L10n.text("voice.configure")) == true)
+    XCTAssertEqual(coordinator.feedback, setupMessage)
     XCTAssertEqual(coordinator.document.text, "已有文字")
     _ = await coordinator.flush()
     coordinator.shutdown()
@@ -1077,6 +1059,305 @@ final class CaptureCoordinatorTests: XCTestCase {
     coordinator.show()
     XCTAssertNil(coordinator.feedback, "A new empty capture must not show the previous send result")
     coordinator.shutdown()
+  }
+
+  func testE3ProvisionalPersistsAndQueuedSendUsesCorrection() async throws {
+    let recording = TestRecording()
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService(),
+      delivery: delivery, recording: recording, usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.first)
+    coordinator.submit()
+    recording.onEvent?(.provisional(id, "send the report"))
+    XCTAssertEqual(coordinator.document.text, "send the report")
+    XCTAssertEqual(coordinator.voiceWorkflowPhase, .refining)
+    XCTAssertFalse(coordinator.editor.textView.isEditable)
+    XCTAssertFalse(coordinator.canSend)
+    let saved = await coordinator.flush()
+    XCTAssertTrue(saved, "The provisional transcript must be recoverable before correction")
+    coordinator.submit()
+    XCTAssertTrue(delivery.requests.isEmpty)
+    recording.onEvent?(.corrected(id, "send the reports"))
+    XCTAssertEqual(coordinator.voiceWorkflowPhase, .ready)
+    XCTAssertTrue(coordinator.editor.textView.isEditable)
+    await waitUntil { delivery.requests.count == 1 }
+    XCTAssertEqual(delivery.requests.first?.markdown, "send the reports")
+    delivery.finish()
+    await waitUntil { coordinator.document.isEmpty }
+  }
+
+  func testE3FailureSendsSavedPrimaryAndLateCorrectionIsIgnored() async throws {
+    let recording = TestRecording()
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService(),
+      delivery: delivery, recording: recording, usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.first)
+    coordinator.submit()
+    recording.onEvent?(.provisional(id, "first transcript"))
+    coordinator.submit()
+    recording.onEvent?(.correctionFailed(id))
+    recording.onEvent?(.corrected(id, "late model result"))
+    await waitUntil { delivery.requests.count == 1 }
+    XCTAssertEqual(delivery.requests.first?.markdown, "first transcript")
+    delivery.finish()
+    await waitUntil { coordinator.document.isEmpty }
+  }
+
+  func testE3UnavailableCorrectionRouteNamesTheConnectionAndPreservesTheOriginal() async throws {
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService(),
+      recording: recording, usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.first)
+    coordinator.submit()
+    recording.onEvent?(.provisional(id, "First transcript"))
+    let message = L10n.format("voice.correction_route_unavailable", "Claude Sonnet 5.5", "OpenRouter")
+    recording.onEvent?(.correctionFailed(id, message: message))
+
+    XCTAssertEqual(coordinator.feedback, message)
+    XCTAssertEqual(coordinator.document.text, "First transcript")
+    XCTAssertTrue(coordinator.editor.textView.isEditable)
+  }
+
+  func testE3PrimaryFailureUsesAlternativeSingleModelTranscript() async throws {
+    let recording = TestRecording()
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService(),
+      delivery: delivery, recording: recording, usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.first)
+    coordinator.submit()
+    recording.onEvent?(.singleModelFallback(id, "ElevenLabs transcript"))
+    XCTAssertEqual(coordinator.document.text, "ElevenLabs transcript")
+    XCTAssertEqual(coordinator.feedback, L10n.text("voice.alternative_fallback"))
+    coordinator.submit()
+    await waitUntil { delivery.requests.count == 1 }
+    XCTAssertEqual(delivery.requests.first?.markdown, "ElevenLabs transcript")
+    delivery.finish()
+  }
+
+  func testE3DeadlineFallsBackWithoutWaitingForModel() async throws {
+    let recording = TestRecording()
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService(),
+      delivery: delivery, recording: recording, usesWindows: false,
+      correctionTimeout: .milliseconds(20))
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.first)
+    coordinator.submit()
+    recording.onEvent?(.provisional(id, "saved Qwen draft"))
+    coordinator.submit()
+    await waitUntil { delivery.requests.count == 1 }
+    XCTAssertEqual(delivery.requests.first?.markdown, "saved Qwen draft")
+    recording.onEvent?(.corrected(id, "late correction"))
+    XCTAssertEqual(delivery.requests.count, 1)
+    delivery.finish()
+  }
+
+  func testE3ProvisionalSurvivesRestartWithoutAutoSend() async throws {
+    let directory = try root()
+    let recording = TestRecording()
+    let delivery = TestDelivery()
+    let first = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: delivery, recording: recording, usesWindows: false)
+    await first.start()
+    first.microphone()
+    let id = try XCTUnwrap(recording.started.first)
+    first.submit()
+    recording.onEvent?(.provisional(id, "recover this draft"))
+    let saved = await first.flush()
+    XCTAssertTrue(saved)
+    first.shutdown()
+
+    let restored = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: delivery, usesWindows: false)
+    await restored.start()
+    defer { restored.shutdown() }
+    XCTAssertEqual(restored.document.text, "recover this draft")
+    XCTAssertTrue(delivery.requests.isEmpty)
+  }
+
+  func testE3CloseDuringASRStillStoresAndFinalizesDraft() async throws {
+    let recording = TestRecording()
+    recording.continuesAfterClose = true
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService(),
+      recording: recording, usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.first)
+    coordinator.submit()
+    coordinator.close()
+    XCTAssertTrue(recording.discarded.isEmpty)
+    recording.onEvent?(.provisional(id, "initial"))
+    recording.onEvent?(.corrected(id, "final"))
+    let saved = await coordinator.flush()
+    XCTAssertTrue(saved)
+    coordinator.show()
+    XCTAssertEqual(coordinator.document.text, "final")
+  }
+
+  func testE3NeverOverwritesUserEditedProvisionalTranscript() async throws {
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService(),
+      recording: recording, usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.first)
+    coordinator.submit()
+    recording.onEvent?(.provisional(id, "first transcript"))
+    coordinator.editOriginalNow()
+    XCTAssertEqual(coordinator.voiceWorkflowPhase, .editing)
+    XCTAssertTrue(coordinator.editor.textView.isEditable)
+    recording.onEvent?(.corrected(id, "model replacement"))
+    XCTAssertEqual(coordinator.document.text, "first transcript", "Entering Editing alone must block late correction")
+    coordinator.editor.textView.insertText(" corrected by user", replacementRange: NSRange(location: 16, length: 0))
+    XCTAssertEqual(coordinator.document.text, "first transcript corrected by user")
+  }
+
+  func testE3SendOriginalNowCancelsLateCorrectionAndDeliversPrimary() async throws {
+    let recording = TestRecording()
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService(),
+      delivery: delivery, recording: recording, usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.first)
+    coordinator.submit()
+    recording.onEvent?(.provisional(id, "primary draft"))
+    XCTAssertTrue(coordinator.canSendOriginal)
+    coordinator.sendOriginalNow()
+    recording.onEvent?(.corrected(id, "late fused draft"))
+    await waitUntil { delivery.requests.count == 1 }
+    XCTAssertEqual(delivery.requests.first?.markdown, "primary draft")
+    delivery.finish()
+  }
+
+  func testE3SelectingFrozenTextDoesNotCancelRefining() async throws {
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService(),
+      recording: recording, usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.first)
+    coordinator.submit()
+    recording.onEvent?(.provisional(id, "first transcript"))
+    coordinator.editor.textView.setSelectedRange(NSRange(location: 0, length: 5))
+    coordinator.editor.onChange?(coordinator.document)
+    XCTAssertTrue(coordinator.isRefining)
+    XCTAssertFalse(coordinator.editor.textView.isEditable)
+    recording.onEvent?(.corrected(id, "corrected transcript"))
+    XCTAssertEqual(coordinator.document.text, "corrected transcript")
+  }
+
+  func testE3CorrectionArrivingDuringInputMethodCompositionAppliesAfterCommit() async throws {
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), recording: recording, usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.last)
+    coordinator.submit()
+
+    let view = coordinator.editor.textView
+    view.setMarkedText("你", selectedRange: NSRange(location: 1, length: 0),
+      replacementRange: NSRange(location: 0, length: 0))
+    XCTAssertTrue(view.hasMarkedText())
+    recording.onEvent?(.provisional(id, "看看草稿"))
+    recording.onEvent?(.corrected(id, "看看定稿"))
+    XCTAssertTrue(view.hasMarkedText())
+    XCTAssertEqual(coordinator.document.text, "")
+
+    view.unmarkText()
+    let parts = coordinator.document.text.components(separatedBy: "看看定稿")
+    XCTAssertEqual(parts.count, 2)
+    XCTAssertEqual(parts.joined(), "你")
+    XCTAssertFalse(coordinator.isRefining)
+    XCTAssertTrue(view.isEditable)
+  }
+
+  func testE3FailedCorrectionFallsBackAfterInputMethodCompositionIsCleared() async throws {
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(
+      root: try root(), shortcutService: TestShortcutService(), recording: recording, usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+    coordinator.microphone()
+    let id = try XCTUnwrap(recording.started.last)
+    coordinator.submit()
+
+    let view = coordinator.editor.textView
+    view.setMarkedText("ni", selectedRange: NSRange(location: 2, length: 0),
+      replacementRange: NSRange(location: 0, length: 0))
+    XCTAssertTrue(view.hasMarkedText())
+    recording.onEvent?(.provisional(id, "保留初稿"))
+    recording.onEvent?(.correctionFailed(id))
+    view.setMarkedText("", selectedRange: NSRange(location: 0, length: 0),
+      replacementRange: NSRange(location: NSNotFound, length: 0))
+    view.unmarkText()
+
+    XCTAssertEqual(coordinator.document.text, "保留初稿")
+    XCTAssertEqual(coordinator.feedback, L10n.text("voice.correction_fallback"))
+    XCTAssertFalse(coordinator.isRefining)
+    XCTAssertTrue(view.isEditable)
+  }
+
+  func testE3CorrectedDraftWritesOnceAfterAnEmptyFollowUpRecording() async throws {
+    let directory = try root()
+    let vault = directory.appendingPathComponent("QA Vault", isDirectory: true)
+    try FileManager.default.createDirectory(
+      at: vault.appendingPathComponent(".obsidian", isDirectory: true), withIntermediateDirectories: true)
+    let recording = TestRecording()
+    let coordinator = CaptureCoordinator(
+      root: directory, shortcutService: TestShortcutService(),
+      delivery: ObsidianDeliveryAdapter(root: directory, destination: vault),
+      recording: recording, usesWindows: false)
+    await coordinator.start()
+    defer { coordinator.shutdown() }
+
+    coordinator.microphone()
+    let correctedID = try XCTUnwrap(recording.started.last)
+    coordinator.submit()
+    recording.onEvent?(.provisional(correctedID, "Deliver the rough draft."))
+    XCTAssertTrue(coordinator.isRefining)
+    recording.onEvent?(.corrected(correctedID, "Deliver the final draft."))
+    coordinator.microphone()
+    let emptyID = try XCTUnwrap(recording.started.last)
+    XCTAssertNotEqual(correctedID, emptyID)
+    coordinator.submit()
+    recording.onEvent?(.final(emptyID, ""))
+    XCTAssertEqual(coordinator.feedback, L10n.text("voice.empty"))
+    XCTAssertEqual(coordinator.document.text, "Deliver the final draft.")
+
+    coordinator.submit()
+    await waitUntil { coordinator.phase == .editing && coordinator.feedback == L10n.text("obsidian.sent") }
+    let notes = try FileManager.default.contentsOfDirectory(at: vault, includingPropertiesForKeys: nil)
+      .filter { $0.pathExtension == "md" }
+    XCTAssertEqual(notes.count, 1)
+    let markdown = try String(contentsOf: XCTUnwrap(notes.first), encoding: .utf8)
+    XCTAssertEqual(MarkdownCodec.decode(markdown).text, "Deliver the final draft.")
+    let archived = try XCTUnwrap(coordinator.archiveEntries.first)
+    XCTAssertEqual(coordinator.archiveEntries.count, 1)
+    XCTAssertEqual(archived.status, .sent)
+    XCTAssertEqual(archived.document.text, "Deliver the final draft.")
+    let persisted = try await coordinator.archiveEntry(id: archived.id)
+    XCTAssertEqual(persisted?.document.text, "Deliver the final draft.")
   }
 
   func testEditedVoiceDraftWritesExactlyOneNoteToObsidianVault() async throws {

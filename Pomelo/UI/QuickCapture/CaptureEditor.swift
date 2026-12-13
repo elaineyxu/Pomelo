@@ -297,10 +297,18 @@ final class CaptureTextView: NSTextView {
   override func unmarkText() {
     let wasComposing = hasMarkedText()
     super.unmarkText()
-    if wasComposing { captureEditor?.commitNativeEdit() }
+    if wasComposing {
+      captureEditor?.commitNativeEdit()
+      captureEditor?.onCompositionEnded?()
+    }
   }
   override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+    let wasComposing = hasMarkedText()
     super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+    if wasComposing && !hasMarkedText() {
+      captureEditor?.commitNativeEdit()
+      captureEditor?.onCompositionEnded?()
+    }
     captureEditor?.onSelection?()
   }
   override func paste(_ sender: Any?) { captureEditor?.paste(NSPasteboard.general) }
@@ -351,6 +359,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
   var onMeasure: ((CGFloat) -> Void)?
   var onFeedback: ((String) -> Void)?
   var onSelection: (() -> Void)?
+  var onCompositionEnded: (() -> Void)?
   var onMoveFocus: (() -> Void)?
   var isRendering = false
   private var isMeasuring = false
@@ -363,6 +372,11 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
   private var checkboxButtons: [UUID: NSButton] = [:]
   var accessibilityCheckboxes: [NSButton] { document.blocks.compactMap { checkboxButtons[$0.id] } }
   var projection: CaptureProjection { CaptureProjection.make(document) }
+
+  func setEditable(_ enabled: Bool) {
+    textView.isEditable = enabled
+    for button in checkboxButtons.values { button.isEnabled = enabled }
+  }
 
   init(document: CaptureDocument = CaptureDocument()) {
     self.document = document
@@ -436,7 +450,11 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
   }
 
   func insertTranscript(_ text: String) -> Bool {
-    guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+    insertTranscriptRange(text) != nil
+  }
+
+  func insertTranscriptRange(_ text: String) -> NSRange? {
+    guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
     let existing = textView.string as NSString
     let position = min(NSMaxRange(textView.selectedRange()), existing.length)
     var insertion = text
@@ -453,6 +471,17 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
       insertion += " "
     }
     textView.insertText(insertion, replacementRange: NSRange(location: position, length: 0))
+    return NSRange(location: position, length: (insertion as NSString).length)
+  }
+
+  func replaceTranscript(_ text: String, at range: NSRange, expected: String) -> Bool {
+    let current = textView.string as NSString
+    guard range.length > 0, NSMaxRange(range) <= current.length,
+      current.substring(with: range) == expected, !textView.hasMarkedText()
+    else { return false }
+    let leading = expected.first == " " ? " " : ""
+    let trailing = expected.last == " " ? " " : ""
+    textView.insertText(leading + text + trailing, replacementRange: range)
     return true
   }
 
@@ -710,7 +739,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
   }
 
   func toggleChecklist(_ id: UUID) {
-    guard let index = document.blocks.firstIndex(where: { $0.id == id }),
+    guard textView.isEditable, let index = document.blocks.firstIndex(where: { $0.id == id }),
       document.blocks[index].kind == .checklist
     else { return }
     var next = document
@@ -990,6 +1019,7 @@ final class CaptureEditorController: NSObject, NSTextViewDelegate {
         dx: textView.textContainerOrigin.x, dy: textView.textContainerOrigin.y)
       button.frame = NSRect(x: rect.minX, y: rect.minY, width: 18, height: max(18, rect.height))
       button.state = block.checked ? .on : .off
+      button.isEnabled = textView.isEditable
       button.setAccessibilityValue(block.checked ? 1 : 0)
       button.setAccessibilityLabel(L10n.format("checklist.item", block.text.isEmpty ? L10n.text("checklist.untitled") : block.text))
     }

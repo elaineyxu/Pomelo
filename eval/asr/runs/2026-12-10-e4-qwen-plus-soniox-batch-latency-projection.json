@@ -1,0 +1,82 @@
+{
+  "id": "2026-12-10-e4-qwen-plus-soniox-batch-latency-projection",
+  "method": "Reuse per-case Qwen streaming final, Soniox async whole-file completion, ElevenLabs streaming final, and prior E3 LLM timings. ASR ready=max(primary final, second ASR ready). Fusion timing is replayed additively; LLM actually received Qwen+ElevenLabs text, not Qwen+Soniox async text. Network and service conditions differed across runs; not end-to-end measured.",
+  "rows": [
+    {
+      "id": "R-MIX-03",
+      "audioSeconds": 10.795,
+      "qwenStreamingStopToFinalMS": 86,
+      "elevenlabsStreamingStopToFinalMS": 370,
+      "sonioxAsyncWholeStopToReadyMS": 6241,
+      "sonioxAsyncWholeActualUSD": 0.0003105,
+      "qwenPlusBatchASRReadySimulatedMS": 6241,
+      "additionalWaitOverQwenMS": 6155,
+      "priorE3FusionLLMMeasuredMS": {
+        "gemini": 536,
+        "glm": 2322,
+        "sonnet": 2649
+      },
+      "qwenPlusBatchPlusFusionSimulatedMS": {
+        "gemini": 6777,
+        "glm": 8563,
+        "sonnet": 8890
+      },
+      "qwenPlusElevenlabsPlusFusionSimulatedMS": {
+        "gemini": 906,
+        "glm": 2693,
+        "sonnet": 3020
+      }
+    },
+    {
+      "id": "R-MIX-09",
+      "audioSeconds": 46.997,
+      "qwenStreamingStopToFinalMS": 126,
+      "elevenlabsStreamingStopToFinalMS": 301,
+      "sonioxAsyncWholeStopToReadyMS": 14315,
+      "sonioxAsyncWholeActualUSD": 0.0013515,
+      "qwenPlusBatchASRReadySimulatedMS": 14315,
+      "additionalWaitOverQwenMS": 14189,
+      "priorE3FusionLLMMeasuredMS": {
+        "gemini": 881,
+        "glm": 2821,
+        "sonnet": 3542
+      },
+      "qwenPlusBatchPlusFusionSimulatedMS": {
+        "gemini": 15196,
+        "glm": 17136,
+        "sonnet": 17856
+      },
+      "qwenPlusElevenlabsPlusFusionSimulatedMS": {
+        "gemini": 1182,
+        "glm": 3122,
+        "sonnet": 3843
+      }
+    },
+    {
+      "id": "R-MIX-02",
+      "audioSeconds": 55.304,
+      "qwenStreamingStopToFinalMS": 112,
+      "elevenlabsStreamingStopToFinalMS": 352,
+      "sonioxAsyncWholeStopToReadyMS": 6977,
+      "sonioxAsyncWholeActualUSD": 0.001476,
+      "qwenPlusBatchASRReadySimulatedMS": 6977,
+      "additionalWaitOverQwenMS": 6865,
+      "priorE3FusionLLMMeasuredMS": {
+        "gemini": 927,
+        "glm": 3152,
+        "sonnet": 9222
+      },
+      "qwenPlusBatchPlusFusionSimulatedMS": {
+        "gemini": 7904,
+        "glm": 10129,
+        "sonnet": 16199
+      },
+      "qwenPlusElevenlabsPlusFusionSimulatedMS": {
+        "gemini": 1279,
+        "glm": 3504,
+        "sonnet": 9574
+      }
+    }
+  ],
+  "noNewApiCalls": true
+}

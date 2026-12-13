@@ -1,0 +1,43 @@
+{
+  "id": "2026-12-10-e3-sonnet-original13-completion",
+  "purpose": "Complete saved Sonnet E3 coverage for the 13 original human clips not in prior 24/63 cross-model runs; existing Qwen and ElevenLabs transcripts reused.",
+  "sourceCorrectionConfig": "2026-12-09-correction-full100-v2-config.json",
+  "sourceCorrectionConfigSHA256": "bbe3181b25a68840c2079a7dedcb3d118908ebdf97f9516260a8eb89ce18d509",
+  "v2ManifestSHA256": "9b78e07ec11bbc9db61f32b1a1eaa3fe5715b986461462b5cdd079c447ee3da2",
+  "v2TranscriptsSHA256": "d0eff9e0036ba6fae70f575b0038d63578641a9d7eca1d257cad2b720d49ddd2",
+  "expectedSampleCount": 13,
+  "sampleGroups": {
+    "original13": [
+      "H-ZH-01",
+      "H-ZH-02",
+      "H-ZH-05",
+      "H-ZH-07",
+      "H-ZH-08",
+      "H-EN-01",
+      "H-EN-02",
+      "H-EN-04",
+      "H-EN-05",
+      "H-MIX-08",
+      "H-MIX-09",
+      "H-MIX-12",
+      "H-MIX-15"
+    ]
+  },
+  "models": [
+    {
+      "provider": "anthropic-direct",
+      "model": "claude-sonnet-5-5",
+      "inputUSDPerMillion": 2.0,
+      "outputUSDPerMillion": 10.0
+    }
+  ],
+  "maxOutputTokens": 2048,
+  "temperature": 0,
+  "concurrentRequests": 2,
+  "noAudio": true,
+  "noGroundTruthSent": true,
+  "noNewASR": true,
+  "estimatedTotalCostUSD": "Approximately US$0.04–0.10 for 13 calls at observed Sonnet rates; max output 2048 tokens per call.",
+  "methodNote": "Historical original H cases, including cases used in prior prompt development; descriptive full100 coverage, not independent validation.",
+  "analysisPlan": "Same frozen prompt and ASR texts; evaluate alongside E2 Pro original50 and prior E3 Sonnet outputs. No GT or audio sent to E3."
+}

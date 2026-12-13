@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-10-correction-output-guard-replay",
+  "methodNote": "Reference-free deterministic guard checks completion, empty output and relative length. Gemini replay assumes saved full100 responses had STOP, verified in source scorer. Thresholds were chosen after seeing H-EN-11, so this is retrospective, not independent validation.",
+  "geminiAll100": {
+    "samples": 100,
+    "fallbackIds": [
+      "H-EN-11"
+    ],
+    "skippedNoTargetIds": [
+      "H-NS-01",
+      "H-NS-02",
+      "H-NS-03",
+      "H-NS-04"
+    ],
+    "reasons": {
+      "accepted": 95,
+      "unexpected_truncation": 1,
+      "both_asr_empty": 4
+    },
+    "byLanguage": {
+      "CER": {
+        "beforePercent": 2.781,
+        "guardedPercent": 2.781
+      },
+      "WER": {
+        "beforePercent": 21.484,
+        "guardedPercent": 3.246
+      },
+      "MER": {
+        "beforePercent": 5.651,
+        "guardedPercent": 5.651
+      }
+    }
+  },
+  "geminiPrimary82": {
+    "samples": 82,
+    "fallbackIds": [
+      "H-EN-11"
+    ],
+    "skippedNoTargetIds": [],
+    "reasons": {
+      "accepted": 81,
+      "unexpected_truncation": 1
+    },
+    "byLanguage": {
+      "CER": {
+        "beforePercent": 2.734,
+        "guardedPercent": 2.734
+      },
+      "WER": {
+        "beforePercent": 22.789,
+        "guardedPercent": 2.721
+      },
+      "MER": {
+        "beforePercent": 5.572,
+        "guardedPercent": 5.572
+      }
+    }
+  },
+  "claude-sonnet-5-5Independent63": {
+    "samples": 63,
+    "reasons": {
+      "accepted": 63
+    }
+  },
+  "gpt-6.1-terraIndependent63": {
+    "samples": 63,
+    "reasons": {
+      "accepted": 63
+    }
+  }
+}

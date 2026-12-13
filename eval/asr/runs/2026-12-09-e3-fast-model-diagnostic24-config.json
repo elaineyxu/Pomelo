@@ -1,0 +1,68 @@
+{
+  "id": "2026-12-09-e3-fast-model-diagnostic24",
+  "purpose": "Same 24 E3 diagnostic cases for lower-latency alternatives to Terra and Sonnet",
+  "sourceCorrectionConfig": "2026-12-09-correction-full100-v2-config.json",
+  "sourceCorrectionConfigSHA256": "bbe3181b25a68840c2079a7dedcb3d118908ebdf97f9516260a8eb89ce18d509",
+  "v2ManifestSHA256": "9b78e07ec11bbc9db61f32b1a1eaa3fe5715b986461462b5cdd079c447ee3da2",
+  "v2TranscriptsSHA256": "d0eff9e0036ba6fae70f575b0038d63578641a9d7eca1d257cad2b720d49ddd2",
+  "sampleGroups": {
+    "geminiIntroduced": [
+      "H-EN-11",
+      "H-ZH-06",
+      "H-EN-03",
+      "QP-05",
+      "QP-17"
+    ],
+    "geminiRepaired": [
+      "H-MIX-10",
+      "R-ZH-02",
+      "R-ZH-09",
+      "R-MIX-02",
+      "R-MIX-03",
+      "R-MIX-09",
+      "QP-25"
+    ],
+    "geminiMissed": [
+      "H-MIX-17",
+      "QP-08",
+      "QP-16"
+    ],
+    "baselineCorrect": [
+      "H-ZH-03",
+      "H-EN-06",
+      "H-MIX-03",
+      "R-MIX-05",
+      "QP-09"
+    ],
+    "noTarget": [
+      "H-NS-01",
+      "H-NS-02",
+      "H-NS-03",
+      "H-NS-04"
+    ]
+  },
+  "models": [
+    {
+      "provider": "openai-direct",
+      "model": "gpt-6-luna",
+      "inputUSDPerMillion": 0.1,
+      "outputUSDPerMillion": 0.5,
+      "reasoningEffort": "none"
+    },
+    {
+      "provider": "anthropic-direct",
+      "model": "claude-haiku-5-5",
+      "inputUSDPerMillion": 0.1,
+      "outputUSDPerMillion": 0.5
+    }
+  ],
+  "maxOutputTokens": 1024,
+  "temperature": 0,
+  "concurrentRequests": 2,
+  "noAudio": true,
+  "noGroundTruthSent": true,
+  "noNewASR": true,
+  "estimatedTotalCostUSD": "less than 0.05 for 48 valid requests at current standard rates, with input around 14k tokens per model on this set and output capped at 1024 per request; actual usage billed by providers",
+  "analysisPlan": "Compare each model with cached Gemini on identical 24 E3 inputs; manual content repairs, introductions, whole-output retention, no-target, edit distance, latency and token cost. Selection is enriched for Gemini failures and cannot establish population superiority; full independent validation requires new clips.",
+  "samplingNote": "GPT-6 Luna uses temperature 0 and reasoning effort none; Claude Haiku 5.5 uses provider-default sampling because temperature is deprecated."
+}

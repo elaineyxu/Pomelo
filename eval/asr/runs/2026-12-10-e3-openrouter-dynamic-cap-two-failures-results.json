@@ -1,0 +1,71 @@
+{
+  "id": "2026-12-10-e3-openrouter-dynamic-cap-two-failures",
+  "source": "previously empty speech outputs only",
+  "results": [
+    {
+      "id": "H-EN-11",
+      "model": "qwen/qwen3.8-flash",
+      "finishReason": "stop",
+      "outputCharacters": 683,
+      "totalCorrectionMS": 237977.7,
+      "actualUsageCostUSD": 0.010609375,
+      "attempts": [
+        {
+          "maxOutputTokens": 4096,
+          "finishReason": "length",
+          "outputCharacters": 0,
+          "correctionMS": 38636.5,
+          "completionTokens": 4096,
+          "reasoningTokens": 4096,
+          "usageCostUSD": 0.001658801
+        },
+        {
+          "maxOutputTokens": 8192,
+          "finishReason": "length",
+          "outputCharacters": 0,
+          "correctionMS": 75426.8,
+          "completionTokens": 8192,
+          "reasoningTokens": 8192,
+          "usageCostUSD": 0.003223473
+        },
+        {
+          "maxOutputTokens": 16384,
+          "finishReason": "stop",
+          "outputCharacters": 683,
+          "correctionMS": 123912.7,
+          "completionTokens": 14746,
+          "reasoningTokens": 14603,
+          "usageCostUSD": 0.005727101
+        }
+      ]
+    },
+    {
+      "id": "R-MIX-09",
+      "model": "minimax/minimax-m3.1-flash",
+      "finishReason": "stop",
+      "outputCharacters": 683,
+      "totalCorrectionMS": 9161.9,
+      "actualUsageCostUSD": 0.00246981,
+      "attempts": [
+        {
+          "maxOutputTokens": 4096,
+          "finishReason": "length",
+          "outputCharacters": 0,
+          "correctionMS": 7026.3,
+          "completionTokens": 4096,
+          "reasoningTokens": 4095,
+          "usageCostUSD": 0.0022029
+        },
+        {
+          "maxOutputTokens": 8192,
+          "finishReason": "stop",
+          "outputCharacters": 683,
+          "correctionMS": 2135.3,
+          "completionTokens": 466,
+          "reasoningTokens": 316,
+          "usageCostUSD": 0.00026691
+        }
+      ]
+    }
+  ]
+}

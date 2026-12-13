@@ -1,0 +1,752 @@
+{
+  "id": "2026-12-09-correction-full100-v2",
+  "configSHA256": "bbe3181b25a68840c2079a7dedcb3d118908ebdf97f9516260a8eb89ce18d509",
+  "inputSHA256": {
+    "manifest": "9b78e07ec11bbc9db61f32b1a1eaa3fe5715b986461462b5cdd079c447ee3da2",
+    "transcripts": "d0eff9e0036ba6fae70f575b0038d63578641a9d7eca1d257cad2b720d49ddd2"
+  },
+  "actualGoogleRequests": 300,
+  "allResponsesSTOP": true,
+  "noNewASRRequests": true,
+  "noGroundTruthSent": true,
+  "method": {
+    "independent82": "82 speech clips never used in prior prompt iteration; one speaker for 50 original-human clips; noncommercial public samples have prior reference limitations",
+    "all100": "96 speech plus 4 silence; includes 18 prompt-development clips, so descriptive only",
+    "contentReview": "Manual reference comparison of changed outputs, not blind; ambiguous public audio not independently listened to; see private per-case annotations",
+    "statistics": "Exploratory exact paired sign tests on per-case content net score (repair +1, new error -1, otherwise 0), three E3 comparisons Holm-adjusted; edit-distance proxy statistics separately; no correction for prior mechanism selection."
+  },
+  "accuracy": {
+    "all100": {
+      "E0": {
+        "byLanguage": {
+          "CER": {
+            "samples": 40,
+            "edits": 41,
+            "referenceTokens": 1906,
+            "errorPercent": 2.151
+          },
+          "WER": {
+            "samples": 23,
+            "edits": 18,
+            "referenceTokens": 647,
+            "errorPercent": 2.782
+          },
+          "MER": {
+            "samples": 33,
+            "edits": 83,
+            "referenceTokens": 1274,
+            "errorPercent": 6.515
+          }
+        },
+        "versusE0": {
+          "tie": 96
+        },
+        "noTargetNonempty": []
+      },
+      "E1": {
+        "byLanguage": {
+          "CER": {
+            "samples": 40,
+            "edits": 55,
+            "referenceTokens": 1906,
+            "errorPercent": 2.886
+          },
+          "WER": {
+            "samples": 23,
+            "edits": 17,
+            "referenceTokens": 647,
+            "errorPercent": 2.628
+          },
+          "MER": {
+            "samples": 33,
+            "edits": 82,
+            "referenceTokens": 1274,
+            "errorPercent": 6.436
+          }
+        },
+        "versusE0": {
+          "loss": 8,
+          "tie": 82,
+          "win": 6
+        },
+        "noTargetNonempty": []
+      },
+      "E2": {
+        "byLanguage": {
+          "CER": {
+            "samples": 40,
+            "edits": 47,
+            "referenceTokens": 1906,
+            "errorPercent": 2.466
+          },
+          "WER": {
+            "samples": 23,
+            "edits": 20,
+            "referenceTokens": 647,
+            "errorPercent": 3.091
+          },
+          "MER": {
+            "samples": 33,
+            "edits": 81,
+            "referenceTokens": 1274,
+            "errorPercent": 6.358
+          }
+        },
+        "versusE0": {
+          "loss": 9,
+          "tie": 82,
+          "win": 5
+        },
+        "noTargetNonempty": []
+      },
+      "E3-elevenlabs": {
+        "byLanguage": {
+          "CER": {
+            "samples": 40,
+            "edits": 53,
+            "referenceTokens": 1906,
+            "errorPercent": 2.781
+          },
+          "WER": {
+            "samples": 23,
+            "edits": 139,
+            "referenceTokens": 647,
+            "errorPercent": 21.484
+          },
+          "MER": {
+            "samples": 33,
+            "edits": 72,
+            "referenceTokens": 1274,
+            "errorPercent": 5.651
+          }
+        },
+        "versusE0": {
+          "tie": 70,
+          "loss": 13,
+          "win": 13
+        },
+        "noTargetNonempty": []
+      }
+    },
+    "independent82": {
+      "E0": {
+        "byLanguage": {
+          "CER": {
+            "samples": 35,
+            "edits": 36,
+            "referenceTokens": 1792,
+            "errorPercent": 2.009
+          },
+          "WER": {
+            "samples": 19,
+            "edits": 15,
+            "referenceTokens": 588,
+            "errorPercent": 2.551
+          },
+          "MER": {
+            "samples": 28,
+            "edits": 59,
+            "referenceTokens": 1023,
+            "errorPercent": 5.767
+          }
+        },
+        "versusE0": {
+          "tie": 82
+        }
+      },
+      "E1": {
+        "byLanguage": {
+          "CER": {
+            "samples": 35,
+            "edits": 48,
+            "referenceTokens": 1792,
+            "errorPercent": 2.679
+          },
+          "WER": {
+            "samples": 19,
+            "edits": 14,
+            "referenceTokens": 588,
+            "errorPercent": 2.381
+          },
+          "MER": {
+            "samples": 28,
+            "edits": 61,
+            "referenceTokens": 1023,
+            "errorPercent": 5.963
+          }
+        },
+        "versusE0": {
+          "tie": 71,
+          "win": 4,
+          "loss": 7
+        }
+      },
+      "E2": {
+        "byLanguage": {
+          "CER": {
+            "samples": 35,
+            "edits": 41,
+            "referenceTokens": 1792,
+            "errorPercent": 2.288
+          },
+          "WER": {
+            "samples": 19,
+            "edits": 17,
+            "referenceTokens": 588,
+            "errorPercent": 2.891
+          },
+          "MER": {
+            "samples": 28,
+            "edits": 62,
+            "referenceTokens": 1023,
+            "errorPercent": 6.061
+          }
+        },
+        "versusE0": {
+          "tie": 71,
+          "loss": 8,
+          "win": 3
+        }
+      },
+      "E3-elevenlabs": {
+        "byLanguage": {
+          "CER": {
+            "samples": 35,
+            "edits": 49,
+            "referenceTokens": 1792,
+            "errorPercent": 2.734
+          },
+          "WER": {
+            "samples": 19,
+            "edits": 134,
+            "referenceTokens": 588,
+            "errorPercent": 22.789
+          },
+          "MER": {
+            "samples": 28,
+            "edits": 57,
+            "referenceTokens": 1023,
+            "errorPercent": 5.572
+          }
+        },
+        "versusE0": {
+          "tie": 62,
+          "loss": 12,
+          "win": 8
+        }
+      }
+    },
+    "independent81WithoutLongDeletion": {
+      "E0": {
+        "CER": 2.009,
+        "WER": 2.808,
+        "MER": 5.767
+      },
+      "E1": {
+        "CER": 2.679,
+        "WER": 2.592,
+        "MER": 5.963
+      },
+      "E2": {
+        "CER": 2.288,
+        "WER": 3.24,
+        "MER": 6.061
+      },
+      "E3-elevenlabs": {
+        "CER": 2.734,
+        "WER": 3.024,
+        "MER": 5.572
+      }
+    }
+  },
+  "contentReview": {
+    "independent82": {
+      "speechSamples": 82,
+      "baselineNonFormatErrorSamples": 39,
+      "arms": {
+        "E1": {
+          "repairedSamples": 1,
+          "repairedIds": [
+            "H-MIX-10"
+          ],
+          "errorRepairRatePercent": 2.56,
+          "introducedSamples": 6,
+          "introducedIds": [
+            "H-EN-03",
+            "R-ZH-03",
+            "R-MIX-06",
+            "QP-12",
+            "QP-17",
+            "QP-29"
+          ],
+          "errorIntroductionRatePercent": 7.32,
+          "uncertainSamples": 3
+        },
+        "E2": {
+          "repairedSamples": 4,
+          "repairedIds": [
+            "H-EN-11",
+            "H-MIX-10",
+            "R-MIX-09",
+            "QP-25"
+          ],
+          "errorRepairRatePercent": 10.26,
+          "introducedSamples": 3,
+          "introducedIds": [
+            "H-ZH-15",
+            "R-MIX-06",
+            "QP-29"
+          ],
+          "errorIntroductionRatePercent": 3.66,
+          "uncertainSamples": 3
+        },
+        "E3-elevenlabs": {
+          "repairedSamples": 7,
+          "repairedIds": [
+            "H-MIX-10",
+            "R-ZH-02",
+            "R-ZH-09",
+            "R-MIX-02",
+            "R-MIX-03",
+            "R-MIX-09",
+            "QP-25"
+          ],
+          "errorRepairRatePercent": 17.95,
+          "introducedSamples": 5,
+          "introducedIds": [
+            "H-ZH-06",
+            "H-EN-03",
+            "H-EN-11",
+            "QP-05",
+            "QP-17"
+          ],
+          "errorIntroductionRatePercent": 6.1,
+          "uncertainSamples": 3
+        }
+      }
+    },
+    "all100": {
+      "speechSamples": 96,
+      "baselineNonFormatErrorSamples": 49,
+      "arms": {
+        "E1": {
+          "repairedSamples": 2,
+          "repairedIds": [
+            "H-MIX-08",
+            "H-MIX-10"
+          ],
+          "errorRepairRatePercent": 4.08,
+          "introducedSamples": 8,
+          "introducedIds": [
+            "H-ZH-01",
+            "H-ZH-02",
+            "H-EN-03",
+            "R-ZH-03",
+            "R-MIX-06",
+            "QP-12",
+            "QP-17",
+            "QP-29"
+          ],
+          "errorIntroductionRatePercent": 8.33,
+          "uncertainSamples": 3
+        },
+        "E2": {
+          "repairedSamples": 5,
+          "repairedIds": [
+            "H-EN-11",
+            "H-MIX-09",
+            "H-MIX-10",
+            "R-MIX-09",
+            "QP-25"
+          ],
+          "errorRepairRatePercent": 10.2,
+          "introducedSamples": 5,
+          "introducedIds": [
+            "H-ZH-01",
+            "H-ZH-02",
+            "H-ZH-15",
+            "R-MIX-06",
+            "QP-29"
+          ],
+          "errorIntroductionRatePercent": 5.21,
+          "uncertainSamples": 3
+        },
+        "E3-elevenlabs": {
+          "repairedSamples": 12,
+          "repairedIds": [
+            "H-ZH-02",
+            "H-ZH-07",
+            "H-EN-01",
+            "H-MIX-08",
+            "H-MIX-09",
+            "H-MIX-10",
+            "R-ZH-02",
+            "R-ZH-09",
+            "R-MIX-02",
+            "R-MIX-03",
+            "R-MIX-09",
+            "QP-25"
+          ],
+          "errorRepairRatePercent": 24.49,
+          "introducedSamples": 5,
+          "introducedIds": [
+            "H-ZH-06",
+            "H-EN-03",
+            "H-EN-11",
+            "QP-05",
+            "QP-17"
+          ],
+          "errorIntroductionRatePercent": 5.21,
+          "uncertainSamples": 4
+        }
+      }
+    }
+  },
+  "contentPairedIndependent82": {
+    "E0": {
+      "wins": 7,
+      "ties": 70,
+      "losses": 5,
+      "exactTwoSidedSignP": 0.7744140625,
+      "holmAdjustedP": 1
+    },
+    "E1": {
+      "wins": 10,
+      "ties": 69,
+      "losses": 3,
+      "exactTwoSidedSignP": 0.09228515625,
+      "holmAdjustedP": 0.27685546875
+    },
+    "E2": {
+      "wins": 7,
+      "ties": 70,
+      "losses": 5,
+      "exactTwoSidedSignP": 0.7744140625,
+      "holmAdjustedP": 1
+    }
+  },
+  "editDistancePaired": {
+    "E3-elevenlabs-versus-E0": {
+      "independent82": {
+        "wins": 8,
+        "ties": 62,
+        "losses": 12,
+        "exactTwoSidedSignP": 0.5034446716308594,
+        "pairedBootstrap95DeltaPercentagePoints": {
+          "CER": [
+            -0.209,
+            1.967
+          ],
+          "WER": [
+            -0.855,
+            47.397
+          ],
+          "MER": [
+            -0.949,
+            0.798
+          ]
+        },
+        "holmAdjustedP": 1.0
+      },
+      "all100": {
+        "wins": 13,
+        "ties": 70,
+        "losses": 13,
+        "exactTwoSidedSignP": 1.0,
+        "pairedBootstrap95DeltaPercentagePoints": {
+          "CER": [
+            -0.265,
+            1.791
+          ],
+          "WER": [
+            -0.629,
+            44.514
+          ],
+          "MER": [
+            -1.907,
+            0.188
+          ]
+        }
+      }
+    },
+    "E3-elevenlabs-versus-E1": {
+      "independent82": {
+        "wins": 11,
+        "ties": 62,
+        "losses": 9,
+        "exactTwoSidedSignP": 0.8238029479980469,
+        "pairedBootstrap95DeltaPercentagePoints": {
+          "CER": [
+            -1.071,
+            1.371
+          ],
+          "WER": [
+            -0.685,
+            47.376
+          ],
+          "MER": [
+            -1.353,
+            0.534
+          ]
+        },
+        "holmAdjustedP": 1.0
+      },
+      "all100": {
+        "wins": 16,
+        "ties": 70,
+        "losses": 10,
+        "exactTwoSidedSignP": 0.32693958282470703,
+        "pairedBootstrap95DeltaPercentagePoints": {
+          "CER": [
+            -1.23,
+            1.077
+          ],
+          "WER": [
+            -0.581,
+            44.06
+          ],
+          "MER": [
+            -1.938,
+            0.111
+          ]
+        }
+      }
+    },
+    "E3-elevenlabs-versus-E2": {
+      "independent82": {
+        "wins": 12,
+        "ties": 60,
+        "losses": 10,
+        "exactTwoSidedSignP": 0.8318119049072266,
+        "pairedBootstrap95DeltaPercentagePoints": {
+          "CER": [
+            -0.551,
+            1.766
+          ],
+          "WER": [
+            -1.689,
+            46.99
+          ],
+          "MER": [
+            -1.529,
+            0.656
+          ]
+        },
+        "holmAdjustedP": 1.0
+      },
+      "all100": {
+        "wins": 16,
+        "ties": 69,
+        "losses": 11,
+        "exactTwoSidedSignP": 0.44206833839416504,
+        "pairedBootstrap95DeltaPercentagePoints": {
+          "CER": [
+            -0.68,
+            1.517
+          ],
+          "WER": [
+            -1.321,
+            44.305
+          ],
+          "MER": [
+            -1.843,
+            0.308
+          ]
+        }
+      }
+    }
+  },
+  "latencyAndCost": {
+    "all100": {
+      "E0": {
+        "correctionMS": {
+          "n": 100,
+          "p50": 0.0,
+          "p95": 0
+        },
+        "simulatedStopToFinalMS": {
+          "n": 100,
+          "p50": 208.8,
+          "p95": 668.5
+        },
+        "simulatedCaptureToFinalMS": {
+          "n": 100,
+          "p50": 10540.1,
+          "p95": 47123.5
+        },
+        "correctionUSD": 0,
+        "qwenBaselineCNY": 0.85095484,
+        "secondASRUSD": 0,
+        "promptTokens": 0,
+        "outputTokensIncludingThinking": 0
+      },
+      "E1": {
+        "correctionMS": {
+          "n": 100,
+          "p50": 696.2,
+          "p95": 1035.7
+        },
+        "simulatedStopToFinalMS": {
+          "n": 100,
+          "p50": 992.4,
+          "p95": 1610.8
+        },
+        "simulatedCaptureToFinalMS": {
+          "n": 100,
+          "p50": 11190.2,
+          "p95": 47991.9
+        },
+        "correctionUSD": 0.0248401,
+        "qwenBaselineCNY": 0.85095484,
+        "secondASRUSD": 0,
+        "promptTokens": 53417,
+        "outputTokensIncludingThinking": 3526
+      },
+      "E2": {
+        "correctionMS": {
+          "n": 100,
+          "p50": 2290.8,
+          "p95": 4647.3
+        },
+        "simulatedStopToFinalMS": {
+          "n": 100,
+          "p50": 2520.8,
+          "p95": 4895.8
+        },
+        "simulatedCaptureToFinalMS": {
+          "n": 100,
+          "p50": 12905.5,
+          "p95": 52527.1
+        },
+        "correctionUSD": 0.0345017,
+        "qwenBaselineCNY": 0.85095484,
+        "secondASRUSD": 0,
+        "promptTokens": 85689,
+        "outputTokensIncludingThinking": 3518
+      },
+      "E3-elevenlabs": {
+        "correctionMS": {
+          "n": 100,
+          "p50": 671.8,
+          "p95": 953.1
+        },
+        "simulatedStopToFinalMS": {
+          "n": 100,
+          "p50": 1074.8,
+          "p95": 1937.9
+        },
+        "simulatedCaptureToFinalMS": {
+          "n": 100,
+          "p50": 11491.1,
+          "p95": 48179.5
+        },
+        "correctionUSD": 0.0257986,
+        "qwenBaselineCNY": 0.85095484,
+        "secondASRUSD": 0.07879211,
+        "promptTokens": 57662,
+        "outputTokensIncludingThinking": 3400
+      }
+    },
+    "independent82": {
+      "E0": {
+        "correctionMS": {
+          "n": 82,
+          "p50": 0.0,
+          "p95": 0
+        },
+        "simulatedStopToFinalMS": {
+          "n": 82,
+          "p50": 214.0,
+          "p95": 631.5
+        },
+        "simulatedCaptureToFinalMS": {
+          "n": 82,
+          "p50": 10860.9,
+          "p95": 47123.5
+        },
+        "correctionUSD": 0,
+        "qwenBaselineCNY": 0.72234182,
+        "secondASRUSD": 0,
+        "promptTokens": 0,
+        "outputTokensIncludingThinking": 0
+      },
+      "E1": {
+        "correctionMS": {
+          "n": 82,
+          "p50": 694.8,
+          "p95": 1008.7
+        },
+        "simulatedStopToFinalMS": {
+          "n": 82,
+          "p50": 992.4,
+          "p95": 1431.3
+        },
+        "simulatedCaptureToFinalMS": {
+          "n": 82,
+          "p50": 11476.8,
+          "p95": 47991.9
+        },
+        "correctionUSD": 0.0209592,
+        "qwenBaselineCNY": 0.72234182,
+        "secondASRUSD": 0,
+        "promptTokens": 44014,
+        "outputTokensIncludingThinking": 3102
+      },
+      "E2": {
+        "correctionMS": {
+          "n": 82,
+          "p50": 2435.4,
+          "p95": 4647.3
+        },
+        "simulatedStopToFinalMS": {
+          "n": 82,
+          "p50": 2631.4,
+          "p95": 4895.8
+        },
+        "simulatedCaptureToFinalMS": {
+          "n": 82,
+          "p50": 13345.8,
+          "p95": 52527.1
+        },
+        "correctionUSD": 0.0291643,
+        "qwenBaselineCNY": 0.72234182,
+        "secondASRUSD": 0,
+        "promptTokens": 71406,
+        "outputTokensIncludingThinking": 3097
+      },
+      "E3-elevenlabs": {
+        "correctionMS": {
+          "n": 82,
+          "p50": 693.8,
+          "p95": 954.2
+        },
+        "simulatedStopToFinalMS": {
+          "n": 82,
+          "p50": 1070.1,
+          "p95": 1811.0
+        },
+        "simulatedCaptureToFinalMS": {
+          "n": 82,
+          "p50": 11797.2,
+          "p95": 48179.5
+        },
+        "correctionUSD": 0.0217619,
+        "qwenBaselineCNY": 0.72234182,
+        "secondASRUSD": 0.0668835,
+        "promptTokens": 47723,
+        "outputTokensIncludingThinking": 2978
+      }
+    }
+  },
+  "outlier": {
+    "id": "H-EN-11",
+    "arm": "E3-elevenlabs",
+    "baselineEdits": 2,
+    "correctedEdits": 120,
+    "response": "For now, please leave the expert setting on.",
+    "finishReason": "STOP",
+    "candidateTokens": 10,
+    "cause": "The model selected one sentence rather than returning the full transcript; not an output-token cap event."
+  },
+  "interpretation": "E3 repairs the most clear content-error clips but has five clear introductions and one catastrophic deletion. E1 and E2 do not beat baseline on new clips. None is validated for production or statistically superior on independent82. Continue E3 only as a research candidate with output-integrity and evidence safeguards; pause E1/E2 broad optimization."
+}

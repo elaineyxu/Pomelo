@@ -82,7 +82,12 @@ struct CaptureShortcut: Codable, Equatable, Sendable {
   }
 }
 
-enum CaptureVoiceAvailability: Equatable, Sendable { case unavailable, needsConfiguration, ready }
+enum CaptureVoiceAvailability: Equatable, Sendable {
+  case unavailable
+  case needsConfiguration(String)
+  case ready
+}
+enum CaptureVoiceWorkflowPhase: Equatable, Sendable { case editing, listening, refining, ready }
 enum CaptureInputPhase: Equatable, Sendable {
   case editing
   case recording(UUID)
@@ -132,6 +137,10 @@ enum CaptureRecordingEvent: Sendable {
   case started(UUID)
   case partial(UUID, String)
   case final(UUID, String)
+  case singleModelFallback(UUID, String)
+  case provisional(UUID, String)
+  case corrected(UUID, String)
+  case correctionFailed(UUID, message: String? = nil)
   case failed(UUID, String)
 }
 
@@ -143,8 +152,13 @@ protocol CaptureDeliveryAdapter: AnyObject {
 @MainActor
 protocol CaptureRecordingAdapter: AnyObject {
   var availability: CaptureVoiceAvailability { get }
+  var continuesAfterClose: Bool { get }
   var onEvent: ((CaptureRecordingEvent) -> Void)? { get set }
   func start(id: UUID, mode: CaptureRecordingMode) throws
   func stop(id: UUID)
   func discard(id: UUID)
+}
+
+extension CaptureRecordingAdapter {
+  var continuesAfterClose: Bool { false }
 }

@@ -1,0 +1,1474 @@
+{
+  "id": "2026-12-12-e3-terra-glm-revised50",
+  "sampleCount": 50,
+  "speechCount": 46,
+  "manifestSHA256": "34e5c35ce9526b7e31e1036849dabe5c5a55fb4575e2aed7c2c63edd556bcace",
+  "referencesSHA256": "62147822611342631e24c1ef7700da8b13971d7604475fb043c4236a6ec0f408",
+  "secondASRUSD": 0.03907499,
+  "method": "Same saved Qwen and ElevenLabs transcripts; no ASR calls. Frozen E3 prompt, structural output guard. References read only by this scoring script, never sent to models. Selected models were chosen after earlier diagnostics; p values are exploratory.",
+  "summary": {
+    "E0": {
+      "rates": {
+        "CER": 2.651,
+        "WER": 3.371,
+        "MER": 2.452
+      },
+      "speechEdits": 44,
+      "versusE0": null,
+      "versusSonnet": null,
+      "cleanSpeechRegressions": 0,
+      "cleanSpeechCount": 21
+    },
+    "Sonnet": {
+      "rates": {
+        "CER": 1.325,
+        "WER": 2.247,
+        "MER": 1.576
+      },
+      "speechEdits": 26,
+      "versusE0": {
+        "win": 10,
+        "tie": 36,
+        "loss": 0,
+        "exploratoryTwoSidedSignP": 0.001953125
+      },
+      "versusSonnet": null,
+      "cleanSpeechRegressions": 0,
+      "cleanSpeechCount": 21,
+      "correctionMS": {
+        "p50": 1538.3,
+        "p95": 3860.0,
+        "max": 5176.5
+      },
+      "simulatedStopToFinalMS": {
+        "p50": 2035.4,
+        "p95": 4472.1
+      },
+      "correctionUSD": 0.148782
+    },
+    "Terra": {
+      "rates": {
+        "CER": 1.915,
+        "WER": 2.247,
+        "MER": 1.576
+      },
+      "speechEdits": 30,
+      "versusE0": {
+        "win": 9,
+        "tie": 37,
+        "loss": 0,
+        "exploratoryTwoSidedSignP": 0.00390625
+      },
+      "versusSonnet": {
+        "win": 1,
+        "tie": 43,
+        "loss": 2,
+        "exploratoryTwoSidedSignP": 1.0
+      },
+      "cleanSpeechRegressions": 0,
+      "cleanSpeechCount": 21,
+      "correctionMS": {
+        "p50": 1868.9,
+        "p95": 3169.8,
+        "max": 5605.9
+      },
+      "simulatedStopToFinalMS": {
+        "p50": 2352.8,
+        "p95": 3517.5
+      },
+      "correctionUSD": 0.03728,
+      "guardReasons": {
+        "accepted": 46,
+        "dual_empty_skip": 4
+      }
+    },
+    "GLM": {
+      "rates": {
+        "CER": 1.915,
+        "WER": 1.966,
+        "MER": 1.226
+      },
+      "speechEdits": 27,
+      "versusE0": {
+        "win": 10,
+        "tie": 36,
+        "loss": 0,
+        "exploratoryTwoSidedSignP": 0.001953125
+      },
+      "versusSonnet": {
+        "win": 4,
+        "tie": 40,
+        "loss": 2,
+        "exploratoryTwoSidedSignP": 0.6875
+      },
+      "cleanSpeechRegressions": 0,
+      "cleanSpeechCount": 21,
+      "correctionMS": {
+        "p50": 2299.2,
+        "p95": 5273.7,
+        "max": 7205.9
+      },
+      "simulatedStopToFinalMS": {
+        "p50": 2753.8,
+        "p95": 5615.3
+      },
+      "correctionUSD": 0.00734359,
+      "guardReasons": {
+        "accepted": 46,
+        "dual_empty_skip": 4
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "A-ZH-01",
+      "language": "zh",
+      "referenceTokens": 12,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2261.7,
+        "correctionUSD": 0.000604
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 3364.4,
+        "correctionUSD": 0.00020962
+      },
+      "qwenStopToFinalMS": 539.577042,
+      "elevenLabsStopToFinalMS": 247.896917,
+      "sonnetCorrectionMS": 2128.6,
+      "sonnetSimulatedStopToFinalMS": 2668.17841663212,
+      "sonnetCorrectionUSD": 0.00195,
+      "elevenLabsUSD": 0.0003054944444444444
+    },
+    {
+      "id": "A-ZH-02",
+      "language": "zh",
+      "referenceTokens": 26,
+      "E0": 1,
+      "Sonnet": 1,
+      "Terra": 1,
+      "GLM": 1,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 5605.9,
+        "correctionUSD": 0.00071
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 3230.1,
+        "correctionUSD": 0.00032512
+      },
+      "qwenStopToFinalMS": 348.034459,
+      "elevenLabsStopToFinalMS": 247.701042,
+      "sonnetCorrectionMS": 3472.9,
+      "sonnetSimulatedStopToFinalMS": 3820.935750744411,
+      "sonnetCorrectionUSD": 0.004682,
+      "elevenLabsUSD": 0.0008151611111111111
+    },
+    {
+      "id": "A-ZH-04",
+      "language": "zh",
+      "referenceTokens": 35,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2727.3,
+        "correctionUSD": 0.000782
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2202.9,
+        "correctionUSD": 0.00012402
+      },
+      "qwenStopToFinalMS": 340.321125,
+      "elevenLabsStopToFinalMS": 255.778666,
+      "sonnetCorrectionMS": 1209.8,
+      "sonnetSimulatedStopToFinalMS": 1550.121875645995,
+      "sonnetCorrectionUSD": 0.002382,
+      "elevenLabsUSD": 0.0008970499999999999
+    },
+    {
+      "id": "A-ZH-05",
+      "language": "zh",
+      "referenceTokens": 22,
+      "E0": 3,
+      "Sonnet": 3,
+      "Terra": 3,
+      "GLM": 3,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1692.0,
+        "correctionUSD": 0.000667
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2087.2,
+        "correctionUSD": 0.00010403
+      },
+      "qwenStopToFinalMS": 350.58325,
+      "elevenLabsStopToFinalMS": 237.6875,
+      "sonnetCorrectionMS": 2299.9,
+      "sonnetSimulatedStopToFinalMS": 2650.483750120223,
+      "sonnetCorrectionUSD": 0.002976,
+      "elevenLabsUSD": 0.0005914944444444445
+    },
+    {
+      "id": "A-ZH-06",
+      "language": "zh",
+      "referenceTokens": 27,
+      "E0": 1,
+      "Sonnet": 1,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1789.6,
+        "correctionUSD": 0.000687
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 1689.0,
+        "correctionUSD": 9.898e-05
+      },
+      "qwenStopToFinalMS": 364.516917,
+      "elevenLabsStopToFinalMS": 246.324917,
+      "sonnetCorrectionMS": 773.5,
+      "sonnetSimulatedStopToFinalMS": 1138.0174580984158,
+      "sonnetCorrectionUSD": 0.002148,
+      "elevenLabsUSD": 0.0005572722222222222
+    },
+    {
+      "id": "A-ZH-07",
+      "language": "zh",
+      "referenceTokens": 43,
+      "E0": 1,
+      "Sonnet": 1,
+      "Terra": 1,
+      "GLM": 1,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2274.5,
+        "correctionUSD": 0.000806
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2136.5,
+        "correctionUSD": 0.00015332
+      },
+      "qwenStopToFinalMS": 343.737333,
+      "elevenLabsStopToFinalMS": 245.636917,
+      "sonnetCorrectionMS": 3284.6,
+      "sonnetSimulatedStopToFinalMS": 3628.3388333606676,
+      "sonnetCorrectionUSD": 0.005178,
+      "elevenLabsUSD": 0.0010143833333333334
+    },
+    {
+      "id": "A-ZH-08",
+      "language": "zh",
+      "referenceTokens": 31,
+      "E0": 4,
+      "Sonnet": 1,
+      "Terra": 4,
+      "GLM": 4,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2037.3,
+        "correctionUSD": 0.000702
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 3837.2,
+        "correctionUSD": 0.00046512
+      },
+      "qwenStopToFinalMS": 464.288167,
+      "elevenLabsStopToFinalMS": 289.597833,
+      "sonnetCorrectionMS": 3831.5,
+      "sonnetSimulatedStopToFinalMS": 4295.789416834895,
+      "sonnetCorrectionUSD": 0.006266,
+      "elevenLabsUSD": 0.0005291611111111112
+    },
+    {
+      "id": "A-ZH-09",
+      "language": "zh",
+      "referenceTokens": 29,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2374.8,
+        "correctionUSD": 0.000716
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 1927.1,
+        "correctionUSD": 9.935e-05
+      },
+      "qwenStopToFinalMS": 478.620459,
+      "elevenLabsStopToFinalMS": 241.08675,
+      "sonnetCorrectionMS": 942.1,
+      "sonnetSimulatedStopToFinalMS": 1420.7211677364794,
+      "sonnetCorrectionUSD": 0.002286,
+      "elevenLabsUSD": 0.00055605
+    },
+    {
+      "id": "A-ZH-10",
+      "language": "zh",
+      "referenceTokens": 37,
+      "E0": 1,
+      "Sonnet": 1,
+      "Terra": 1,
+      "GLM": 1,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2522.8,
+        "correctionUSD": 0.0008
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2116.3,
+        "correctionUSD": 0.00013763
+      },
+      "qwenStopToFinalMS": 550.668875,
+      "elevenLabsStopToFinalMS": 253.826958,
+      "sonnetCorrectionMS": 1407.2,
+      "sonnetSimulatedStopToFinalMS": 1957.869917149961,
+      "sonnetCorrectionUSD": 0.002486,
+      "elevenLabsUSD": 0.0006098277777777777
+    },
+    {
+      "id": "A-ZH-11",
+      "language": "zh",
+      "referenceTokens": 44,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2356.4,
+        "correctionUSD": 0.000796
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2327.7,
+        "correctionUSD": 0.00015527
+      },
+      "qwenStopToFinalMS": 351.25275,
+      "elevenLabsStopToFinalMS": 261.20875,
+      "sonnetCorrectionMS": 2454.1,
+      "sonnetSimulatedStopToFinalMS": 2805.3533749174476,
+      "sonnetCorrectionUSD": 0.003784,
+      "elevenLabsUSD": 0.0012246055555555557
+    },
+    {
+      "id": "A-ZH-12",
+      "language": "zh",
+      "referenceTokens": 8,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1705.3,
+        "correctionUSD": 0.000569
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2220.7,
+        "correctionUSD": 7.149e-05
+      },
+      "qwenStopToFinalMS": 523.171666,
+      "elevenLabsStopToFinalMS": 243.015375,
+      "sonnetCorrectionMS": 819.6,
+      "sonnetSimulatedStopToFinalMS": 1342.772207098416,
+      "sonnetCorrectionUSD": 0.001894,
+      "elevenLabsUSD": 0.0002211611111111111
+    },
+    {
+      "id": "A-ZH-13",
+      "language": "zh",
+      "referenceTokens": 69,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2044.2,
+        "correctionUSD": 0.000969
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2220.3,
+        "correctionUSD": 0.0001603
+      },
+      "qwenStopToFinalMS": 542.03475,
+      "elevenLabsStopToFinalMS": 274.698125,
+      "sonnetCorrectionMS": 1358.2,
+      "sonnetSimulatedStopToFinalMS": 1900.2352920297385,
+      "sonnetCorrectionUSD": 0.002842,
+      "elevenLabsUSD": 0.001013161111111111
+    },
+    {
+      "id": "A-ZH-15",
+      "language": "zh",
+      "referenceTokens": 59,
+      "E0": 4,
+      "Sonnet": 1,
+      "Terra": 1,
+      "GLM": 1,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 3216.1,
+        "correctionUSD": 0.000844
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 6123.5,
+        "correctionUSD": 0.00035313
+      },
+      "qwenStopToFinalMS": 380.057833,
+      "elevenLabsStopToFinalMS": 245.640625,
+      "sonnetCorrectionMS": 4246.5,
+      "sonnetSimulatedStopToFinalMS": 4626.558875149961,
+      "sonnetCorrectionUSD": 0.006456,
+      "elevenLabsUSD": 0.001071827777777778
+    },
+    {
+      "id": "A-ZH-16",
+      "language": "zh",
+      "referenceTokens": 31,
+      "E0": 2,
+      "Sonnet": 0,
+      "Terra": 2,
+      "GLM": 2,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1757.0,
+        "correctionUSD": 0.000716
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 3266.1,
+        "correctionUSD": 0.00010134
+      },
+      "qwenStopToFinalMS": 491.534375,
+      "elevenLabsStopToFinalMS": 254.323,
+      "sonnetCorrectionMS": 2917.9,
+      "sonnetSimulatedStopToFinalMS": 3409.435249511898,
+      "sonnetCorrectionUSD": 0.004684,
+      "elevenLabsUSD": 0.0005841611111111111
+    },
+    {
+      "id": "A-EN-01",
+      "language": "en",
+      "referenceTokens": 7,
+      "E0": 2,
+      "Sonnet": 2,
+      "Terra": 2,
+      "GLM": 2,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1901.3,
+        "correctionUSD": 0.000569
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2298.7,
+        "correctionUSD": 0.00011024
+      },
+      "qwenStopToFinalMS": 454.365833,
+      "elevenLabsStopToFinalMS": 248.063292,
+      "sonnetCorrectionMS": 2104.5,
+      "sonnetSimulatedStopToFinalMS": 2558.8664988956407,
+      "sonnetCorrectionUSD": 0.00332,
+      "elevenLabsUSD": 0.00022849444444444445
+    },
+    {
+      "id": "A-EN-02",
+      "language": "en",
+      "referenceTokens": 21,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1666.2,
+        "correctionUSD": 0.000682
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2697.3,
+        "correctionUSD": 0.0001037
+      },
+      "qwenStopToFinalMS": 472.226125,
+      "elevenLabsStopToFinalMS": 361.651042,
+      "sonnetCorrectionMS": 1544.3,
+      "sonnetSimulatedStopToFinalMS": 2016.5267499174474,
+      "sonnetCorrectionUSD": 0.0022,
+      "elevenLabsUSD": 0.00066605
+    },
+    {
+      "id": "A-EN-03",
+      "language": "en",
+      "referenceTokens": 29,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1592.1,
+        "correctionUSD": 0.000744
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 1791.3,
+        "correctionUSD": 0.00012124
+      },
+      "qwenStopToFinalMS": 336.53375,
+      "elevenLabsStopToFinalMS": 248.667417,
+      "sonnetCorrectionMS": 1466.5,
+      "sonnetSimulatedStopToFinalMS": 1803.0345826023818,
+      "sonnetCorrectionUSD": 0.002436,
+      "elevenLabsUSD": 0.0009178277777777778
+    },
+    {
+      "id": "A-EN-04",
+      "language": "en",
+      "referenceTokens": 26,
+      "E0": 2,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2247.2,
+        "correctionUSD": 0.000731
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2009.4,
+        "correctionUSD": 0.00013888
+      },
+      "qwenStopToFinalMS": 340.250166,
+      "elevenLabsStopToFinalMS": 253.824584,
+      "sonnetCorrectionMS": 956.1,
+      "sonnetSimulatedStopToFinalMS": 1296.3508747364792,
+      "sonnetCorrectionUSD": 0.002258,
+      "elevenLabsUSD": 0.00078705
+    },
+    {
+      "id": "A-EN-05",
+      "language": "en",
+      "referenceTokens": 15,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1635.0,
+        "correctionUSD": 0.000639
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 1889.5,
+        "correctionUSD": 0.00010264
+      },
+      "qwenStopToFinalMS": 504.1685,
+      "elevenLabsStopToFinalMS": 241.652,
+      "sonnetCorrectionMS": 1063.7,
+      "sonnetSimulatedStopToFinalMS": 1567.8690001202226,
+      "sonnetCorrectionUSD": 0.002144,
+      "elevenLabsUSD": 0.0004778277777777778
+    },
+    {
+      "id": "A-EN-06",
+      "language": "en",
+      "referenceTokens": 15,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2277.7,
+        "correctionUSD": 0.000647
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 1916.6,
+        "correctionUSD": 9.375e-05
+      },
+      "qwenStopToFinalMS": 538.846208,
+      "elevenLabsStopToFinalMS": 266.994667,
+      "sonnetCorrectionMS": 919.2,
+      "sonnetSimulatedStopToFinalMS": 1458.046624301191,
+      "sonnetCorrectionUSD": 0.002084,
+      "elevenLabsUSD": 0.0005487166666666666
+    },
+    {
+      "id": "A-EN-07",
+      "language": "en",
+      "referenceTokens": 27,
+      "E0": 1,
+      "Sonnet": 1,
+      "Terra": 1,
+      "GLM": 1,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1697.0,
+        "correctionUSD": 0.000723
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 5273.7,
+        "correctionUSD": 0.00011527
+      },
+      "qwenStopToFinalMS": 341.612584,
+      "elevenLabsStopToFinalMS": 255.589709,
+      "sonnetCorrectionMS": 976.3,
+      "sonnetSimulatedStopToFinalMS": 1317.9131250984158,
+      "sonnetCorrectionUSD": 0.002326,
+      "elevenLabsUSD": 0.0006281611111111111
+    },
+    {
+      "id": "A-EN-08",
+      "language": "en",
+      "referenceTokens": 20,
+      "E0": 1,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2288.8,
+        "correctionUSD": 0.000673
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 1946.0,
+        "correctionUSD": 0.00010597
+      },
+      "qwenStopToFinalMS": 342.278708,
+      "elevenLabsStopToFinalMS": 251.704958,
+      "sonnetCorrectionMS": 1379.1,
+      "sonnetSimulatedStopToFinalMS": 1721.3791671420292,
+      "sonnetCorrectionUSD": 0.002226,
+      "elevenLabsUSD": 0.0004808833333333333
+    },
+    {
+      "id": "A-EN-09",
+      "language": "en",
+      "referenceTokens": 24,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1663.6,
+        "correctionUSD": 0.000724
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2270.2,
+        "correctionUSD": 0.00011726
+      },
+      "qwenStopToFinalMS": 484.374625,
+      "elevenLabsStopToFinalMS": 243.916542,
+      "sonnetCorrectionMS": 1123.8,
+      "sonnetSimulatedStopToFinalMS": 1608.1751251202224,
+      "sonnetCorrectionUSD": 0.002338,
+      "elevenLabsUSD": 0.0008245722222222222
+    },
+    {
+      "id": "A-EN-10",
+      "language": "en",
+      "referenceTokens": 26,
+      "E0": 2,
+      "Sonnet": 2,
+      "Terra": 2,
+      "GLM": 2,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1611.6,
+        "correctionUSD": 0.00073
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2374.2,
+        "correctionUSD": 0.00011726
+      },
+      "qwenStopToFinalMS": 359.571375,
+      "elevenLabsStopToFinalMS": 256.484,
+      "sonnetCorrectionMS": 914.7,
+      "sonnetSimulatedStopToFinalMS": 1274.2725000376702,
+      "sonnetCorrectionUSD": 0.002228,
+      "elevenLabsUSD": 0.0011628833333333333
+    },
+    {
+      "id": "A-EN-11",
+      "language": "en",
+      "referenceTokens": 115,
+      "E0": 2,
+      "Sonnet": 1,
+      "Terra": 1,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 3089.0,
+        "correctionUSD": 0.001424
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2782.5,
+        "correctionUSD": 0.00040339
+      },
+      "qwenStopToFinalMS": 345.550334,
+      "elevenLabsStopToFinalMS": 253.526042,
+      "sonnetCorrectionMS": 1482.3,
+      "sonnetSimulatedStopToFinalMS": 1827.8514171281543,
+      "sonnetCorrectionUSD": 0.004184,
+      "elevenLabsUSD": 0.0028427055555555556
+    },
+    {
+      "id": "A-EN-12",
+      "language": "en",
+      "referenceTokens": 19,
+      "E0": 2,
+      "Sonnet": 2,
+      "Terra": 2,
+      "GLM": 2,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1727.7,
+        "correctionUSD": 0.000674
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2511.9,
+        "correctionUSD": 0.00011009
+      },
+      "qwenStopToFinalMS": 481.380042,
+      "elevenLabsStopToFinalMS": 255.396208,
+      "sonnetCorrectionMS": 999.7,
+      "sonnetSimulatedStopToFinalMS": 1481.0812499253793,
+      "sonnetCorrectionUSD": 0.0022,
+      "elevenLabsUSD": 0.0004895611111111111
+    },
+    {
+      "id": "A-EN-13",
+      "language": "en",
+      "referenceTokens": 12,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1618.8,
+        "correctionUSD": 0.000617
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 7205.9,
+        "correctionUSD": 8.38e-05
+      },
+      "qwenStopToFinalMS": 582.17175,
+      "elevenLabsStopToFinalMS": 256.81025,
+      "sonnetCorrectionMS": 772.4,
+      "sonnetSimulatedStopToFinalMS": 1354.5724587364793,
+      "sonnetCorrectionUSD": 0.00203,
+      "elevenLabsUSD": 0.0003454611111111111
+    },
+    {
+      "id": "A-MIX-01",
+      "language": "mixed",
+      "referenceTokens": 8,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1345.8,
+        "correctionUSD": 0.00059
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2374.3,
+        "correctionUSD": 7.746e-05
+      },
+      "qwenStopToFinalMS": 537.334709,
+      "elevenLabsStopToFinalMS": 244.656542,
+      "sonnetCorrectionMS": 1390.5,
+      "sonnetSimulatedStopToFinalMS": 1927.8352510297384,
+      "sonnetCorrectionUSD": 0.00195,
+      "elevenLabsUSD": 0.00025098333333333335
+    },
+    {
+      "id": "A-MIX-02",
+      "language": "mixed",
+      "referenceTokens": 24,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1458.9,
+        "correctionUSD": 0.000688
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2713.8,
+        "correctionUSD": 9.736e-05
+      },
+      "qwenStopToFinalMS": 358.255834,
+      "elevenLabsStopToFinalMS": 246.961625,
+      "sonnetCorrectionMS": 1240.4,
+      "sonnetSimulatedStopToFinalMS": 1598.656375098416,
+      "sonnetCorrectionUSD": 0.002652,
+      "elevenLabsUSD": 0.0005605722222222222
+    },
+    {
+      "id": "A-MIX-03",
+      "language": "mixed",
+      "referenceTokens": 32,
+      "E0": 1,
+      "Sonnet": 1,
+      "Terra": 1,
+      "GLM": 1,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1696.3,
+        "correctionUSD": 0.000744
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2299.8,
+        "correctionUSD": 0.0001149
+      },
+      "qwenStopToFinalMS": 343.053292,
+      "elevenLabsStopToFinalMS": 292.59775,
+      "sonnetCorrectionMS": 1364.0,
+      "sonnetSimulatedStopToFinalMS": 1707.0538750079318,
+      "sonnetCorrectionUSD": 0.002326,
+      "elevenLabsUSD": 0.0006309722222222222
+    },
+    {
+      "id": "A-MIX-05",
+      "language": "mixed",
+      "referenceTokens": 20,
+      "E0": 2,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2915.2,
+        "correctionUSD": 0.000674
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2746.5,
+        "correctionUSD": 0.00019023
+      },
+      "qwenStopToFinalMS": 352.453625,
+      "elevenLabsStopToFinalMS": 246.516125,
+      "sonnetCorrectionMS": 2990.2,
+      "sonnetSimulatedStopToFinalMS": 3342.654208939254,
+      "sonnetCorrectionUSD": 0.002142,
+      "elevenLabsUSD": 0.0006042666666666666
+    },
+    {
+      "id": "A-MIX-06",
+      "language": "mixed",
+      "referenceTokens": 24,
+      "E0": 1,
+      "Sonnet": 1,
+      "Terra": 1,
+      "GLM": 1,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1591.4,
+        "correctionUSD": 0.000689
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 3150.5,
+        "correctionUSD": 0.00010458
+      },
+      "qwenStopToFinalMS": 481.894958,
+      "elevenLabsStopToFinalMS": 283.304833,
+      "sonnetCorrectionMS": 1410.2,
+      "sonnetSimulatedStopToFinalMS": 1892.0954581202227,
+      "sonnetCorrectionUSD": 0.002216,
+      "elevenLabsUSD": 0.0004183666666666667
+    },
+    {
+      "id": "A-MIX-07",
+      "language": "mixed",
+      "referenceTokens": 28,
+      "E0": 1,
+      "Sonnet": 1,
+      "Terra": 1,
+      "GLM": 1,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1603.4,
+        "correctionUSD": 0.000736
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 1986.6,
+        "correctionUSD": 0.00011689
+      },
+      "qwenStopToFinalMS": 345.810833,
+      "elevenLabsStopToFinalMS": 468.040375,
+      "sonnetCorrectionMS": 1093.4,
+      "sonnetSimulatedStopToFinalMS": 1561.4410427582861,
+      "sonnetCorrectionUSD": 0.00233,
+      "elevenLabsUSD": 0.0007516055555555555
+    },
+    {
+      "id": "A-MIX-08",
+      "language": "mixed",
+      "referenceTokens": 27,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1895.2,
+        "correctionUSD": 0.00073
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2969.1,
+        "correctionUSD": 0.00011726
+      },
+      "qwenStopToFinalMS": 454.727208,
+      "elevenLabsStopToFinalMS": 253.484625,
+      "sonnetCorrectionMS": 2568.8,
+      "sonnetSimulatedStopToFinalMS": 3023.527750029739,
+      "sonnetCorrectionUSD": 0.002344,
+      "elevenLabsUSD": 0.0008336777777777777
+    },
+    {
+      "id": "A-MIX-09",
+      "language": "mixed",
+      "referenceTokens": 28,
+      "E0": 2,
+      "Sonnet": 1,
+      "Terra": 1,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2137.1,
+        "correctionUSD": 0.000741
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 3106.8,
+        "correctionUSD": 0.00016976
+      },
+      "qwenStopToFinalMS": 343.45625,
+      "elevenLabsStopToFinalMS": 241.440583,
+      "sonnetCorrectionMS": 5176.5,
+      "sonnetSimulatedStopToFinalMS": 5519.956750120223,
+      "sonnetCorrectionUSD": 0.007534,
+      "elevenLabsUSD": 0.00087285
+    },
+    {
+      "id": "A-MIX-10",
+      "language": "mixed",
+      "referenceTokens": 26,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1565.6,
+        "correctionUSD": 0.000722
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2006.9,
+        "correctionUSD": 0.0001149
+      },
+      "qwenStopToFinalMS": 504.089167,
+      "elevenLabsStopToFinalMS": 338.714375,
+      "sonnetCorrectionMS": 997.2,
+      "sonnetSimulatedStopToFinalMS": 1501.2897500079316,
+      "sonnetCorrectionUSD": 0.002296,
+      "elevenLabsUSD": 0.0006061611111111112
+    },
+    {
+      "id": "A-MIX-11",
+      "language": "mixed",
+      "referenceTokens": 29,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2264.0,
+        "correctionUSD": 0.000708
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2904.7,
+        "correctionUSD": 0.00011898
+      },
+      "qwenStopToFinalMS": 488.190167,
+      "elevenLabsStopToFinalMS": 243.547667,
+      "sonnetCorrectionMS": 1984.4,
+      "sonnetSimulatedStopToFinalMS": 2472.5907090297387,
+      "sonnetCorrectionUSD": 0.002316,
+      "elevenLabsUSD": 0.0005316055555555555
+    },
+    {
+      "id": "A-MIX-12",
+      "language": "mixed",
+      "referenceTokens": 15,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1862.1,
+        "correctionUSD": 0.000646
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2103.7,
+        "correctionUSD": 0.00011574
+      },
+      "qwenStopToFinalMS": 525.340458,
+      "elevenLabsStopToFinalMS": 295.2765,
+      "sonnetCorrectionMS": 1631.4,
+      "sonnetSimulatedStopToFinalMS": 2156.740874301191,
+      "sonnetCorrectionUSD": 0.00263,
+      "elevenLabsUSD": 0.0004777055555555556
+    },
+    {
+      "id": "A-MIX-13",
+      "language": "mixed",
+      "referenceTokens": 29,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1875.7,
+        "correctionUSD": 0.00073
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2358.9,
+        "correctionUSD": 0.00011527
+      },
+      "qwenStopToFinalMS": 612.114958,
+      "elevenLabsStopToFinalMS": 245.515542,
+      "sonnetCorrectionMS": 3860.0,
+      "sonnetSimulatedStopToFinalMS": 4472.115458120223,
+      "sonnetCorrectionUSD": 0.002324,
+      "elevenLabsUSD": 0.0006634222222222222
+    },
+    {
+      "id": "A-MIX-14",
+      "language": "mixed",
+      "referenceTokens": 29,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1639.7,
+        "correctionUSD": 0.000714
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2903.4,
+        "correctionUSD": 0.00011055
+      },
+      "qwenStopToFinalMS": 521.912542,
+      "elevenLabsStopToFinalMS": 242.973334,
+      "sonnetCorrectionMS": 1532.4,
+      "sonnetSimulatedStopToFinalMS": 2054.3130840297385,
+      "sonnetCorrectionUSD": 0.00231,
+      "elevenLabsUSD": 0.00090805
+    },
+    {
+      "id": "A-MIX-16",
+      "language": "mixed",
+      "referenceTokens": 43,
+      "E0": 2,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2125.7,
+        "correctionUSD": 0.000783
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2697.0,
+        "correctionUSD": 0.00013874
+      },
+      "qwenStopToFinalMS": 339.715208,
+      "elevenLabsStopToFinalMS": 243.883333,
+      "sonnetCorrectionMS": 2778.2,
+      "sonnetSimulatedStopToFinalMS": 3117.916624541636,
+      "sonnetCorrectionUSD": 0.004842,
+      "elevenLabsUSD": 0.0009882277777777777
+    },
+    {
+      "id": "A-MIX-17",
+      "language": "mixed",
+      "referenceTokens": 13,
+      "E0": 2,
+      "Sonnet": 2,
+      "Terra": 2,
+      "GLM": 2,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 1578.2,
+        "correctionUSD": 0.000625
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2281.4,
+        "correctionUSD": 8.741e-05
+      },
+      "qwenStopToFinalMS": 507.710084,
+      "elevenLabsStopToFinalMS": 241.003042,
+      "sonnetCorrectionMS": 2180.4,
+      "sonnetSimulatedStopToFinalMS": 2688.1111680594768,
+      "sonnetCorrectionUSD": 0.002032,
+      "elevenLabsUSD": 0.00048693333333333337
+    },
+    {
+      "id": "A-NS-01",
+      "language": "silence",
+      "referenceTokens": 0,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "dual_empty_skip",
+        "correctionMS": 1312.6,
+        "correctionUSD": 0.00052
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "dual_empty_skip",
+        "correctionMS": 1960.3,
+        "correctionUSD": 6.094e-05
+      },
+      "qwenStopToFinalMS": 334.639375,
+      "elevenLabsStopToFinalMS": 250.35425,
+      "sonnetCorrectionMS": 1793.7,
+      "sonnetSimulatedStopToFinalMS": 2128.3396674352884,
+      "sonnetCorrectionUSD": 0.00174,
+      "elevenLabsUSD": 0.0004412833333333333
+    },
+    {
+      "id": "A-NS-02",
+      "language": "silence",
+      "referenceTokens": 0,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "dual_empty_skip",
+        "correctionMS": 1161.7,
+        "correctionUSD": 0.00052
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "dual_empty_skip",
+        "correctionMS": 2175.1,
+        "correctionUSD": 5.969e-05
+      },
+      "qwenStopToFinalMS": 334.735541,
+      "elevenLabsStopToFinalMS": 245.728667,
+      "sonnetCorrectionMS": 3689.1,
+      "sonnetSimulatedStopToFinalMS": 4023.835873482159,
+      "sonnetCorrectionUSD": 0.00174,
+      "elevenLabsUSD": 0.00042563888888888887
+    },
+    {
+      "id": "A-NS-03",
+      "language": "silence",
+      "referenceTokens": 0,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "dual_empty_skip",
+        "correctionMS": 1631.0,
+        "correctionUSD": 0.00052
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "dual_empty_skip",
+        "correctionMS": 2183.7,
+        "correctionUSD": 5.969e-05
+      },
+      "qwenStopToFinalMS": 470.056916,
+      "elevenLabsStopToFinalMS": 233.472042,
+      "sonnetCorrectionMS": 3277.5,
+      "sonnetSimulatedStopToFinalMS": 3747.557123684934,
+      "sonnetCorrectionUSD": 0.00174,
+      "elevenLabsUSD": 0.0004543611111111111
+    },
+    {
+      "id": "A-NS-04",
+      "language": "silence",
+      "referenceTokens": 0,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "dual_empty_skip",
+        "correctionMS": 1346.9,
+        "correctionUSD": 0.00052
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "dual_empty_skip",
+        "correctionMS": 1718.5,
+        "correctionUSD": 5.969e-05
+      },
+      "qwenStopToFinalMS": 333.480208,
+      "elevenLabsStopToFinalMS": 245.434583,
+      "sonnetCorrectionMS": 1521.8,
+      "sonnetSimulatedStopToFinalMS": 1855.2803737754182,
+      "sonnetCorrectionUSD": 0.00174,
+      "elevenLabsUSD": 0.00041977222222222224
+    },
+    {
+      "id": "R-ZH-03",
+      "language": "zh",
+      "referenceTokens": 43,
+      "E0": 0,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2059.8,
+        "correctionUSD": 0.000814
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 1934.3,
+        "correctionUSD": 0.00012323
+      },
+      "qwenStopToFinalMS": 502.017041,
+      "elevenLabsStopToFinalMS": 251.222,
+      "sonnetCorrectionMS": 1677.3,
+      "sonnetSimulatedStopToFinalMS": 2179.3176659174474,
+      "sonnetCorrectionUSD": 0.002454,
+      "elevenLabsUSD": 0.0007296055555555556
+    },
+    {
+      "id": "R-ZH-14",
+      "language": "zh",
+      "referenceTokens": 163,
+      "E0": 1,
+      "Sonnet": 0,
+      "Terra": 0,
+      "GLM": 0,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2829.7,
+        "correctionUSD": 0.001576
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 3309.6,
+        "correctionUSD": 0.0004164
+      },
+      "qwenStopToFinalMS": 372.045625,
+      "elevenLabsStopToFinalMS": 248.997042,
+      "sonnetCorrectionMS": 2490.8,
+      "sonnetSimulatedStopToFinalMS": 2862.847792187631,
+      "sonnetCorrectionUSD": 0.004668,
+      "elevenLabsUSD": 0.0029124944444444446
+    },
+    {
+      "id": "R-MIX-04",
+      "language": "mixed",
+      "referenceTokens": 29,
+      "E0": 2,
+      "Sonnet": 2,
+      "Terra": 2,
+      "GLM": 1,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 2286.2,
+        "correctionUSD": 0.000731
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 2162.7,
+        "correctionUSD": 0.00015194
+      },
+      "qwenStopToFinalMS": 354.165833,
+      "elevenLabsStopToFinalMS": 253.955083,
+      "sonnetCorrectionMS": 1817.3,
+      "sonnetSimulatedStopToFinalMS": 2171.4668323091228,
+      "sonnetCorrectionUSD": 0.003428,
+      "elevenLabsUSD": 0.0006623833333333334
+    },
+    {
+      "id": "R-MIX-15",
+      "language": "mixed",
+      "referenceTokens": 167,
+      "E0": 1,
+      "Sonnet": 1,
+      "Terra": 1,
+      "GLM": 1,
+      "TerraMeta": {
+        "finishReason": "completed",
+        "guardReason": "accepted",
+        "correctionMS": 3169.8,
+        "correctionUSD": 0.001614
+      },
+      "GLMMeta": {
+        "finishReason": "stop",
+        "guardReason": "accepted",
+        "correctionMS": 3112.8,
+        "correctionUSD": 0.00033977
+      },
+      "qwenStopToFinalMS": 347.694375,
+      "elevenLabsStopToFinalMS": 237.147458,
+      "sonnetCorrectionMS": 3817.5,
+      "sonnetSimulatedStopToFinalMS": 4165.195292352736,
+      "sonnetCorrectionUSD": 0.00704,
+      "elevenLabsUSD": 0.0030530500000000003
+    }
+  ]
+}

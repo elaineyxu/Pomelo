@@ -40,40 +40,49 @@ final class CaptureDomainTests: XCTestCase {
     let store = TestASRCredentials()
     store.values[.volcengine] = "legacy"
     store.values[.qwen] = "beijing"
+    let legacyURL = root.appendingPathComponent("asr-provider.json")
+    try Data(#""qwen""#.utf8).write(to: legacyURL)
     let service = VoiceCaptureService(root: root, credentials: store)
-    XCTAssertEqual(service.providerID, .qwen)
+    XCTAssertEqual(service.recordingPlan.primary, .qwenBeijing)
+    XCTAssertFalse(service.recordingPlan.full)
     XCTAssertEqual(service.availability, .ready)
-    try service.selectProvider(.soniox)
-    XCTAssertEqual(service.availability, .needsConfiguration)
-    try service.saveKey(" soniox-key ")
+
+    var plan = service.recordingPlan
+    plan.primary = .soniox
+    try service.saveRecordingPlan(plan)
+    XCTAssertEqual(service.availability, .needsConfiguration(L10n.format("voice.plan.capture_missing_key", "Soniox")))
+    try service.saveRecognitionKey(" soniox-key ", for: .soniox)
     XCTAssertEqual(store.values[.soniox], "soniox-key")
     XCTAssertEqual(store.values[.volcengine], "legacy")
     let restored = VoiceCaptureService(root: root, credentials: store)
-    XCTAssertEqual(restored.providerID, .soniox)
+    XCTAssertEqual(restored.recordingPlan.primary, .soniox)
     XCTAssertEqual(restored.availability, .ready)
     store.fail = true
-    XCTAssertThrowsError(try service.saveKey("replacement"))
+    XCTAssertThrowsError(try service.saveRecognitionKey("replacement", for: .soniox))
     XCTAssertEqual(store.values[.soniox], "soniox-key")
     let denied = VoiceCaptureService(root: root, credentials: store)
-    XCTAssertTrue(denied.credentialError)
-    XCTAssertEqual(denied.availability, .needsConfiguration)
+    XCTAssertEqual(denied.availability, .needsConfiguration(L10n.format("voice.plan.capture_missing_key", "Soniox")))
     store.fail = false
-    try service.saveKey("")
+    try service.saveRecognitionKey("", for: .soniox)
     XCTAssertNil(store.values[.soniox])
-    try service.selectProvider(.qwenSingapore)
-    XCTAssertEqual(service.availability, .needsConfiguration)
-    try service.saveKey("singapore-fixture")
+    plan.primary = .qwenSingapore
+    try service.saveRecordingPlan(plan)
+    XCTAssertEqual(service.availability, .needsConfiguration(
+      L10n.format("voice.plan.capture_missing_key", plan.primary.keyIssuer)))
+    try service.saveRecognitionKey("singapore-fixture", for: .qwenSingapore)
     let singapore = VoiceCaptureService(root: root, credentials: store)
-    XCTAssertEqual(singapore.providerID, .qwenSingapore)
+    XCTAssertEqual(singapore.recordingPlan.primary, .qwenSingapore)
     XCTAssertEqual(singapore.availability, .ready)
     XCTAssertEqual(store.values[.volcengine], "legacy")
-    XCTAssertEqual(store.values[.volcengine], "legacy")
-    try Data("broken".utf8).write(to: root.appendingPathComponent("asr-provider.json"))
+    XCTAssertEqual(store.values[.qwenBeijing], "beijing")
+
+    try FileManager.default.removeItem(at: root.appendingPathComponent("voice-recording-plan.json"))
+    try Data("broken".utf8).write(to: legacyURL)
     let broken = VoiceCaptureService(root: root, credentials: store)
-    XCTAssertTrue(broken.configurationError)
-    XCTAssertEqual(broken.availability, .needsConfiguration)
-    try broken.selectProvider(.qwen)
-    XCTAssertFalse(broken.configurationError)
+    XCTAssertEqual(broken.availability, .needsConfiguration(L10n.text("settings.configuration_failed")))
+    plan.primary = .qwenBeijing
+    try broken.saveRecordingPlan(plan)
+    XCTAssertEqual(broken.availability, .ready)
   }
 
   func testSonioxRevisesOnlyProvisionalTokensAndFiltersControlMarkers() throws {
@@ -441,6 +450,17 @@ final class CaptureDomainTests: XCTestCase {
     }
     XCTAssertThrowsError(try VoiceTextReplacement.validated(
       trigger: "patch pilot", replacement: "", existing: []))
+  }
+
+  func testE3OutputGuardRejectsIncompleteOrTruncatedGeneration() {
+    XCTAssertEqual(E3OutputGuard.select(primary: "send the report", alternative: "send the reports",
+                                        correction: "send the reports", stopReason: "end_turn"), "send the reports")
+    XCTAssertNil(E3OutputGuard.select(primary: "send the report", alternative: "send the reports",
+                                      correction: "", stopReason: "end_turn"))
+    XCTAssertNil(E3OutputGuard.select(primary: "send the report", alternative: "send the reports",
+                                      correction: "send the reports", stopReason: "max_tokens"))
+    XCTAssertNil(E3OutputGuard.select(primary: "send the report", alternative: "send the reports",
+                                      correction: "x", stopReason: "end_turn"))
   }
 
   func testVoiceVocabularyLoadsLegacyWordsAndSwitchesOnlyPersonalHotwords() throws {

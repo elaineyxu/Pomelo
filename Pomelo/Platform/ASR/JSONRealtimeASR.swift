@@ -13,12 +13,23 @@ enum RealtimeASRBackend: CaseIterable, Sendable {
     }
   }
 
-  func request(key: String, hotwords: [String], qwenSingapore: Bool = false) -> URLRequest {
+  static let openRouterScribe = "elevenlabs/scribe-v2-realtime"
+
+  func request(key: String, hotwords: [String], region: ASRProviderID, viaOpenRouter: Bool = false) -> URLRequest {
+    request(key: key, hotwords: hotwords, qwenSingapore: region == .qwenSingapore, viaOpenRouter: viaOpenRouter)
+  }
+
+  func request(key: String, hotwords: [String], qwenSingapore: Bool = false, viaOpenRouter: Bool = false) -> URLRequest {
     var endpoint: String
     var fields: [URLQueryItem]
     var header = "Authorization"
     var authorization = "Bearer \(key)"
     switch self {
+    case .elevenlabs where viaOpenRouter:
+      endpoint = "wss://openrouter.ai/api/alpha/realtime"
+      fields = [.init(name: "model", value: Self.openRouterScribe),
+        .init(name: "audio_format", value: "pcm_16000"),
+        .init(name: "commit_strategy", value: "manual")]
     case .elevenlabs:
       endpoint = "wss://api.elevenlabs.io/v1/speech-to-text/realtime"
       fields = [.init(name: "model_id", value: model), .init(name: "audio_format", value: "pcm_16000"),
@@ -105,11 +116,20 @@ struct JSONRealtimeASR: StreamingASRProvider {
   let backend: RealtimeASRBackend
   let key: String
   let qwenSingapore: Bool
+  let viaOpenRouter: Bool
 
   init(backend: RealtimeASRBackend, key: String, qwenSingapore: Bool = false) {
     self.backend = backend
     self.key = key
     self.qwenSingapore = qwenSingapore
+    self.viaOpenRouter = false
+  }
+
+  init(backend: RealtimeASRBackend, key: String, region: ASRProviderID, viaOpenRouter: Bool = false) {
+    self.backend = backend
+    self.key = key
+    self.qwenSingapore = region == .qwenSingapore
+    self.viaOpenRouter = viaOpenRouter
   }
 
   func transcribe(id: UUID, hotwords: [String], audio: AsyncThrowingStream<Data, Error>,
@@ -117,7 +137,7 @@ struct JSONRealtimeASR: StreamingASRProvider {
   ) async throws -> String {
     let session = URLSession(configuration: .ephemeral)
     defer { session.invalidateAndCancel() }
-    let socket = session.webSocketTask(with: backend.request(key: key, hotwords: hotwords, qwenSingapore: qwenSingapore))
+    let socket = session.webSocketTask(with: backend.request(key: key, hotwords: hotwords, qwenSingapore: qwenSingapore, viaOpenRouter: viaOpenRouter))
     return try await run(socket: socket, hotwords: hotwords, audio: audio, onPartial: onPartial)
   }
 

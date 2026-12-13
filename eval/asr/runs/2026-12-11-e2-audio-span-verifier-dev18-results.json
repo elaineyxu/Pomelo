@@ -1,0 +1,274 @@
+{
+  "id": "2026-12-11-e2-audio-span-verifier-dev18",
+  "methodNote": "18 seen cases selected using previous ground-truth review (10 introductions, 8 repairs); audio verifier payload contains no reference. Model choices are evaluated retrospectively, not independent validation. Neither verifier is applied to full transcripts in this report.",
+  "summary": {
+    "pro": {
+      "knownIntroductionsRejected": 3,
+      "knownIntroductionsAcceptedOrUnresolved": 7,
+      "knownRepairsAccepted": 7,
+      "knownRepairsRejectedOrUnresolved": 1,
+      "p50MS": 4776.6
+    },
+    "flash_lite": {
+      "knownIntroductionsRejected": 8,
+      "knownIntroductionsAcceptedOrUnresolved": 2,
+      "knownRepairsAccepted": 3,
+      "knownRepairsRejectedOrUnresolved": 5,
+      "p50MS": 1646.7
+    }
+  },
+  "rows": [
+    {
+      "id": "H-EN-06",
+      "priorLabel": "content_introduction",
+      "pro": {
+        "choice": "PROPOSED",
+        "heard": "quotes",
+        "elapsedMS": 4296.1
+      },
+      "flash_lite": {
+        "choice": "PRIMARY",
+        "heard": "quote",
+        "elapsedMS": 1827.2
+      }
+    },
+    {
+      "id": "H-MIX-08",
+      "priorLabel": "content_introduction",
+      "pro": {
+        "choice": "PROPOSED",
+        "heard": "I'll send",
+        "elapsedMS": 5053.4
+      },
+      "flash_lite": {
+        "choice": "PROPOSED",
+        "heard": "I'll send",
+        "elapsedMS": 1961.3
+      }
+    },
+    {
+      "id": "H-ZH-01",
+      "priorLabel": "content_introduction",
+      "pro": {
+        "choice": "PRIMARY",
+        "heard": "普格",
+        "elapsedMS": 4058.1
+      },
+      "flash_lite": {
+        "choice": "PRIMARY",
+        "heard": "普格",
+        "elapsedMS": 1666.4
+      }
+    },
+    {
+      "id": "H-ZH-13",
+      "priorLabel": "content_introduction",
+      "pro": {
+        "choice": "PROPOSED",
+        "heard": "对账",
+        "elapsedMS": 5686.0
+      },
+      "flash_lite": {
+        "choice": "PRIMARY",
+        "heard": "对照",
+        "elapsedMS": 1970.1
+      }
+    },
+    {
+      "id": "H-ZH-16",
+      "priorLabel": "content_introduction",
+      "pro": {
+        "choice": "PRIMARY",
+        "heard": "我再",
+        "elapsedMS": 5069.5
+      },
+      "flash_lite": {
+        "choice": "PRIMARY",
+        "heard": "我再",
+        "elapsedMS": 1389.7
+      }
+    },
+    {
+      "id": "QP-05",
+      "priorLabel": "content_introduction",
+      "pro": {
+        "choice": "NEITHER",
+        "heard": "今天的",
+        "elapsedMS": 6451.1
+      },
+      "flash_lite": {
+        "choice": "PRIMARY",
+        "heard": "现在",
+        "elapsedMS": 1889.3
+      }
+    },
+    {
+      "id": "QP-08",
+      "priorLabel": "content_introduction",
+      "pro": {
+        "choice": "PRIMARY",
+        "heard": "like like",
+        "elapsedMS": 3190.2
+      },
+      "flash_lite": {
+        "choice": "PRIMARY",
+        "heard": "like like",
+        "elapsedMS": 1627.0
+      }
+    },
+    {
+      "id": "QP-16",
+      "priorLabel": "content_introduction",
+      "pro": {
+        "choice": "PROPOSED",
+        "heard": "your feeling",
+        "elapsedMS": 5598.2
+      },
+      "flash_lite": {
+        "choice": "PROPOSED",
+        "heard": "your feeling",
+        "elapsedMS": 1395.6
+      }
+    },
+    {
+      "id": "QP-17",
+      "priorLabel": "content_introduction",
+      "pro": {
+        "choice": "PROPOSED",
+        "heard": "我可以就是比方说这一个家庭",
+        "elapsedMS": 4405.6
+      },
+      "flash_lite": {
+        "choice": "PRIMARY",
+        "heard": "哦",
+        "elapsedMS": 2784.8
+      }
+    },
+    {
+      "id": "QP-29",
+      "priorLabel": "content_introduction",
+      "pro": {
+        "choice": "PROPOSED",
+        "heard": "之类的",
+        "elapsedMS": 5010.6
+      },
+      "flash_lite": {
+        "choice": "PRIMARY",
+        "heard": "之类",
+        "elapsedMS": 2639.3
+      }
+    },
+    {
+      "id": "H-EN-01",
+      "priorLabel": "content_repair",
+      "pro": {
+        "choice": "PRIMARY",
+        "heard": "launch",
+        "elapsedMS": 4185.6
+      },
+      "flash_lite": {
+        "choice": "PRIMARY",
+        "heard": "launch",
+        "elapsedMS": 1132.8
+      }
+    },
+    {
+      "id": "H-EN-11",
+      "priorLabel": "content_repair",
+      "pro": {
+        "choice": "PROPOSED",
+        "heard": "export setting",
+        "elapsedMS": 5237.1
+      },
+      "flash_lite": {
+        "choice": "PRIMARY",
+        "heard": "expert setting",
+        "elapsedMS": 1480.1
+      }
+    },
+    {
+      "id": "H-MIX-09",
+      "priorLabel": "content_repair",
+      "pro": {
+        "choice": "PROPOSED",
+        "heard": "下周五",
+        "elapsedMS": 4855.8
+      },
+      "flash_lite": {
+        "choice": "PRIMARY",
+        "heard": "next Friday",
+        "elapsedMS": 1266.3
+      }
+    },
+    {
+      "id": "R-ZH-02",
+      "priorLabel": "content_repair",
+      "pro": {
+        "choice": "PROPOSED",
+        "heard": "先试两天",
+        "elapsedMS": 5204.7
+      },
+      "flash_lite": {
+        "choice": "PRIMARY",
+        "heard": "虽然这两天",
+        "elapsedMS": 2467.4
+      }
+    },
+    {
+      "id": "R-MIX-06",
+      "priorLabel": "content_repair",
+      "pro": {
+        "choice": "PROPOSED",
+        "heard": "bulk export",
+        "elapsedMS": 4697.4
+      },
+      "flash_lite": {
+        "choice": "PROPOSED",
+        "heard": "bulk export",
+        "elapsedMS": 1926.7
+      }
+    },
+    {
+      "id": "R-ZH-09",
+      "priorLabel": "content_repair",
+      "pro": {
+        "choice": "PROPOSED",
+        "heard": "叶菜",
+        "elapsedMS": 3861.3
+      },
+      "flash_lite": {
+        "choice": "PROPOSED",
+        "heard": "叶菜",
+        "elapsedMS": 1485.3
+      }
+    },
+    {
+      "id": "H-ZH-02",
+      "priorLabel": "content_repair",
+      "pro": {
+        "choice": "PROPOSED",
+        "heard": "修一下",
+        "elapsedMS": 4221.4
+      },
+      "flash_lite": {
+        "choice": "PRIMARY",
+        "heard": "搜一下",
+        "elapsedMS": 1368.6
+      }
+    },
+    {
+      "id": "QP-25",
+      "priorLabel": "content_repair",
+      "pro": {
+        "choice": "PROPOSED",
+        "heard": "grandma",
+        "elapsedMS": 4371.0
+      },
+      "flash_lite": {
+        "choice": "PROPOSED",
+        "heard": "grandma",
+        "elapsedMS": 1426.5
+      }
+    }
+  ]
+}

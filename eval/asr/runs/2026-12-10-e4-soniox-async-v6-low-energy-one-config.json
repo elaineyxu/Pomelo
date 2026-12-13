@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-10-e4-soniox-async-v6-low-energy-one",
+  "purpose": "Follow-up: test low-energy pause cuts on the same 55-second clip after fixed 12-second cuts damaged content",
+  "sourceDataset": "asr-supplemental20-v1",
+  "model": "stt-async-v6",
+  "cases": [
+    {
+      "id": "R-MIX-02",
+      "wavSHA256": "f9a631beadebbfb9cdd91c261591615da07cab987846dea466913f2961b9b175",
+      "audioSeconds": 55.304
+    }
+  ],
+  "chunkSeconds": 12,
+  "overlapSeconds": 0.35,
+  "maxSegmentsPerCase": 6,
+  "maxWaitSeconds": 75,
+  "concurrentCases": 1,
+  "noContext": true,
+  "noReferenceSent": true,
+  "noProductionIntegration": true,
+  "estimatedAudioSeconds": 58.1,
+  "estimatedSonioxUSD": "about 0.002 at published equivalent $0.10/audio-hour",
+  "latencyMethod": "Replay original audio speed; submit each low-energy chunk only after all included audio is available; compare with previously cached full-file result",
+  "boundaryStrategy": "low_energy",
+  "includeWholeFile": false
+}

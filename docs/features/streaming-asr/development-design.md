@@ -6,6 +6,78 @@
 > 对应文档：[产品设计](product-design.md)<br>
 > 实现基线：`a11c7e6`
 
+## E3 前台定稿扩展 · 实现与验收
+
+### 2026-12-13 E3 主路径验收结论
+
+**已验收。** 正式 Release 的默认直连组合 Qwen 北京＋ElevenLabs Direct＋Claude Sonnet 5.5 Direct 已通过真实麦克风、可编辑定稿、静音和本地 Obsidian 交付验收。主动编辑、发送原稿、纠错失败或超时、迟到结果、关闭及重启恢复由协调器回归覆盖。正式实录定稿和交付耗时来自两次录音，单次三段关联证据来自原生 PCM 回放。[正式版实测](../../../eval/asr/runs/2026-12-13-e3-release-acceptance.json)
+
+经用户确认，OpenRouter 的 ElevenLabs Scribe 实时识别作为独立预览线路待验。Sonnet、Gemini、Terra 经 OpenRouter 沿用此前的验收豁免。
+
+收尾运行 `scripts/qa full`，托管 XCTest **137/137**，原生 smoke **3/3**（`build/QA/full.aDlywQ/`）。双架构 Release 构建及隔离检查通过。
+
+### 2026-12-13 与主线 F5 整合
+
+合入 `main` 的 `74dea83`。General 保留 E3 的 Basic、Full、各 Provider 的凭据和语言设置，Words 保留词典与替换规则，Destinations 和 Archive 沿用 F5 的详情和 SQLite 存档。既有的单模型 Provider 设置会迁移为 Basic。Qwen 北京、新加坡和其他服务继续使用各自原有的钥匙串条目。
+
+初稿在 Refining 时可恢复。定稿更新同一草稿的存档，发送将用户最终确认的文本写入目的地并更新交付状态。回归确认空白补录后仍只交付一份正确的 Markdown，SQLite 中对应条目也已发送且正文一致。
+
+整合版全量托管 XCTest **164/164**（`build/QA/full.C0i9vW/`），最终凭据迁移与打包等定向回归 **60/60**（`build/QA/focused.WAcBIA/`）。原生 smoke 同轮 7 项均遇到 Xcode 截图创建错误，失败产物保留。使用完整产品代码的临时副本，仅略去此次截图采集，7 项原生交互断言全部通过（`/private/tmp/pomelo-merged-native-actions.Okxd2K/NativeActions.xcresult`）。仓库中的标准截图用例保持原样。双架构 Release、隔离检查和离线 ASR 回放工具编译通过。
+
+### 2026-12-13 线路验收范围
+
+- **已真实验证。** 使用生产 Swift 适配器和合成输入，Qwen 新加坡、Soniox、Sonnet、Gemini、Terra 直连，以及 GLM 经 OpenRouter 均成功。OpenRouter 密钥验证返回 HTTP 200。
+- **用户豁免通过。** Sonnet、Gemini、Terra 经 OpenRouter 不再要求补测。本机实际请求返回地区相关 HTTP 403，这三条按验收豁免计为通过，连接状态仍记录为未在此环境跑通。
+- **智谱直连已通过。** 在 Release 版 General → API keys → Z.ai 使用钥匙串里已保存的密钥点击 Test。GLM 5.3 FlashX 用生产纠错适配器处理固定的双转录测试输入，通过输出检查，界面显示 Connection successful。该项验证直连鉴权和模型响应。
+- **OpenRouter Scribe 实时识别待验。** 共享密钥检查通过，Scribe 握手返回 HTTP 403。已核对实现和探针使用的 WebSocket 地址、模型 ID 和 Bearer 鉴权与官方示例一致。OpenRouter 要求密钥所属 workspace 已启用实时预览且账户有额度。用户确认此预览识别线路单独待验，E3 主路径可以收束。[OpenRouter Scribe API](https://openrouter.ai/elevenlabs/scribe-v2-realtime#api)
+
+- **定向回归 52/52 通过。** 覆盖前台初稿冻结、主动编辑、立即发送原稿、迟到结果、纠错失败及截止回退、主识别失败、关闭与重启草稿安全、录音失败后重试、输出 Guard 和录音配置迁移。Obsidian 写入测试使用真实文件适配器和隔离临时目录，由注入的语音结果驱动，验证 E3 定稿后补录为空时仍只写入一份正确正文（`build/QA/focused.Ap03Z3/`）。
+- **全量 QA 两轮均未全绿。** 各 130/132 项托管测试与 3/3 项原生 smoke 通过。两轮均失败于 40 轮面板焦点切换用例，另外分别有长行动画和预览布局用例失败（`build/QA/full.WCTIhW/`、`build/QA/full.WKj5Mh/`）。原生 smoke 覆盖启动及隔离、文本捕捉／重启和快捷键设置。
+- **Release 与计时核对通过。** 双架构 Release 构建及隔离检查通过。回归日志中，初稿、定稿和 Obsidian 写入共享同一录音 ID，发送另有请求 ID。无正文的补录不会抢占此前已插入稿件的计时归属。该回归使用注入结果，仅验证计时关联。
+- **原生 Obsidian 交付复验。** 在 Smoke 版使用独立临时 vault 和输入的测试草稿。目标无效时原生面板显示失败提示并保留草稿，目录无文件写入。恢复目标后点击 Retry，显示 Saved to Obsidian、清空编辑区，且只生成一份正文匹配的 Markdown。该次点击重试至实际写入为 16 ms（本机单次文本发送）。
+- **静音适配器回放。** 2 秒生成静音经 Qwen 北京、Qwen 新加坡、ElevenLabs Direct、Soniox 的生产 Swift 连接各回放一次。四路均无非空增量，定稿也为空，停录至空定稿分别为 62、348、250、403 ms。Qwen 北京另用 1.93 秒合成语音验证实时增量和非空定稿，停录至定稿 226 ms。回放未使用 App 麦克风，也未调用纠错模型。生产服务只在两份转录都非空时调用 E3。[回放实测](../../../eval/asr/runs/2026-12-13-e3-production-asr-silence-probe.json)
+- **原生全链路 PCM 回放。** 隔离 Smoke 构建只替换麦克风 PCM 输入，保留真实的 Qwen 北京、ElevenLabs Direct、Sonnet Direct、E3 Guard、原生面板、草稿和 Obsidian 写入。停录至初稿 **328 ms**，至纠错定稿 **1,629 ms**，按发送至写入 **8 ms**，停录至写入 **5,609 ms**（含界面检查时间）。同一录音 ID 串联三段计时，只生成一份预期 Markdown。静音复验显示 No speech detected，编辑器为空、发送不可用、vault 无文件。[逐次记录](../../../eval/asr/runs/2026-12-13-e3-native-pcm-replay.json)
+- **正式 Release 麦克风已实测。** 用户完成一次实录并看到可编辑文字。日志事件为 `single_model_final`，持久化方案为 Basic／Qwen 新加坡。停录至可编辑稿 **430 ms**，该次只验了实时识别路径。
+- **正式 Release Full 实录通过。** 用户手动录音并确认看到可编辑定稿。保存的录音方案为 Qwen 北京、ElevenLabs Direct、Claude Sonnet 5.5 Direct。日志中同一会话在停录后 **152 ms** 显示初稿、**1,528 ms** 应用纠错定稿。该次实录未发送。
+- **配置反馈已验证。** 在隔离原生构建选中 Claude Sonnet＋OpenRouter，设置页点名缺少 OpenRouter 密钥，保存后明确提示录音前要添加密钥。尝试录音时，面板同时显示模型、凭据以及设置入口；没有启动录音。相关配置与回退的定向测试 28/28 通过（`build/QA/focused.Ac5pj3/`）。
+- **配置提示改动后全量 QA 通过。** `scripts/qa full` 托管 XCTest **137/137**、原生 smoke **3/3**，此前原生 Automation Mode 初始化超时本次未重现（`build/QA/full.et9Onp/`）。最终双架构 Release 构建、隔离检查和三语资源检查通过。
+- **静音和主动跳过计时已核对。** 停录后分别记录 `no_speech`、`edit_original` 或 `send_original`。发送原稿与目标写入使用同一录音 ID，日志只包含事件及毫秒数。四项定向回归和日志关联检查通过（`build/QA/focused.iSJnK8/`）。
+- **正式 Release 物理麦克风静音通过。** 经用户授权，以 Qwen 北京＋ElevenLabs Direct 的 Full 方案启动约 2 秒测试并停录。原生面板显示 No speech detected，录音停止，既有草稿原样保留。所运行的 Release 早于静音计时事件的改动，本次记录界面结果。
+- **正式 Release 实录交付通过。** 经用户授权发送保留在 Quick Capture 的第二次实录定稿至隔离本地 Obsidian vault。界面显示 Saved to Obsidian、草稿清空，磁盘仅生成一份匹配测试稿的 Markdown。正式版日志的发送至写入为 **22 ms**。停录至写入 **864,196 ms** 包含约 14 分钟的等待确认，不能作为处理延迟。该条初稿及定稿事件未保留，初稿／定稿时延以同节另一条实录的 152／1,528 ms 单列。验收后核对原 Obsidian 文件夹与默认 Todoist 已还原。
+
+### 输入法与全量回归复验
+
+输入法候选尚未确认时，初稿会等待输入法结束再插入。若 E3 先返回，现在保留同一录音的定稿或回退结果，候选提交或取消后再应用。回归覆盖保留用户提交的候选文字、使用定稿，以及取消候选后保留初稿。修复前定稿被丢弃，面板留在 Refining（`build/QA/focused.8M9hGL/`）。
+
+本轮全量托管 XCTest **135/135 通过**，包含前两轮失败的面板焦点、长行布局和预览布局用例。原生 runner 在启用 macOS Automation Mode 时超时，本轮未进入原生用例（`build/QA/full.e17HAj/`）。当前代码重新通过双架构 Release 构建、实验代码隔离和三语资源检查。 单独复跑 smoke 仍在 Automation Mode 初始化超时（`build/QA/smoke.BSSbb8/`）。用当前 Smoke 构建在独立临时目录手动核对了打开面板、输入文本、收起再打开并保留草稿、语音不可用提示和退出后草稿落盘。该手测不覆盖真实麦克风、纠错请求或目标写入。
+
+### 技术决策简表
+
+| 能力 | 当前方案 | 验证状态 |
+| --- | --- | --- |
+| 实时与替代 ASR | 首次按 Qwen（北京默认，可选新加坡）、ElevenLabs、Soniox 的顺序选取已配置服务。用户可分别指定主、次识别，主服务负责预览和初稿 | Qwen 北京及新加坡、ElevenLabs Direct 和 Soniox 均已用生产适配器回放；App 麦克风待测 |
+| 融合 | Sonnet 5.5 默认；Gemini 3.8 Flash、GLM 5.3 FlashX、GPT-6.1 Terra 可选。四款复用冻结 E3 Prompt 与结构 Guard | 四款直连通过生产适配器真实请求，其中 GLM 已在 Release 设置页通过 Test |
+| 前台状态与发送 | 初稿先经 DraftStore 保存并冻结；定稿后开放编辑。Refining 中原发送图标动态表示发送原稿，铅笔图标立即进入人工编辑；18 秒后回退 | 协调器注入测试通过；正式版实录、静音和 Obsidian 交付通过 |
+| 用户编辑 | 主动进入 Editing 时取消 Correction；草稿修订号或插入段变化也阻止迟到结果回填 | 协调器注入测试通过 |
+| 凭据与设置 | 在 General 的 Recording setup 选择 Basic 或 Full，在 API keys 保存直连或 OpenRouter 密钥。Basic 需要所选识别服务的密钥；Full 需要两个不同识别服务及所选定稿模型的密钥。各连接可独立测试。Qwen 两个地区的密钥分别存入 Keychain，选择保存在 App 数据目录 | 配置持久化／迁移及重复识别服务检查通过；真实连接见本节线路记录 |
+| 旧 Provider | 不再向用户展示实验路径或 Volc 选择；旧配置读取后走当前默认识别路径，原 Keychain 项保留 | 迁移行为单测通过 |
+
+`VoiceCaptureService` 分发同一 16 kHz PCM 给两路 WebSocket。主服务完成时发 provisional；第二家完成后调用 `E3CorrectionClient`。当主服务失败而第二家成功，直接交付第二家单模型稿；两家都失败则走原有失败反馈。不会把参考稿、词典或 destination 交给 Sonnet。用户显式文字替换规则仍在最终转录后应用。
+
+`CaptureCoordinator` 把 provisional 插入可恢复草稿，记住插入范围及修订号，并将正文设为只读，进入 `Refining`。`CapturePanelView` 在原有反馈区域轮换 Processing 文案，每约 3 秒更新一次；仅增加铅笔图标，原有发送图标在 `Refining` 中改为「发送原稿」。默认路径是 Correction 成功时替换插入段、失败或 18 秒截止时保留 Qwen，随后恢复可编辑并进入 `Ready`。用户主动立即编辑或发送原稿时取消纠错任务和截止计时，恢复可编辑，晚到结果按会话 ID 拒绝；用户修改正文后进入 `Editing`，草稿修订号仍是第二道回填防线。发送继续执行既有 `flush → delivery`。收起气泡不取消请求；退出时只保存现有草稿，未完成请求及发送意图不跨重启恢复。目标发送失败沿用原有草稿和重试行为。
+
+真实时延用 `CorrectionLatency` OSLog 记录停录到初稿、停录到定稿、按发送到目标成功及停录到目标成功；日志使用录音 UUID 串联初稿、定稿与交付，另记发送请求 UUID、结果和毫秒，不记音频或逐字稿。后两项包含用户检查草稿的停留时间，分析时与纯推理延迟分开。离线 Eval 的[同音频 100＋新录 50 对照](../../../eval/asr/eval-dashboard.md#correction-layer-10050-跨集总评--2026-12-12)是选型依据，不作为原生性能验收。
+
+`scripts/qa focused CaptureCoordinatorTests CaptureDomainTests CaptureStorageTests` 最终 85 项通过（`build/QA/focused.5VdzQD/`），覆盖初稿先保存、等待发送、18 秒截止回退、晚到结果、用户编辑优先、关闭气泡仍继续 E3 定稿、重启恢复、Qwen 失败时 ElevenLabs 单模型回退及两家 ASR 事件解析。一次单独复跑时，已有窗口动画用例在固定等待 250 ms 后读到中间高度（`build/QA/focused.qSL525/`、`build/QA/focused.O65bPZ/`）；改为有界等待实际到达目标高度，保留原高度断言，单项及最终定向套件通过。Sonnet 最小真实调用成功，耗时 1.46 秒；App Prompt 与冻结 Eval Prompt 逐字相同。用[生产适配器探针](../../../scripts/e3-production-probe.swift)对两段已授权 PCM 原速回放，10.3 秒音频停录至初稿／定稿为 343／3346 ms，62.8 秒音频为 552／3137 ms；[逐次记录](../../../eval/asr/runs/2026-12-12-e3-production-adapter-probe.json)。这些是真实 API，但不含 App 麦克风、草稿 UI 或目标写入，不是全链路 P50/P95。
+
+`scripts/qa full` 的 118 项托管 XCTest 全部通过；3 项原生 smoke 都在 Xcode 截屏创建阶段失败，报 `Failed to create screenshot`，单独重跑依旧相同，未形成可解释的产品行为结论（`build/QA/full.SFDCGu/`、`build/QA/smoke.Yberlf/`）。Release 双架构构建、实验代码隔离和三语资源检查通过。仍需在可截屏桌面复跑 smoke，并验证真实麦克风停录、收起、无语音、Keychain 设置和三种 destination 的端到端日志；在这些完成前不标记为生产验收。
+
+### 2026-12-12 前台定稿交互验收记录
+
+本次调整将初稿显示在正文但冻结编辑；Correction 完成或回退后开放编辑。铅笔图标立即交出编辑权，原发送图标在 Refining 中发送原稿，两者均取消本次 Correction；清单勾选控件也随正文冻结。定向 `CaptureCoordinatorTests`＋`CaptureEditorTests` 共 73 项通过（`build/QA/focused.yzimBw/`），新增的清单冻结用例另行通过（`build/QA/focused.G0EoA6/`）。先前 86 项协调器／领域／存储套件唯一失败为已有 40 轮焦点切换用例第 39 轮未拿到 key window（`build/QA/focused.rbdCx2/`）；单独与四项 E3 用例复跑 5/5 通过（`build/QA/focused.IpJNNw/`）。新增的“仅进入 Editing 即阻止晚到覆盖”断言再次单独复跑通过（`build/QA/focused.YimAnK/`）。
+
+单独 `scripts/qa smoke` 首轮构建成功，但测试运行器在启用 macOS Automation Mode 时超时，未进入测试步骤（`build/QA/smoke.JIViHY/`）。随后 `scripts/qa full` 的 **122 项托管测试和 3 项原生 smoke 全部通过**（`build/QA/full.UNH53R/`），该环境阻塞未重现。仍需人工核对图标悬停说明、VoiceOver 标签、长文滚动、真实麦克风和 destination 发送时序；目前不视为生产验收。Gemini／GLM／Terra 的 App 适配器仍属于后续接口工作，不能由离线模型结果代替。
+
 ## 设计摘要与关键决策
 
 F3 用一个参考 Provider 跑通「录音 → 增量预览 → 停录 → 编辑并发送」。Swift 端复用 Quick Capture 的录音状态与草稿交付，ASR harness 负责从词汇上下文到转录结果的整条路径。把 Provider 的事件和错误转换成 Pomelo 自己的协议，使同一个气泡以后能接不同 Provider、fallback 或 managed mode 混合路由。
@@ -189,7 +261,7 @@ F3 保留单 Provider 的可复跑基线。下文的正式留出集、切片评�
 ```sh
 qa_dir=build/QA/F3-tts-calibration
 python3 scripts/asr-synthetic.py eval/asr/datasets/recording-script.md "$qa_dir"
-swiftc -parse-as-library -swift-version 6 Pomelo/Platform/ASR/VolcStreamingASR.swift Pomelo/Platform/ASR/DeepgramStreamingASR.swift Pomelo/Platform/ASR/JSONRealtimeASR.swift scripts/asr-replay.swift -o "$qa_dir/asr-replay"
+swiftc -parse-as-library -swift-version 6 Pomelo/Platform/ASR/VolcStreamingASR.swift Pomelo/Platform/ASR/DeepgramStreamingASR.swift Pomelo/Platform/ASR/JSONRealtimeASR.swift Pomelo/Platform/ASR/ASRProvider.swift scripts/asr-replay.swift -o "$qa_dir/asr-replay"
 uv run --script scripts/asr-eval.py "$qa_dir/manifest.json" --replay "$qa_dir/asr-replay" --output "$qa_dir/report.json" --base-hotword Pomelo --base-hotword Obsidian --base-hotword Todoist
 ```
 

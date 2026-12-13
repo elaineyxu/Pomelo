@@ -1,0 +1,877 @@
+{
+  "id": "2026-12-12-correction-final-scorecard",
+  "method": "All percentages are rates on a 0–100% scale, not an invented composite score. Repair rate = cases with fewer automatic edits among E0-error speech cases. Miscorrection rate = E0-exact-correct speech cases made erroneous. A changed already-wrong case can introduce a content error without counting as a clean-to-error event. Exact two-sided sign p tests compare per-case edit counts, not content safety. The original 50 reference was user-confirmed from script but not independently audio-audited; one later plural is disputed. Revised 50 replaces four post-output selected cases and is not an independent holdout. Old E1 Flash-Lite 100 and Pro Dev 20 are different models/inputs and cannot be ranked as fully matched against the latest Pro/Sonnet 100+50.",
+  "datasets": {
+    "known100": {
+      "source": "2026-12-11-e2-e3-matched100-results.json",
+      "sampleCount": 100,
+      "speechCount": 96,
+      "silenceCount": 4,
+      "baselineCleanCases": 43,
+      "baselineErrorCases": 53,
+      "arms": {
+        "E0": {
+          "CERPercent": 2.204,
+          "WERPercent": 2.782,
+          "MERPercent": 6.515,
+          "editCount": 143,
+          "relativeErrorReductionPercent": {
+            "CER": 0.0,
+            "WER": 0.0,
+            "MER": 0.0
+          }
+        },
+        "E2Raw": {
+          "CERPercent": 1.994,
+          "WERPercent": 2.318,
+          "MERPercent": 4.317,
+          "editCount": 108,
+          "relativeErrorReductionPercent": {
+            "CER": 9.5,
+            "WER": 16.7,
+            "MER": 33.7
+          },
+          "wins": 22,
+          "ties": 66,
+          "losses": 8,
+          "repairCases": 22,
+          "baselineErrorCases": 53,
+          "repairRatePercent": 41.5,
+          "cleanToErrorCases": 5,
+          "baselineCleanCases": 43,
+          "cleanToErrorRatePercent": 11.6,
+          "anyRegressionRatePercent": 8.3,
+          "exactTwoSidedSignPVsE0": 0.016124802
+        },
+        "E2V4": {
+          "CERPercent": 1.679,
+          "WERPercent": 2.164,
+          "MERPercent": 4.16,
+          "editCount": 99,
+          "relativeErrorReductionPercent": {
+            "CER": 23.8,
+            "WER": 22.2,
+            "MER": 36.1
+          },
+          "wins": 20,
+          "ties": 76,
+          "losses": 0,
+          "repairCases": 20,
+          "baselineErrorCases": 53,
+          "repairRatePercent": 37.7,
+          "cleanToErrorCases": 0,
+          "baselineCleanCases": 43,
+          "cleanToErrorRatePercent": 0.0,
+          "anyRegressionRatePercent": 0.0,
+          "exactTwoSidedSignPVsE0": 1.907e-06
+        },
+        "E3Raw": {
+          "CERPercent": 1.889,
+          "WERPercent": 2.628,
+          "MERPercent": 5.181,
+          "editCount": 119,
+          "relativeErrorReductionPercent": {
+            "CER": 14.3,
+            "WER": 5.5,
+            "MER": 20.5
+          },
+          "wins": 15,
+          "ties": 81,
+          "losses": 0,
+          "repairCases": 15,
+          "baselineErrorCases": 53,
+          "repairRatePercent": 28.3,
+          "cleanToErrorCases": 0,
+          "baselineCleanCases": 43,
+          "cleanToErrorRatePercent": 0.0,
+          "anyRegressionRatePercent": 0.0,
+          "exactTwoSidedSignPVsE0": 6.1035e-05
+        },
+        "E3Guard": {
+          "CERPercent": 1.889,
+          "WERPercent": 2.628,
+          "MERPercent": 5.181,
+          "editCount": 119,
+          "relativeErrorReductionPercent": {
+            "CER": 14.3,
+            "WER": 5.5,
+            "MER": 20.5
+          },
+          "wins": 15,
+          "ties": 81,
+          "losses": 0,
+          "repairCases": 15,
+          "baselineErrorCases": 53,
+          "repairRatePercent": 28.3,
+          "cleanToErrorCases": 0,
+          "baselineCleanCases": 43,
+          "cleanToErrorRatePercent": 0.0,
+          "anyRegressionRatePercent": 0.0,
+          "exactTwoSidedSignPVsE0": 6.1035e-05
+        }
+      },
+      "latencyMS": {
+        "E0StopToFinal": {
+          "p50": 200.5,
+          "p95": 322.2,
+          "max": 729.4
+        },
+        "E2Correction": {
+          "p50": 4416.9,
+          "p95": 7153.9,
+          "max": 56855.3
+        },
+        "E3Correction": {
+          "p50": 1988.2,
+          "p95": 5682.3,
+          "max": 7396.1
+        },
+        "E2SimulatedStopToFinal": {
+          "p50": 4621.1,
+          "p95": 7390.5,
+          "max": 56933.6
+        },
+        "E3SimulatedStopToFinal": {
+          "p50": 2335.7,
+          "p95": 5981.9,
+          "max": 7659.0
+        }
+      },
+      "costEstimate": {
+        "qwenCNY": 0.850955,
+        "E2AdditionalUSD": 0.756526,
+        "E3AdditionalUSD": 0.384174
+      },
+      "cleanToErrorE2V4VersusE3Guard": {
+        "E2Only": 0,
+        "E3Only": 0,
+        "exactTwoSidedMcNemarP": 1.0
+      },
+      "E2V4VersusE3Guard": {
+        "wins": 13,
+        "ties": 78,
+        "losses": 5,
+        "exactTwoSidedSignP": 0.096252441
+      }
+    },
+    "independent50": {
+      "source": "2026-12-12-correction-acceptance50-results.json",
+      "sampleCount": 50,
+      "speechCount": 46,
+      "silenceCount": 4,
+      "baselineCleanCases": 21,
+      "baselineErrorCases": 25,
+      "arms": {
+        "E0": {
+          "CERPercent": 4.271,
+          "WERPercent": 3.371,
+          "MERPercent": 2.977,
+          "editCount": 58,
+          "relativeErrorReductionPercent": {
+            "CER": 0.0,
+            "WER": 0.0,
+            "MER": 0.0
+          }
+        },
+        "E2Raw": {
+          "CERPercent": 2.946,
+          "WERPercent": 0.843,
+          "MERPercent": 2.277,
+          "editCount": 36,
+          "relativeErrorReductionPercent": {
+            "CER": 31.0,
+            "WER": 75.0,
+            "MER": 23.5
+          },
+          "wins": 14,
+          "ties": 29,
+          "losses": 3,
+          "repairCases": 14,
+          "baselineErrorCases": 25,
+          "repairRatePercent": 56.0,
+          "cleanToErrorCases": 3,
+          "baselineCleanCases": 21,
+          "cleanToErrorRatePercent": 14.3,
+          "anyRegressionRatePercent": 6.5,
+          "exactTwoSidedSignPVsE0": 0.01272583
+        },
+        "E2V4": {
+          "CERPercent": 3.093,
+          "WERPercent": 0.843,
+          "MERPercent": 2.277,
+          "editCount": 37,
+          "relativeErrorReductionPercent": {
+            "CER": 27.6,
+            "WER": 75.0,
+            "MER": 23.5
+          },
+          "wins": 15,
+          "ties": 28,
+          "losses": 3,
+          "repairCases": 15,
+          "baselineErrorCases": 25,
+          "repairRatePercent": 60.0,
+          "cleanToErrorCases": 3,
+          "baselineCleanCases": 21,
+          "cleanToErrorRatePercent": 14.3,
+          "anyRegressionRatePercent": 6.5,
+          "exactTwoSidedSignPVsE0": 0.007537842
+        },
+        "E3Raw": {
+          "CERPercent": 3.093,
+          "WERPercent": 2.247,
+          "MERPercent": 1.226,
+          "editCount": 36,
+          "relativeErrorReductionPercent": {
+            "CER": 27.6,
+            "WER": 33.3,
+            "MER": 58.8
+          },
+          "wins": 10,
+          "ties": 36,
+          "losses": 0,
+          "repairCases": 10,
+          "baselineErrorCases": 25,
+          "repairRatePercent": 40.0,
+          "cleanToErrorCases": 0,
+          "baselineCleanCases": 21,
+          "cleanToErrorRatePercent": 0.0,
+          "anyRegressionRatePercent": 0.0,
+          "exactTwoSidedSignPVsE0": 0.001953125
+        },
+        "E3Guard": {
+          "CERPercent": 3.093,
+          "WERPercent": 2.247,
+          "MERPercent": 1.226,
+          "editCount": 36,
+          "relativeErrorReductionPercent": {
+            "CER": 27.6,
+            "WER": 33.3,
+            "MER": 58.8
+          },
+          "wins": 10,
+          "ties": 36,
+          "losses": 0,
+          "repairCases": 10,
+          "baselineErrorCases": 25,
+          "repairRatePercent": 40.0,
+          "cleanToErrorCases": 0,
+          "baselineCleanCases": 21,
+          "cleanToErrorRatePercent": 0.0,
+          "anyRegressionRatePercent": 0.0,
+          "exactTwoSidedSignPVsE0": 0.001953125
+        }
+      },
+      "latencyMS": {
+        "E0StopToFinal": {
+          "p50": 454.5,
+          "p95": 550.7,
+          "max": 612.1
+        },
+        "E2Correction": {
+          "p50": 5018.0,
+          "p95": 13300.0,
+          "max": 23960.0
+        },
+        "E3Correction": {
+          "p50": 1538.3,
+          "p95": 4604.5,
+          "max": 5360.4
+        },
+        "E2SimulatedStopToFinal": {
+          "p50": 5435.7,
+          "p95": 13839.8,
+          "max": 24574.8
+        },
+        "E3SimulatedStopToFinal": {
+          "p50": 2035.4,
+          "p95": 4959.5,
+          "max": 5840.9
+        }
+      },
+      "costEstimate": {
+        "qwenCNY": 0.423707,
+        "E2AdditionalUSD": 0.30263,
+        "E3AdditionalUSD": 0.193372
+      },
+      "cleanToErrorE2V4VersusE3Guard": {
+        "E2Only": 3,
+        "E3Only": 0,
+        "exactTwoSidedMcNemarP": 0.25
+      },
+      "E2V4VersusE3Guard": {
+        "wins": 9,
+        "ties": 29,
+        "losses": 8,
+        "exactTwoSidedSignP": 1
+      }
+    },
+    "revised50": {
+      "source": "2026-12-12-correction-acceptance50-revised-results.json",
+      "sampleCount": 50,
+      "speechCount": 46,
+      "silenceCount": 4,
+      "baselineCleanCases": 21,
+      "baselineErrorCases": 25,
+      "arms": {
+        "E0": {
+          "CERPercent": 2.651,
+          "WERPercent": 3.371,
+          "MERPercent": 2.452,
+          "editCount": 44,
+          "relativeErrorReductionPercent": {
+            "CER": 0.0,
+            "WER": 0.0,
+            "MER": 0.0
+          }
+        },
+        "E2Raw": {
+          "CERPercent": 1.915,
+          "WERPercent": 0.843,
+          "MERPercent": 2.452,
+          "editCount": 30,
+          "relativeErrorReductionPercent": {
+            "CER": 27.8,
+            "WER": 75.0,
+            "MER": 0.0
+          },
+          "wins": 11,
+          "ties": 32,
+          "losses": 3,
+          "repairCases": 11,
+          "baselineErrorCases": 25,
+          "repairRatePercent": 44.0,
+          "cleanToErrorCases": 2,
+          "baselineCleanCases": 21,
+          "cleanToErrorRatePercent": 9.5,
+          "anyRegressionRatePercent": 6.5,
+          "exactTwoSidedSignPVsE0": 0.057373047
+        },
+        "E2V4": {
+          "CERPercent": 1.767,
+          "WERPercent": 0.843,
+          "MERPercent": 2.102,
+          "editCount": 27,
+          "relativeErrorReductionPercent": {
+            "CER": 33.3,
+            "WER": 75.0,
+            "MER": 14.3
+          },
+          "wins": 13,
+          "ties": 31,
+          "losses": 2,
+          "repairCases": 13,
+          "baselineErrorCases": 25,
+          "repairRatePercent": 52.0,
+          "cleanToErrorCases": 2,
+          "baselineCleanCases": 21,
+          "cleanToErrorRatePercent": 9.5,
+          "anyRegressionRatePercent": 4.3,
+          "exactTwoSidedSignPVsE0": 0.007385254
+        },
+        "E3Raw": {
+          "CERPercent": 1.325,
+          "WERPercent": 2.247,
+          "MERPercent": 1.576,
+          "editCount": 26,
+          "relativeErrorReductionPercent": {
+            "CER": 50.0,
+            "WER": 33.3,
+            "MER": 35.7
+          },
+          "wins": 10,
+          "ties": 36,
+          "losses": 0,
+          "repairCases": 10,
+          "baselineErrorCases": 25,
+          "repairRatePercent": 40.0,
+          "cleanToErrorCases": 0,
+          "baselineCleanCases": 21,
+          "cleanToErrorRatePercent": 0.0,
+          "anyRegressionRatePercent": 0.0,
+          "exactTwoSidedSignPVsE0": 0.001953125
+        },
+        "E3Guard": {
+          "CERPercent": 1.325,
+          "WERPercent": 2.247,
+          "MERPercent": 1.576,
+          "editCount": 26,
+          "relativeErrorReductionPercent": {
+            "CER": 50.0,
+            "WER": 33.3,
+            "MER": 35.7
+          },
+          "wins": 10,
+          "ties": 36,
+          "losses": 0,
+          "repairCases": 10,
+          "baselineErrorCases": 25,
+          "repairRatePercent": 40.0,
+          "cleanToErrorCases": 0,
+          "baselineCleanCases": 21,
+          "cleanToErrorRatePercent": 0.0,
+          "anyRegressionRatePercent": 0.0,
+          "exactTwoSidedSignPVsE0": 0.001953125
+        }
+      },
+      "latencyMS": {
+        "E0StopToFinal": {
+          "p50": 417.2,
+          "p95": 550.7,
+          "max": 612.1
+        },
+        "E2Correction": {
+          "p50": 4993.6,
+          "p95": 9218.9,
+          "max": 16366.2
+        },
+        "E3Correction": {
+          "p50": 1538.3,
+          "p95": 3860.0,
+          "max": 5176.5
+        },
+        "E2SimulatedStopToFinal": {
+          "p50": 5430.7,
+          "p95": 9567.5,
+          "max": 16714.3
+        },
+        "E3SimulatedStopToFinal": {
+          "p50": 2035.4,
+          "p95": 4472.1,
+          "max": 5520.0
+        }
+      },
+      "costEstimate": {
+        "qwenCNY": 0.42201,
+        "E2AdditionalUSD": 0.259774,
+        "E3AdditionalUSD": 0.187857
+      },
+      "cleanToErrorE2V4VersusE3Guard": {
+        "E2Only": 2,
+        "E3Only": 0,
+        "exactTwoSidedMcNemarP": 0.5
+      },
+      "E2V4VersusE3Guard": {
+        "wins": 7,
+        "ties": 33,
+        "losses": 6,
+        "exactTwoSidedSignP": 1
+      }
+    }
+  },
+  "pooledOriginal150": {
+    "sampleCount": 150,
+    "speechCount": 142,
+    "silenceCount": 8,
+    "baselineCleanCases": 64,
+    "baselineErrorCases": 78,
+    "arms": {
+      "E0": {
+        "byLanguage": {
+          "CER": {
+            "edits": 71,
+            "referenceTokens": 2585,
+            "errorPercent": 2.747
+          },
+          "WER": {
+            "edits": 30,
+            "referenceTokens": 1003,
+            "errorPercent": 2.991
+          },
+          "MER": {
+            "edits": 100,
+            "referenceTokens": 1845,
+            "errorPercent": 5.42
+          }
+        },
+        "totalEdits": 201
+      },
+      "E2Raw": {
+        "byLanguage": {
+          "CER": {
+            "edits": 58,
+            "referenceTokens": 2585,
+            "errorPercent": 2.244
+          },
+          "WER": {
+            "edits": 18,
+            "referenceTokens": 1003,
+            "errorPercent": 1.795
+          },
+          "MER": {
+            "edits": 68,
+            "referenceTokens": 1845,
+            "errorPercent": 3.686
+          }
+        },
+        "totalEdits": 144,
+        "wins": 36,
+        "ties": 95,
+        "losses": 11,
+        "repairCases": 36,
+        "repairRatePercent": 46.2,
+        "cleanToErrorCases": 8,
+        "cleanToErrorRatePercent": 12.5,
+        "exactTwoSidedSignPVsE0": 0.000346001,
+        "relativeErrorReductionPercent": {
+          "CER": 18.3,
+          "WER": 40.0,
+          "MER": 32.0
+        }
+      },
+      "E2V4": {
+        "byLanguage": {
+          "CER": {
+            "edits": 53,
+            "referenceTokens": 2585,
+            "errorPercent": 2.05
+          },
+          "WER": {
+            "edits": 17,
+            "referenceTokens": 1003,
+            "errorPercent": 1.695
+          },
+          "MER": {
+            "edits": 66,
+            "referenceTokens": 1845,
+            "errorPercent": 3.577
+          }
+        },
+        "totalEdits": 136,
+        "wins": 35,
+        "ties": 104,
+        "losses": 3,
+        "repairCases": 35,
+        "repairRatePercent": 44.9,
+        "cleanToErrorCases": 3,
+        "cleanToErrorRatePercent": 4.7,
+        "exactTwoSidedSignPVsE0": 6.7e-08,
+        "relativeErrorReductionPercent": {
+          "CER": 25.4,
+          "WER": 43.3,
+          "MER": 34.0
+        }
+      },
+      "E3Raw": {
+        "byLanguage": {
+          "CER": {
+            "edits": 57,
+            "referenceTokens": 2585,
+            "errorPercent": 2.205
+          },
+          "WER": {
+            "edits": 25,
+            "referenceTokens": 1003,
+            "errorPercent": 2.493
+          },
+          "MER": {
+            "edits": 73,
+            "referenceTokens": 1845,
+            "errorPercent": 3.957
+          }
+        },
+        "totalEdits": 155,
+        "wins": 25,
+        "ties": 117,
+        "losses": 0,
+        "repairCases": 25,
+        "repairRatePercent": 32.1,
+        "cleanToErrorCases": 0,
+        "cleanToErrorRatePercent": 0.0,
+        "exactTwoSidedSignPVsE0": 6e-08,
+        "relativeErrorReductionPercent": {
+          "CER": 19.7,
+          "WER": 16.7,
+          "MER": 27.0
+        }
+      },
+      "E3Guard": {
+        "byLanguage": {
+          "CER": {
+            "edits": 57,
+            "referenceTokens": 2585,
+            "errorPercent": 2.205
+          },
+          "WER": {
+            "edits": 25,
+            "referenceTokens": 1003,
+            "errorPercent": 2.493
+          },
+          "MER": {
+            "edits": 73,
+            "referenceTokens": 1845,
+            "errorPercent": 3.957
+          }
+        },
+        "totalEdits": 155,
+        "wins": 25,
+        "ties": 117,
+        "losses": 0,
+        "repairCases": 25,
+        "repairRatePercent": 32.1,
+        "cleanToErrorCases": 0,
+        "cleanToErrorRatePercent": 0.0,
+        "exactTwoSidedSignPVsE0": 6e-08,
+        "relativeErrorReductionPercent": {
+          "CER": 19.7,
+          "WER": 16.7,
+          "MER": 27.0
+        }
+      }
+    },
+    "cleanToErrorE2V4VersusE3Guard": {
+      "E2Only": 3,
+      "E3Only": 0,
+      "exactTwoSidedMcNemarP": 0.25
+    },
+    "E2V4VersusE3Guard": {
+      "wins": 22,
+      "ties": 107,
+      "losses": 13,
+      "exactTwoSidedSignP": 0.175465249
+    }
+  },
+  "otherCandidates": {
+    "E1FlashLiteOld100": {
+      "source": "2026-12-09-correction-full100-v2-results.json",
+      "sameFreshASRAsCurrent100": false,
+      "model": "gemini-3.5-flash-lite",
+      "accuracy": {
+        "byLanguage": {
+          "CER": {
+            "samples": 40,
+            "edits": 55,
+            "referenceTokens": 1906,
+            "errorPercent": 2.886
+          },
+          "WER": {
+            "samples": 23,
+            "edits": 17,
+            "referenceTokens": 647,
+            "errorPercent": 2.628
+          },
+          "MER": {
+            "samples": 33,
+            "edits": 82,
+            "referenceTokens": 1274,
+            "errorPercent": 6.436
+          }
+        },
+        "versusE0": {
+          "loss": 8,
+          "tie": 82,
+          "win": 6
+        },
+        "noTargetNonempty": []
+      },
+      "manualContentReview": {
+        "repairedSamples": 2,
+        "repairedIds": [
+          "H-MIX-08",
+          "H-MIX-10"
+        ],
+        "errorRepairRatePercent": 4.08,
+        "introducedSamples": 8,
+        "introducedIds": [
+          "H-ZH-01",
+          "H-ZH-02",
+          "H-EN-03",
+          "R-ZH-03",
+          "R-MIX-06",
+          "QP-12",
+          "QP-17",
+          "QP-29"
+        ],
+        "errorIntroductionRatePercent": 8.33,
+        "uncertainSamples": 3
+      },
+      "latencyCost": {
+        "correctionMS": {
+          "n": 100,
+          "p50": 696.2,
+          "p95": 1035.7
+        },
+        "simulatedStopToFinalMS": {
+          "n": 100,
+          "p50": 992.4,
+          "p95": 1610.8
+        },
+        "simulatedCaptureToFinalMS": {
+          "n": 100,
+          "p50": 11190.2,
+          "p95": 47991.9
+        },
+        "correctionUSD": 0.0248401,
+        "qwenBaselineCNY": 0.85095484,
+        "secondASRUSD": 0,
+        "promptTokens": 53417,
+        "outputTokensIncludingThinking": 3526
+      }
+    },
+    "ProDev20": {
+      "source": "2026-12-10-gemini31pro-mechanism-dev20-results.json",
+      "selectedDevelopmentSet": true,
+      "summary": {
+        "E0": {
+          "byLanguage": {
+            "CER": 3.276,
+            "WER": 2.752,
+            "MER": 6.071
+          },
+          "totalEdits": 39,
+          "versusE0": {
+            "tie": 20
+          },
+          "correctionMS": {
+            "p50": 0.0,
+            "p95": 0
+          },
+          "correctionUSD": 0,
+          "validResponses": 20
+        },
+        "E1": {
+          "byLanguage": {
+            "CER": 3.276,
+            "WER": 2.752,
+            "MER": 5.357
+          },
+          "totalEdits": 37,
+          "versusE0": {
+            "tie": 17,
+            "win": 2,
+            "loss": 1
+          },
+          "correctionMS": {
+            "p50": 5141.7,
+            "p95": 8559.8
+          },
+          "correctionUSD": 0.136996,
+          "validResponses": 20
+        },
+        "E2": {
+          "byLanguage": {
+            "CER": 2.759,
+            "WER": 1.835,
+            "MER": 3.571
+          },
+          "totalEdits": 28,
+          "versusE0": {
+            "win": 6,
+            "tie": 14
+          },
+          "correctionMS": {
+            "p50": 5665.0,
+            "p95": 8040.3
+          },
+          "correctionUSD": 0.127194,
+          "validResponses": 20
+        },
+        "E3-elevenlabs": {
+          "byLanguage": {
+            "CER": 2.759,
+            "WER": 3.67,
+            "MER": 3.571
+          },
+          "totalEdits": 30,
+          "versusE0": {
+            "win": 6,
+            "tie": 13,
+            "loss": 1
+          },
+          "correctionMS": {
+            "p50": 4497.6,
+            "p95": 6242.5
+          },
+          "correctionUSD": 0.096868,
+          "validResponses": 20
+        },
+        "E5-audio-elevenlabs": {
+          "byLanguage": {
+            "CER": 2.414,
+            "WER": 3.67,
+            "MER": 3.571
+          },
+          "totalEdits": 28,
+          "versusE0": {
+            "win": 7,
+            "tie": 11,
+            "loss": 2
+          },
+          "correctionMS": {
+            "p50": 4827.5,
+            "p95": 6912.0
+          },
+          "correctionUSD": 0.128262,
+          "validResponses": 20
+        },
+        "E3-Sonnet": {
+          "byLanguage": {
+            "CER": 3.103,
+            "WER": 2.752,
+            "MER": 4.286
+          },
+          "totalEdits": 33,
+          "versusE0": {
+            "win": 4,
+            "tie": 16
+          },
+          "correctionMS": {
+            "p50": 2093.7,
+            "p95": 3840.4
+          },
+          "correctionUSD": 0.06673,
+          "validResponses": 20
+        }
+      }
+    },
+    "E4Batch3": {
+      "source": "2026-12-10-e4-soniox-batch-sonnet-fusion-three-results.json",
+      "selectedCases": 3,
+      "aggregateEdits": {
+        "qwenEdits": 10,
+        "sonioxBatchEdits": 13,
+        "qwenElevenlabsSonnetEdits": 5,
+        "qwenBatchSonnetEdits": 4
+      },
+      "rows": [
+        {
+          "id": "R-MIX-02",
+          "referenceUnits": 172,
+          "qwenEdits": 5,
+          "sonioxBatchEdits": 4,
+          "qwenElevenlabsSonnetEdits": 2,
+          "qwenBatchSonnetEdits": 2,
+          "batchReadyAfterStopMS": 6977,
+          "batchFusionCorrectionMS": 6339.7,
+          "batchPlusFusionSimulatedAfterStopMS": 13316.7,
+          "batchFusionCorrectionUSD": 0.0051
+        },
+        {
+          "id": "R-MIX-09",
+          "referenceUnits": 131,
+          "qwenEdits": 4,
+          "sonioxBatchEdits": 8,
+          "qwenElevenlabsSonnetEdits": 3,
+          "qwenBatchSonnetEdits": 2,
+          "batchReadyAfterStopMS": 14315,
+          "batchFusionCorrectionMS": 3722.0,
+          "batchPlusFusionSimulatedAfterStopMS": 18037.0,
+          "batchFusionCorrectionUSD": 0.007408
+        },
+        {
+          "id": "R-MIX-03",
+          "referenceUnits": 31,
+          "qwenEdits": 1,
+          "sonioxBatchEdits": 1,
+          "qwenElevenlabsSonnetEdits": 0,
+          "qwenBatchSonnetEdits": 0,
+          "batchReadyAfterStopMS": 6241,
+          "batchFusionCorrectionMS": 1029.4,
+          "batchPlusFusionSimulatedAfterStopMS": 7270.4,
+          "batchFusionCorrectionUSD": 0.002394
+        }
+      ],
+      "newCorrectionUSD": 0.014902
+    }
+  }
+}

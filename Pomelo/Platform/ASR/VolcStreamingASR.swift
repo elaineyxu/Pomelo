@@ -209,49 +209,6 @@ struct VolcASRProvider: StreamingASRProvider {
   }
 }
 
-/// Stable identities shared by Settings, live capture and offline replay.
-enum ASRProviderID: String, Codable, CaseIterable, Sendable {
-  case volcengine, deepgram, elevenlabs, qwen, qwenSingapore, openai, soniox
-
-  static let defaultProvider: Self = .qwen
-  static let selectable: [Self] = [.qwen, .qwenSingapore, .elevenlabs, .soniox]
-  var isRecommended: Bool { self == .qwen }
-  var activeProvider: Self { Self.selectable.contains(self) ? self : Self.defaultProvider }
-
-  var model: String {
-    switch self {
-    case .volcengine: "Doubao Streaming ASR 2.0"
-    case .deepgram: DeepgramASRProvider.model
-    case .elevenlabs: RealtimeASRBackend.elevenlabs.model
-    case .qwen, .qwenSingapore: RealtimeASRBackend.qwen.model
-    case .openai: RealtimeASRBackend.openai.model
-    case .soniox: "stt-rt-v6"
-    }
-  }
-  var keychainService: String {
-    switch self {
-    case .volcengine: "com.elaineyxu.Pomelo.Volcengine"
-    case .deepgram: "com.elaineyxu.Pomelo.Deepgram"
-    case .elevenlabs: "com.elaineyxu.Pomelo.ElevenLabs"
-    case .qwen: "com.elaineyxu.Pomelo.Qwen.Beijing"
-    case .qwenSingapore: "com.elaineyxu.Pomelo.Qwen.Singapore"
-    case .openai: "com.elaineyxu.Pomelo.OpenAI"
-    case .soniox: "com.elaineyxu.Pomelo.Soniox"
-    }
-  }
-  func makeProvider(key: String) -> any StreamingASRProvider {
-    switch self {
-    case .volcengine: VolcASRProvider(key: key)
-    case .deepgram: DeepgramASRProvider(key: key)
-    case .elevenlabs: JSONRealtimeASR(backend: .elevenlabs, key: key)
-    case .qwen: JSONRealtimeASR(backend: .qwen, key: key)
-    case .qwenSingapore: JSONRealtimeASR(backend: .qwen, key: key, qwenSingapore: true)
-    case .openai: JSONRealtimeASR(backend: .openai, key: key)
-    case .soniox: SonioxASRProvider(key: key)
-    }
-  }
-}
-
 struct SonioxTranscript {
   private(set) var confirmed = ""
   mutating func consume(_ data: Data) throws -> (preview: String, finished: Bool) {

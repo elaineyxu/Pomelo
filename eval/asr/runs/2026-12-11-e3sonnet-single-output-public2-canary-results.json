@@ -1,0 +1,26 @@
+{
+  "id": "2026-12-11-e3sonnet-single-output-public2-canary",
+  "config": "2026-12-11-e3sonnet-single-output-public2-canary-config.json",
+  "sampleCount": 2,
+  "methodNote": "Targeted replay of two previously observed E3 failures on public speech. Selected after inspecting earlier results; not an independent validation set. Ground truth was excluded from model input.",
+  "rows": [
+    {
+      "id": "P-EN-10",
+      "oldFailure": "Model added a self-critique paragraph and repeated the transcript.",
+      "newFailure": "The same self-critique and repeated transcript occurred despite the single-output prompt.",
+      "newFinishReason": "end_turn",
+      "newCorrectionMS": 1808.4,
+      "guardV1": "unexpected_expansion",
+      "guardV2": "unexpected_expansion"
+    },
+    {
+      "id": "P-MIX-04",
+      "oldFailure": "Model inserted an unsupported English article.",
+      "newFailure": "The same unsupported article was inserted despite the no-grammar-addition prompt.",
+      "newFinishReason": "end_turn",
+      "newCorrectionMS": 2861.2,
+      "guardV1": "accepted",
+      "guardV2": "accepted"
+    }
+  ]
+}

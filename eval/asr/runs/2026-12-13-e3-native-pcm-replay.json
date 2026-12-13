@@ -1,0 +1,34 @@
+{
+  "id": "2026-12-13-e3-native-pcm-replay",
+  "scope": "Temporary native Smoke build replacing only microphone PCM input with allowlisted synthesized fixtures. Separate draft roots and local Obsidian vaults. No microphone opened.",
+  "recordingPlan": {
+    "primary": "Qwen Beijing direct",
+    "secondary": "ElevenLabs Scribe v3 Live direct",
+    "correction": "Anthropic Claude Sonnet 5.5 direct"
+  },
+  "speech": {
+    "fixture": {
+      "sha256": "c7d60abb3cf9e99488d6956469a3222f4051d08625dd7f06ece495fb478ac8fe",
+      "durationSeconds": 1.931125,
+      "format": "16000 Hz mono signed 16-bit little-endian PCM"
+    },
+    "stopToProvisionalMS": 328,
+    "stopToCorrectedMS": 1629,
+    "submitToDestinationMS": 8,
+    "stopToDestinationMS": 5609,
+    "stopToDestinationIncludesReviewTime": true,
+    "confirmedOneMatchingMarkdownFile": true,
+    "displayedSavedToObsidian": true
+  },
+  "silence": {
+    "fixture": {
+      "sha256": "4f7988030a00d082fe445e00a2ac5dab502300ff1b80e8592dd569867b60ef74",
+      "durationSeconds": 2.0,
+      "format": "16000 Hz mono signed 16-bit little-endian PCM"
+    },
+    "emptyEditor": true,
+    "sendDisabled": true,
+    "displayedNoSpeechDetected": true,
+    "markdownFileCount": 0
+  }
+}

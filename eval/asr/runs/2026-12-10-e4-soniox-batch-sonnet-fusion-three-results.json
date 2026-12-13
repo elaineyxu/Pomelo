@@ -1,0 +1,50 @@
+{
+  "id": "2026-12-10-e4-soniox-batch-sonnet-fusion-three",
+  "configSHA256": "599054e7ea34ed62b1fbd9cc92d44d49881211c0375781eb10182d404dc3f8fb",
+  "methodNote": "Three selected mixed-language clips only. Batch ASR was already run; only Sonnet fusion was newly requested. Batch plus fusion delay is the sum of separately measured Batch and LLM times, not a measured end-to-end pipeline. Exact content and formatting review remains in ignored private comparison.",
+  "rows": [
+    {
+      "id": "R-MIX-02",
+      "referenceUnits": 172,
+      "qwenEdits": 5,
+      "sonioxBatchEdits": 4,
+      "qwenElevenlabsSonnetEdits": 2,
+      "qwenBatchSonnetEdits": 2,
+      "batchReadyAfterStopMS": 6977,
+      "batchFusionCorrectionMS": 6339.7,
+      "batchPlusFusionSimulatedAfterStopMS": 13316.7,
+      "batchFusionCorrectionUSD": 0.0051
+    },
+    {
+      "id": "R-MIX-09",
+      "referenceUnits": 131,
+      "qwenEdits": 4,
+      "sonioxBatchEdits": 8,
+      "qwenElevenlabsSonnetEdits": 3,
+      "qwenBatchSonnetEdits": 2,
+      "batchReadyAfterStopMS": 14315,
+      "batchFusionCorrectionMS": 3722.0,
+      "batchPlusFusionSimulatedAfterStopMS": 18037.0,
+      "batchFusionCorrectionUSD": 0.007408
+    },
+    {
+      "id": "R-MIX-03",
+      "referenceUnits": 31,
+      "qwenEdits": 1,
+      "sonioxBatchEdits": 1,
+      "qwenElevenlabsSonnetEdits": 0,
+      "qwenBatchSonnetEdits": 0,
+      "batchReadyAfterStopMS": 6241,
+      "batchFusionCorrectionMS": 1029.4,
+      "batchPlusFusionSimulatedAfterStopMS": 7270.4,
+      "batchFusionCorrectionUSD": 0.002394
+    }
+  ],
+  "aggregateEdits": {
+    "qwenEdits": 10,
+    "sonioxBatchEdits": 13,
+    "qwenElevenlabsSonnetEdits": 5,
+    "qwenBatchSonnetEdits": 4
+  },
+  "totalNewCorrectionUSD": 0.014902
+}

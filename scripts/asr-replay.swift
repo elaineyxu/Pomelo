@@ -20,7 +20,7 @@ struct ASRReplay {
     }
     let environment = ProcessInfo.processInfo.environment
     let providerName = environment["POMELO_ASR_PROVIDER"] ?? "volcengine"
-    guard let provider = ASRProviderID(rawValue: providerName) else { exit(64) }
+    guard let provider = (providerName == "qwen" ? .qwenBeijing : ASRProviderID(rawValue: providerName)) else { exit(64) }
     let keyFile = provider == .qwen ? "qwen-beijing-api-key" : "\(provider.rawValue)-api-key"
     let keyURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".config/pomelo/\(keyFile)")
     let key = try (environment["POMELO_ASR_API_KEY"] ?? String(contentsOf: keyURL, encoding: .utf8)).trimmingCharacters(in: .whitespacesAndNewlines)

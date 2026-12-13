@@ -1,0 +1,29 @@
+{
+  "id": "2026-12-12-e3-production-adapter-probe",
+  "scope": "Production Swift Qwen Singapore + ElevenLabs Scribe v3 Live + Anthropic Sonnet 5.5 adapters, real-time PCM replay and real API calls. No App microphone, editor, draft store, or destination in this measurement.",
+  "prompt": "Frozen E3 correction prompt in Pomelo/Platform/ASR/E3Correction.swift",
+  "guard": "E3OutputGuard in Pomelo/Platform/ASR/E3Correction.swift",
+  "script": "scripts/e3-production-probe.swift",
+  "credentials": "Qwen Singapore and ElevenLabs from Pomelo Keychain services; Anthropic from ignored local key file. No key or transcript is stored here.",
+  "method": "16-kHz mono PCM yielded in 3200-byte frames at 100-ms intervals to both streaming ASRs. Stop is when the last frame has been yielded and both inputs are finished. Provisional is Qwen final; final is Sonnet response after ElevenLabs final. One successful run per clip; these are examples, not P50/P95.",
+  "rows": [
+    {
+      "id": "H-MIX-02",
+      "audioSHA256": "4abe3c4b16c65d639182272b59358a1330065427e410bb9f8f34382e04417ae3",
+      "audioSecondsApprox": 10.3,
+      "stopToProvisionalMS": 343,
+      "stopToFinalMS": 3346,
+      "captureStartToFinalMS": 14107,
+      "allStagesSucceeded": true
+    },
+    {
+      "id": "S-LONG-01",
+      "audioSHA256": "a4096f490e095e031dbd3e0c2217b8f7e24f18495b14ea1454681fd7dba69564",
+      "audioSecondsApprox": 62.8,
+      "stopToProvisionalMS": 552,
+      "stopToFinalMS": 3137,
+      "captureStartToFinalMS": 69013,
+      "allStagesSucceeded": true
+    }
+  ]
+}

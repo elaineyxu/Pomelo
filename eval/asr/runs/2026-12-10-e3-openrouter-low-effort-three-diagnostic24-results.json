@@ -1,0 +1,121 @@
+{
+  "id": "2026-12-10-e3-openrouter-low-effort-three-diagnostic24",
+  "configSHA256": "7387ab2482c94a7c501474a87042e8b062dde58163a40f01bbac805e122fe02b",
+  "methodNote": "24 cases deliberately enriched for Gemini failures and wins; descriptive diagnostic only. Numeric format still affects edit distance. Manual content comparison follows separately.",
+  "summary": {
+    "E0": {
+      "byLanguage": {
+        "CER": 4.194,
+        "WER": 3.077,
+        "MER": 7.445
+      },
+      "versusE0": {
+        "tie": 20
+      },
+      "noTargetNonempty": [],
+      "correctionUSD": 0,
+      "correctionMS": {
+        "p50": 0.0,
+        "p95": 0
+      }
+    },
+    "gemini": {
+      "byLanguage": {
+        "CER": 6.129,
+        "WER": 63.59,
+        "MER": 7.243
+      },
+      "versusE0": {
+        "loss": 7,
+        "win": 5,
+        "tie": 8
+      },
+      "noTargetNonempty": [],
+      "correctionUSD": 0.0064113,
+      "correctionMS": {
+        "p50": 628.8,
+        "p95": 927.2
+      }
+    },
+    "deepseek/deepseek-v4.1-flash": {
+      "byLanguage": {
+        "CER": 3.548,
+        "WER": 2.564,
+        "MER": 6.237
+      },
+      "versusE0": {
+        "tie": 14,
+        "win": 6
+      },
+      "noTargetNonempty": [
+        "H-NS-02",
+        "H-NS-03",
+        "H-NS-04"
+      ],
+      "correctionUSD": 0.00796692,
+      "correctionMS": {
+        "p50": 3573.7,
+        "p95": 12805.9
+      }
+    },
+    "z-ai/glm-5.3-flashx": {
+      "byLanguage": {
+        "CER": 2.581,
+        "WER": 2.564,
+        "MER": 7.042
+      },
+      "versusE0": {
+        "tie": 11,
+        "win": 7,
+        "loss": 2
+      },
+      "noTargetNonempty": [
+        "H-NS-01",
+        "H-NS-02",
+        "H-NS-03",
+        "H-NS-04"
+      ],
+      "correctionUSD": 0.00714771,
+      "correctionMS": {
+        "p50": 2249.6,
+        "p95": 3863.7
+      }
+    },
+    "minimax/minimax-m3.1-flash": {
+      "byLanguage": {
+        "CER": 5.484,
+        "WER": 3.077,
+        "MER": 30.785
+      },
+      "versusE0": {
+        "loss": 3,
+        "win": 7,
+        "tie": 10
+      },
+      "noTargetNonempty": [
+        "H-NS-02",
+        "H-NS-03",
+        "H-NS-04"
+      ],
+      "correctionUSD": 0.00692567,
+      "correctionMS": {
+        "p50": 1747.9,
+        "p95": 4509.3
+      }
+    }
+  },
+  "failureAudit": {
+    "speechEmpty": {
+      "minimax/minimax-m3.1-flash": [
+        "R-MIX-09"
+      ]
+    },
+    "noTargetPrimaryAndAlternativeEmpty": [
+      "H-NS-01",
+      "H-NS-02",
+      "H-NS-03",
+      "H-NS-04"
+    ],
+    "note": "MiniMax R-MIX-09 finish_reason=length; 4095 of 4096 completion tokens were reasoning. Empty-input controls are valid; placeholder outputs are incorrect."
+  }
+}

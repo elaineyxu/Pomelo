@@ -1,0 +1,24 @@
+{
+  "id": "2026-12-10-e4-soniox-batch-sonnet-fusion-three",
+  "purpose": "Three-case matched pilot of E3 Qwen+ElevenLabs streaming versus Qwen+Soniox async whole-file using same Sonnet prompt and model.",
+  "sampleIds": [
+    "R-MIX-02",
+    "R-MIX-09",
+    "R-MIX-03"
+  ],
+  "comparisonSHA256": "0f98e629f5c962c4516175fd3fccf2d60d6785b8a5620efd42795a4fe8db984c",
+  "promptConfigSHA256": "bbe3181b25a68840c2079a7dedcb3d118908ebdf97f9516260a8eb89ce18d509",
+  "model": {
+    "provider": "anthropic-direct",
+    "model": "claude-sonnet-5-5",
+    "inputUSDPerMillion": 2.0,
+    "outputUSDPerMillion": 10.0
+  },
+  "maxOutputTokens": 2048,
+  "temperature": 0,
+  "noGroundTruthSent": true,
+  "noAudioSentToFusion": true,
+  "noNewASR": true,
+  "estimatedCorrectionCostUSD": "less than US$0.03 for 3 requests based on prior Sonnet usage",
+  "analysisPlan": "Compare saved E3 Sonnet output with new Batch-fusion output and E0 on the same clips; score content, MER, measured LLM latency, actual existing Batch latency and token cost. Descriptive only; selected sample size three."
+}

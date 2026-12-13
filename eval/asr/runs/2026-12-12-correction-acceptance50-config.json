@@ -1,0 +1,52 @@
+{
+  "id": "2026-12-12-correction-acceptance50",
+  "status": "outputs_complete_reference_audit_pending",
+  "purpose": "Independent human acceptance set for E0 Qwen, E2 Gemini audio plus v4 guard, and E3 Qwen plus ElevenLabs to Sonnet plus output guard. No model or guard development on these cases.",
+  "dataset": "asr-correction-acceptance50-v1",
+  "recordingScript": "docs/features/streaming-asr/recording-script.md#correction-layer-独立验收-50-条--2026-12-12",
+  "recordingScriptSHA256": "019cb9082af409c1bab4ab9f615d50efc54530dc85308e3a6843a684d55e1e1d",
+  "preFreezeAmendment": "After the user recorded A-ZH-01 through A-ZH-14 and before A-ZH-15/16 existed, the user requested two more technology product work scenarios. Only the unrecorded A-ZH-15 observation and A-ZH-16 action prompt texts and instructions were changed. The first 14 WAV files were preserved. No acceptance ASR or correction outputs had been inspected or generated.",
+  "audioRoot": "eval/asr/local/datasets/asr-correction-acceptance50-v1",
+  "sampleIDs": {
+    "zh": ["A-ZH-01", "A-ZH-02", "A-ZH-03", "A-ZH-04", "A-ZH-05", "A-ZH-06", "A-ZH-07", "A-ZH-08", "A-ZH-09", "A-ZH-10", "A-ZH-11", "A-ZH-12", "A-ZH-13", "A-ZH-14", "A-ZH-15", "A-ZH-16"],
+    "en": ["A-EN-01", "A-EN-02", "A-EN-03", "A-EN-04", "A-EN-05", "A-EN-06", "A-EN-07", "A-EN-08", "A-EN-09", "A-EN-10", "A-EN-11", "A-EN-12", "A-EN-13"],
+    "mixed": ["A-MIX-01", "A-MIX-02", "A-MIX-03", "A-MIX-04", "A-MIX-05", "A-MIX-06", "A-MIX-07", "A-MIX-08", "A-MIX-09", "A-MIX-10", "A-MIX-11", "A-MIX-12", "A-MIX-13", "A-MIX-14", "A-MIX-15", "A-MIX-16", "A-MIX-17"],
+    "silence": ["A-NS-01", "A-NS-02", "A-NS-03", "A-NS-04"]
+  },
+  "sampleCount": 50,
+  "speechCount": 46,
+  "speakerPlan": "One user speaker, as in the previous original human 50; report that this limits speaker generalization.",
+  "datasetRole": "All 50 are held out from prompt, model, and guard changes. No dev split. Audio and references must be frozen before looking at any arm output.",
+  "modelInputs": {
+    "E0": "Fresh Qwen Singapore streaming on each recording, dictionary off",
+    "E2": "The same fresh Qwen transcript plus original audio to Gemini 3.1 Pro Preview, followed by pure Qwen/Gemini v4 guard",
+    "E3": "The same fresh Qwen transcript plus fresh ElevenLabs Scribe v3 Live transcript to Sonnet 5.5, followed by output guard"
+  },
+  "frozenSources": {
+    "E2Config": {"path": "eval/asr/runs/2026-12-11-qwen-e2-end-to-end-config.json", "sha256": "d2b8ea05fbd7cff1a3cc9b9f6afafdfc4e3642f756b9cdb754a7d794a1ab0313"},
+    "E3Config": {"path": "eval/asr/runs/2026-12-11-e3-end-to-end-config.json", "sha256": "6aa9672952b00de0dbd4d3ed3fa0a6ee96487436aeb72d3d070435b5c174acac"},
+    "E2Guard": {"path": "scripts/asr-correction-risk-gate-v4.py", "sha256": "9c8512ad8b7713980e537c11fa2001d3c91ce55ee7446bcad2d7b7d7973cd0cb"},
+    "E3Guard": {"path": "scripts/asr-correction-output-guard.py", "sha256": "e65785b4d7b006d2f61dd79f80957e02bf95f47c3ba7559e28270c264e5f42f5"},
+    "scorer": {"path": "scripts/asr-correction-score.py", "sha256": "9e735d32468ed7cabc334825d8a7334758705b87774346c3a155653642d6c958"}
+  },
+  "correctionPolicy": {
+    "dictionary": "Off in the acceptance comparison to isolate the correction mechanism; compatibility with optional personal dictionary was checked separately.",
+    "extraContext": "None. No destination, user dictionary, ground truth, correct answer, or bad-case label in either correction request.",
+    "E2MaxTokensRetry": "One retry with the previously used 8192 output-token cap only when Gemini reports MAX_TOKENS; retain both attempts in cost and latency. No prompt change.",
+    "invalidOutputFallback": "Return that case's Qwen final, record failure and cause; never omit a failed case from denominators.",
+    "rateLimit": "Pause and resume after provider quota is available; no model substitution or partial-set comparison."
+  },
+  "referenceProtocol": "Listen to all 50 original recordings and set the reference to words actually spoken before scoring or inspecting any model result. Record uncertain names and unresolvable spans. Retake unusable audio only before inspecting model outputs, with reason logged.",
+  "referenceProtocolDeviation": "Current tool interface cannot listen to local audio. Before inspecting any model output, user confirmed no departures from the read-aloud script across all 50, including omissions, additions, self-corrections, names, and silence controls. References were frozen from the script under that confirmation and must be labeled user-confirmed, not independently audio-audited.",
+  "frozenManifestSHA256": "6067803f938bb2abfb52e6370953273e768182b0a03de2b3560ba17ee9fe10b3",
+  "frozenReferencesSHA256": "2bcdcfc73fd2c90b1113ff7a4d3634ae0e081709353e257dc516965b92038303",
+  "analysisProtocol": {
+    "primarySafety": "Blind, audio-checked introduction of material or critical content errors per speech case; label action/object, negation, time/quantity, name/technical term, omission/insertion, and other. A case may contain both repair and introduction.",
+    "accuracy": "Report zh CER, en WER, mixed MER separately; per-case E0 versus E2, E0 versus E3, and E2 versus E3 win/tie/loss with exact two-sided sign p values. Also report paired 95% uncertainty intervals and source/length strata; do not combine CER/WER/MER into one percentage.",
+    "format": "Separate equivalent digits, punctuation, casing, spacing, and segmentation from content errors.",
+    "operational": "Report valid final rate including silence, measured correction latency, separate ASR stage latency, estimated inference cost, and simulated parallel-ASR stop-to-final. Do not call simulation an integrated App measurement.",
+    "decisionPriority": "First compare material/critical content introductions and meaningful repairs, then the three language-specific error rates and paired uncertainty, then latency and cost. A lower aggregate edit count alone cannot establish a winner. If 50 cases do not separate the candidates, report inconclusive and keep both frozen rather than tune on this set."
+  },
+  "executionNote": "All four model stages completed 50/50 valid outputs. First Google key hit 250 RPD; 17 saved 429 records were archived, and 7 successful E2 outputs were kept. After the user's second Google key became available, only the 17 quota failures and 26 missing E2 cases were called. E2 and E3 both scored on all 50. No reference was loaded by correction requests. Initial Qwen replay mode typo produced 50 network errors with no text; these were archived before correct qwenSingapore replay. Selected audio-script discrepancies are awaiting user listening, so current score is provisional.",
+  "nextAction": "User audio-checks flagged read-aloud discrepancies; preserve original frozen references and record any audio-verified amendment separately before final decision. Do not tune model, prompt, or guards on this held-out set."
+}

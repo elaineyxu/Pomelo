@@ -1,0 +1,2915 @@
+{
+  "id": "2026-12-10-e3-sonnet-terra-independent63-v2",
+  "configSHA256": "992547faa2eb7c527fa01a92d210f14f82156eaf765e6bf9adc8e0244ce5f1cb",
+  "challengerConfigSHA256": "6ecaf15ab8c1d5dcbefe261cbcb85076e2fc4bd160f8bbb96c447f6ae88ebc2c",
+  "methodNote": "63 speech cases from the prior 82-case primary analysis, excluding 19 used in the earlier model diagnostic. Model outputs were scored with existing language-specific edit metrics. Sign tests and bootstrap are exploratory; manual content labels are reference-based and QP-19 requires audio review. Costs derive from returned token usage and frozen standard rates. End-to-end finish times add separately measured ASR and LLM timings, not measured pipeline latency.",
+  "sampleCount": 63,
+  "baselineContentErrorCases": 26,
+  "secondASRUSD": 0.04612253,
+  "qwenBaselineCNY": 0.49812335,
+  "summary": {
+    "E0": {
+      "byLanguage": {
+        "CER": {
+          "samples": 28,
+          "edits": 23,
+          "referenceTokens": 1482,
+          "errorPercent": 1.552
+        },
+        "WER": {
+          "samples": 15,
+          "edits": 9,
+          "referenceTokens": 393,
+          "errorPercent": 2.29
+        },
+        "MER": {
+          "samples": 20,
+          "edits": 29,
+          "referenceTokens": 545,
+          "errorPercent": 5.321
+        }
+      },
+      "versusE0": {
+        "wins": 0,
+        "ties": 63,
+        "losses": 0,
+        "exactTwoSidedSignP": 1.0,
+        "pairedBootstrap95DeltaPercentagePoints": null
+      },
+      "content": null,
+      "correctionMS": {
+        "p50": 0,
+        "p95": 0
+      },
+      "simulatedStopToFinalMS": {
+        "p50": 225.4,
+        "p95": 631.5
+      },
+      "correctionUSD": 0
+    },
+    "E1": {
+      "byLanguage": {
+        "CER": {
+          "samples": 28,
+          "edits": 31,
+          "referenceTokens": 1482,
+          "errorPercent": 2.092
+        },
+        "WER": {
+          "samples": 15,
+          "edits": 9,
+          "referenceTokens": 393,
+          "errorPercent": 2.29
+        },
+        "MER": {
+          "samples": 20,
+          "edits": 32,
+          "referenceTokens": 545,
+          "errorPercent": 5.872
+        }
+      },
+      "versusE0": {
+        "wins": 1,
+        "ties": 57,
+        "losses": 5,
+        "exactTwoSidedSignP": 0.21875,
+        "pairedBootstrap95DeltaPercentagePoints": {
+          "CER": [
+            0.0,
+            1.507
+          ],
+          "WER": [
+            0.0,
+            0.0
+          ],
+          "MER": [
+            -0.888,
+            2.206
+          ]
+        }
+      },
+      "content": {
+        "repairCases": 0,
+        "confirmedIntroductions": 4,
+        "uncertainCases": null,
+        "unresolvedChanges": null
+      },
+      "correctionMS": {
+        "p50": 685.8,
+        "p95": 1010.0
+      },
+      "simulatedStopToFinalMS": {
+        "p50": 968.4,
+        "p95": 1431.3
+      },
+      "correctionUSD": 0.0154035
+    },
+    "E2": {
+      "byLanguage": {
+        "CER": {
+          "samples": 28,
+          "edits": 28,
+          "referenceTokens": 1482,
+          "errorPercent": 1.889
+        },
+        "WER": {
+          "samples": 15,
+          "edits": 9,
+          "referenceTokens": 393,
+          "errorPercent": 2.29
+        },
+        "MER": {
+          "samples": 20,
+          "edits": 33,
+          "referenceTokens": 545,
+          "errorPercent": 6.055
+        }
+      },
+      "versusE0": {
+        "wins": 1,
+        "ties": 55,
+        "losses": 7,
+        "exactTwoSidedSignP": 0.070312,
+        "pairedBootstrap95DeltaPercentagePoints": {
+          "CER": [
+            0.059,
+            0.783
+          ],
+          "WER": [
+            0.0,
+            0.0
+          ],
+          "MER": [
+            -0.752,
+            2.478
+          ]
+        }
+      },
+      "content": {
+        "repairCases": 0,
+        "confirmedIntroductions": 3,
+        "uncertainCases": null,
+        "unresolvedChanges": null
+      },
+      "correctionMS": {
+        "p50": 2448.8,
+        "p95": 4286.2
+      },
+      "simulatedStopToFinalMS": {
+        "p50": 2652.8,
+        "p95": 4477.0
+      },
+      "correctionUSD": 0.0210639
+    },
+    "E3-elevenlabs": {
+      "byLanguage": {
+        "CER": {
+          "samples": 28,
+          "edits": 30,
+          "referenceTokens": 1482,
+          "errorPercent": 2.024
+        },
+        "WER": {
+          "samples": 15,
+          "edits": 10,
+          "referenceTokens": 393,
+          "errorPercent": 2.545
+        },
+        "MER": {
+          "samples": 20,
+          "edits": 28,
+          "referenceTokens": 545,
+          "errorPercent": 5.138
+        }
+      },
+      "versusE0": {
+        "wins": 3,
+        "ties": 55,
+        "losses": 5,
+        "exactTwoSidedSignP": 0.726562,
+        "pairedBootstrap95DeltaPercentagePoints": {
+          "CER": [
+            0.0,
+            1.666
+          ],
+          "WER": [
+            -1.247,
+            1.781
+          ],
+          "MER": [
+            -1.186,
+            0.702
+          ]
+        }
+      },
+      "content": {
+        "repairCases": 0,
+        "confirmedIntroductions": 0,
+        "uncertainCases": null,
+        "unresolvedChanges": null
+      },
+      "correctionMS": {
+        "p50": 692.0,
+        "p95": 954.2
+      },
+      "simulatedStopToFinalMS": {
+        "p50": 1075.3,
+        "p95": 1937.9
+      },
+      "correctionUSD": 0.0161782
+    },
+    "gpt-6.1-terra": {
+      "byLanguage": {
+        "CER": {
+          "samples": 28,
+          "edits": 20,
+          "referenceTokens": 1482,
+          "errorPercent": 1.35
+        },
+        "WER": {
+          "samples": 15,
+          "edits": 12,
+          "referenceTokens": 393,
+          "errorPercent": 3.053
+        },
+        "MER": {
+          "samples": 20,
+          "edits": 24,
+          "referenceTokens": 545,
+          "errorPercent": 4.404
+        }
+      },
+      "versusE0": {
+        "wins": 5,
+        "ties": 57,
+        "losses": 1,
+        "exactTwoSidedSignP": 0.21875,
+        "pairedBootstrap95DeltaPercentagePoints": {
+          "CER": [
+            -0.446,
+            0.0
+          ],
+          "WER": [
+            0.0,
+            1.996
+          ],
+          "MER": [
+            -1.957,
+            0.0
+          ]
+        }
+      },
+      "content": {
+        "repairCases": 3,
+        "confirmedIntroductions": 0,
+        "uncertainCases": 1,
+        "unresolvedChanges": 1
+      },
+      "correctionMS": {
+        "p50": 2838.6,
+        "p95": 4726.8
+      },
+      "simulatedStopToFinalMS": {
+        "p50": 3194.3,
+        "p95": 5037.2
+      },
+      "correctionUSD": 0.048689
+    },
+    "claude-sonnet-5-5": {
+      "byLanguage": {
+        "CER": {
+          "samples": 28,
+          "edits": 22,
+          "referenceTokens": 1482,
+          "errorPercent": 1.484
+        },
+        "WER": {
+          "samples": 15,
+          "edits": 9,
+          "referenceTokens": 393,
+          "errorPercent": 2.29
+        },
+        "MER": {
+          "samples": 20,
+          "edits": 24,
+          "referenceTokens": 545,
+          "errorPercent": 4.404
+        }
+      },
+      "versusE0": {
+        "wins": 4,
+        "ties": 59,
+        "losses": 0,
+        "exactTwoSidedSignP": 0.125,
+        "pairedBootstrap95DeltaPercentagePoints": {
+          "CER": [
+            -0.235,
+            0.0
+          ],
+          "WER": [
+            0.0,
+            0.0
+          ],
+          "MER": [
+            -2.004,
+            0.0
+          ]
+        }
+      },
+      "content": {
+        "repairCases": 4,
+        "confirmedIntroductions": 0,
+        "uncertainCases": 0,
+        "unresolvedChanges": 0
+      },
+      "correctionMS": {
+        "p50": 1746.8,
+        "p95": 3840.4
+      },
+      "simulatedStopToFinalMS": {
+        "p50": 2141.6,
+        "p95": 4719.2
+      },
+      "correctionUSD": 0.185996
+    },
+    "z-ai/glm-5.3-flashx": {
+      "byLanguage": {
+        "CER": {
+          "samples": 28,
+          "edits": 30,
+          "referenceTokens": 1482,
+          "errorPercent": 2.024
+        },
+        "WER": {
+          "samples": 15,
+          "edits": 9,
+          "referenceTokens": 393,
+          "errorPercent": 2.29
+        },
+        "MER": {
+          "samples": 20,
+          "edits": 27,
+          "referenceTokens": 545,
+          "errorPercent": 4.954
+        }
+      },
+      "versusE0": {
+        "wins": 6,
+        "ties": 52,
+        "losses": 5,
+        "exactTwoSidedSignP": 1.0,
+        "pairedBootstrap95DeltaPercentagePoints": {
+          "CER": [
+            -0.297,
+            1.795
+          ],
+          "WER": [
+            -1.867,
+            1.706
+          ],
+          "MER": [
+            -1.619,
+            0.823
+          ]
+        }
+      },
+      "content": {
+        "repairCases": 3,
+        "confirmedIntroductions": 3,
+        "uncertainCases": 1,
+        "unresolvedChanges": 1
+      },
+      "correctionMS": {
+        "p50": 2268.5,
+        "p95": 3555.2
+      },
+      "simulatedStopToFinalMS": {
+        "p50": 2635.5,
+        "p95": 3937.4
+      },
+      "correctionUSD": 0.00871264
+    }
+  },
+  "perCase": [
+    {
+      "id": "H-ZH-04",
+      "language": "zh",
+      "edits": {
+        "E0": 1,
+        "E1": 1,
+        "E2": 1,
+        "E3-elevenlabs": 1,
+        "gpt-6.1-terra": 1,
+        "claude-sonnet-5-5": 1,
+        "z-ai/glm-5.3-flashx": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 863.8,
+        "E2": 1457.1,
+        "E3-elevenlabs": 600.7,
+        "gpt-6.1-terra": 6464.2,
+        "claude-sonnet-5-5": 1756.2,
+        "z-ai/glm-5.3-flashx": 3856.0
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 72.026208,
+        "E1": 935.8,
+        "E2": 1529.1,
+        "E3-elevenlabs": 925.8,
+        "gpt-6.1-terra": 6789.3,
+        "claude-sonnet-5-5": 2081.3,
+        "z-ai/glm-5.3-flashx": 4181.1
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002309,
+        "E2": 0.0003389,
+        "E3-elevenlabs": 0.000242,
+        "gpt-6.1-terra": 0.000739,
+        "claude-sonnet-5-5": 0.002314,
+        "z-ai/glm-5.3-flashx": 0.00026882
+      }
+    },
+    {
+      "id": "H-ZH-09",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 544.1,
+        "E2": 2422.0,
+        "E3-elevenlabs": 929.6,
+        "gpt-6.1-terra": 4734.6,
+        "claude-sonnet-5-5": 1691.4,
+        "z-ai/glm-5.3-flashx": 3138.5
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 100.092542,
+        "E1": 644.2,
+        "E2": 2522.1,
+        "E3-elevenlabs": 1292.7,
+        "gpt-6.1-terra": 5097.7,
+        "claude-sonnet-5-5": 2054.5,
+        "z-ai/glm-5.3-flashx": 3501.6
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002113,
+        "E2": 0.0002785,
+        "E3-elevenlabs": 0.0002203,
+        "gpt-6.1-terra": 0.000688,
+        "claude-sonnet-5-5": 0.002174,
+        "z-ai/glm-5.3-flashx": 0.00023188
+      }
+    },
+    {
+      "id": "H-ZH-10",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 542.3,
+        "E2": 1621.3,
+        "E3-elevenlabs": 1250.7,
+        "gpt-6.1-terra": 5758.8,
+        "claude-sonnet-5-5": 972.9,
+        "z-ai/glm-5.3-flashx": 2168.0
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 560.32725,
+        "E1": 1102.6,
+        "E2": 2181.6,
+        "E3-elevenlabs": 1811.0,
+        "gpt-6.1-terra": 6319.1,
+        "claude-sonnet-5-5": 1533.2,
+        "z-ai/glm-5.3-flashx": 2728.3
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002253,
+        "E2": 0.0003003,
+        "E3-elevenlabs": 0.0002355,
+        "gpt-6.1-terra": 0.000716,
+        "claude-sonnet-5-5": 0.002314,
+        "z-ai/glm-5.3-flashx": 0.00023748
+      }
+    },
+    {
+      "id": "H-ZH-11",
+      "language": "zh",
+      "edits": {
+        "E0": 1,
+        "E1": 1,
+        "E2": 1,
+        "E3-elevenlabs": 1,
+        "gpt-6.1-terra": 1,
+        "claude-sonnet-5-5": 1,
+        "z-ai/glm-5.3-flashx": 2
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 697.1,
+        "E2": 1893.9,
+        "E3-elevenlabs": 766.9,
+        "gpt-6.1-terra": 2859.6,
+        "claude-sonnet-5-5": 2660.9,
+        "z-ai/glm-5.3-flashx": 2580.8
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 81.170708,
+        "E1": 778.3,
+        "E2": 1975.1,
+        "E3-elevenlabs": 1101.6,
+        "gpt-6.1-terra": 3194.3,
+        "claude-sonnet-5-5": 2995.6,
+        "z-ai/glm-5.3-flashx": 2915.5
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002337,
+        "E2": 0.0003576,
+        "E3-elevenlabs": 0.0002445,
+        "gpt-6.1-terra": 0.000725,
+        "claude-sonnet-5-5": 0.003366,
+        "z-ai/glm-5.3-flashx": 0.00011166
+      }
+    },
+    {
+      "id": "H-ZH-12",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 1077.7,
+        "E2": 1599.9,
+        "E3-elevenlabs": 708.2,
+        "gpt-6.1-terra": 2308.4,
+        "claude-sonnet-5-5": 1319.2,
+        "z-ai/glm-5.3-flashx": 1949.0
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 252.518083,
+        "E1": 1330.2,
+        "E2": 1852.4,
+        "E3-elevenlabs": 1048.8,
+        "gpt-6.1-terra": 2649.0,
+        "claude-sonnet-5-5": 1659.8,
+        "z-ai/glm-5.3-flashx": 2289.6
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0001693,
+        "E2": 0.0001924,
+        "E3-elevenlabs": 0.0001732,
+        "gpt-6.1-terra": 0.000576,
+        "claude-sonnet-5-5": 0.002596,
+        "z-ai/glm-5.3-flashx": 6.95e-05
+      }
+    },
+    {
+      "id": "H-ZH-13",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 695.4,
+        "E2": 2274.0,
+        "E3-elevenlabs": 699.0,
+        "gpt-6.1-terra": 2854.0,
+        "claude-sonnet-5-5": 1276.5,
+        "z-ai/glm-5.3-flashx": 2525.0
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 93.179625,
+        "E1": 788.6,
+        "E2": 2367.2,
+        "E3-elevenlabs": 1056.3,
+        "gpt-6.1-terra": 3211.3,
+        "claude-sonnet-5-5": 1633.8,
+        "z-ai/glm-5.3-flashx": 2882.3
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002981,
+        "E2": 0.0004454,
+        "E3-elevenlabs": 0.0003161,
+        "gpt-6.1-terra": 0.000962,
+        "claude-sonnet-5-5": 0.002886,
+        "z-ai/glm-5.3-flashx": 0.00015905
+      }
+    },
+    {
+      "id": "H-ZH-14",
+      "language": "zh",
+      "edits": {
+        "E0": 1,
+        "E1": 1,
+        "E2": 1,
+        "E3-elevenlabs": 1,
+        "gpt-6.1-terra": 1,
+        "claude-sonnet-5-5": 1,
+        "z-ai/glm-5.3-flashx": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 822.3,
+        "E2": 4407.3,
+        "E3-elevenlabs": 851.4,
+        "gpt-6.1-terra": 4177.2,
+        "claude-sonnet-5-5": 3396.9,
+        "z-ai/glm-5.3-flashx": 2904.2
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 69.716583,
+        "E1": 892.0,
+        "E2": 4477.0,
+        "E3-elevenlabs": 1196.4,
+        "gpt-6.1-terra": 4522.2,
+        "claude-sonnet-5-5": 3741.9,
+        "z-ai/glm-5.3-flashx": 3249.2
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0005305,
+        "E2": 0.0009019,
+        "E3-elevenlabs": 0.0005743,
+        "gpt-6.1-terra": 0.001576,
+        "claude-sonnet-5-5": 0.00636,
+        "z-ai/glm-5.3-flashx": 0.0003895
+      }
+    },
+    {
+      "id": "H-ZH-15",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 1,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 955.5,
+        "E2": 2200.7,
+        "E3-elevenlabs": 888.0,
+        "gpt-6.1-terra": 2476.9,
+        "claude-sonnet-5-5": 923.1,
+        "z-ai/glm-5.3-flashx": 2174.7
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 226.278167,
+        "E1": 1181.8,
+        "E2": 2427.0,
+        "E3-elevenlabs": 1228.8,
+        "gpt-6.1-terra": 2817.7,
+        "claude-sonnet-5-5": 1263.9,
+        "z-ai/glm-5.3-flashx": 2515.5
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002029,
+        "E2": 0.0002632,
+        "E3-elevenlabs": 0.000211,
+        "gpt-6.1-terra": 0.000682,
+        "claude-sonnet-5-5": 0.002146,
+        "z-ai/glm-5.3-flashx": 0.00011949
+      }
+    },
+    {
+      "id": "H-ZH-16",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 1010.0,
+        "E2": 2332.3,
+        "E3-elevenlabs": 669.2,
+        "gpt-6.1-terra": 2592.7,
+        "claude-sonnet-5-5": 1029.2,
+        "z-ai/glm-5.3-flashx": 1905.7
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 153.621834,
+        "E1": 1163.6,
+        "E2": 2485.9,
+        "E3-elevenlabs": 990.7,
+        "gpt-6.1-terra": 2914.2,
+        "claude-sonnet-5-5": 1350.7,
+        "z-ai/glm-5.3-flashx": 2227.2
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002225,
+        "E2": 0.0003425,
+        "E3-elevenlabs": 0.0002324,
+        "gpt-6.1-terra": 0.000717,
+        "claude-sonnet-5-5": 0.0023,
+        "z-ai/glm-5.3-flashx": 0.00010731
+      }
+    },
+    {
+      "id": "H-EN-07",
+      "language": "en",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 2,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 955.4,
+        "E2": 2610.5,
+        "E3-elevenlabs": 598.2,
+        "gpt-6.1-terra": 2556.4,
+        "claude-sonnet-5-5": 2482.5,
+        "z-ai/glm-5.3-flashx": 2162.7
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 179.109708,
+        "E1": 1134.5,
+        "E2": 2789.6,
+        "E3-elevenlabs": 972.0,
+        "gpt-6.1-terra": 2930.2,
+        "claude-sonnet-5-5": 2856.3,
+        "z-ai/glm-5.3-flashx": 2536.5
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002169,
+        "E2": 0.0002889,
+        "E3-elevenlabs": 0.0002262,
+        "gpt-6.1-terra": 0.000668,
+        "claude-sonnet-5-5": 0.002278,
+        "z-ai/glm-5.3-flashx": 0.00011921
+      }
+    },
+    {
+      "id": "H-EN-08",
+      "language": "en",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 600.2,
+        "E2": 1940.3,
+        "E3-elevenlabs": 559.5,
+        "gpt-6.1-terra": 2331.9,
+        "claude-sonnet-5-5": 1556.6,
+        "z-ai/glm-5.3-flashx": 2052.0
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 585.019125,
+        "E1": 1185.2,
+        "E2": 2525.3,
+        "E3-elevenlabs": 1144.5,
+        "gpt-6.1-terra": 2916.9,
+        "claude-sonnet-5-5": 2141.6,
+        "z-ai/glm-5.3-flashx": 2637.0
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002001,
+        "E2": 0.0002688,
+        "E3-elevenlabs": 0.0002091,
+        "gpt-6.1-terra": 0.000649,
+        "claude-sonnet-5-5": 0.00217,
+        "z-ai/glm-5.3-flashx": 9.449e-05
+      }
+    },
+    {
+      "id": "H-EN-09",
+      "language": "en",
+      "edits": {
+        "E0": 1,
+        "E1": 1,
+        "E2": 1,
+        "E3-elevenlabs": 1,
+        "gpt-6.1-terra": 1,
+        "claude-sonnet-5-5": 1,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 548.1,
+        "E2": 3168.9,
+        "E3-elevenlabs": 894.7,
+        "gpt-6.1-terra": 2888.1,
+        "claude-sonnet-5-5": 3340.9,
+        "z-ai/glm-5.3-flashx": 2398.5
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 270.078708,
+        "E1": 818.2,
+        "E2": 3439.0,
+        "E3-elevenlabs": 2189.6,
+        "gpt-6.1-terra": 4183.0,
+        "claude-sonnet-5-5": 4635.8,
+        "z-ai/glm-5.3-flashx": 3693.4
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002281,
+        "E2": 0.0003133,
+        "E3-elevenlabs": 0.0002386,
+        "gpt-6.1-terra": 0.000717,
+        "claude-sonnet-5-5": 0.00231,
+        "z-ai/glm-5.3-flashx": 0.0001149
+      }
+    },
+    {
+      "id": "H-EN-10",
+      "language": "en",
+      "edits": {
+        "E0": 1,
+        "E1": 1,
+        "E2": 1,
+        "E3-elevenlabs": 1,
+        "gpt-6.1-terra": 1,
+        "claude-sonnet-5-5": 1,
+        "z-ai/glm-5.3-flashx": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 706.8,
+        "E2": 2044.8,
+        "E3-elevenlabs": 633.5,
+        "gpt-6.1-terra": 3025.7,
+        "claude-sonnet-5-5": 1371.7,
+        "z-ai/glm-5.3-flashx": 2032.3
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 118.847417,
+        "E1": 825.6,
+        "E2": 2163.6,
+        "E3-elevenlabs": 1064.9,
+        "gpt-6.1-terra": 3457.1,
+        "claude-sonnet-5-5": 1803.1,
+        "z-ai/glm-5.3-flashx": 2463.7
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002421,
+        "E2": 0.0003948,
+        "E3-elevenlabs": 0.0002541,
+        "gpt-6.1-terra": 0.000737,
+        "claude-sonnet-5-5": 0.002282,
+        "z-ai/glm-5.3-flashx": 0.00012124
+      }
+    },
+    {
+      "id": "H-EN-12",
+      "language": "en",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 575.4,
+        "E2": 2283.4,
+        "E3-elevenlabs": 577.3,
+        "gpt-6.1-terra": 2623.2,
+        "claude-sonnet-5-5": 1741.7,
+        "z-ai/glm-5.3-flashx": 2524.0
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 59.415791,
+        "E1": 634.8,
+        "E2": 2342.8,
+        "E3-elevenlabs": 928.6,
+        "gpt-6.1-terra": 2974.5,
+        "claude-sonnet-5-5": 2093.0,
+        "z-ai/glm-5.3-flashx": 2875.3
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002197,
+        "E2": 0.000286,
+        "E3-elevenlabs": 0.0002293,
+        "gpt-6.1-terra": 0.000695,
+        "claude-sonnet-5-5": 0.002212,
+        "z-ai/glm-5.3-flashx": 0.00010731
+      }
+    },
+    {
+      "id": "H-EN-13",
+      "language": "en",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 542.5,
+        "E2": 1676.4,
+        "E3-elevenlabs": 906.7,
+        "gpt-6.1-terra": 3845.4,
+        "claude-sonnet-5-5": 1018.5,
+        "z-ai/glm-5.3-flashx": 2991.9
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 592.559083,
+        "E1": 1135.1,
+        "E2": 2269.0,
+        "E3-elevenlabs": 1499.3,
+        "gpt-6.1-terra": 4438.0,
+        "claude-sonnet-5-5": 1611.1,
+        "z-ai/glm-5.3-flashx": 3584.5
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002029,
+        "E2": 0.0002455,
+        "E3-elevenlabs": 0.0002107,
+        "gpt-6.1-terra": 0.000639,
+        "claude-sonnet-5-5": 0.002074,
+        "z-ai/glm-5.3-flashx": 9.338e-05
+      }
+    },
+    {
+      "id": "H-MIX-01",
+      "language": "mixed",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 1334.4,
+        "E2": 2034.3,
+        "E3-elevenlabs": 795.9,
+        "gpt-6.1-terra": 2721.5,
+        "claude-sonnet-5-5": 940.6,
+        "z-ai/glm-5.3-flashx": 4919.9
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 276.367292,
+        "E1": 1610.8,
+        "E2": 2310.7,
+        "E3-elevenlabs": 1106.1,
+        "gpt-6.1-terra": 3031.7,
+        "claude-sonnet-5-5": 1250.8,
+        "z-ai/glm-5.3-flashx": 5230.1
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0001665,
+        "E2": 0.0001917,
+        "E3-elevenlabs": 0.0001704,
+        "gpt-6.1-terra": 0.000562,
+        "claude-sonnet-5-5": 0.001872,
+        "z-ai/glm-5.3-flashx": 6.95e-05
+      }
+    },
+    {
+      "id": "H-MIX-02",
+      "language": "mixed",
+      "edits": {
+        "E0": 3,
+        "E1": 3,
+        "E2": 3,
+        "E3-elevenlabs": 3,
+        "gpt-6.1-terra": 3,
+        "claude-sonnet-5-5": 3,
+        "z-ai/glm-5.3-flashx": 3
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 743.8,
+        "E2": 2022.9,
+        "E3-elevenlabs": 657.4,
+        "gpt-6.1-terra": 2645.1,
+        "claude-sonnet-5-5": 3533.9,
+        "z-ai/glm-5.3-flashx": 4487.6
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 1467.082375,
+        "E1": 2210.9,
+        "E2": 3490.0,
+        "E3-elevenlabs": 2124.5,
+        "gpt-6.1-terra": 4112.2,
+        "claude-sonnet-5-5": 5001.0,
+        "z-ai/glm-5.3-flashx": 5954.7
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002057,
+        "E2": 0.0002828,
+        "E3-elevenlabs": 0.0002138,
+        "gpt-6.1-terra": 0.000675,
+        "claude-sonnet-5-5": 0.00535,
+        "z-ai/glm-5.3-flashx": 0.0001306
+      }
+    },
+    {
+      "id": "H-MIX-04",
+      "language": "mixed",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 927.2,
+        "E2": 2542.4,
+        "E3-elevenlabs": 636.0,
+        "gpt-6.1-terra": 3889.3,
+        "claude-sonnet-5-5": 2793.8,
+        "z-ai/glm-5.3-flashx": 2157.8
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 67.460541,
+        "E1": 994.7,
+        "E2": 2609.9,
+        "E3-elevenlabs": 1007.4,
+        "gpt-6.1-terra": 4260.7,
+        "claude-sonnet-5-5": 3165.2,
+        "z-ai/glm-5.3-flashx": 2529.2
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002253,
+        "E2": 0.0003111,
+        "E3-elevenlabs": 0.0002355,
+        "gpt-6.1-terra": 0.000723,
+        "claude-sonnet-5-5": 0.004068,
+        "z-ai/glm-5.3-flashx": 0.00013129
+      }
+    },
+    {
+      "id": "H-MIX-05",
+      "language": "mixed",
+      "edits": {
+        "E0": 2,
+        "E1": 2,
+        "E2": 3,
+        "E3-elevenlabs": 3,
+        "gpt-6.1-terra": 2,
+        "claude-sonnet-5-5": 2,
+        "z-ai/glm-5.3-flashx": 2
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 649.5,
+        "E2": 1767.0,
+        "E3-elevenlabs": 552.2,
+        "gpt-6.1-terra": 2856.4,
+        "claude-sonnet-5-5": 1430.3,
+        "z-ai/glm-5.3-flashx": 2082.5
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 92.03,
+        "E1": 741.5,
+        "E2": 1859.0,
+        "E3-elevenlabs": 877.9,
+        "gpt-6.1-terra": 3182.1,
+        "claude-sonnet-5-5": 1756.0,
+        "z-ai/glm-5.3-flashx": 2408.2
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0001998,
+        "E2": 0.0002481,
+        "E3-elevenlabs": 0.0002073,
+        "gpt-6.1-terra": 0.000654,
+        "claude-sonnet-5-5": 0.002084,
+        "z-ai/glm-5.3-flashx": 8.977e-05
+      }
+    },
+    {
+      "id": "H-MIX-06",
+      "language": "mixed",
+      "edits": {
+        "E0": 2,
+        "E1": 2,
+        "E2": 2,
+        "E3-elevenlabs": 2,
+        "gpt-6.1-terra": 2,
+        "claude-sonnet-5-5": 2,
+        "z-ai/glm-5.3-flashx": 2
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 560.7,
+        "E2": 1777.4,
+        "E3-elevenlabs": 502.3,
+        "gpt-6.1-terra": 2467.5,
+        "claude-sonnet-5-5": 2522.5,
+        "z-ai/glm-5.3-flashx": 2306.6
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 79.4805,
+        "E1": 640.2,
+        "E2": 1856.9,
+        "E3-elevenlabs": 831.2,
+        "gpt-6.1-terra": 2796.4,
+        "claude-sonnet-5-5": 2851.4,
+        "z-ai/glm-5.3-flashx": 2635.5
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0001973,
+        "E2": 0.0002556,
+        "E3-elevenlabs": 0.0002073,
+        "gpt-6.1-terra": 0.000654,
+        "claude-sonnet-5-5": 0.003066,
+        "z-ai/glm-5.3-flashx": 0.00011102
+      }
+    },
+    {
+      "id": "H-MIX-07",
+      "language": "mixed",
+      "edits": {
+        "E0": 3,
+        "E1": 3,
+        "E2": 3,
+        "E3-elevenlabs": 3,
+        "gpt-6.1-terra": 3,
+        "claude-sonnet-5-5": 3,
+        "z-ai/glm-5.3-flashx": 3
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 563.9,
+        "E2": 1957.1,
+        "E3-elevenlabs": 884.5,
+        "gpt-6.1-terra": 3368.0,
+        "claude-sonnet-5-5": 4411.3,
+        "z-ai/glm-5.3-flashx": 2297.6
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 136.044166,
+        "E1": 699.9,
+        "E2": 2093.1,
+        "E3-elevenlabs": 1192.4,
+        "gpt-6.1-terra": 3675.9,
+        "claude-sonnet-5-5": 4719.2,
+        "z-ai/glm-5.3-flashx": 2605.5
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002029,
+        "E2": 0.0002614,
+        "E3-elevenlabs": 0.0002104,
+        "gpt-6.1-terra": 0.000658,
+        "claude-sonnet-5-5": 0.006766,
+        "z-ai/glm-5.3-flashx": 0.0001175
+      }
+    },
+    {
+      "id": "H-MIX-11",
+      "language": "mixed",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 675.5,
+        "E2": 1627.0,
+        "E3-elevenlabs": 575.8,
+        "gpt-6.1-terra": 2417.0,
+        "claude-sonnet-5-5": 1038.5,
+        "z-ai/glm-5.3-flashx": 1992.2
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 102.592625,
+        "E1": 778.1,
+        "E2": 1729.6,
+        "E3-elevenlabs": 1300.1,
+        "gpt-6.1-terra": 3141.3,
+        "claude-sonnet-5-5": 1762.8,
+        "z-ai/glm-5.3-flashx": 2716.5
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002169,
+        "E2": 0.0002832,
+        "E3-elevenlabs": 0.0002259,
+        "gpt-6.1-terra": 0.000674,
+        "claude-sonnet-5-5": 0.002216,
+        "z-ai/glm-5.3-flashx": 0.00010333
+      }
+    },
+    {
+      "id": "H-MIX-13",
+      "language": "mixed",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 606.1,
+        "E2": 2078.2,
+        "E3-elevenlabs": 695.6,
+        "gpt-6.1-terra": 3422.1,
+        "claude-sonnet-5-5": 1010.6,
+        "z-ai/glm-5.3-flashx": 2608.4
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 125.404167,
+        "E1": 731.5,
+        "E2": 2203.6,
+        "E3-elevenlabs": 1045.5,
+        "gpt-6.1-terra": 3772.0,
+        "claude-sonnet-5-5": 1360.5,
+        "z-ai/glm-5.3-flashx": 2958.3
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002113,
+        "E2": 0.0002767,
+        "E3-elevenlabs": 0.00022,
+        "gpt-6.1-terra": 0.000688,
+        "claude-sonnet-5-5": 0.002198,
+        "z-ai/glm-5.3-flashx": 0.00010134
+      }
+    },
+    {
+      "id": "H-MIX-14",
+      "language": "mixed",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 985.6,
+        "E2": 3182.5,
+        "E3-elevenlabs": 811.7,
+        "gpt-6.1-terra": 2854.1,
+        "claude-sonnet-5-5": 1746.8,
+        "z-ai/glm-5.3-flashx": 2353.7
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 125.435792,
+        "E1": 1111.0,
+        "E2": 3307.9,
+        "E3-elevenlabs": 1213.0,
+        "gpt-6.1-terra": 3255.4,
+        "claude-sonnet-5-5": 2148.1,
+        "z-ai/glm-5.3-flashx": 2755.0
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002057,
+        "E2": 0.0003134,
+        "E3-elevenlabs": 0.0002141,
+        "gpt-6.1-terra": 0.000675,
+        "claude-sonnet-5-5": 0.002198,
+        "z-ai/glm-5.3-flashx": 9.972e-05
+      }
+    },
+    {
+      "id": "H-MIX-16",
+      "language": "mixed",
+      "edits": {
+        "E0": 2,
+        "E1": 2,
+        "E2": 2,
+        "E3-elevenlabs": 2,
+        "gpt-6.1-terra": 2,
+        "claude-sonnet-5-5": 2,
+        "z-ai/glm-5.3-flashx": 2
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 754.2,
+        "E2": 3166.0,
+        "E3-elevenlabs": 780.0,
+        "gpt-6.1-terra": 2734.6,
+        "claude-sonnet-5-5": 1535.4,
+        "z-ai/glm-5.3-flashx": 2243.2
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 289.416458,
+        "E1": 1043.6,
+        "E2": 3455.4,
+        "E3-elevenlabs": 1157.8,
+        "gpt-6.1-terra": 3112.4,
+        "claude-sonnet-5-5": 1913.2,
+        "z-ai/glm-5.3-flashx": 2621.0
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002393,
+        "E2": 0.0003509,
+        "E3-elevenlabs": 0.000251,
+        "gpt-6.1-terra": 0.000763,
+        "claude-sonnet-5-5": 0.002398,
+        "z-ai/glm-5.3-flashx": 0.00011726
+      }
+    },
+    {
+      "id": "R-ZH-01",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 833.5,
+        "E2": 2535.5,
+        "E3-elevenlabs": 563.0,
+        "gpt-6.1-terra": 4097.0,
+        "claude-sonnet-5-5": 3666.4,
+        "z-ai/glm-5.3-flashx": 2268.5
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 225.42425,
+        "E1": 1058.9,
+        "E2": 2760.9,
+        "E3-elevenlabs": 858.3,
+        "gpt-6.1-terra": 4392.3,
+        "claude-sonnet-5-5": 3961.7,
+        "z-ai/glm-5.3-flashx": 2563.8
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002508,
+        "E2": 0.0003465,
+        "E3-elevenlabs": 0.0002615,
+        "gpt-6.1-terra": 0.000809,
+        "claude-sonnet-5-5": 0.005672,
+        "z-ai/glm-5.3-flashx": 0.00015749
+      }
+    },
+    {
+      "id": "R-ZH-03",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 5,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 858.6,
+        "E2": 2001.7,
+        "E3-elevenlabs": 601.0,
+        "gpt-6.1-terra": 2738.9,
+        "claude-sonnet-5-5": 2039.5,
+        "z-ai/glm-5.3-flashx": 1814.7
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 242.8365,
+        "E1": 1101.4,
+        "E2": 2244.5,
+        "E3-elevenlabs": 921.6,
+        "gpt-6.1-terra": 3059.5,
+        "claude-sonnet-5-5": 2360.1,
+        "z-ai/glm-5.3-flashx": 2135.3
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002546,
+        "E2": 0.000318,
+        "E3-elevenlabs": 0.0002547,
+        "gpt-6.1-terra": 0.000759,
+        "claude-sonnet-5-5": 0.00237,
+        "z-ai/glm-5.3-flashx": 0.00011763
+      }
+    },
+    {
+      "id": "R-ZH-04",
+      "language": "zh",
+      "edits": {
+        "E0": 1,
+        "E1": 1,
+        "E2": 1,
+        "E3-elevenlabs": 1,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 647.9,
+        "E2": 2783.4,
+        "E3-elevenlabs": 720.7,
+        "gpt-6.1-terra": 2823.8,
+        "claude-sonnet-5-5": 1173.5,
+        "z-ai/glm-5.3-flashx": 3485.5
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 354.629833,
+        "E1": 1002.5,
+        "E2": 3138.0,
+        "E3-elevenlabs": 1075.3,
+        "gpt-6.1-terra": 3178.4,
+        "claude-sonnet-5-5": 1528.1,
+        "z-ai/glm-5.3-flashx": 3840.1
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002561,
+        "E2": 0.0003521,
+        "E3-elevenlabs": 0.0002696,
+        "gpt-6.1-terra": 0.000828,
+        "claude-sonnet-5-5": 0.002592,
+        "z-ai/glm-5.3-flashx": 0.00012721
+      }
+    },
+    {
+      "id": "R-ZH-05",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 762.8,
+        "E2": 2858.5,
+        "E3-elevenlabs": 939.0,
+        "gpt-6.1-terra": 2678.3,
+        "claude-sonnet-5-5": 3036.5,
+        "z-ai/glm-5.3-flashx": 2691.6
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 668.533083,
+        "E1": 1431.3,
+        "E2": 3527.0,
+        "E3-elevenlabs": 1607.5,
+        "gpt-6.1-terra": 3346.8,
+        "claude-sonnet-5-5": 3705.0,
+        "z-ai/glm-5.3-flashx": 3360.1
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002505,
+        "E2": 0.0003354,
+        "E3-elevenlabs": 0.0002634,
+        "gpt-6.1-terra": 0.000783,
+        "claude-sonnet-5-5": 0.002506,
+        "z-ai/glm-5.3-flashx": 0.00012883
+      }
+    },
+    {
+      "id": "R-ZH-06",
+      "language": "zh",
+      "edits": {
+        "E0": 4,
+        "E1": 4,
+        "E2": 4,
+        "E3-elevenlabs": 4,
+        "gpt-6.1-terra": 2,
+        "claude-sonnet-5-5": 4,
+        "z-ai/glm-5.3-flashx": 2
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 858.7,
+        "E2": 7651.9,
+        "E3-elevenlabs": 779.1,
+        "gpt-6.1-terra": 4726.8,
+        "claude-sonnet-5-5": 2147.8,
+        "z-ai/glm-5.3-flashx": 2405.2
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 179.200291,
+        "E1": 1037.9,
+        "E2": 7831.1,
+        "E3-elevenlabs": 1089.5,
+        "gpt-6.1-terra": 5037.2,
+        "claude-sonnet-5-5": 2458.2,
+        "z-ai/glm-5.3-flashx": 2715.6
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0006064,
+        "E2": 0.0009846,
+        "E3-elevenlabs": 0.0006599,
+        "gpt-6.1-terra": 0.00187,
+        "claude-sonnet-5-5": 0.00527,
+        "z-ai/glm-5.3-flashx": 0.00034759
+      }
+    },
+    {
+      "id": "R-ZH-07",
+      "language": "zh",
+      "edits": {
+        "E0": 1,
+        "E1": 1,
+        "E2": 1,
+        "E3-elevenlabs": 1,
+        "gpt-6.1-terra": 1,
+        "claude-sonnet-5-5": 1,
+        "z-ai/glm-5.3-flashx": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 531.4,
+        "E2": 1710.4,
+        "E3-elevenlabs": 530.2,
+        "gpt-6.1-terra": 2405.4,
+        "claude-sonnet-5-5": 1065.7,
+        "z-ai/glm-5.3-flashx": 3339.8
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 321.559375,
+        "E1": 853.0,
+        "E2": 2032.0,
+        "E3-elevenlabs": 871.5,
+        "gpt-6.1-terra": 2746.7,
+        "claude-sonnet-5-5": 1407.0,
+        "z-ai/glm-5.3-flashx": 3681.1
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0001973,
+        "E2": 0.0002324,
+        "E3-elevenlabs": 0.0002045,
+        "gpt-6.1-terra": 0.000646,
+        "claude-sonnet-5-5": 0.00202,
+        "z-ai/glm-5.3-flashx": 8.741e-05
+      }
+    },
+    {
+      "id": "R-ZH-08",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 590.2,
+        "E2": 3183.2,
+        "E3-elevenlabs": 705.9,
+        "gpt-6.1-terra": 2866.6,
+        "claude-sonnet-5-5": 2435.2,
+        "z-ai/glm-5.3-flashx": 3555.2
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 278.718334,
+        "E1": 868.9,
+        "E2": 3461.9,
+        "E3-elevenlabs": 1088.1,
+        "gpt-6.1-terra": 3248.8,
+        "claude-sonnet-5-5": 2817.4,
+        "z-ai/glm-5.3-flashx": 3937.4
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002561,
+        "E2": 0.0003449,
+        "E3-elevenlabs": 0.0002702,
+        "gpt-6.1-terra": 0.000799,
+        "claude-sonnet-5-5": 0.002464,
+        "z-ai/glm-5.3-flashx": 0.00015772
+      }
+    },
+    {
+      "id": "R-ZH-10",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 648.5,
+        "E2": 2984.4,
+        "E3-elevenlabs": 947.4,
+        "gpt-6.1-terra": 2739.9,
+        "claude-sonnet-5-5": 1982.7,
+        "z-ai/glm-5.3-flashx": 2361.5
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 240.810291,
+        "E1": 889.3,
+        "E2": 3225.2,
+        "E3-elevenlabs": 1316.9,
+        "gpt-6.1-terra": 3109.4,
+        "claude-sonnet-5-5": 2352.2,
+        "z-ai/glm-5.3-flashx": 2731.0
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002309,
+        "E2": 0.000299,
+        "E3-elevenlabs": 0.0002411,
+        "gpt-6.1-terra": 0.000722,
+        "claude-sonnet-5-5": 0.002352,
+        "z-ai/glm-5.3-flashx": 0.00011254
+      }
+    },
+    {
+      "id": "R-MIX-01",
+      "language": "mixed",
+      "edits": {
+        "E0": 2,
+        "E1": 2,
+        "E2": 2,
+        "E3-elevenlabs": 1,
+        "gpt-6.1-terra": 2,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 2
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 629.3,
+        "E2": 3178.4,
+        "E3-elevenlabs": 654.6,
+        "gpt-6.1-terra": 2742.8,
+        "claude-sonnet-5-5": 2399.0,
+        "z-ai/glm-5.3-flashx": 2397.2
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 157.473708,
+        "E1": 786.8,
+        "E2": 3335.9,
+        "E3-elevenlabs": 999.8,
+        "gpt-6.1-terra": 3088.0,
+        "claude-sonnet-5-5": 2744.2,
+        "z-ai/glm-5.3-flashx": 2742.4
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002393,
+        "E2": 0.0003389,
+        "E3-elevenlabs": 0.0002566,
+        "gpt-6.1-terra": 0.000745,
+        "claude-sonnet-5-5": 0.00248,
+        "z-ai/glm-5.3-flashx": 0.00016161
+      }
+    },
+    {
+      "id": "R-MIX-04",
+      "language": "mixed",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 782.6,
+        "E2": 2774.5,
+        "E3-elevenlabs": 724.7,
+        "gpt-6.1-terra": 4495.0,
+        "claude-sonnet-5-5": 1797.7,
+        "z-ai/glm-5.3-flashx": 1992.8
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 319.527125,
+        "E1": 1102.1,
+        "E2": 3094.0,
+        "E3-elevenlabs": 1094.2,
+        "gpt-6.1-terra": 4864.5,
+        "claude-sonnet-5-5": 2167.2,
+        "z-ai/glm-5.3-flashx": 2362.3
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002533,
+        "E2": 0.0003457,
+        "E3-elevenlabs": 0.0002665,
+        "gpt-6.1-terra": 0.000799,
+        "claude-sonnet-5-5": 0.002594,
+        "z-ai/glm-5.3-flashx": 0.00013406
+      }
+    },
+    {
+      "id": "R-MIX-06",
+      "language": "mixed",
+      "edits": {
+        "E0": 3,
+        "E1": 3,
+        "E2": 7,
+        "E3-elevenlabs": 3,
+        "gpt-6.1-terra": 1,
+        "claude-sonnet-5-5": 3,
+        "z-ai/glm-5.3-flashx": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 542.7,
+        "E2": 2175.0,
+        "E3-elevenlabs": 637.4,
+        "gpt-6.1-terra": 2797.6,
+        "claude-sonnet-5-5": 4773.2,
+        "z-ai/glm-5.3-flashx": 2312.0
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 100.075334,
+        "E1": 642.8,
+        "E2": 2275.1,
+        "E3-elevenlabs": 962.5,
+        "gpt-6.1-terra": 3122.7,
+        "claude-sonnet-5-5": 5098.3,
+        "z-ai/glm-5.3-flashx": 2637.1
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002393,
+        "E2": 0.0003216,
+        "E3-elevenlabs": 0.0002513,
+        "gpt-6.1-terra": 0.00075,
+        "claude-sonnet-5-5": 0.00617,
+        "z-ai/glm-5.3-flashx": 0.00011476
+      }
+    },
+    {
+      "id": "R-MIX-07",
+      "language": "mixed",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 654.8,
+        "E2": 1886.9,
+        "E3-elevenlabs": 568.4,
+        "gpt-6.1-terra": 3174.8,
+        "claude-sonnet-5-5": 1772.2,
+        "z-ai/glm-5.3-flashx": 1868.7
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 207.888458,
+        "E1": 862.7,
+        "E2": 2094.8,
+        "E3-elevenlabs": 942.7,
+        "gpt-6.1-terra": 3549.1,
+        "claude-sonnet-5-5": 2146.5,
+        "z-ai/glm-5.3-flashx": 2243.0
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0001914,
+        "E2": 0.0002376,
+        "E3-elevenlabs": 0.000198,
+        "gpt-6.1-terra": 0.000624,
+        "claude-sonnet-5-5": 0.002028,
+        "z-ai/glm-5.3-flashx": 8.667e-05
+      }
+    },
+    {
+      "id": "R-MIX-08",
+      "language": "mixed",
+      "edits": {
+        "E0": 2,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 698.1,
+        "E2": 2857.9,
+        "E3-elevenlabs": 544.9,
+        "gpt-6.1-terra": 4355.3,
+        "claude-sonnet-5-5": 3840.4,
+        "z-ai/glm-5.3-flashx": 2481.5
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 66.937875,
+        "E1": 765.0,
+        "E2": 2924.8,
+        "E3-elevenlabs": 859.9,
+        "gpt-6.1-terra": 4670.3,
+        "claude-sonnet-5-5": 4155.4,
+        "z-ai/glm-5.3-flashx": 2796.5
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002312,
+        "E2": 0.0003279,
+        "E3-elevenlabs": 0.0002476,
+        "gpt-6.1-terra": 0.000759,
+        "claude-sonnet-5-5": 0.0047,
+        "z-ai/glm-5.3-flashx": 0.00014527
+      }
+    },
+    {
+      "id": "R-MIX-10",
+      "language": "mixed",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 616.0,
+        "E2": 2361.1,
+        "E3-elevenlabs": 670.4,
+        "gpt-6.1-terra": 2871.4,
+        "claude-sonnet-5-5": 1480.2,
+        "z-ai/glm-5.3-flashx": 2115.8
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 234.221875,
+        "E1": 850.2,
+        "E2": 2595.3,
+        "E3-elevenlabs": 980.3,
+        "gpt-6.1-terra": 3181.3,
+        "claude-sonnet-5-5": 1790.1,
+        "z-ai/glm-5.3-flashx": 2425.7
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002533,
+        "E2": 0.0003515,
+        "E3-elevenlabs": 0.0002693,
+        "gpt-6.1-terra": 0.000813,
+        "claude-sonnet-5-5": 0.002466,
+        "z-ai/glm-5.3-flashx": 0.0001598
+      }
+    },
+    {
+      "id": "QP-01",
+      "language": "en",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 692.4,
+        "E2": 2226.6,
+        "E3-elevenlabs": 657.5,
+        "gpt-6.1-terra": 3526.0,
+        "claude-sonnet-5-5": 2275.2,
+        "z-ai/glm-5.3-flashx": 2380.2
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 218.166583,
+        "E1": 910.6,
+        "E2": 2444.8,
+        "E3-elevenlabs": 966.6,
+        "gpt-6.1-terra": 3835.1,
+        "claude-sonnet-5-5": 2584.3,
+        "z-ai/glm-5.3-flashx": 2689.3
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002393,
+        "E2": 0.0003086,
+        "E3-elevenlabs": 0.0002516,
+        "gpt-6.1-terra": 0.000737,
+        "claude-sonnet-5-5": 0.002468,
+        "z-ai/glm-5.3-flashx": 0.00013249
+      }
+    },
+    {
+      "id": "QP-02",
+      "language": "en",
+      "edits": {
+        "E0": 1,
+        "E1": 1,
+        "E2": 1,
+        "E3-elevenlabs": 1,
+        "gpt-6.1-terra": 1,
+        "claude-sonnet-5-5": 1,
+        "z-ai/glm-5.3-flashx": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 620.2,
+        "E2": 2448.8,
+        "E3-elevenlabs": 1261.7,
+        "gpt-6.1-terra": 2949.2,
+        "claude-sonnet-5-5": 2017.7,
+        "z-ai/glm-5.3-flashx": 1778.6
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 1089.132208,
+        "E1": 1709.3,
+        "E2": 3537.9,
+        "E3-elevenlabs": 2350.8,
+        "gpt-6.1-terra": 4038.3,
+        "claude-sonnet-5-5": 3106.8,
+        "z-ai/glm-5.3-flashx": 2867.7
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002309,
+        "E2": 0.0003041,
+        "E3-elevenlabs": 0.0002411,
+        "gpt-6.1-terra": 0.000721,
+        "claude-sonnet-5-5": 0.002328,
+        "z-ai/glm-5.3-flashx": 0.00011453
+      }
+    },
+    {
+      "id": "QP-03",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 585.7,
+        "E2": 1834.0,
+        "E3-elevenlabs": 576.1,
+        "gpt-6.1-terra": 3299.5,
+        "claude-sonnet-5-5": 1217.4,
+        "z-ai/glm-5.3-flashx": 2303.5
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 185.297666,
+        "E1": 771.0,
+        "E2": 2019.3,
+        "E3-elevenlabs": 874.6,
+        "gpt-6.1-terra": 3598.0,
+        "claude-sonnet-5-5": 1515.9,
+        "z-ai/glm-5.3-flashx": 2602.0
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002085,
+        "E2": 0.000261,
+        "E3-elevenlabs": 0.0002169,
+        "gpt-6.1-terra": 0.000709,
+        "claude-sonnet-5-5": 0.002342,
+        "z-ai/glm-5.3-flashx": 9.736e-05
+      }
+    },
+    {
+      "id": "QP-04",
+      "language": "zh",
+      "edits": {
+        "E0": 3,
+        "E1": 3,
+        "E2": 3,
+        "E3-elevenlabs": 3,
+        "gpt-6.1-terra": 3,
+        "claude-sonnet-5-5": 3,
+        "z-ai/glm-5.3-flashx": 3
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 610.0,
+        "E2": 3059.2,
+        "E3-elevenlabs": 785.6,
+        "gpt-6.1-terra": 2859.8,
+        "claude-sonnet-5-5": 3146.6,
+        "z-ai/glm-5.3-flashx": 2408.4
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 205.50175,
+        "E1": 815.5,
+        "E2": 3264.7,
+        "E3-elevenlabs": 1122.3,
+        "gpt-6.1-terra": 3196.5,
+        "claude-sonnet-5-5": 3483.3,
+        "z-ai/glm-5.3-flashx": 2745.1
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002673,
+        "E2": 0.0003339,
+        "E3-elevenlabs": 0.000282,
+        "gpt-6.1-terra": 0.000863,
+        "claude-sonnet-5-5": 0.004964,
+        "z-ai/glm-5.3-flashx": 0.0002054
+      }
+    },
+    {
+      "id": "QP-06",
+      "language": "zh",
+      "edits": {
+        "E0": 3,
+        "E1": 3,
+        "E2": 4,
+        "E3-elevenlabs": 3,
+        "gpt-6.1-terra": 3,
+        "claude-sonnet-5-5": 3,
+        "z-ai/glm-5.3-flashx": 3
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 657.2,
+        "E2": 2460.0,
+        "E3-elevenlabs": 567.6,
+        "gpt-6.1-terra": 2756.5,
+        "claude-sonnet-5-5": 1131.8,
+        "z-ai/glm-5.3-flashx": 1938.3
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 192.757917,
+        "E1": 850.0,
+        "E2": 2652.8,
+        "E3-elevenlabs": 863.7,
+        "gpt-6.1-terra": 3052.6,
+        "claude-sonnet-5-5": 1427.9,
+        "z-ai/glm-5.3-flashx": 2234.4
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002197,
+        "E2": 0.0002655,
+        "E3-elevenlabs": 0.0002293,
+        "gpt-6.1-terra": 0.000722,
+        "claude-sonnet-5-5": 0.00237,
+        "z-ai/glm-5.3-flashx": 0.00010495
+      }
+    },
+    {
+      "id": "QP-07",
+      "language": "mixed",
+      "edits": {
+        "E0": 3,
+        "E1": 3,
+        "E2": 3,
+        "E3-elevenlabs": 3,
+        "gpt-6.1-terra": 3,
+        "claude-sonnet-5-5": 3,
+        "z-ai/glm-5.3-flashx": 3
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 619.0,
+        "E2": 1867.7,
+        "E3-elevenlabs": 641.2,
+        "gpt-6.1-terra": 2826.2,
+        "claude-sonnet-5-5": 1664.5,
+        "z-ai/glm-5.3-flashx": 2527.6
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 371.236291,
+        "E1": 990.2,
+        "E2": 2238.9,
+        "E3-elevenlabs": 1062.1,
+        "gpt-6.1-terra": 3247.1,
+        "claude-sonnet-5-5": 2085.4,
+        "z-ai/glm-5.3-flashx": 2948.5
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002872,
+        "E2": 0.0004609,
+        "E3-elevenlabs": 0.000304,
+        "gpt-6.1-terra": 0.000878,
+        "claude-sonnet-5-5": 0.002754,
+        "z-ai/glm-5.3-flashx": 0.00016868
+      }
+    },
+    {
+      "id": "QP-10",
+      "language": "en",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 685.8,
+        "E2": 2563.9,
+        "E3-elevenlabs": 664.8,
+        "gpt-6.1-terra": 2538.9,
+        "claude-sonnet-5-5": 1412.6,
+        "z-ai/glm-5.3-flashx": 1647.0
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 282.592834,
+        "E1": 968.4,
+        "E2": 2846.5,
+        "E3-elevenlabs": 1186.7,
+        "gpt-6.1-terra": 3060.8,
+        "claude-sonnet-5-5": 1934.5,
+        "z-ai/glm-5.3-flashx": 2168.9
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002365,
+        "E2": 0.0002902,
+        "E3-elevenlabs": 0.0002479,
+        "gpt-6.1-terra": 0.000723,
+        "claude-sonnet-5-5": 0.002394,
+        "z-ai/glm-5.3-flashx": 0.00011726
+      }
+    },
+    {
+      "id": "QP-11",
+      "language": "en",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 774.9,
+        "E2": 3644.8,
+        "E3-elevenlabs": 859.1,
+        "gpt-6.1-terra": 2700.1,
+        "claude-sonnet-5-5": 1901.3,
+        "z-ai/glm-5.3-flashx": 2221.8
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 336.089666,
+        "E1": 1111.0,
+        "E2": 3980.9,
+        "E3-elevenlabs": 1251.3,
+        "gpt-6.1-terra": 3092.3,
+        "claude-sonnet-5-5": 2293.5,
+        "z-ai/glm-5.3-flashx": 2614.0
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002309,
+        "E2": 0.0003182,
+        "E3-elevenlabs": 0.000242,
+        "gpt-6.1-terra": 0.000718,
+        "claude-sonnet-5-5": 0.00236,
+        "z-ai/glm-5.3-flashx": 0.00012652
+      }
+    },
+    {
+      "id": "QP-12",
+      "language": "mixed",
+      "edits": {
+        "E0": 1,
+        "E1": 5,
+        "E2": 1,
+        "E3-elevenlabs": 1,
+        "gpt-6.1-terra": 1,
+        "claude-sonnet-5-5": 1,
+        "z-ai/glm-5.3-flashx": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 647.9,
+        "E2": 1981.1,
+        "E3-elevenlabs": 719.5,
+        "gpt-6.1-terra": 2784.2,
+        "claude-sonnet-5-5": 2521.8,
+        "z-ai/glm-5.3-flashx": 2990.4
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 197.547584,
+        "E1": 845.4,
+        "E2": 2178.6,
+        "E3-elevenlabs": 1024.6,
+        "gpt-6.1-terra": 3089.3,
+        "claude-sonnet-5-5": 2826.9,
+        "z-ai/glm-5.3-flashx": 3295.5
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002452,
+        "E2": 0.0003137,
+        "E3-elevenlabs": 0.0002603,
+        "gpt-6.1-terra": 0.000785,
+        "claude-sonnet-5-5": 0.00366,
+        "z-ai/glm-5.3-flashx": 0.00012323
+      }
+    },
+    {
+      "id": "QP-13",
+      "language": "zh",
+      "edits": {
+        "E0": 2,
+        "E1": 2,
+        "E2": 2,
+        "E3-elevenlabs": 2,
+        "gpt-6.1-terra": 2,
+        "claude-sonnet-5-5": 2,
+        "z-ai/glm-5.3-flashx": 2
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 942.0,
+        "E2": 2776.3,
+        "E3-elevenlabs": 687.0,
+        "gpt-6.1-terra": 2838.6,
+        "claude-sonnet-5-5": 1480.9,
+        "z-ai/glm-5.3-flashx": 1983.0
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 175.38775,
+        "E1": 1117.4,
+        "E2": 2951.7,
+        "E3-elevenlabs": 1024.4,
+        "gpt-6.1-terra": 3176.0,
+        "claude-sonnet-5-5": 1818.3,
+        "z-ai/glm-5.3-flashx": 2320.4
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002505,
+        "E2": 0.0003138,
+        "E3-elevenlabs": 0.0002637,
+        "gpt-6.1-terra": 0.000801,
+        "claude-sonnet-5-5": 0.002568,
+        "z-ai/glm-5.3-flashx": 0.00013763
+      }
+    },
+    {
+      "id": "QP-14",
+      "language": "mixed",
+      "edits": {
+        "E0": 2,
+        "E1": 2,
+        "E2": 2,
+        "E3-elevenlabs": 2,
+        "gpt-6.1-terra": 2,
+        "claude-sonnet-5-5": 2,
+        "z-ai/glm-5.3-flashx": 2
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 799.7,
+        "E2": 2592.3,
+        "E3-elevenlabs": 891.6,
+        "gpt-6.1-terra": 3190.8,
+        "claude-sonnet-5-5": 1912.5,
+        "z-ai/glm-5.3-flashx": 1799.7
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 631.549959,
+        "E1": 1431.2,
+        "E2": 3223.8,
+        "E3-elevenlabs": 1635.8,
+        "gpt-6.1-terra": 3935.0,
+        "claude-sonnet-5-5": 2656.7,
+        "z-ai/glm-5.3-flashx": 2543.9
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002116,
+        "E2": 0.0002798,
+        "E3-elevenlabs": 0.0002206,
+        "gpt-6.1-terra": 0.000694,
+        "claude-sonnet-5-5": 0.002188,
+        "z-ai/glm-5.3-flashx": 0.00010134
+      }
+    },
+    {
+      "id": "QP-15",
+      "language": "mixed",
+      "edits": {
+        "E0": 4,
+        "E1": 5,
+        "E2": 5,
+        "E3-elevenlabs": 5,
+        "gpt-6.1-terra": 3,
+        "claude-sonnet-5-5": 3,
+        "z-ai/glm-5.3-flashx": 6
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 658.2,
+        "E2": 4286.2,
+        "E3-elevenlabs": 662.7,
+        "gpt-6.1-terra": 2979.5,
+        "claude-sonnet-5-5": 2818.9,
+        "z-ai/glm-5.3-flashx": 2364.3
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 328.846792,
+        "E1": 987.0,
+        "E2": 4615.0,
+        "E3-elevenlabs": 1123.4,
+        "gpt-6.1-terra": 3440.2,
+        "claude-sonnet-5-5": 3279.6,
+        "z-ai/glm-5.3-flashx": 2825.0
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.00029,
+        "E2": 0.000412,
+        "E3-elevenlabs": 0.00029,
+        "gpt-6.1-terra": 0.000824,
+        "claude-sonnet-5-5": 0.004384,
+        "z-ai/glm-5.3-flashx": 0.00020026
+      }
+    },
+    {
+      "id": "QP-18",
+      "language": "en",
+      "edits": {
+        "E0": 1,
+        "E1": 1,
+        "E2": 1,
+        "E3-elevenlabs": 1,
+        "gpt-6.1-terra": 1,
+        "claude-sonnet-5-5": 1,
+        "z-ai/glm-5.3-flashx": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 718.5,
+        "E2": 2745.1,
+        "E3-elevenlabs": 954.2,
+        "gpt-6.1-terra": 2572.2,
+        "claude-sonnet-5-5": 1065.7,
+        "z-ai/glm-5.3-flashx": 1829.9
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 438.9265,
+        "E1": 1157.4,
+        "E2": 3184.0,
+        "E3-elevenlabs": 1478.9,
+        "gpt-6.1-terra": 3096.9,
+        "claude-sonnet-5-5": 1590.4,
+        "z-ai/glm-5.3-flashx": 2354.6
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002477,
+        "E2": 0.0003254,
+        "E3-elevenlabs": 0.0002612,
+        "gpt-6.1-terra": 0.000754,
+        "claude-sonnet-5-5": 0.002578,
+        "z-ai/glm-5.3-flashx": 0.00012633
+      }
+    },
+    {
+      "id": "QP-19",
+      "language": "en",
+      "edits": {
+        "E0": 2,
+        "E1": 2,
+        "E2": 2,
+        "E3-elevenlabs": 3,
+        "gpt-6.1-terra": 5,
+        "claude-sonnet-5-5": 2,
+        "z-ai/glm-5.3-flashx": 5
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 759.9,
+        "E2": 4647.3,
+        "E3-elevenlabs": 1630.2,
+        "gpt-6.1-terra": 4548.6,
+        "claude-sonnet-5-5": 2288.2,
+        "z-ai/glm-5.3-flashx": 2218.9
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 248.537708,
+        "E1": 1008.4,
+        "E2": 4895.8,
+        "E3-elevenlabs": 1937.9,
+        "gpt-6.1-terra": 4856.3,
+        "claude-sonnet-5-5": 2595.9,
+        "z-ai/glm-5.3-flashx": 2526.6
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0003454,
+        "E2": 0.0005223,
+        "E3-elevenlabs": 0.0003756,
+        "gpt-6.1-terra": 0.001032,
+        "claude-sonnet-5-5": 0.003342,
+        "z-ai/glm-5.3-flashx": 0.00020584
+      }
+    },
+    {
+      "id": "QP-20",
+      "language": "en",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 826.2,
+        "E2": 2327.1,
+        "E3-elevenlabs": 666.2,
+        "gpt-6.1-terra": 2523.0,
+        "claude-sonnet-5-5": 917.9,
+        "z-ai/glm-5.3-flashx": 1833.3
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 265.921291,
+        "E1": 1092.1,
+        "E2": 2593.0,
+        "E3-elevenlabs": 1046.6,
+        "gpt-6.1-terra": 2903.4,
+        "claude-sonnet-5-5": 1298.3,
+        "z-ai/glm-5.3-flashx": 2213.7
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002365,
+        "E2": 0.0003076,
+        "E3-elevenlabs": 0.0002479,
+        "gpt-6.1-terra": 0.000737,
+        "claude-sonnet-5-5": 0.00238,
+        "z-ai/glm-5.3-flashx": 0.00011925
+      }
+    },
+    {
+      "id": "QP-21",
+      "language": "en",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 574.3,
+        "E2": 3667.7,
+        "E3-elevenlabs": 666.8,
+        "gpt-6.1-terra": 2639.2,
+        "claude-sonnet-5-5": 1172.7,
+        "z-ai/glm-5.3-flashx": 2261.3
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 177.107833,
+        "E1": 751.4,
+        "E2": 3844.8,
+        "E3-elevenlabs": 1035.2,
+        "gpt-6.1-terra": 3007.6,
+        "claude-sonnet-5-5": 1541.1,
+        "z-ai/glm-5.3-flashx": 2629.7
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002477,
+        "E2": 0.0003281,
+        "E3-elevenlabs": 0.0002603,
+        "gpt-6.1-terra": 0.000751,
+        "claude-sonnet-5-5": 0.002352,
+        "z-ai/glm-5.3-flashx": 0.00012522
+      }
+    },
+    {
+      "id": "QP-22",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 635.2,
+        "E2": 3062.2,
+        "E3-elevenlabs": 657.2,
+        "gpt-6.1-terra": 2590.3,
+        "claude-sonnet-5-5": 1454.7,
+        "z-ai/glm-5.3-flashx": 2252.1
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 203.175041,
+        "E1": 838.4,
+        "E2": 3265.4,
+        "E3-elevenlabs": 954.3,
+        "gpt-6.1-terra": 2887.4,
+        "claude-sonnet-5-5": 1751.8,
+        "z-ai/glm-5.3-flashx": 2549.2
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002337,
+        "E2": 0.0002898,
+        "E3-elevenlabs": 0.0002448,
+        "gpt-6.1-terra": 0.000779,
+        "claude-sonnet-5-5": 0.002468,
+        "z-ai/glm-5.3-flashx": 0.00011129
+      }
+    },
+    {
+      "id": "QP-23",
+      "language": "zh",
+      "edits": {
+        "E0": 1,
+        "E1": 1,
+        "E2": 1,
+        "E3-elevenlabs": 8,
+        "gpt-6.1-terra": 1,
+        "claude-sonnet-5-5": 1,
+        "z-ai/glm-5.3-flashx": 8
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 651.3,
+        "E2": 2197.4,
+        "E3-elevenlabs": 924.8,
+        "gpt-6.1-terra": 2995.2,
+        "claude-sonnet-5-5": 1143.7,
+        "z-ai/glm-5.3-flashx": 2049.0
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 237.998042,
+        "E1": 889.3,
+        "E2": 2435.4,
+        "E3-elevenlabs": 1217.2,
+        "gpt-6.1-terra": 3287.6,
+        "claude-sonnet-5-5": 1436.1,
+        "z-ai/glm-5.3-flashx": 2341.4
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002365,
+        "E2": 0.0002956,
+        "E3-elevenlabs": 0.0002476,
+        "gpt-6.1-terra": 0.000739,
+        "claude-sonnet-5-5": 0.002428,
+        "z-ai/glm-5.3-flashx": 0.00010097
+      }
+    },
+    {
+      "id": "QP-24",
+      "language": "en",
+      "edits": {
+        "E0": 3,
+        "E1": 3,
+        "E2": 3,
+        "E3-elevenlabs": 1,
+        "gpt-6.1-terra": 3,
+        "claude-sonnet-5-5": 3,
+        "z-ai/glm-5.3-flashx": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 872.7,
+        "E2": 2709.4,
+        "E3-elevenlabs": 795.7,
+        "gpt-6.1-terra": 2515.2,
+        "claude-sonnet-5-5": 1249.1,
+        "z-ai/glm-5.3-flashx": 1773.9
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 237.838708,
+        "E1": 1110.5,
+        "E2": 2947.2,
+        "E3-elevenlabs": 1139.9,
+        "gpt-6.1-terra": 2859.4,
+        "claude-sonnet-5-5": 1593.3,
+        "z-ai/glm-5.3-flashx": 2118.1
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002253,
+        "E2": 0.0002997,
+        "E3-elevenlabs": 0.0002411,
+        "gpt-6.1-terra": 0.00071,
+        "claude-sonnet-5-5": 0.002376,
+        "z-ai/glm-5.3-flashx": 0.00011291
+      }
+    },
+    {
+      "id": "QP-26",
+      "language": "zh",
+      "edits": {
+        "E0": 4,
+        "E1": 6,
+        "E2": 4,
+        "E3-elevenlabs": 4,
+        "gpt-6.1-terra": 4,
+        "claude-sonnet-5-5": 4,
+        "z-ai/glm-5.3-flashx": 6
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 590.2,
+        "E2": 2514.4,
+        "E3-elevenlabs": 673.1,
+        "gpt-6.1-terra": 2997.2,
+        "claude-sonnet-5-5": 2736.9,
+        "z-ai/glm-5.3-flashx": 2271.1
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 190.841125,
+        "E1": 781.0,
+        "E2": 2705.2,
+        "E3-elevenlabs": 985.0,
+        "gpt-6.1-terra": 3309.1,
+        "claude-sonnet-5-5": 3048.8,
+        "z-ai/glm-5.3-flashx": 2583.0
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002735,
+        "E2": 0.0003628,
+        "E3-elevenlabs": 0.0002887,
+        "gpt-6.1-terra": 0.00089,
+        "claude-sonnet-5-5": 0.00508,
+        "z-ai/glm-5.3-flashx": 0.00017461
+      }
+    },
+    {
+      "id": "QP-27",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 1,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 804.2,
+        "E2": 2377.2,
+        "E3-elevenlabs": 692.0,
+        "gpt-6.1-terra": 2705.2,
+        "claude-sonnet-5-5": 1244.5,
+        "z-ai/glm-5.3-flashx": 2484.6
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 232.8505,
+        "E1": 1037.1,
+        "E2": 2610.1,
+        "E3-elevenlabs": 986.4,
+        "gpt-6.1-terra": 2999.6,
+        "claude-sonnet-5-5": 1538.9,
+        "z-ai/glm-5.3-flashx": 2779.0
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002645,
+        "E2": 0.0003283,
+        "E3-elevenlabs": 0.0002789,
+        "gpt-6.1-terra": 0.000864,
+        "claude-sonnet-5-5": 0.002704,
+        "z-ai/glm-5.3-flashx": 0.00013716
+      }
+    },
+    {
+      "id": "QP-28",
+      "language": "zh",
+      "edits": {
+        "E0": 1,
+        "E1": 1,
+        "E2": 1,
+        "E3-elevenlabs": 1,
+        "gpt-6.1-terra": 1,
+        "claude-sonnet-5-5": 1,
+        "z-ai/glm-5.3-flashx": 1
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 878.1,
+        "E2": 2970.3,
+        "E3-elevenlabs": 749.9,
+        "gpt-6.1-terra": 2771.1,
+        "claude-sonnet-5-5": 1286.7,
+        "z-ai/glm-5.3-flashx": 2188.8
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 391.928583,
+        "E1": 1270.0,
+        "E2": 3362.2,
+        "E3-elevenlabs": 1141.8,
+        "gpt-6.1-terra": 3163.0,
+        "claude-sonnet-5-5": 1678.6,
+        "z-ai/glm-5.3-flashx": 2580.7
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0003205,
+        "E2": 0.0004099,
+        "E3-elevenlabs": 0.0003412,
+        "gpt-6.1-terra": 0.000942,
+        "claude-sonnet-5-5": 0.003072,
+        "z-ai/glm-5.3-flashx": 0.00019937
+      }
+    },
+    {
+      "id": "QP-29",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 1,
+        "E2": 2,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 599.6,
+        "E2": 3032.0,
+        "E3-elevenlabs": 638.8,
+        "gpt-6.1-terra": 4500.1,
+        "claude-sonnet-5-5": 1857.7,
+        "z-ai/glm-5.3-flashx": 1787.9
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 209.743625,
+        "E1": 809.3,
+        "E2": 3241.7,
+        "E3-elevenlabs": 937.9,
+        "gpt-6.1-terra": 4799.2,
+        "claude-sonnet-5-5": 2156.8,
+        "z-ai/glm-5.3-flashx": 2087.0
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002166,
+        "E2": 0.0002903,
+        "E3-elevenlabs": 0.0002228,
+        "gpt-6.1-terra": 0.000681,
+        "claude-sonnet-5-5": 0.002334,
+        "z-ai/glm-5.3-flashx": 0.00010745
+      }
+    },
+    {
+      "id": "QP-30",
+      "language": "zh",
+      "edits": {
+        "E0": 0,
+        "E1": 0,
+        "E2": 0,
+        "E3-elevenlabs": 0,
+        "gpt-6.1-terra": 0,
+        "claude-sonnet-5-5": 0,
+        "z-ai/glm-5.3-flashx": 0
+      },
+      "correctionMS": {
+        "E0": 0,
+        "E1": 1071.4,
+        "E2": 2562.1,
+        "E3-elevenlabs": 923.8,
+        "gpt-6.1-terra": 2606.1,
+        "claude-sonnet-5-5": 4867.9,
+        "z-ai/glm-5.3-flashx": 1874.2
+      },
+      "simulatedStopToFinalMS": {
+        "E0": 225.819625,
+        "E1": 1297.2,
+        "E2": 2787.9,
+        "E3-elevenlabs": 1239.0,
+        "gpt-6.1-terra": 2921.3,
+        "claude-sonnet-5-5": 5183.1,
+        "z-ai/glm-5.3-flashx": 2189.4
+      },
+      "correctionUSD": {
+        "E0": 0,
+        "E1": 0.0002225,
+        "E2": 0.0003134,
+        "E3-elevenlabs": 0.0002315,
+        "gpt-6.1-terra": 0.000717,
+        "claude-sonnet-5-5": 0.00242,
+        "z-ai/glm-5.3-flashx": 0.00010745
+      }
+    }
+  ]
+}
