@@ -22,12 +22,13 @@ The Pomelo identity consists of a lightweight three-part abstract mark and the l
 
 ### Primary logo
 
-The logo is **always charcoal (`#20211E`)**:
+The default logo on light surfaces is **charcoal (`#20211E`)**:
 - charcoal mark
 - charcoal lowercase `pomelo` wordmark
 
-Do not recolor either part of the logo. In particular, do not use an olive logo or combine an
-olive mark with a charcoal wordmark.
+For native dark interfaces, the complete lockup may render as a single off-white foreground
+without a separate background plate. Preserve the supplied geometry and apply the same color
+to the mark and wordmark. Do not use an olive logo or combine an olive mark with a charcoal wordmark.
 
 For normal product UI, prefer composing `assets/brand/mark.svg` with live Geist text for the
 wordmark. `assets/brand/logo.svg` is provided as a portable horizontal lockup.
@@ -143,7 +144,7 @@ Only the rules and assets in this document/repository are implementation specifi
 Before making frontend styling or visual-system decisions, read this file.
 
 Use the supplied assets. Do not recreate the Pomelo identity with CSS shapes, emoji, an icon
-library, or newly generated SVG paths. Do not introduce additional logo colorways.
+library, or newly generated SVG paths. Apart from the adaptive monochrome dark-interface treatment above, do not introduce additional logo colorways.
 
 Extend the palette with semantic tokens in code when product needs require it, while preserving
 the identity rules above.

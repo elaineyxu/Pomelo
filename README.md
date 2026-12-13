@@ -33,3 +33,5 @@ Pomelo 是一款 macOS 原生的快速捕捉工具。用全局快捷键打开悬
 ## 本地运行
 
 用 Xcode 27.2（27B52）打开 `Pomelo.xcodeproj`，选择 `Pomelo` scheme 并运行。Debug 使用本地 ad hoc 签名，无需 Apple Developer Team。
+
+语音识别默认使用千问 Qwen3 ASR Flash Realtime 北京区。在「设置 → 语音识别」填入对应地区的 API Key 并测试连接。也可以选择千问新加坡（国际）、ElevenLabs Scribe v3 Live 或 Soniox v6。详见 [ASR 选型与评测](eval/asr/eval-dashboard.md)。

@@ -1,9 +1,274 @@
 import AVFoundation
+import Synchronization
 import XCTest
+import SwiftUI
 
 @testable import Pomelo
 
 final class CaptureDomainTests: XCTestCase {
+  @MainActor
+  func testConnectionTestFailuresUseActionableMessagesWithoutServerDetails() {
+    let cases: [(Error, String)] = [
+      (ASRFailure.provider(401), "settings.test_service_access"),
+      (ASRFailure.provider(429), "settings.test_rate_limit"),
+      (ASRFailure.timeout, "settings.test_timeout"),
+      (ASRFailure.malformedResponse, "voice.unexpected_response"),
+      (URLError(.notConnectedToInternet), "settings.test_network"),
+      (NSError(domain: "server-supplied detail", code: 1), "settings.verify_failed"),
+    ]
+    for (failure, key) in cases {
+      XCTAssertEqual(VoiceCaptureService.verificationFailureMessage(failure), L10n.text(key))
+    }
+  }
+
+  func testConnectionProbeProvidesEnoughGeneratedSilenceForEachProvider() async throws {
+    for provider in ASRProviderID.allCases {
+      var count = 0
+      for try await frame in VoiceCaptureService.connectionProbe(for: provider) {
+        XCTAssertEqual(frame, Data(count: 6_400))
+        count += 1
+      }
+      XCTAssertEqual(count, provider == .elevenlabs ? 11 : 1, provider.rawValue)
+    }
+  }
+
+  @MainActor
+  func testProviderSwitchPersistsWithoutSharingCredentialsAndPreservesStateOnFailure() throws {
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let store = TestASRCredentials()
+    store.values[.volcengine] = "legacy"
+    store.values[.qwen] = "beijing"
+    let legacyURL = root.appendingPathComponent("asr-provider.json")
+    try Data(#""qwen""#.utf8).write(to: legacyURL)
+    let service = VoiceCaptureService(root: root, credentials: store)
+    XCTAssertEqual(service.recordingPlan.primary, .qwenBeijing)
+    XCTAssertFalse(service.recordingPlan.full)
+    XCTAssertEqual(service.availability, .ready)
+
+    var plan = service.recordingPlan
+    plan.primary = .soniox
+    try service.saveRecordingPlan(plan)
+    XCTAssertEqual(service.availability, .needsConfiguration(L10n.format("voice.plan.capture_missing_key", "Soniox")))
+    try service.saveRecognitionKey(" soniox-key ", for: .soniox)
+    XCTAssertEqual(store.values[.soniox], "soniox-key")
+    XCTAssertEqual(store.values[.volcengine], "legacy")
+    let restored = VoiceCaptureService(root: root, credentials: store)
+    XCTAssertEqual(restored.recordingPlan.primary, .soniox)
+    XCTAssertEqual(restored.availability, .ready)
+    store.fail = true
+    XCTAssertThrowsError(try service.saveRecognitionKey("replacement", for: .soniox))
+    XCTAssertEqual(store.values[.soniox], "soniox-key")
+    let denied = VoiceCaptureService(root: root, credentials: store)
+    XCTAssertEqual(denied.availability, .needsConfiguration(L10n.format("voice.plan.capture_missing_key", "Soniox")))
+    store.fail = false
+    try service.saveRecognitionKey("", for: .soniox)
+    XCTAssertNil(store.values[.soniox])
+    plan.primary = .qwenSingapore
+    try service.saveRecordingPlan(plan)
+    XCTAssertEqual(service.availability, .needsConfiguration(
+      L10n.format("voice.plan.capture_missing_key", plan.primary.keyIssuer)))
+    try service.saveRecognitionKey("singapore-fixture", for: .qwenSingapore)
+    let singapore = VoiceCaptureService(root: root, credentials: store)
+    XCTAssertEqual(singapore.recordingPlan.primary, .qwenSingapore)
+    XCTAssertEqual(singapore.availability, .ready)
+    XCTAssertEqual(store.values[.volcengine], "legacy")
+    XCTAssertEqual(store.values[.qwenBeijing], "beijing")
+
+    try FileManager.default.removeItem(at: root.appendingPathComponent("voice-recording-plan.json"))
+    try Data("broken".utf8).write(to: legacyURL)
+    let broken = VoiceCaptureService(root: root, credentials: store)
+    XCTAssertEqual(broken.availability, .needsConfiguration(L10n.text("settings.configuration_failed")))
+    plan.primary = .qwenBeijing
+    try broken.saveRecordingPlan(plan)
+    XCTAssertEqual(broken.availability, .ready)
+  }
+
+  func testSonioxRevisesOnlyProvisionalTokensAndFiltersControlMarkers() throws {
+    var transcript = SonioxTranscript()
+    func event(_ value: String) throws -> (preview: String, finished: Bool) {
+      try transcript.consume(Data(value.utf8))
+    }
+    XCTAssertEqual(try event(#"{"tokens":[{"text":"How're","is_final":false}]}"#).preview, "How're")
+    XCTAssertEqual(try event(#"{"tokens":[{"text":"How ","is_final":true},{"text":"are","is_final":false}]}"#).preview, "How are")
+    XCTAssertEqual(try event(#"{"tokens":[{"text":"are you?","is_final":true},{"text":"<end>","is_final":true}]}"#).preview, "How are you?")
+    XCTAssertTrue(try event(#"{"finished":true}"#).finished)
+    XCTAssertEqual(transcript.confirmed, "How are you?")
+    XCTAssertThrowsError(try event(#"{"error_code":401,"error_message":"secret"}"#)) {
+      XCTAssertEqual($0 as? ASRFailure, .provider(401))
+    }
+    XCTAssertThrowsError(try event(#"{"tokens":[{"text":"invalid"}]}"#))
+  }
+
+  func testProviderIdentitiesPreserveLegacyKeychainAndRoundTrip() throws {
+    XCTAssertEqual(ASRProviderID.defaultProvider, .qwen)
+    XCTAssertEqual(ASRProviderID.selectable, [.qwen, .qwenSingapore, .elevenlabs, .soniox])
+    XCTAssertEqual(ASRProviderID.openai.activeProvider, .qwen)
+    XCTAssertEqual(ASRProviderID.deepgram.activeProvider, .qwen)
+    XCTAssertEqual(ASRProviderID.volcengine.activeProvider, .qwen)
+    XCTAssertEqual(RealtimeASRBackend.qwen.request(key: "fixture", hotwords: [], qwenSingapore: true).url?.host,
+                   "dashscope-intl.aliyuncs.com")
+    XCTAssertEqual(Set(ASRProviderID.allCases.filter(\.isRecommended)), [.qwen])
+    XCTAssertEqual(ASRProviderID.volcengine.keychainService, "com.elaineyxu.Pomelo.Volcengine")
+    XCTAssertNotEqual(ASRProviderID.volcengine.keychainService, ASRProviderID.soniox.keychainService)
+    XCTAssertNotEqual(ASRProviderID.qwen.keychainService, "com.elaineyxu.Pomelo.Qwen",
+      "The Beijing endpoint must not read the legacy Singapore credential.")
+    XCTAssertEqual(Set(ASRProviderID.allCases.map(\.keychainService)).count, ASRProviderID.allCases.count)
+    for provider in ASRProviderID.allCases {
+      XCTAssertEqual(try JSONDecoder().decode(ASRProviderID.self, from: JSONEncoder().encode(provider)), provider)
+    }
+    XCTAssertThrowsError(try JSONDecoder().decode(ASRProviderID.self, from: Data(#""unknown""#.utf8)))
+  }
+
+  func testRealtimeProviderRequestsUseTheirOwnAuthenticationAndAudioConfiguration() throws {
+    for backend in RealtimeASRBackend.allCases {
+      let request = backend.request(key: "fixture-secret", hotwords: ["C++", "Pomelo", "<invalid>"])
+      let url = try XCTUnwrap(request.url)
+      XCTAssertFalse(url.absoluteString.contains("fixture-secret"))
+      switch backend {
+      case .elevenlabs:
+        XCTAssertEqual(url.host, "api.elevenlabs.io")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "xi-api-key"), "fixture-secret")
+        XCTAssertTrue(url.absoluteString.contains("model_id=scribe_v3_live"))
+        XCTAssertTrue(url.absoluteString.contains("multilang_mode=true"))
+        XCTAssertTrue(url.absoluteString.contains("keyterms=C%2B%2B"))
+      case .qwen:
+        XCTAssertEqual(url.host, "dashscope.aliyuncs.com")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer fixture-secret")
+        let update = try XCTUnwrap(backend.configuration(hotwords: ["Pomelo"]))
+        let session = try XCTUnwrap(update["session"] as? [String: Any])
+        XCTAssertEqual(session["sample_rate"] as? Int, 16_000)
+        let transcription = try XCTUnwrap(session["input_audio_transcription"] as? [String: Any])
+        XCTAssertNil(transcription["language"], "Qwen uses automatic language detection.")
+        XCTAssertEqual(transcription["corpus"] as? [String: String], ["text": "Pomelo"])
+        XCTAssertFalse(url.absoluteString.contains("Pomelo"))
+      case .openai:
+        XCTAssertEqual(url.absoluteString, "wss://api.openai.com/v1/realtime?intent=transcription")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer fixture-secret")
+        let update = try XCTUnwrap(backend.configuration(hotwords: ["Pomelo", "<invalid>"]))
+        let session = try XCTUnwrap(update["session"] as? [String: Any])
+        let audio = try XCTUnwrap(session["audio"] as? [String: Any])
+        let input = try XCTUnwrap(audio["input"] as? [String: Any])
+        let format = try XCTUnwrap(input["format"] as? [String: Any])
+        let transcription = try XCTUnwrap(input["transcription"] as? [String: Any])
+        XCTAssertEqual(format["rate"] as? Int, 24_000)
+        XCTAssertTrue(input["turn_detection"] is NSNull)
+        XCTAssertEqual(transcription["model"] as? String, "gpt-live-transcribe")
+        XCTAssertEqual(transcription["keywords"] as? [String], ["Pomelo"])
+      }
+    }
+  }
+
+  func testRealtimeProvidersEmitLivePreviewAndFinalizeFromTheirOwnCommitEvent() async throws {
+    for backend in RealtimeASRBackend.allCases {
+      let socket = RealtimeASRTestSocket(backend: backend)
+      let provider = JSONRealtimeASR(backend: backend, key: "fixture")
+      let input = AsyncThrowingStream<Data, Error>.makeStream()
+      let previews = Mutex<[String]>([])
+      let previewTimedOut = Mutex(false)
+      input.continuation.yield(Data(repeating: 0, count: 6_400))
+      let watchdog = Task {
+        try await Task.sleep(for: .seconds(3))
+        previewTimedOut.withLock { $0 = true }
+        input.continuation.finish()
+      }
+      defer { watchdog.cancel() }
+      let text = try await provider.run(socket: socket, hotwords: ["Pomelo"], audio: input.stream) { preview in
+        previews.withLock { $0.append(preview) }
+        // Release the simulated push-to-talk only after receiving live output.
+        watchdog.cancel()
+        input.continuation.finish()
+      }
+      XCTAssertEqual(text, backend == .qwen ? "试试 Pomelo。 再录一段。" : "试试 Pomelo。", "\(backend)")
+      XCTAssertFalse(previewTimedOut.withLock { $0 }, "\(backend) did not preview before release")
+      XCTAssertEqual(previews.withLock { $0.first }, "试试 Po", "\(backend)")
+      let frames = socket.record.withLock { $0 }
+      XCTAssertEqual(frames.events.last, backend == .elevenlabs ? "commit" : backend.finishEvent["type"] as? String)
+      XCTAssertEqual(frames.audioBytes, backend == .openai ? 9_600 : 6_400)
+      XCTAssertEqual(frames.closed, .normalClosure)
+    }
+  }
+
+  func testRealtimeHandshakeRejectionDoesNotSendAudio() async {
+    let socket = RealtimeASRTestSocket(backend: .qwen, rejectConfiguration: true)
+    let provider = JSONRealtimeASR(backend: .qwen, key: "fixture")
+    let input = AsyncThrowingStream<Data, Error> {
+      $0.yield(Data(repeating: 0, count: 6_400))
+      $0.finish()
+    }
+    do {
+      _ = try await provider.run(socket: socket, hotwords: [], audio: input) { _ in }
+      XCTFail("A rejected session must fail.")
+    } catch {
+      XCTAssertEqual(error as? ASRFailure, .provider(0))
+      XCTAssertEqual(socket.record.withLock { $0.events }, ["session.update"])
+      XCTAssertEqual(socket.record.withLock { $0.audioBytes }, 0)
+    }
+  }
+
+  func testElevenLabsPreservesSegmentsCommittedBeforeUserStops() throws {
+    var transcript = JSONRealtimeTranscript(backend: .elevenlabs)
+    func consume(_ event: String, stopping: Bool = false) throws -> JSONRealtimeTranscript.Update? {
+      try transcript.consume(Data(event.utf8), stopping: stopping)
+    }
+    XCTAssertEqual(try consume(#"{"message_type":"committed_transcript","text":"第一段。"}"#), .preview("第一段。"))
+    XCTAssertEqual(try consume(#"{"message_type":"partial_transcript","text":"第"}"#), .preview("第一段。 第"))
+    XCTAssertEqual(try consume(#"{"message_type":"committed_transcript","text":"第二段。"}"#, stopping: true),
+      .finished("第一段。 第二段。"))
+  }
+
+  func testDeepgramRequestPreservesMixedLanguageHintsAndLiteralKeyterms() throws {
+    let request = DeepgramASRProvider(key: "fixture-secret").request(hotwords: ["C++ & Swift", "林月宁"])
+    let url = try XCTUnwrap(request.url)
+    let components = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
+    let query = try XCTUnwrap(components.queryItems)
+    func values(_ name: String) -> [String] { query.filter { $0.name == name }.compactMap(\.value) }
+    XCTAssertEqual(components.host, "api.deepgram.com")
+    XCTAssertEqual(values("model"), ["nova-3"])
+    XCTAssertEqual(values("language"), ["multi"])
+    XCTAssertEqual(values("language_hint"), ["zh", "en"])
+    XCTAssertEqual(values("sample_rate"), ["16000"])
+    XCTAssertEqual(values("keyterm"), ["C++ & Swift", "林月宁"])
+    XCTAssertTrue(url.absoluteString.contains("C%2B%2B"))
+    XCTAssertFalse(url.absoluteString.contains("fixture-secret"))
+    XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Token fixture-secret")
+  }
+
+  func testDeepgramReplacesInterimsAndWaitsForStreamSummary() throws {
+    var transcript = DeepgramTranscript()
+    func result(_ text: String, final: Bool) throws -> DeepgramTranscript.Update? {
+      let data = try JSONSerialization.data(withJSONObject: [
+        "type": "Results", "is_final": final, "channel": ["alternatives": [["transcript": text]]],
+      ])
+      return try transcript.consume(data)
+    }
+    XCTAssertEqual(try result("明天见", final: false), .preview("明天见"))
+    XCTAssertEqual(try result("明天开会。", final: true), .preview("明天开会。"))
+    XCTAssertEqual(try result("Patch", final: false), .preview("明天开会。 Patch"))
+    XCTAssertEqual(try result("", final: false), .preview("明天开会。"))
+    XCTAssertEqual(try result("PatchPilot", final: true), .preview("明天开会。 PatchPilot"))
+    XCTAssertEqual(try transcript.consume(Data(#"{"type":"Metadata"}"#.utf8)), .finished)
+    XCTAssertEqual(transcript.confirmed, "明天开会。 PatchPilot")
+    XCTAssertThrowsError(try transcript.consume(Data(#"{"type":"Error","description":"private"}"#.utf8))) {
+      XCTAssertEqual($0 as? ASRFailure, .provider(0))
+    }
+  }
+
+  func testDeepgramReturnsEmptyForNoAudioButPropagatesInputFailure() async throws {
+    let provider = DeepgramASRProvider(key: "fixture-secret")
+    let empty = AsyncThrowingStream<Data, Error> { $0.finish() }
+    let text = try await provider.transcribe(id: UUID(), hotwords: [], audio: empty) { _ in }
+    XCTAssertEqual(text, "")
+    let broken = AsyncThrowingStream<Data, Error> { $0.finish(throwing: ASRFailure.audio) }
+    do {
+      _ = try await provider.transcribe(id: UUID(), hotwords: [], audio: broken) { _ in }
+      XCTFail("Input failure must be propagated instead of appearing as an empty transcript.")
+    } catch {
+      XCTAssertEqual(error as? ASRFailure, .audio)
+    }
+  }
+
   func testDestinationSuggestionMatchesOnlyStandaloneTokenAtCaret() {
     func options(_ text: String) -> [CaptureDestination] {
       CaptureDestinationSuggestion.atCaret(in: text,
@@ -420,4 +685,87 @@ final class CaptureDomainTests: XCTestCase {
       }
     }
   }
+}
+
+
+@MainActor
+final class TestASRCredentials: ASRCredentialStore {
+  var values: [ASRProviderID: String] = [:]
+  var fail = false
+  func read(for provider: ASRProviderID) throws -> String? {
+    if fail { throw ASRFailure.network }
+    return values[provider]
+  }
+  func save(_ key: String?, for provider: ASRProviderID) throws {
+    if fail { throw ASRFailure.network }
+    values[provider] = key
+  }
+}
+
+private final class RealtimeASRTestSocket: RealtimeASRSocket {
+  struct Record: Sendable {
+    var events: [String] = []
+    var audioBytes = 0
+    var closed: URLSessionWebSocketTask.CloseCode?
+  }
+
+  let record = Mutex(Record())
+  private let incoming = AsyncThrowingStream<Data, Error>.makeStream()
+  private let backend: RealtimeASRBackend
+  private let rejectConfiguration: Bool
+
+  init(backend: RealtimeASRBackend, rejectConfiguration: Bool = false) {
+    self.backend = backend
+    self.rejectConfiguration = rejectConfiguration
+  }
+
+  func resume() {
+    if backend == .elevenlabs { emit(#"{"message_type":"session_started"}"#) }
+  }
+
+  func sendText(_ text: String) async throws {
+    let event = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
+    let type = try XCTUnwrap((event["type"] ?? event["message_type"]) as? String)
+    let command = event["commit"] as? Bool == true ? "commit" : type
+    let audio = ((event["audio"] ?? event["audio_base_64"]) as? String).flatMap { Data(base64Encoded: $0) }
+    let firstAudio = record.withLock {
+      let first = $0.audioBytes == 0
+      $0.events.append(command)
+      $0.audioBytes += audio?.count ?? 0
+      return first && (audio?.isEmpty == false)
+    }
+
+    if type == "session.update" {
+      emit(rejectConfiguration ? #"{"type":"error","error":{"code":"auth_error"}}"# : #"{"type":"session.updated"}"#)
+    } else if firstAudio {
+      switch backend {
+      case .elevenlabs: emit(#"{"message_type":"partial_transcript","text":"试试 Po"}"#)
+      case .qwen: emit(#"{"type":"conversation.item.input_audio_transcription.text","item_id":"first","text":"试试 ","stash":"Po"}"#)
+      case .openai: emit(#"{"type":"conversation.item.input_audio_transcription.delta","item_id":"first","delta":"试试 Po"}"#)
+      }
+    } else if command == "commit" {
+      emit(#"{"message_type":"committed_transcript","text":"试试 Pomelo。"}"#)
+    } else if command == "session.finish" {
+      emit(#"{"type":"conversation.item.input_audio_transcription.completed","item_id":"first","transcript":"试试 Pomelo。"}"#)
+      emit(#"{"type":"conversation.item.input_audio_transcription.completed","item_id":"second","transcript":"再录一段。"}"#)
+      emit(#"{"type":"session.finished"}"#)
+    } else if command == "input_audio_buffer.commit" {
+      emit(#"{"type":"conversation.item.input_audio_transcription.completed","item_id":"unrelated","transcript":"wrong item"}"#)
+      emit(#"{"type":"conversation.item.input_audio_transcription.completed","item_id":"first","transcript":"试试 Pomelo。"}"#)
+      emit(#"{"type":"input_audio_buffer.committed","item_id":"first"}"#)
+    }
+  }
+
+  func receiveData() async throws -> Data {
+    var iterator = incoming.stream.makeAsyncIterator()
+    guard let event = try await iterator.next() else { throw ASRFailure.network }
+    return event
+  }
+
+  func close(_ code: URLSessionWebSocketTask.CloseCode) {
+    record.withLock { $0.closed = code }
+    incoming.continuation.finish()
+  }
+
+  private func emit(_ event: String) { incoming.continuation.yield(Data(event.utf8)) }
 }

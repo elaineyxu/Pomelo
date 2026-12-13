@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["deepeval==4.3.5", "jiwer==4.0.0"]
 # ///
-"""Run the F3 Volcano reference baseline on a local JSON audio manifest."""
+"""Run the selected ASR provider on the shared local JSON audio manifest."""
 
 import argparse
 from importlib.metadata import version
@@ -176,7 +176,7 @@ def main():
                 summary["keyTotal"] = sum(len(r.get("keySpans", [])) for r in group)
             groups[f"{mode}/{language}"] = summary
 
-    metadata = {"provider": "volc.seedasr.sauc.duration", "deepeval": version("deepeval"), "jiwer": version("jiwer")}
+    metadata = {"provider": os.environ.get("POMELO_ASR_PROVIDER", "volcengine"), "deepeval": version("deepeval"), "jiwer": version("jiwer")}
     metadata["baseHotwords"] = args.base_hotword
     args.output.write_text(json.dumps(
         {"run": metadata, "groups": groups, "paired": paired_deltas(results), "cases": results},

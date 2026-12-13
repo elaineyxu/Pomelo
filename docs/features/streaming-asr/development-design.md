@@ -16,6 +16,14 @@
 
 收尾运行 `scripts/qa full`，托管 XCTest **137/137**，原生 smoke **3/3**（`build/QA/full.aDlywQ/`）。双架构 Release 构建及隔离检查通过。
 
+### 2026-12-13 与主线 F5 整合
+
+合入 `main` 的 `74dea83`。General 保留 E3 的 Basic、Full、各 Provider 的凭据和语言设置，Words 保留词典与替换规则，Destinations 和 Archive 沿用 F5 的详情和 SQLite 存档。既有的单模型 Provider 设置会迁移为 Basic。Qwen 北京、新加坡和其他服务继续使用各自原有的钥匙串条目。
+
+初稿在 Refining 时可恢复。定稿更新同一草稿的存档，发送将用户最终确认的文本写入目的地并更新交付状态。回归确认空白补录后仍只交付一份正确的 Markdown，SQLite 中对应条目也已发送且正文一致。
+
+整合版全量托管 XCTest **164/164**（`build/QA/full.C0i9vW/`），最终凭据迁移与打包等定向回归 **60/60**（`build/QA/focused.WAcBIA/`）。原生 smoke 同轮 7 项均遇到 Xcode 截图创建错误，失败产物保留。使用完整产品代码的临时副本，仅略去此次截图采集，7 项原生交互断言全部通过（`/private/tmp/pomelo-merged-native-actions.Okxd2K/NativeActions.xcresult`）。仓库中的标准截图用例保持原样。双架构 Release、隔离检查和离线 ASR 回放工具编译通过。
+
 ### 2026-12-13 线路验收范围
 
 - **已真实验证。** 使用生产 Swift 适配器和合成输入，Qwen 新加坡、Soniox、Sonnet、Gemini、Terra 直连，以及 GLM 经 OpenRouter 均成功。OpenRouter 密钥验证返回 HTTP 200。
@@ -85,6 +93,19 @@ F3 用一个参考 Provider 跑通「录音 → 增量预览 → 停录 → 编�
 | Feedback & Memory | 本地保存用户维护的个人词典和替换规则。录音结果进 Quick Capture 草稿并复用现有保存流程。 | 草稿可编辑，用户确认后才发送。词典和替换规则已实机验证。 |
 | ASR eval | DeepEval 跑用例，JiWER 对齐和计分，Swift 回放记录流式事件。 | 合成样本已跑通词典 A/B。F6 完成后完善正式评测。 |
 
+## 当前 ASR 接入决策
+
+| 产品顺序 | 连接 | 语音提示 |
+| --- | --- | --- |
+| 默认 | 千问 Qwen3 ASR Flash Realtime · 北京 | `corpus.text` |
+| 国际 | 千问 Qwen3 ASR Flash Realtime · 新加坡 | `corpus.text` |
+| 推荐备选 | ElevenLabs Scribe v3 Live | 开启个人词典且有词条时传 `keyterms` |
+| 推荐备选 | Soniox v6 | `context.terms` |
+
+两个千问地区使用各自的 Keychain 项与 WebSocket 域名。App 在本地保存选中的服务 ID，缺省或保存了已下线的服务时用北京。设置页仅列出这四个入口，只有默认的北京千问标为「推荐」。录音启动时捕获当前服务及 Key。每次只连接所选服务，切换由用户发起。连接测试不读取麦克风，使用本地生成的静音完成选中模型的鉴权、会话建立与结束。
+
+当前全量 v2 包含原 50 条真人、新增 20 条真人和新版公开 30 条。准确率、延迟及历史词典配对入口见 [评测看板](../../../eval/asr/eval-dashboard.md)。全量排名使用的是千问新加坡，北京完成过 20 条筛选回放，本次已验证四个推荐入口都能完成线上会话。下方保留 F3 初版的选择依据。
+
 ## ASR Provider 选型
 
 首轮选 **火山引擎豆包流式 ASR 2.0 小时版**。F3 要用一个 Provider 同时验证录音中出字、停录后生成可编辑文本，以及个人词典是否改善术语识别。火山的双向 WebSocket `bigmodel_async` 支持中英文实时增量和热词直传，一次接入即可验证这三条路径。小时版也方便核对短录音的实际用量与账单。火山是 F3 的参考基线，Soniox v6 是后续横评的第一对照。 [火山双向流式 API](https://docs.volcengine.com/docs/doubao-voice/bidirectional-streaming-automatic-speech-recognition-websocket?lang=zh) · [计费说明](https://docs.volcengine.com/docs/doubao-voice/model-list?lang=zh)
@@ -146,11 +167,11 @@ F3 保留单 Provider 的可复跑基线。下文的正式留出集、切片评�
 
 语音设置默认打开个人词典。用户在输入框填词并添加，或从已保存列表移除。也可修正草稿、选中词条，从右键菜单加入个人词典。每次添加、移除或切换开关立即保存。关掉词典时保留词表。预设热词在两种模式都优先保留，个人词条占剩余额度。下一段录音读取新设置，已开始的会话继续用启动时的词表。旧版词表可直接读取。
 
-「文字替换」页用两个输入框添加一对具体规则，例如把识别结果 `patch pilot` 替换成 `PatchPilot`。新会话在开始时一并读取规则，成功收到 final 后按顺序应用，再将结果送入编辑器。实时预览和失败保留的部分转录继续使用 Provider 原文。规则有独立的本地文件，个人词典开关控制的是 ASR 热词。Swift eval 回放直接记录 Provider 输出，后续可用同一批样本单独计替换结果。 [替换引擎](../../../Pomelo/Platform/ASR/VoiceTextReplacement.swift)
+「个人词典」页中展开「管理替换规则」后，可用两个输入框添加一对具体规则，例如把识别结果 `patch pilot` 替换成 `PatchPilot`。新会话在开始时一并读取规则，成功收到 final 后按顺序应用，再将结果送入编辑器。实时预览和失败保留的部分转录继续使用 Provider 原文。规则有独立的本地文件，个人词典开关控制的是 ASR 热词。Swift eval 回放直接记录 Provider 输出，后续可用同一批样本单独计替换结果。 [替换引擎](../../../Pomelo/Platform/ASR/VoiceTextReplacement.swift)
 
 #### 测试集怎么建
 
-以[四类产品用例](product-design.md#asr-使用场景)组织内容，覆盖普通话、英文、中英混说，另收静音与噪声。 [F3 录音稿](recording-script.md#f3-录音稿) 有 42 条基础稿和 8 条补充稿。模型横评首批使用独立的 [20 条真人筛选稿](recording-script.md#第二轮真人筛选集)，供首批六种实时配置排查明显坏例。完整评测另用未公开的提示和新录音。
+以[四类产品用例](product-design.md#asr-使用场景)组织内容，覆盖普通话、英文、中英混说，另收静音与噪声。 [F3 录音稿](../../../eval/asr/datasets/recording-script.md#f3-录音稿) 有 42 条基础稿和 8 条补充稿。模型横评首批使用独立的 [20 条真人筛选稿](../../../eval/asr/datasets/recording-script.md#第二轮真人筛选集)，供首批六种实时配置排查明显坏例。完整评测另用未公开的提示和新录音。
 
 **数据来源与规模。** 先收 30 条真实录音，再扩到 50 条。配合 30 条合成或音频增强样本和 20 条公开基准样本，先建立约 80 条的评测库，完整目标为 100 条。
 
@@ -186,7 +207,7 @@ F3 保留单 Provider 的可复跑基线。下文的正式留出集、切片评�
 
 例如一条中文句法嵌英文术语的噪声样本，标记 `code_switching`、`embedded_english`、`technical_terms`、`background_noise`。整句切到英文的样本另标 `sentence_switch`。词典开关是运行条件，同一音频及标签保留给两组；录音侧可用 `dictionary_target` 与 `dictionary_near_match` 选取相应样本。
 
-真人筛选集的每条样本在 `reference-draft.json` 中登记六个 `tags` 数组，分别是 `linguistic`、`lexical`、`acoustic`、`speaking_style`、`contextual` 和 `temporal`。保持稳定的英文标签便于筛选和组合。未核实的现场条件放在 `plannedTags`，逐字稿审核时一起确认。时长由 WAV 计算并登记在 `durationSeconds`。词典开关按运行记录，词条正负例及对照按样本记录。[v3 样本标签](../../../eval/asr/eval-dashboard.md#v3-样本标签)
+真人筛选集的每条样本在 `reference-draft.json` 中登记六个 `tags` 数组，分别是 `linguistic`、`lexical`、`acoustic`、`speaking_style`、`contextual` 和 `temporal`。保持稳定的英文标签便于筛选和组合。未核实的现场条件放在 `plannedTags`，逐字稿审核时一起确认。时长由 WAV 计算并登记在 `durationSeconds`。词典开关按运行记录，词条正负例及对照按样本记录。[v3 样本标签](../../../eval/asr/history.md#v3-样本标签)
 
 报告优先给出句内混说、整句切换、技术术语、近音词和时序边缘的样本数及错例。一条录音可出现在多个切片，总体只计一次。
 
@@ -239,8 +260,8 @@ F3 保留单 Provider 的可复跑基线。下文的正式留出集、切片评�
 
 ```sh
 qa_dir=build/QA/F3-tts-calibration
-python3 scripts/asr-synthetic.py docs/features/streaming-asr/recording-script.md "$qa_dir"
-swiftc -parse-as-library -swift-version 6 Pomelo/Platform/ASR/VolcStreamingASR.swift scripts/asr-replay.swift -o "$qa_dir/asr-replay"
+python3 scripts/asr-synthetic.py eval/asr/datasets/recording-script.md "$qa_dir"
+swiftc -parse-as-library -swift-version 6 Pomelo/Platform/ASR/VolcStreamingASR.swift Pomelo/Platform/ASR/DeepgramStreamingASR.swift Pomelo/Platform/ASR/JSONRealtimeASR.swift Pomelo/Platform/ASR/ASRProvider.swift scripts/asr-replay.swift -o "$qa_dir/asr-replay"
 uv run --script scripts/asr-eval.py "$qa_dir/manifest.json" --replay "$qa_dir/asr-replay" --output "$qa_dir/report.json" --base-hotword Pomelo --base-hotword Obsidian --base-hotword Todoist
 ```
 
@@ -294,7 +315,7 @@ F3 MVP 已完成验收。停录后转录留在本地可编辑草稿里，用户�
 
 用户实机确认无声录音时也会听到 VoiceOver 提示。F3 的 VoiceOver 项验收通过。
 
-**2026-11-26 个人词典 MVP。** 增加选中文字后加入词典和暂停个人词典的开关，读取旧词表并保留预设热词。固定语音 A/B 与近音负例复跑见 [Eval 看板](../../../eval/asr/eval-dashboard.md#本轮近音错例)。全量首次在第 40 轮窗口焦点交接失败（`build/QA/full.3LzACv/`），原样复跑通过 93 项托管测试和 3 项原生 smoke（`build/QA/full.qjTOb8/`）。
+**2026-11-26 个人词典 MVP。** 增加选中文字后加入词典和暂停个人词典的开关，读取旧词表并保留预设热词。固定语音 A/B 与近音负例复跑见 [Eval 看板](../../../eval/asr/history.md#本轮近音错例)。全量首次在第 40 轮窗口焦点交接失败（`build/QA/full.3LzACv/`），原样复跑通过 93 项托管测试和 3 项原生 smoke（`build/QA/full.qjTOb8/`）。
 
 **停录后文字替换。** 复用 type4me 的 MIT Snippets 匹配逻辑，规则由用户明确填写。用留存的最终转录复验，`patch pilot → PatchPilot` 能修正词间空格和大小写。负例中原本被 ASR 误认成 `patchpilot` 的 `PatchPal` 仍无法恢复，需在 ASR 词典评估中单列。94 项托管测试和 3 项原生 smoke 通过（`build/QA/full.uCq1XR/`）。
 

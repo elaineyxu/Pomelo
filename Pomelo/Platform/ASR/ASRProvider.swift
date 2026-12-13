@@ -1,11 +1,25 @@
 import Foundation
 import Synchronization
 
-enum ASRProviderID: String, CaseIterable, Identifiable, Sendable {
-  case volcengine, qwenBeijing, qwenSingapore, elevenlabs, soniox, e3
+enum ASRProviderID: String, Codable, CaseIterable, Identifiable, Sendable {
+  case volcengine, deepgram, qwenBeijing, qwenSingapore, elevenlabs, soniox, openai, e3
 
-  static let allCases: [Self] = [.e3]
-  static let defaultProvider: Self = .e3
+  static let allCases: [Self] = [.volcengine, .deepgram, .qwenBeijing, .qwenSingapore, .elevenlabs, .soniox, .openai]
+  static let selectable: [Self] = [.qwenBeijing, .qwenSingapore, .elevenlabs, .soniox]
+  static let defaultProvider: Self = .qwenBeijing
+  static let qwen: Self = .qwenBeijing
+
+  var activeProvider: Self { Self.selectable.contains(self) ? self : Self.defaultProvider }
+  var isRecommended: Bool { self == .qwenBeijing }
+
+  init(from decoder: Decoder) throws {
+    let container = try decoder.singleValueContainer()
+    let name = try container.decode(String.self)
+    guard let provider = name == "qwen" ? Self.qwenBeijing : Self(rawValue: name) else {
+      throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unknown ASR provider")
+    }
+    self = provider
+  }
   static func restored(from value: String?) -> Self {
     // Legacy ASR configurations remain in Keychain but new captures use the supported fusion path.
     .e3
@@ -16,6 +30,8 @@ enum ASRProviderID: String, CaseIterable, Identifiable, Sendable {
   var titleKey: String {
     switch self {
     case .volcengine: "voice.provider_volcengine"
+    case .deepgram: "Deepgram"
+    case .openai: "OpenAI"
     case .qwenBeijing: "voice.provider_qwen_beijing"
     case .qwenSingapore: "voice.provider_qwen_singapore"
     case .elevenlabs: "voice.provider_elevenlabs"
@@ -30,6 +46,8 @@ enum ASRProviderID: String, CaseIterable, Identifiable, Sendable {
     let account: String
     switch self {
     case .volcengine: account = "Volcengine"
+    case .deepgram: account = "Deepgram"
+    case .openai: account = "OpenAI"
     case .qwenBeijing: account = "Qwen.Beijing"
     case .qwenSingapore: account = "Qwen.Singapore"
     case .elevenlabs: account = "ElevenLabs"
@@ -39,9 +57,22 @@ enum ASRProviderID: String, CaseIterable, Identifiable, Sendable {
     return "com.elaineyxu.Pomelo.\(account)"
   }
 
+  var model: String {
+    switch self {
+    case .volcengine: "Doubao Streaming ASR 2.0"
+    case .deepgram: DeepgramASRProvider.model
+    case .elevenlabs: RealtimeASRBackend.elevenlabs.model
+    case .qwenBeijing, .qwenSingapore, .e3: RealtimeASRBackend.qwen.model
+    case .openai: RealtimeASRBackend.openai.model
+    case .soniox: SonioxASR.model
+    }
+  }
+
   func makeProvider(key: String, viaOpenRouter: Bool = false) -> any StreamingASRProvider {
     switch self {
     case .volcengine: VolcASRProvider(key: key)
+    case .deepgram: DeepgramASRProvider(key: key)
+    case .openai: JSONRealtimeASR(backend: .openai, key: key)
     case .qwenBeijing, .qwenSingapore: JSONRealtimeASR(backend: .qwen, key: key, region: self)
     case .elevenlabs: JSONRealtimeASR(backend: .elevenlabs, key: key, region: self, viaOpenRouter: viaOpenRouter)
     case .soniox: SonioxASR(key: key)

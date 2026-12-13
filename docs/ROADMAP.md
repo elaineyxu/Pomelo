@@ -31,14 +31,14 @@
 | F2 | Direct Send Core | Obsidian 默认目的地、Markdown 写入、交付反馈与失败草稿保留 | MVP | Done | [产品设计](features/direct-send-core/product-design.md) · [开发设计](features/direct-send-core/development-design.md) |
 | F3 | Audio Capture & Streaming ASR | 麦克风采集、增量转录、可编辑结果；先接一个参考 Provider | MVP | Done | [产品设计](features/streaming-asr/product-design.md) · [开发设计](features/streaming-asr/development-design.md) |
 | F4 | Destination Integrations | Apple Notes、Todoist 集成；后台默认目的地设置与 `@destination` 单次覆盖 | V1 | Done | [产品设计](features/destination-integrations/product-design.md) · [开发设计](features/destination-integrations/development-design.md) |
-| F5 | Settings & BYOK | 正式设置与多语言界面、模型与 API Key 配置、各 App 目的地设置、SQLite 文字存档及复制、导出和重发 | V1 | Done | [产品设计](https://github.com/elaineyxu/Pomelo/blob/74dea835b0bff4b78eb5c2c7b522e4290fbef404/docs/features/settings-byok/product-design.md) · [开发验收](https://github.com/elaineyxu/Pomelo/blob/74dea835b0bff4b78eb5c2c7b522e4290fbef404/docs/features/settings-byok/development-design.md#交付结论与发布验收) |
+| F5 | Settings & BYOK | 正式设置与多语言界面、模型与 API Key 配置、各 App 目的地设置、SQLite 文字存档及复制、导出和重发 | V1 | Done | [产品设计](features/settings-byok/product-design.md) · [开发验收](features/settings-byok/development-design.md#交付结论与发布验收) |
 | F6 | ASR Correction（E3） | Basic 单模型转录、Full 双路纠错定稿、立即编辑或发送原稿、失败回退 | V1 | Done | [产品设计](features/streaming-asr/product-design.md#e3-前台定稿扩展--主路径已验收) · [开发验收](features/streaming-asr/development-design.md#2026-12-13-e3-主路径验收结论) · [ASR 评测](../eval/asr/eval-dashboard.md) |
 | F7 | Captures & Agents | 基于现有存档完善检索和筛选导出，规划 Home 提示与 External Agent CLI | V1 | Planned | 待创建 |
 | F8 | Reliability & Release | 完整异常恢复、正式 Todoist OAuth、签名与系统权限回归、辅助功能和发布打包 | V1 | Planned | 待创建 |
 
 > F0–F5 已进入远端 `main`。F5 的 SQLite 存档及设置已完成开发验收，VoiceOver 实听、正式 Todoist OAuth 和签名包回归归入发布验收。
 >
-> F6 收束于 Correction。原 Voice Polish、按目的地改写和自定义 Instructions 从 V1 交付范围移除。E3 直连主路径已在功能分支实机验收，尚待与最新 `main` 的 F5 实现集成。OpenRouter 的 ElevenLabs Scribe 实时预览单独待验。
+> F6 收束于 Correction。原 Voice Polish、按目的地改写和自定义 Instructions 从 V1 交付范围移除。E3 直连主路径已在功能分支实机验收。OpenRouter 的 ElevenLabs Scribe 实时预览单独待验。
 >
 > F7、F8 沿用本地产品规划的编号。早期设计里提到的 F7 发布验收对应现表中的 F8。F5 已交付的文字存档能力可作为 Captures 的基础，Home 和 External Agent CLI 仍属规划。发布阶段继续跟踪 [F1 系统回归](features/quick-capture/development-design.md#交付结论与后续回归)、[F2 交付回归](features/direct-send-core/development-design.md#交付结论与后续回归) 和 [F4 发布验收](features/destination-integrations/development-design.md#交付结论与发布验收)。
 

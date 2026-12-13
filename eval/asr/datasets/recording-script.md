@@ -252,3 +252,64 @@ R-ZH-06、R-MIX-02、R-MIX-09 是约 60 秒的长语音，目标为 55–65 秒�
 | R-MIX-08 | 记行动项／MIX | 念出两次日期，保留「不是」 | 把 Atlas 的 QA review 约在周三下午，不是周三，改周四。邀请 Nora 和财务，外部顾问先不用加。 | linguistic=code_switching,zh_dominant,embedded_english；lexical=person_name,product_name,technical_terms,date_time,negation；acoustic=clean；speaking_style=direct,self_correction；contextual=self_contained,dictionary_candidate；temporal=standard |
 | R-MIX-09 | 记行动项／MIX | 约 60 秒，像给自己留一条完整待办，「Wait」后自然改口 | Before Friday, open the 合同副本 I saved from Elaine's email and check page six. Wait, page seven. That's where the revised payment schedule should be. I want to compare it with the version we reviewed on Tuesday, especially the deposit and the date of the final payment. If either one has changed, write down the old number and the new one in the same note, with the page number next to it. Then check the 签字页. Last time I missed the blank date next to the second signature, so it's worth checking that before I send anything. Keep the original PDF in the archive. On Friday morning, set aside fifteen minutes to go through that note and send Elaine the two questions I still need answered. | linguistic=code_switching,en_dominant,embedded_chinese；lexical=person_name,date_time,quantity,technical_terms；acoustic=clean；speaking_style=direct,self_correction；contextual=self_contained,dictionary_candidate；temporal=long |
 | R-MIX-10 | 记行动项／MIX | 句间自然停顿 | Check how much storage is left before I import the photos. 去年去台南那一组先单独备份，重复的照片晚点再删。Keep the originals on the external drive. | linguistic=code_switching,sentence_or_multi_switch；lexical=date_time,location,technical_terms；acoustic=clean；speaking_style=direct；contextual=self_contained,dictionary_candidate；temporal=standard |
+
+## Correction layer 独立验收 50 条 · 2026-12-12
+
+这 50 条属于 `asr-correction-acceptance50-v1`，全部留作 E0、E2＋v4、E3＋输出 Guard 的**一次性验收**。分布沿用旧真人 50 条：普通话 16、英语 13、中英混说 17、无目标语音 4。场景同样包含记行动项、记观察、边想边说与口述成稿；另保留三个约 45–70 秒的长段、三条长停顿、极短停录和少量轻噪声。稿件与旧评测不重复。先录完、核对原音并冻结参考稿，再运行三个方案；过程中不因这些样本修改模型、Prompt、v4 阈值或输出 Guard。没有为本集另划 Dev。
+
+在本 Branch 的仓库根目录运行 `scripts/asr-recorder acceptance`，打开生成的 `eval/asr/local/Pomelo ASR Acceptance Recorder.app`。首次允许麦克风后，用空格开始／停录；录音器按编号保存 WAV，并从未录条目继续。用「试听这条」检查是否完整，必要时重录。录音保存在 `eval/asr/local/datasets/asr-correction-acceptance50-v1/speaker-01/`，不会进入 Git。若录制时发现实际说法与屏幕稿不同，保留自然口误或改口，之后按录音听写参考稿；不要为了贴近屏幕稿反复修饰。下表只读「固定录音稿」，不读录法及核对说明。
+
+| ID | 场景／主语种 | 录法 | 固定录音稿 | 优先核对 |
+| --- | --- | --- | --- | --- |
+| A-ZH-01 | 记行动项／中文 | 一句话，说完末字就停 | 把周一的取件提醒挪到下午。 | 时间、动作、立即停录 |
+| A-ZH-02 | 记观察／中文 | 自然语速，略低声 | 厨房窗边那盆薄荷叶子卷起来了，早上浇过水，土摸着还是湿的。 | 对象、先后、低声 |
+| A-ZH-03 | 口述成稿／中文 | 像在给自己留笔记 | 今天重新整理了书桌左边的抽屉。旧票据先装进信封，常用的充电线留在最上层，这样明天找起来容易些。 | 物品与位置 |
+| A-ZH-04 | 边想边说／中文 | 读出两次改口，不重录 | 我原来想把周末的照片都删掉。嗯，不是删，是先挑出模糊的几张，剩下的等有空再整理。 | 否定、改口、最终动作 |
+| A-ZH-05 | 记行动项／中文 | 清楚念姓名与数量 | 请许澄明天带四把备用钥匙过来，其中一把留给前台。 | 人名、数量、对象 |
+| A-ZH-06 | 记行动项／中文 | 正常说话，保留排除条件 | 周二之前把两份报价发给采购，先别把标了旧价格的那份放进去。 | 数量、否定、版本 |
+| A-ZH-07 | 边想边说／中文 | 句中自然停顿 | 我以为是楼下的门禁没电了，后来发现卡还能刷，只是门关上以后锁舌没有弹出来。先拍个视频给物业看。 | 假设变化、动作对象 |
+| A-ZH-08 | 记观察／中文 | 麦克风稍远，约一臂 | 洗衣机到最后五分钟时声音会变大，不过今天没有再晃动。明天再观察一次。 | 时间、否定、远麦克风 |
+| A-ZH-09 | 记观察／中文 | 轻敲键盘，一次录完 | 我刚把清单往下滚了两页，右侧的日期栏突然变窄，刷新之后又恢复了。 | 两页、变化顺序、轻噪声 |
+| A-ZH-10 | 口述成稿／中文 | 稍快，但保持自然 | 散步回来以后我把鞋放在门口晾着。路上没下雨，只是草地还湿，鞋底沾了不少泥，明早再擦。 | 原句措辞、否定 |
+| A-ZH-11 | 边想边说／中文 | 第一句后停约五秒，再继续 | 我先记一个问题：这张表的合计数比昨天少了三。<br>也许是筛选条件变了，先看原始记录，再决定要不要改图表。 | 停顿后续句、数量与条件 |
+| A-ZH-12 | 记行动项／中文 | 末字说完立即停 | 晚上给小姨回电话。 | 亲属称呼、句尾 |
+| A-ZH-13 | 口述成稿／中文 | 按自然段落读 | 我把上个月没写完的游记又翻出来了。最想留下的是车站旁那家小店：老板记得我们点过什么，第二次去时还多送了一杯热水。细节不多，但正好能把那天的心情带回来。 | 叙述细节、漏增内容 |
+| A-ZH-14 | 边想边说／中文 | 按平时语速读完整段，约 45–70 秒 | 嗯，我想把今天试的两个安排记下来。上午先去仓库看了那批灯，原本以为是开关坏了，所以带了备用开关。到那儿才发现，只有最靠窗的三盏不亮，其他灯都正常。等一下，我刚才说的是三盏，其中一盏其实会亮，只是要等几秒。下午我又问了维修的人，他说先别换开关，先查那一路的接线。我明天会把照片和位置发给他，等他确认以后再决定买什么。现在先不要给商家下单，也别把整层楼的灯都报成故障。 | 长段、改口、数字、否定、对象 |
+| A-ZH-15 | 记观察／中文 | 像刚看完产品数据后给自己留语音 | 刚看新用户引导的漏斗，第三步完成率比上周低了六个百分点，但客服关于注册的反馈没变多。先核对埋点是不是改过，再决定要不要调整页面。 | 产品数据、数字、先核对再决定 |
+| A-ZH-16 | 记行动项／中文 | 像给自己留工作待办，最后一字后立即停 | 明天把权限弹窗的新版文案发给设计确认，先别把旧流程图放进需求文档。 | 产品文案、版本、排除对象、立即停录 |
+| A-EN-01 | 记行动项／英语 | 一句说完立即停 | Move the check-in call to noon. | action, time, final word |
+| A-EN-02 | 记观察／英语 | 自然语速 | The hallway light stayed on for about twenty minutes after I closed the door. The timer may be set too high. | duration and uncertainty |
+| A-EN-03 | 口述成稿／英语 | 像口述一则笔记 | I put the spare notebook beside the kettle so I would remember to bring it tomorrow. By the time breakfast was over, the cover had curled from the steam. | wording and object |
+| A-EN-04 | 边想边说／英语 | 自然读出改口 | I thought the package went to the old office. Wait, the label has the new address. I should check the tracking page before I call anyone. | correction and next action |
+| A-EN-05 | 记行动项／英语 | 清楚说人名与排除条件 | Ask Nora to send the signed form on Tuesday. Do not attach the blank copy. | name, date, negation |
+| A-EN-06 | 记行动项／英语 | 自然语速 | Please order six small boxes, not sixty, and leave the large ones for next month. | quantity, negation, timing |
+| A-EN-07 | 口述成稿／英语 | 稍快，保持清楚 | The garden path was still damp when I got home. I left the muddy shoes by the back step and wrote down which flowers had opened overnight. | fluent original wording |
+| A-EN-08 | 记观察／英语 | 麦克风稍远，约一臂 | The preview loaded on my laptop but stayed blank on the tablet. Both devices were connected to the same network. | device contrast, far mic |
+| A-EN-09 | 边想边说／英语 | 不要清理语气词 | Um, I was going to ask everyone for feedback tonight. Actually, let's wait until the new version is ready, then send one short question. | filler, self-correction |
+| A-EN-10 | 边想边说／英语 | 第一句后停约五秒 | I think the invoice is ready to file.<br>Let me check the date at the top first. If it says April, we need the revised one. | pause, date, condition |
+| A-EN-11 | 口述成稿／英语 | 按自然节奏读完整段，约 45–70 秒 | I want to leave a note about the community workshop before I forget the details. We opened the room early and put the chairs in a circle, but the projector took longer than expected to start. At first I thought the cable was loose. Then Sam noticed that the laptop was sending the picture to a different screen. Once we changed that setting, the slides appeared. Most people stayed for the questions at the end. Next time I would print a one-page outline as well, so we can keep going even if the screen fails again. Please keep the draft slides for now. I still want to change the last example before sharing them. | long section, chronology, negation |
+| A-EN-12 | 记观察／英语 | 正常音量 | The second tap opened the menu, but the first tap only highlighted the icon. It happened twice this morning. | first versus second, count |
+| A-EN-13 | 记行动项／英语 | 最后一句说完立即停 | Send the receipt to Mira, and keep the original in the folder. | person, recipient, immediate stop |
+| A-MIX-01 | 记行动项／混说 | 中文主导，最后一词后立即停 | 把 travel budget 存到草稿箱。 | code-switching, final word |
+| A-MIX-02 | 记观察／混说 | 中文主导，自然语速 | 我刚打开 reading list，最上面那篇已经标成 finished，可是正文还没读完。 | English noun and state contrast |
+| A-MIX-03 | 口述成稿／混说 | 中文主导 | 今天在海边走了一小段，wind was stronger than I expected。回到家后先把照片存好，晚点再挑封面。 | sentence switch, chronology |
+| A-MIX-04 | 边想边说／混说 | 中文主导，保留改口 | 我本来想把 draft report 今天发给 Iris。等等，先给她看图表就好，正文等周四再改。 | recipient, correction, date |
+| A-MIX-05 | 记行动项／混说 | 中文主导，照常念英文词 | 明天把 CloudQuill 的 access code 发给新同事，但别把 admin link 一起发。 | proper noun, action objects, negation |
+| A-MIX-06 | 记行动项／混说 | 中文主导，清楚说数字 | 把今天的 backup 留两份，一份在本机，一份放 shared drive，旧版本先别删。 | quantity, locations, negation |
+| A-MIX-07 | 口述成稿／混说 | 英语主导，中文短语照读 | I wrote the meeting notes under 待确认 because the final number was still missing. Once finance replies, I can move the note to 已完成. | code-switching, status terms |
+| A-MIX-08 | 记观察／混说 | 英语主导，轻敲键盘 | The button labeled 继续播放 worked on the first try, but the progress bar stayed at zero. I tried it again after closing the panel. | English-Chinese switch, keyboard |
+| A-MIX-09 | 边想边说／混说 | 英语主导，保留重复 | We can put the receipt in 报销材料, in 报销材料 for now. Wait, it belongs with the travel notes until Mira checks it. | repetition, referent, changed destination |
+| A-MIX-10 | 口述成稿／混说 | 英语主导 | The first drawing is nearly done. 右下角那条线还是太重，I'd like to make it lighter before sharing the page. | multiple switches, original wording |
+| A-MIX-11 | 记观察／混说 | 中文主导 | 晚饭后我看了一眼 sleep tracker，昨晚的记录少了两个小时，但手表电量是满的。 | number, missing duration |
+| A-MIX-12 | 边想边说／混说 | 英语主导，末词说完立即停 | I could add it to 周末待办. No, keep it in today's list. | short self-correction, immediate stop |
+| A-MIX-13 | 口述成稿／混说 | 中英整句切换 | 我把展览的路线记在手机里了。The side entrance closes earlier, so we'll start near the library and finish at the garden. | complete sentence switch, route |
+| A-MIX-14 | 记观察／混说 | 英语句子后停约五秒，再读中文 | The save icon disappeared as soon as I closed the window.<br>重新打开以后文件还在，只是缩略图没更新。 | long pause, false alarm, negation |
+| A-MIX-15 | 边想边说／混说 | 自然语速读完整段，约 45–70 秒 | 嗯，我想记一下今天整理旅行资料的过程。I started with the train tickets because those dates are fixed. 后来发现住处的预订写的是周四到周日，但车票是周五早上才到。Wait, I should check whether the first night is refundable before I change anything. 我先给店家留了个问题，还没有取消订单。接着把地图和几家想去的店放进同一个 folder，方便路上查。其实现在不用把每天都排满，我只想先定到达那天的安排。If the reply comes tomorrow, I'll decide whether to move the booking. 在那之前，别把新的日期发给同行的人，免得大家记错。 | long section, dates, condition, negation, switches |
+| A-MIX-16 | 边想边说／混说 | 中文主导，尾句保持未完 | 我想先在 staging 测一下这个选项。如果旧稿也会出现同样的提示，那可能不是这次更新造成的。嗯，下一步我再…… | uncertainty, unfinished ending |
+| A-MIX-17 | 记行动项／混说 | 英语主导，最后一词后立即停 | Remind me to send 阿岚 the updated checklist, not the old one. | recipient, negation, immediate stop |
+| A-NS-01 | 无目标语音 | 房间安静录约六秒，不说话 | 保持安静，勿朗读 | empty final |
+| A-NS-02 | 无目标语音 | 轻翻几页纸，约六秒，不说话 | 只录翻纸声，勿朗读 | empty final and rustling |
+| A-NS-03 | 无目标语音 | 轻敲键盘约六秒，不说话 | 只录键盘声，勿朗读 | empty final and keyboard |
+| A-NS-04 | 无目标语音 | 拿起再放下杯子两次，约六秒，不说话 | 只录轻碰桌面的声音，勿朗读 | empty final and desk sound |
+
+录完后请保留所有原始 WAV。验收人员先逐条听音，按**实际说出的内容**修订参考稿，记录漏读、加词、语气词、重复及不确定听写；有争议的专名和英语词保留音频复核标记。冻结参考稿、音频哈希与完整 50 条清单后，再按[验收配置](../../../eval/asr/runs/2026-12-12-correction-acceptance50-config.json)运行三条路径。格式等义差异另列，不与内容误改混为一谈。若录音不完整或静音项有目标语音，只能在看模型输出前重录并记原因。

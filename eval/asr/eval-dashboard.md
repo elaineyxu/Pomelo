@@ -161,7 +161,7 @@
 
 **运作与决定。** E3 新增美元成本约为 E2 的 64%，纠错 P50 快约 3.48 秒；E2 的 13.3 秒 P95 混有首个项目限额阶段的已成功请求，第二个 key 的 43 条成功请求 P95 为 7.96 秒。停录到最终的数字按两家 ASR 并行再纠错**模拟**，不是 App 端到端实测；人民币与美元没有换算。E2 v4 在独立录音上仍有可见增益，不能说过拟合到完全无效，但原有内容误改风险未消失。**按内容安全优先的产品准则暂选 E3＋输出 Guard**：它改善 E0，未观察到把全对稿改错，混说更强，且更快更省；保留 E2 为英语和音频独有修复的研究候选。E2/E3 的总体准确率无统计胜者，误改风险差也因样本少尚未被统计证实；工程选型不必等待这两项都显著。本集不再用于调 Guard 或 Prompt。正式 App 未集成任何候选。
 
-[固定录音稿](../../docs/features/streaming-asr/recording-script.md#correction-layer-独立验收-50-条--2026-12-12) · [冻结配置](runs/2026-12-12-correction-acceptance50-config.json) · [50 条逐条评分与成本](runs/2026-12-12-correction-acceptance50-results.json) · [冻结原音/参考稿校验](local/runs/2026-12-12-correction-acceptance50/freeze.json) · [可复跑脚本](../../scripts/asr-correction-acceptance50-score.py)。
+[固定录音稿](datasets/recording-script.md#correction-layer-独立验收-50-条--2026-12-12) · [冻结配置](runs/2026-12-12-correction-acceptance50-config.json) · [50 条逐条评分与成本](runs/2026-12-12-correction-acceptance50-results.json) · [冻结原音/参考稿校验](local/runs/2026-12-12-correction-acceptance50/freeze.json) · [可复跑脚本](../../scripts/asr-correction-acceptance50-score.py)。
 
 ## 运行记录
 
@@ -192,6 +192,7 @@
 | 2026-12-05–06 | 真人筛选与地区对照 | 20 条录音，六家加权比较及复跑 | [筛选结论](history.md#六模型加权排名与下一轮名单) · [筛选运行 JSON](runs/) |
 | 2026-12-03 | 候选初筛 | 公开资料与接入条件 | [筛选矩阵](history.md#第一轮筛选矩阵) |
 | 2026-11-24–28 | F3 / F5 校准 | 合成冒烟、接口回归、流式速度及词典 | [早期运行记录](history.md#早期校准运行记录) |
+
 
 ## 历史结果索引
 

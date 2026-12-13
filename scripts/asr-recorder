@@ -12,6 +12,22 @@ case "${1:-screening}" in
         prefix="S"
         count=20
         ;;
+    full)
+        name="Pomelo ASR Full Recorder"
+        display_name="Pomelo 全量评测录音"
+        bundle_id="app.pomelo.asr-recorder.full"
+        dataset="asr-full100-v1"
+        prefix="H"
+        count=50
+        ;;
+    supplemental)
+        name="Pomelo ASR Supplemental Recorder"
+        display_name="Pomelo 补录评测录音"
+        bundle_id="app.pomelo.asr-recorder.supplemental"
+        dataset="asr-supplemental20-v1"
+        prefix="R"
+        count=20
+        ;;
     temporal)
         name="Pomelo Timing Recorder"
         display_name="Pomelo 时序录音"
@@ -37,12 +53,12 @@ case "${1:-screening}" in
         count=4
         ;;
     *)
-        printf 'Usage: %s [screening|temporal|acceptance|retake]\n' "$0" >&2
+        printf 'Usage: %s [screening|temporal|full|supplemental|acceptance|retake]\n' "$0" >&2
         exit 2
         ;;
 esac
 app="$local_dir/$name.app"
-script="$repo/docs/features/streaming-asr/recording-script.md"
+script="$repo/eval/asr/datasets/recording-script.md"
 if [[ "${1:-screening}" == retake ]]; then
     script="$repo/docs/features/streaming-asr/acceptance-retake-script.md"
 fi

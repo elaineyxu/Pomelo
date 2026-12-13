@@ -13,7 +13,7 @@
 | [托管 XCTest](../PomeloTests) · `Pomelo` scheme | 自动 | 验证手势状态、Markdown、存储、交付、本地化，以及同进程内的 AppKit 编辑、窗口和焦点。普通测试宿主通过 `POMELO_TESTING` 跳过生产服务，涉及存储的场景使用临时数据。 |
 | [原生 XCUITest smoke](../PomeloUITests/CaptureSmokeTests.swift) · `PomeloSmoke` scheme | 自动，需要可用的桌面会话 | 从主窗口打开气泡，验证直接输入、收起后继续编辑、退出后恢复草稿。另查无效数据目录拒绝启动，以及快捷键修改、取消和冲突回退。使用独立 App 标识、临时数据目录、拉丁键盘输入和快捷键替身。 |
 | [布局与动效回归](../PomeloTests/QuickCapture/CaptureCoordinatorTests.swift) · 托管 XCTest | 部分自动 | AppKit 窗口展开时自动断言文字可见、中间高度、滚动和收缩。注入 Reduce Motion 偏好以验证直接调整，无需切换本机设置。截图和几何轨迹自动留存，材质与动效观感由实机复核。 |
-| 系统级验收 | 手动 | 按改动范围或发布要求验证真实全局快捷键、跨 App 和全屏 Space 输入、输入法候选、VoiceOver 播报和导航、多屏切换，以及 Liquid Glass 和动效观感。见 [Quick Capture 验收矩阵](features/quick-capture/development-design.md#验收对应关系)。 |
+| 系统级验收 | 手动 | 按改动范围或发布要求验证真实全局快捷键、跨 App 和全屏 Space 输入、输入法候选、多屏切换，以及 Liquid Glass 和动效观感。VoiceOver 实听与导航集中在发布候选验收。见 [Quick Capture 验收矩阵](features/quick-capture/development-design.md#验收对应关系)。 |
 
 ## 测试与验证
 
@@ -31,6 +31,8 @@
 | 工程配置、QA 基础设施、多个子系统联动、发布候选 | `scripts/qa full`，依次运行全部托管 XCTest 和原生 smoke。发布候选另做 Release 与所需实机验证。 |
 
 多条规则同时适用时取并集，先跑最窄的检查。`focused` 接受测试类或 `类名/用例名`。用 `PomeloUITests/` 前缀可选择原生用例。Codex 根据 [AGENTS.md](../AGENTS.md) 和上表选择模式，脚本接受显式命令，当前没有基于 Git diff 的自动调度。
+
+开发阶段用自动回归核对可访问名称、状态、焦点和播报逻辑。实际启用 VoiceOver 的朗读和导航随发布候选集中验收一次，功能开发与日常回归沿用自动检查结果。
 
 ### CI 与 Release 检查
 

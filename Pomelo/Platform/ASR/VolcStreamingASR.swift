@@ -208,3 +208,94 @@ struct VolcASRProvider: StreamingASRProvider {
     }
   }
 }
+
+struct SonioxTranscript {
+  private(set) var confirmed = ""
+  mutating func consume(_ data: Data) throws -> (preview: String, finished: Bool) {
+    guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+      throw ASRFailure.malformedResponse
+    }
+    if let code = object["error_code"] as? UInt32 { throw ASRFailure.provider(code) }
+    var provisional = ""
+    for token in object["tokens"] as? [[String: Any]] ?? [] {
+      guard let text = token["text"] as? String, let final = token["is_final"] as? Bool else {
+        throw ASRFailure.malformedResponse
+      }
+      if text == "<end>" || text == "<fin>" { continue }
+      if final { confirmed += text } else { provisional += text }
+    }
+    return (confirmed + provisional, object["finished"] as? Bool == true)
+  }
+}
+
+struct SonioxASRProvider: StreamingASRProvider {
+  let key: String
+  func transcribe(id: UUID, hotwords: [String], audio: AsyncThrowingStream<Data, Error>,
+    onPartial: @escaping @Sendable (String) async -> Void
+  ) async throws -> String {
+    let session = URLSession(configuration: .ephemeral)
+    var request = URLRequest(url: URL(string: "wss://stt-rt.soniox.com/transcribe-websocket")!)
+    request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+    request.timeoutInterval = 15
+    let socket = session.webSocketTask(with: request)
+    let ready = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+    let ending = Mutex(false)
+    defer { session.invalidateAndCancel(); ready.continuation.finish() }
+    return try await withTaskCancellationHandler {
+      try await withThrowingTaskGroup(of: String.self) { group in
+        group.addTask {
+          defer { ready.continuation.finish() }
+          var source = audio.makeAsyncIterator()
+          guard let first = try await source.next() else { return "" }
+          try Task.checkCancellation()
+          socket.resume()
+          var config: [String: Any] = ["model": "stt-rt-v6", "audio_format": "pcm_s16le",
+            "sample_rate": 16000, "num_channels": 1, "enable_endpoint_detection": false]
+          if !hotwords.isEmpty { config["context"] = ["terms": hotwords] }
+          let data = try JSONSerialization.data(withJSONObject: config)
+          try await socket.send(.string(String(decoding: data, as: UTF8.self)))
+          ready.continuation.yield(())
+          try await socket.send(.data(first))
+          while let chunk = try await source.next() {
+            try Task.checkCancellation()
+            try await socket.send(.data(chunk))
+          }
+          ending.withLock { $0 = true }
+          try await socket.send(.string(""))
+          try await Task.sleep(for: .seconds(10))
+          throw ASRFailure.timeout
+        }
+        group.addTask {
+          var readiness = ready.stream.makeAsyncIterator()
+          guard await readiness.next() != nil else { throw CancellationError() }
+          var transcript = SonioxTranscript()
+          while true {
+            let message = try await socket.receive()
+            let data: Data
+            switch message {
+            case .data(let value): data = value
+            case .string(let value): data = Data(value.utf8)
+            @unknown default: throw ASRFailure.malformedResponse
+            }
+            let result = try transcript.consume(data)
+            if !result.preview.isEmpty { await onPartial(result.preview) }
+            if result.finished {
+              guard ending.withLock({ $0 }) else { throw ASRFailure.network }
+              return transcript.confirmed
+            }
+          }
+        }
+        do {
+          guard let result = try await group.next() else { throw ASRFailure.network }
+          group.cancelAll()
+          socket.cancel(with: .normalClosure, reason: nil)
+          return result
+        } catch {
+          group.cancelAll()
+          socket.cancel(with: .goingAway, reason: nil)
+          throw error
+        }
+      }
+    } onCancel: { socket.cancel(with: .goingAway, reason: nil) }
+  }
+}

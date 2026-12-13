@@ -1,19 +1,25 @@
+import AVFoundation
 import Foundation
 import Synchronization
 
 enum RealtimeASRBackend: CaseIterable, Sendable {
-  case elevenlabs, qwen
+  case elevenlabs, qwen, openai
 
   var model: String {
     switch self {
     case .elevenlabs: "scribe_v3_live"
     case .qwen: "qwen3-asr-flash-realtime"
+    case .openai: "gpt-live-transcribe"
     }
   }
 
   static let openRouterScribe = "elevenlabs/scribe-v2-realtime"
 
   func request(key: String, hotwords: [String], region: ASRProviderID, viaOpenRouter: Bool = false) -> URLRequest {
+    request(key: key, hotwords: hotwords, qwenSingapore: region == .qwenSingapore, viaOpenRouter: viaOpenRouter)
+  }
+
+  func request(key: String, hotwords: [String], qwenSingapore: Bool = false, viaOpenRouter: Bool = false) -> URLRequest {
     var endpoint: String
     var fields: [URLQueryItem]
     var header = "Authorization"
@@ -38,10 +44,13 @@ enum RealtimeASRBackend: CaseIterable, Sendable {
       header = "xi-api-key"
       authorization = key
     case .qwen:
-      endpoint = region == .qwenSingapore
+      endpoint = qwenSingapore
         ? "wss://dashscope-intl.aliyuncs.com/api-ws/v1/realtime"
         : "wss://dashscope.aliyuncs.com/api-ws/v1/realtime"
       fields = [.init(name: "model", value: model)]
+    case .openai:
+      endpoint = "wss://api.openai.com/v1/realtime"
+      fields = [.init(name: "intent", value: "transcription")]
     }
     var url = URLComponents(string: endpoint)!
     url.queryItems = fields
@@ -63,6 +72,18 @@ enum RealtimeASRBackend: CaseIterable, Sendable {
         session["input_audio_transcription"] = ["corpus": ["text": hotwords.joined(separator: ", ")]]
       }
       return ["type": "session.update", "session": session]
+    case .openai:
+      let keywords = hotwords.filter {
+        !$0.isEmpty && $0.rangeOfCharacter(from: CharacterSet(charactersIn: "<>\n\r")) == nil
+      }
+      var transcription: [String: Any] = ["model": model, "languages": ["zh", "en"]]
+      if !keywords.isEmpty { transcription["keywords"] = keywords }
+      return ["type": "session.update", "session": [
+        "type": "transcription", "audio": ["input": [
+          "format": ["type": "audio/pcm", "rate": 24_000], "turn_detection": NSNull(),
+          "transcription": transcription,
+        ]],
+      ]]
     }
   }
 
@@ -79,6 +100,7 @@ enum RealtimeASRBackend: CaseIterable, Sendable {
     case .elevenlabs:
       ["message_type": "input_audio_chunk", "audio_base_64": "", "sample_rate": 16_000, "commit": true]
     case .qwen: ["type": "session.finish"]
+    case .openai: ["type": "input_audio_buffer.commit"]
     }
   }
 
@@ -93,15 +115,29 @@ enum RealtimeASRBackend: CaseIterable, Sendable {
 struct JSONRealtimeASR: StreamingASRProvider {
   let backend: RealtimeASRBackend
   let key: String
-  let region: ASRProviderID
-  var viaOpenRouter = false
+  let qwenSingapore: Bool
+  let viaOpenRouter: Bool
+
+  init(backend: RealtimeASRBackend, key: String, qwenSingapore: Bool = false) {
+    self.backend = backend
+    self.key = key
+    self.qwenSingapore = qwenSingapore
+    self.viaOpenRouter = false
+  }
+
+  init(backend: RealtimeASRBackend, key: String, region: ASRProviderID, viaOpenRouter: Bool = false) {
+    self.backend = backend
+    self.key = key
+    self.qwenSingapore = region == .qwenSingapore
+    self.viaOpenRouter = viaOpenRouter
+  }
 
   func transcribe(id: UUID, hotwords: [String], audio: AsyncThrowingStream<Data, Error>,
     onPartial: @escaping @Sendable (String) async -> Void
   ) async throws -> String {
     let session = URLSession(configuration: .ephemeral)
     defer { session.invalidateAndCancel() }
-    let socket = session.webSocketTask(with: backend.request(key: key, hotwords: hotwords, region: region, viaOpenRouter: viaOpenRouter))
+    let socket = session.webSocketTask(with: backend.request(key: key, hotwords: hotwords, qwenSingapore: qwenSingapore, viaOpenRouter: viaOpenRouter))
     return try await run(socket: socket, hotwords: hotwords, audio: audio, onPartial: onPartial)
   }
 
@@ -129,16 +165,29 @@ struct JSONRealtimeASR: StreamingASRProvider {
             try await socket.sendText(backend.encode(configuration))
           }
           try await waitUntilReady(ready.stream)
+          let converter = backend == .openai ? try OpenAIPCMConverter() : nil
+          var bytesSent = 0
           var chunk: Data? = first
           while let next = chunk {
             try Task.checkCancellation()
             if !next.isEmpty {
               guard next.count.isMultiple(of: 2) else { throw ASRFailure.audio }
-              try await socket.sendText(backend.encode(backend.audioEvent(next)))
+              let pcm = try converter?.convert(next) ?? next
+              if !pcm.isEmpty {
+                try await socket.sendText(backend.encode(backend.audioEvent(pcm)))
+                bytesSent += pcm.count
+              }
             }
             chunk = try await input.next()
           }
           try Task.checkCancellation()
+          if let converter {
+            var tail = try converter.convert(nil)
+            // Realtime needs at least 100 ms in a committed buffer.
+            let padding = max(0, 4_800 - bytesSent - tail.count)
+            if padding > 0 { tail.append(Data(repeating: 0, count: padding)) }
+            if !tail.isEmpty { try await socket.sendText(backend.encode(backend.audioEvent(tail))) }
+          }
           stopping.withLock { $0 = true }
           try await socket.sendText(backend.encode(backend.finishEvent))
           try await Task.sleep(for: .seconds(10))
@@ -149,9 +198,7 @@ struct JSONRealtimeASR: StreamingASRProvider {
           guard await start.next() != nil else { throw CancellationError() }
           var transcript = JSONRealtimeTranscript(backend: backend)
           while true {
-            let event = try await socket.receiveData()
-            let update = try transcript.consume(event, stopping: stopping.withLock { $0 })
-            switch update {
+            switch try transcript.consume(try await socket.receiveData(), stopping: stopping.withLock { $0 }) {
             case .ready: ready.continuation.yield(())
             case .preview(let text): await onPartial(text)
             case .finished(let text): return text
@@ -225,6 +272,7 @@ struct JSONRealtimeTranscript {
     let type: String?
     let message_type: String?
     let item_id: String?
+    let delta: String?
     let text: String?
     let stash: String?
     let transcript: String?
@@ -239,6 +287,7 @@ struct JSONRealtimeTranscript {
 
   let backend: RealtimeASRBackend
   private var segments: [Segment] = []
+  private var openAICommit: String?
   private var elevenLabsCommitted = ""
 
   init(backend: RealtimeASRBackend) { self.backend = backend }
@@ -247,8 +296,7 @@ struct JSONRealtimeTranscript {
     guard let event = try? JSONDecoder().decode(Event.self, from: data),
       let type = event.type ?? event.message_type
     else { throw ASRFailure.malformedResponse }
-    if type == "error" || type == "auth_error" || type == "quota_exceeded"
-      || type == "conversation.item.input_audio_transcription.failed"
+    if type == "error" || type == "conversation.item.input_audio_transcription.failed"
       || (backend == .elevenlabs && event.error != nil) { throw ASRFailure.provider(0) }
 
     switch backend {
@@ -286,6 +334,27 @@ struct JSONRealtimeTranscript {
         return .finished(joinedSegments)
       default: return nil
       }
+    case .openai:
+      switch type {
+      case "session.updated", "transcription_session.updated": return .ready
+      case "input_audio_buffer.committed":
+        guard stopping, let item = event.item_id, !item.isEmpty else { throw ASRFailure.malformedResponse }
+        openAICommit = item
+        if let match = segments.first(where: { $0.id == item && $0.final }) { return .finished(match.text) }
+        return nil
+      case "conversation.item.input_audio_transcription.delta":
+        let index = try segmentIndex(event.item_id)
+        guard let delta = event.delta else { throw ASRFailure.malformedResponse }
+        if !segments[index].final { segments[index].text += delta }
+        return .preview(segments[index].text)
+      case "conversation.item.input_audio_transcription.completed":
+        let index = try segmentIndex(event.item_id)
+        guard stopping, let text = event.transcript else { throw ASRFailure.malformedResponse }
+        segments[index].final = true
+        segments[index].text = text
+        return openAICommit == event.item_id ? .finished(text) : nil
+      default: return nil
+      }
     }
   }
 
@@ -303,5 +372,52 @@ struct JSONRealtimeTranscript {
     if let index = segments.firstIndex(where: { $0.id == itemID }) { return index }
     segments.append(Segment(id: itemID))
     return segments.count - 1
+  }
+}
+
+/// Convert the common 16 kHz input and preserve the resampler's state until the final flush.
+private final class OpenAIPCMConverter {
+  private let inputFormat: AVAudioFormat
+  private let outputFormat: AVAudioFormat
+  private let converter: AVAudioConverter
+
+  init() throws {
+    guard let input = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true),
+      let output = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 24_000, channels: 1, interleaved: true),
+      let converter = AVAudioConverter(from: input, to: output)
+    else { throw ASRFailure.audio }
+    self.inputFormat = input
+    self.outputFormat = output
+    self.converter = converter
+  }
+
+  func convert(_ pcm: Data?) throws -> Data {
+    let input: AVAudioPCMBuffer?
+    if let pcm {
+      let frames = AVAudioFrameCount(pcm.count / MemoryLayout<Int16>.size)
+      guard let buffer = AVAudioPCMBuffer(pcmFormat: inputFormat, frameCapacity: frames),
+        let samples = buffer.int16ChannelData?[0] else { throw ASRFailure.audio }
+      buffer.frameLength = frames
+      pcm.copyBytes(to: UnsafeMutableRawBufferPointer(start: samples, count: pcm.count))
+      input = buffer
+    } else {
+      input = nil
+    }
+    let capacity = AVAudioFrameCount(ceil(Double(input?.frameLength ?? 0) * 1.5)) + 256
+    guard let output = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: capacity) else { throw ASRFailure.audio }
+    var supplied = false
+    var bytes = Data()
+    while true {
+      let result = converter.convert(to: output, error: nil) { _, status in
+        guard let input else { status.pointee = .endOfStream; return nil }
+        status.pointee = supplied ? .noDataNow : .haveData
+        defer { supplied = true }
+        return supplied ? nil : input
+      }
+      guard result != .error, let samples = output.int16ChannelData?[0] else { throw ASRFailure.audio }
+      bytes.append(Data(bytes: samples, count: Int(output.frameLength) * MemoryLayout<Int16>.size))
+      // A final flush can span several buffers, even when no input is left.
+      if input != nil || result == .endOfStream || output.frameLength == 0 { return bytes }
+    }
   }
 }

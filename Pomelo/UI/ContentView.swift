@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ContentView: View {
   @ObservedObject var coordinator: CaptureCoordinator
@@ -24,19 +25,27 @@ struct ContentView: View {
 }
 
 struct SettingsView: View {
-  private enum Page: String, CaseIterable {
-    case general, destinations, voice
+  enum Page: String, CaseIterable {
+    case general, destinations, voice, archive
     var title: String { L10n.text(self == .voice ? "settings.words" : "settings." + rawValue) }
     var symbol: String {
       switch self {
       case .general: "slider.horizontal.3"
       case .destinations: "paperplane"
       case .voice: "character.book.closed"
+      case .archive: "archivebox"
       }
     }
   }
   @ObservedObject var coordinator: CaptureCoordinator
-  @State private var page: Page = .general
+  @State private var page: Page
+  @AppStorage("pomelo.interfaceLanguage") private var language = "system"
+
+  init(coordinator: CaptureCoordinator, page: Page = .general) {
+    self.coordinator = coordinator
+    _page = State(initialValue: page)
+  }
+
   var body: some View {
     HStack(spacing: 0) {
       VStack(alignment: .leading, spacing: 6) {
@@ -46,6 +55,13 @@ struct SettingsView: View {
             HStack(spacing: 10) {
               Image(systemName: item.symbol).frame(width: 22).accessibilityHidden(true)
               Text(item.title).frame(maxWidth: .infinity, alignment: .leading)
+                .background {
+                  GeometryReader { proxy in
+                    Color.clear.preference(key: SettingsSidebarTitleFrames.self,
+                      value: [item.rawValue: proxy.frame(in: .named("settings.sidebar"))])
+                      .allowsHitTesting(false)
+                  }
+                }
             }
             .font(.system(size: 15, weight: page == item ? .medium : .regular))
             .padding(.horizontal, 10).padding(.vertical, 10)
@@ -54,6 +70,8 @@ struct SettingsView: View {
               in: RoundedRectangle(cornerRadius: 8))
           }
           .buttonStyle(.plain)
+          .accessibilityLabel(item.title)
+          .accessibilityAddTraits(page == item ? .isSelected : [])
           .accessibilityIdentifier("settings." + item.rawValue)
         }
         Spacer()
@@ -61,6 +79,7 @@ struct SettingsView: View {
       .padding(14).frame(width: 230)
       .padding(8)
       .background(Color(nsColor: .textBackgroundColor))
+      .coordinateSpace(name: "settings.sidebar")
       Divider()
       VStack(alignment: .leading, spacing: 8) {
         Text(page.title).font(.system(size: 28, weight: .medium, design: .serif))
@@ -80,10 +99,24 @@ struct SettingsView: View {
               if let service = coordinator.recording as? VoiceCaptureService {
                 VoiceConnectionSettings(service: service)
               }
+
+              VStack(alignment: .leading, spacing: 8) {
+                Picker(L10n.text("settings.language"), selection: $language) {
+                  Text(L10n.text("settings.system")).tag("system")
+                  Text("English").tag("en")
+                  Text("简体中文").tag("zh-Hans")
+                  Text("繁體中文").tag("zh-Hant")
+                }
+                Text(L10n.text(language == L10n.launchLanguage ? "settings.restart_language" : "settings.language_pending"))
+                  .modifier(SettingsHelpText())
+              }
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .padding(16).settingsCard()
             }.padding(18)
           case .destinations:
-            DestinationSettingsPane(coordinator: coordinator)
-              .padding(16).settingsCard().padding(18)
+            DestinationSettingsView(coordinator: coordinator)
+          case .archive:
+            CaptureArchiveSettingsView(coordinator: coordinator)
           case .voice:
             if let service = coordinator.recording as? VoiceCaptureService {
               WordSettingsView(service: service).padding(18)
@@ -96,12 +129,21 @@ struct SettingsView: View {
     .padding(.top, 12)
     .frame(minWidth: 820, idealWidth: 840, minHeight: 600, idealHeight: 620)
     .font(.system(size: 15)).controlSize(.large).tint(.primary)
-    .background(Color(nsColor: .windowBackgroundColor))
+    .background(Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 24))
     .ignoresSafeArea(.container, edges: .top)
     .background(SettingsWindowChrome())
     .toolbarBackground(.hidden, for: .windowToolbar)
   }
 }
+
+/// Measures the actual title column for layout regression checks.
+struct SettingsSidebarTitleFrames: PreferenceKey {
+  static let defaultValue: [String: CGRect] = [:]
+  static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
+    value.merge(nextValue(), uniquingKeysWith: { _, new in new })
+  }
+}
+
 
 private extension View {
   func settingsCard() -> some View {
@@ -124,130 +166,363 @@ private struct PomeloBrandLogo: View {
   }
 }
 
-private struct DestinationSettingsPane: View {
+private enum SettingsStatus {
+  case unconfigured, unavailable, untested, checking, verified, failed
+
+  var title: String {
+    let key = switch self {
+    case .unconfigured: "settings.status_unconfigured"
+    case .unavailable: "settings.status_unavailable"
+    case .untested: "settings.status_untested"
+    case .checking: "settings.status_checking"
+    case .verified: "settings.status_verified"
+    case .failed: "settings.status_failed"
+    }
+    return L10n.text(key)
+  }
+
+  var symbol: String {
+    switch self {
+    case .unconfigured, .unavailable: "exclamationmark.circle.fill"
+    case .untested: "circle.dotted"
+    case .checking: "clock"
+    case .verified: "checkmark.circle.fill"
+    case .failed: "xmark.circle.fill"
+    }
+  }
+
+  var color: Color {
+    switch self {
+    case .unconfigured, .unavailable, .failed: Color(nsColor: .systemRed)
+    case .verified: Color(nsColor: .systemGreen)
+    case .untested, .checking: .secondary
+    }
+  }
+}
+
+private struct SettingsStatusLabel: View {
+  let status: SettingsStatus
+  let identifier: String
+
+  var body: some View {
+    HStack(spacing: 5) {
+      Image(systemName: status.symbol).foregroundStyle(status.color).accessibilityHidden(true)
+      Text(status.title).foregroundStyle(.primary).accessibilityIdentifier(identifier)
+    }
+    .font(.system(size: 13, weight: .medium))
+    .fixedSize()
+  }
+}
+
+enum SettingsConnectionCheck: Equatable {
+  case checking, verified, failed(String)
+
+  fileprivate var status: SettingsStatus {
+    switch self {
+    case .checking: .checking
+    case .verified: .verified
+    case .failed: .failed
+    }
+  }
+
+  var announcement: String? {
+    switch self {
+    case .checking: nil
+    case .verified: L10n.text("settings.connection_verified_announcement")
+    case .failed(let detail): L10n.format("settings.connection_failed_announcement", detail)
+    }
+  }
+
+  fileprivate func announce() {
+    guard let announcement, NSWorkspace.shared.isVoiceOverEnabled,
+      NSApp.isActive, let window = NSApp.keyWindow else { return }
+    NSAccessibility.post(element: window, notification: .announcementRequested,
+      userInfo: [.announcement: announcement, .priority: NSAccessibilityPriorityLevel.medium.rawValue])
+  }
+}
+
+struct DestinationSettingsView: View {
+  private enum Route { case overview, app(CaptureDestination) }
+
   @ObservedObject var coordinator: CaptureCoordinator
+  @State private var route = Route.overview
   @State private var noteFolders: [AppleNotesFolder] = []
-  @State private var connectionMessage: String?
-  @State private var connecting = false
-  @State private var todoistConnected = false
   @State private var todoistProjects: [TodoistProject] = []
+  @State private var todoistConnected = false
+  @State private var busy: Set<CaptureDestination> = []
+  @State private var connectionChecks: [CaptureDestination: SettingsConnectionCheck] = [:]
+  @State private var failures: [CaptureDestination: String] = [:]
+  @State private var defaultError: String?
   #if DEBUG && !POMELO_SMOKE
     @State private var todoistTestToken = ""
   #endif
-  var body: some View {
-    VStack(alignment: .leading, spacing: 20) {
-      if coordinator.delivery is ObsidianDeliveryAdapter {
-        HStack {
-          Text(coordinator.destinationPath ?? L10n.text("obsidian.no_destination"))
-            .font(.caption).lineLimit(1).truncationMode(.middle)
-          Button(L10n.text("obsidian.select")) { coordinator.chooseObsidianDestination() }
-        }
+
+  private var apps: [CaptureDestination] {
+    CaptureDestination.allCases.filter { app in
+      switch app {
+      case .obsidian: coordinator.delivery is ObsidianDeliveryAdapter
+      case .notes: coordinator.notesDelivery != nil
+      case .todoist: coordinator.todoistDelivery != nil
       }
-      if let notes = coordinator.notesDelivery, let todoist = coordinator.todoistDelivery {
-        Picker("Default destination", selection: Binding(
-          get: { coordinator.defaultDestination },
-          set: { coordinator.configureDestination($0, folder: coordinator.notesFolder) }
-        )) {
-          Text("Obsidian").tag(CaptureDestination.obsidian)
-          Text("Apple Notes").tag(CaptureDestination.notes)
-          Text("Todoist").tag(CaptureDestination.todoist)
-        }
-        HStack {
-          Picker("Notes folder", selection: Binding(
-            get: { coordinator.notesFolder },
-            set: { coordinator.configureDestination(coordinator.defaultDestination, folder: $0) }
-          )) {
-            Text("Notes default folder").tag(nil as AppleNotesFolder?)
-            ForEach(noteFolders) { folder in Text(folder.name).tag(Optional(folder)) }
-          }
-          Button("Load folders") {
-            Task {
-              connectionMessage = nil
-              do { noteFolders = try await notes.folders() }
-              catch { connectionMessage = error.localizedDescription }
-            }
-          }
-        }
-        todoistConnection(todoist)
-          .onAppear {
-            todoistConnected = todoist.connected
-            if let folder = coordinator.notesFolder { noteFolders = [folder] }
-          }
-        if todoistConnected {
-          HStack {
-            Picker("Todoist project", selection: Binding(
-              get: { coordinator.todoistDefaults.project?.id },
-              set: { id in
-                var defaults = coordinator.todoistDefaults
-                defaults.project = todoistProjects.first { $0.id == id }
-                saveTodoist(defaults)
-              }
-            )) {
-              Text("Inbox").tag(nil as String?)
-              if let saved = coordinator.todoistDefaults.project,
-                !todoistProjects.contains(where: { $0.id == saved.id })
-              {
-                Text(saved.name).tag(Optional(saved.id))
-              }
-              ForEach(todoistProjects) { project in Text(project.name).tag(Optional(project.id)) }
-            }
-            Button("Load projects") {
-              Task {
-                connecting = true
-                connectionMessage = nil
-                defer { connecting = false }
-                do { todoistProjects = try await todoist.projects() }
-                catch { connectionMessage = error.localizedDescription }
-              }
-            }
-          }
-          .disabled(connecting)
-          Picker("Todoist priority", selection: Binding(
-            get: { coordinator.todoistDefaults.priority },
-            set: { priority in
-              var defaults = coordinator.todoistDefaults
-              defaults.priority = priority
-              saveTodoist(defaults)
-            }
-          )) {
-            Text("Todoist default").tag(nil as Int?)
-            ForEach(1...4, id: \.self) { priority in
-              Text("P\(priority)").tag(Optional(priority))
-            }
-          }
-        }
-        if let connectionMessage { Text(connectionMessage).font(.caption) }
-      }
-      if let error = coordinator.saveError { Text(error).font(.caption).foregroundStyle(.red) }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      switch route {
+      case .overview: overview
+      case .app(let app): detail(app)
+      }
+    }
+    .padding(18)
+    .frame(maxWidth: .infinity, alignment: .topLeading)
+    .onAppear { todoistConnected = coordinator.todoistDelivery?.connected == true }
+    .onChange(of: coordinator.destinationPath) { _, _ in connectionChecks[.obsidian] = nil }
+    .onChange(of: coordinator.notesFolder?.id) { _, _ in connectionChecks[.notes] = nil }
+    .onChange(of: coordinator.todoistDefaults.project?.id) { _, _ in connectionChecks[.todoist] = nil }
+  }
+
+  private var overview: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      if !apps.isEmpty {
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 16) {
+            destinationLabel("settings.default_destination", detail: L10n.text("destinations.default_help"))
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 6) {
+              Picker(L10n.text("settings.default_destination"), selection: Binding(
+                get: { coordinator.defaultDestination },
+                set: setDefaultDestination
+              )) {
+                ForEach(apps, id: \.self) { app in Text(app.title).tag(app) }
+              }
+              .labelsHidden().fixedSize()
+              .accessibilityIdentifier("destinations.default")
+              if apps.contains(coordinator.defaultDestination), !isConfigured(coordinator.defaultDestination) {
+                SettingsStatusLabel(status: .unconfigured, identifier: "destinations.default.status")
+              }
+            }
+          }
+          if let defaultError { Text(defaultError).modifier(SettingsHelpText()).foregroundStyle(.red) }
+        }.padding(16).modifier(SettingsGroupSurface())
+
+        VStack(spacing: 0) {
+          ForEach(apps, id: \.self) { app in
+            if app != apps.first { Divider() }
+            navigationRow(app) {
+              route = .app(app)
+            }
+          }
+        }.padding(.horizontal, 16).modifier(SettingsGroupSurface())
+      }
+
+    }
+  }
+
+  private func navigationRow(_ app: CaptureDestination, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      HStack(spacing: 16) {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(app.title).font(.system(size: 15, weight: .medium))
+          if isConfigured(app) {
+            Text(summary(app)).modifier(SettingsHelpText()).lineLimit(1).truncationMode(.middle)
+          }
+        }
+        Spacer(minLength: 8)
+        SettingsStatusLabel(status: status(for: app), identifier: "destinations.\(app.rawValue).overview-status")
+        Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
+          .foregroundStyle(.secondary).accessibilityHidden(true)
+      }
+      .padding(.vertical, 15)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel("\(app.title), \(status(for: app).title)")
+    .accessibilityValue(isConfigured(app) ? summary(app) : "")
+    .accessibilityIdentifier("destinations.\(app.rawValue)")
+  }
+
+  private func isConfigured(_ app: CaptureDestination) -> Bool {
+    switch app {
+    case .obsidian: coordinator.destinationPath != nil
+    case .notes: true // Notes can use its own default folder.
+    case .todoist: todoistConnected
+    }
+  }
+
+  private func status(for app: CaptureDestination) -> SettingsStatus {
+    guard isConfigured(app) else { return .unconfigured }
+    return connectionChecks[app]?.status ?? .untested
+  }
+
+  private func summary(_ app: CaptureDestination) -> String {
+    switch app {
+    case .obsidian: coordinator.destinationPath ?? L10n.text("obsidian.no_destination")
+    case .notes: coordinator.notesFolder?.name ?? L10n.text("settings.notes_default_folder")
+    case .todoist: coordinator.todoistDefaults.project?.name ?? L10n.text("settings.inbox")
+    }
+  }
+
+  private func destinationLabel(_ key: String, detail: String) -> some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(L10n.text(key)).font(.system(size: 15, weight: .medium))
+      Text(detail).modifier(SettingsHelpText())
+    }
+  }
+
+  private func detailHeader(_ title: String) -> some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Button {
+        route = .overview
+      } label: {
+        Label(L10n.text("settings.destinations"), systemImage: "chevron.left")
+      }
+      .buttonStyle(.plain)
+      .foregroundStyle(.secondary)
+      .accessibilityIdentifier("destinations.back")
+      Text(title).font(.system(size: 21, weight: .semibold)).accessibilityAddTraits(.isHeader)
+    }
+  }
+
+  private func detail(_ app: CaptureDestination) -> some View {
+    VStack(alignment: .leading, spacing: 16) {
+      detailHeader(app.title)
+      VStack(alignment: .leading, spacing: 14) {
+        switch app {
+        case .obsidian:
+          if let adapter = coordinator.delivery as? ObsidianDeliveryAdapter { obsidianSettings(adapter) }
+        case .notes:
+          if let adapter = coordinator.notesDelivery { notesSettings(adapter) }
+        case .todoist:
+          if let adapter = coordinator.todoistDelivery { todoistSettings(adapter) }
+        }
+        if let failure = failures[app] {
+          Text(failure).font(.system(size: 14)).foregroundStyle(.red)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(16).modifier(SettingsGroupSurface())
+    }
+  }
+
+  private func obsidianSettings(_ adapter: ObsidianDeliveryAdapter) -> some View {
+    Group {
+      HStack(spacing: 16) {
+        destinationLabel("destinations.obsidian_folder", detail: summary(.obsidian))
+        Spacer(minLength: 8)
+        Button(L10n.text("obsidian.select")) {
+          failures[.obsidian] = coordinator.chooseObsidianDestination()
+        }.disabled(busy.contains(.obsidian)).accessibilityIdentifier("obsidian.select")
+      }
+      Divider()
+      connectionCheck(.obsidian, help: "destinations.obsidian_test_help", enabled: adapter.destination != nil) {
+        try adapter.verifyDestination()
+      }
+    }
+  }
+
+  private func notesSettings(_ adapter: AppleNotesDelivery) -> some View {
+    Group {
+      Picker(L10n.text("settings.notes_folder"), selection: Binding(
+        get: { coordinator.notesFolder?.id },
+        set: setNotesFolder
+      )) {
+        Text(L10n.text("settings.notes_default_folder")).tag(nil as String?)
+        if let saved = coordinator.notesFolder, !noteFolders.contains(where: { $0.id == saved.id }) {
+          Text(saved.name).tag(Optional(saved.id))
+        }
+        ForEach(noteFolders) { folder in Text(folder.name).tag(Optional(folder.id)) }
+      }
+      .disabled(busy.contains(.notes))
+      .accessibilityIdentifier("destinations.notes.folder")
+      Button(L10n.text("settings.load_folders")) {
+        run(.notes) { noteFolders = try await adapter.folders() }
+      }.disabled(busy.contains(.notes))
+      Divider()
+      connectionCheck(.notes, help: "destinations.notes_test_help") {
+        noteFolders = try await adapter.verifyDestination()
+      }
+    }
+  }
+
+  private func todoistSettings(_ adapter: TodoistDelivery) -> some View {
+    Group {
+      todoistConnection(adapter)
+      Divider()
+      HStack(spacing: 12) {
+        Picker(L10n.text("settings.todoist_project"), selection: Binding(
+          get: { coordinator.todoistDefaults.project?.id },
+          set: setTodoistProject
+        )) {
+          Text(L10n.text("settings.inbox")).tag(nil as String?)
+          if let saved = coordinator.todoistDefaults.project, !todoistProjects.contains(where: { $0.id == saved.id }) {
+            Text(saved.name).tag(Optional(saved.id))
+          }
+          ForEach(todoistProjects) { project in Text(project.name).tag(Optional(project.id)) }
+        }.accessibilityIdentifier("destinations.todoist.project")
+        Button(L10n.text("settings.load_projects")) {
+          run(.todoist) { todoistProjects = try await adapter.projects() }
+        }
+      }.disabled(!todoistConnected || busy.contains(.todoist))
+      Picker(L10n.text("settings.todoist_priority"), selection: Binding(
+        get: { coordinator.todoistDefaults.priority },
+        set: { priority in
+          var defaults = coordinator.todoistDefaults
+          defaults.priority = priority
+          saveTodoist(defaults)
+        }
+      )) {
+        Text(L10n.text("settings.todoist_default")).tag(nil as Int?)
+        ForEach(1...4, id: \.self) { priority in Text("P\(priority)").tag(Optional(priority)) }
+      }.accessibilityIdentifier("destinations.todoist.priority")
+      Divider()
+      connectionCheck(.todoist, help: "destinations.todoist_test_help", enabled: todoistConnected) {
+        let projects = try await adapter.projects()
+        todoistProjects = projects
+        if let project = coordinator.todoistDefaults.project, !projects.contains(where: { $0.id == project.id }) {
+          throw DestinationDeliveryError(L10n.text("destinations.todoist_project_missing"))
+        }
+      }
+    }
+  }
+
+  private func connectionCheck(_ app: CaptureDestination, help: String, enabled: Bool = true,
+    operation: @escaping @MainActor () async throws -> Void
+  ) -> some View {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 16) {
+        destinationLabel("settings.connection", detail: L10n.text(help))
+        Spacer(minLength: 8)
+        SettingsStatusLabel(status: status(for: app), identifier: "destinations.\(app.rawValue).status")
+        Button(L10n.text("settings.verify")) { run(app, verify: true, operation) }
+          .disabled(!enabled || busy.contains(app)).fixedSize()
+          .accessibilityIdentifier("destinations.\(app.rawValue).test")
+      }
+      if case .failed(let detail) = connectionChecks[app] {
+        Text(detail).modifier(SettingsHelpText()).textSelection(.enabled)
+      }
+    }
+    .onChange(of: connectionChecks[app]) { _, check in check?.announce() }
   }
 
   @ViewBuilder
   private func todoistConnection(_ todoist: TodoistDelivery) -> some View {
     #if DEBUG && !POMELO_SMOKE
-      if todoist.usesTestToken {
-        if todoistConnected {
-          Text("Todoist test account connected")
-          todoistOAuthButton(todoist)
-        } else {
-          SecureField("Todoist test API token", text: $todoistTestToken)
-          Button("Connect test account") {
-            let token = todoistTestToken
-            todoistTestToken = ""
-            connecting = true
-            connectionMessage = nil
-            Task {
-              defer { connecting = false }
-              do {
-                todoistProjects = try await todoist.connectTestToken(token)
-                todoistConnected = true
-              } catch { connectionMessage = error.localizedDescription }
-            }
+      if todoist.usesTestToken && !todoistConnected {
+        SecureField(L10n.text("settings.todoist_test_api_token"), text: $todoistTestToken)
+          .textFieldStyle(.roundedBorder)
+        Button(L10n.text("settings.connect_test_account")) {
+          let token = todoistTestToken
+          todoistTestToken = ""
+          run(.todoist) {
+            connectionChecks[.todoist] = nil
+            todoistProjects = try await todoist.connectTestToken(token)
+            todoistConnected = true
           }
-          .disabled(connecting || todoistTestToken.isEmpty)
-          Link("Open Todoist Developer settings", destination: URL(string: "https://app.todoist.com/app/settings/integrations/developer")!)
         }
+        .disabled(busy.contains(.todoist) || todoistTestToken.isEmpty)
+        Link(L10n.text("settings.open_todoist_developer_settings"),
+          destination: URL(string: "https://app.todoist.com/app/settings/integrations/developer")!)
       } else {
         todoistOAuthButton(todoist)
       }
@@ -257,31 +532,238 @@ private struct DestinationSettingsPane: View {
   }
 
   private func todoistOAuthButton(_ todoist: TodoistDelivery) -> some View {
-    Button(todoistConnected ? "Disconnect Todoist" : "Connect Todoist") {
-      Task {
-        connecting = true
-        connectionMessage = nil
-        defer { connecting = false }
-        do {
+    HStack(spacing: 16) {
+      destinationLabel("destinations.account", detail: L10n.text(todoistConnected
+        ? "destinations.authorized" : "destinations.todoist_connect_help"))
+      Spacer(minLength: 8)
+      Button(L10n.text(todoistConnected ? "settings.disconnect_todoist" : "settings.connect_todoist")) {
+        run(.todoist) {
+          defer { todoistConnected = todoist.connected }
+          connectionChecks[.todoist] = nil
           if todoistConnected {
             try todoist.disconnect()
             todoistProjects = []
           } else {
             try await todoist.connect()
+            todoistProjects = try await todoist.projects()
           }
-          todoistConnected = todoist.connected
-          if todoistConnected { todoistProjects = try await todoist.projects() }
-        } catch { connectionMessage = error.localizedDescription }
+        }
+      }.disabled(busy.contains(.todoist))
+    }
+  }
+
+  private func run(_ app: CaptureDestination, verify: Bool = false,
+    _ operation: @escaping @MainActor () async throws -> Void
+  ) {
+    guard busy.insert(app).inserted else { return }
+    failures[app] = nil
+    if verify { connectionChecks[app] = .checking }
+    Task {
+      defer { busy.remove(app) }
+      do {
+        try await operation()
+        if verify { connectionChecks[app] = .verified }
+      } catch {
+        if verify { connectionChecks[app] = .failed(error.localizedDescription) }
+        else { failures[app] = error.localizedDescription }
       }
     }
-    .disabled(connecting)
+  }
+
+  private func setDefaultDestination(_ app: CaptureDestination) {
+    do {
+      try coordinator.configureDestination(app, folder: coordinator.notesFolder)
+      defaultError = nil
+    } catch { defaultError = error.localizedDescription }
+  }
+
+  private func setNotesFolder(_ id: String?) {
+    let selected = noteFolders.first { $0.id == id }
+      ?? coordinator.notesFolder.flatMap { $0.id == id ? $0 : nil }
+    do {
+      try coordinator.configureDestination(coordinator.defaultDestination, folder: selected)
+      failures[.notes] = nil
+    } catch { failures[.notes] = error.localizedDescription }
+  }
+
+  private func setTodoistProject(_ id: String?) {
+    var defaults = coordinator.todoistDefaults
+    defaults.project = todoistProjects.first { $0.id == id }
+      ?? defaults.project.flatMap { $0.id == id ? $0 : nil }
+    saveTodoist(defaults)
   }
 
   private func saveTodoist(_ defaults: TodoistDefaults) {
     do {
       try coordinator.configureTodoist(defaults)
-      connectionMessage = nil
-    } catch { connectionMessage = error.localizedDescription }
+      failures[.todoist] = nil
+    } catch { failures[.todoist] = error.localizedDescription }
+  }
+
+}
+
+private struct CaptureArchiveSettingsView: View {
+  private struct ResendSelection {
+    let entry: CaptureArchiveEntry
+    let destination: CaptureDestination
+  }
+
+  @ObservedObject var coordinator: CaptureCoordinator
+  @State private var selection: ResendSelection?
+  @State private var confirmingSend = false
+  @State private var exporting = false
+  @State private var feedback: String?
+  @State private var failure: String?
+
+  var body: some View {
+    LazyVStack(alignment: .leading, spacing: 16) {
+      HStack(alignment: .top, spacing: 16) {
+        Text(L10n.text("archive.description")).modifier(SettingsHelpText())
+        Spacer(minLength: 0)
+        Button(L10n.text("archive.export_all")) {
+          export(filename: "Pomelo-Archive")
+        }
+        .fixedSize()
+        .disabled(exporting || coordinator.archiveEntries.isEmpty || coordinator.archiveError != nil)
+        .accessibilityIdentifier("archive.export_all")
+      }
+      if let archiveError = coordinator.archiveError {
+        HStack {
+          Text(archiveError).modifier(SettingsHelpText()).foregroundStyle(.red)
+          Spacer()
+          Button(L10n.text("common.retry")) {
+            Task { await coordinator.loadArchive() }
+          }
+          .disabled(coordinator.archiveLoading)
+        }
+      } else if let failure {
+        Text(failure).modifier(SettingsHelpText()).foregroundStyle(.red)
+      } else if let feedback {
+        Text(feedback).modifier(SettingsHelpText())
+      }
+      if coordinator.archiveEntries.isEmpty && coordinator.archiveError == nil && !coordinator.archiveLoading {
+        Label(L10n.text("archive.empty"), systemImage: "archivebox")
+          .modifier(SettingsHelpText())
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(16).modifier(SettingsGroupSurface())
+          .accessibilityIdentifier("archive.empty")
+      }
+      ForEach(coordinator.archiveEntries) { entry in
+        entryCard(entry)
+      }
+      if let boundary = coordinator.archivePageBoundary, coordinator.archiveError == nil {
+        ProgressView()
+          .controlSize(.small)
+          .task(id: boundary) { await coordinator.loadOlderArchiveEntries() }
+      }
+    }
+    .padding(18)
+    .frame(maxWidth: .infinity, alignment: .topLeading)
+    .task { await coordinator.loadArchive() }
+    .alert(L10n.text("archive.confirm_title"), isPresented: $confirmingSend, presenting: selection) { selection in
+      Button(L10n.text("archive.send")) {
+        Task {
+          do {
+            try await coordinator.resendCapture(selection.entry, to: selection.destination)
+            feedback = L10n.format("archive.sent_to", selection.destination.title)
+          } catch {
+            failure = L10n.format("send.failed", error.localizedDescription)
+          }
+        }
+      }
+      Button(L10n.text("common.cancel"), role: .cancel) {}
+    } message: { selection in
+      Text(L10n.format("archive.confirm_destination", selection.destination.title))
+    }
+  }
+
+  private func entryCard(_ entry: CaptureArchiveEntry) -> some View {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 8) {
+        Text(entry.date, format: .dateTime.year().month().day().hour().minute())
+          .font(.system(size: 13, weight: .medium))
+        Text(L10n.text("archive.status_" + entry.status.rawValue))
+          .modifier(SettingsHelpText())
+        if let destination = entry.destination {
+          Text(destination.title).modifier(SettingsHelpText())
+        }
+        Spacer()
+      }
+      DisclosureGroup {
+        Text(entry.document.text)
+          .font(.system(size: 15))
+          .textSelection(.enabled)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(.vertical, 6)
+      } label: {
+        Text(entry.document.text)
+          .font(.system(size: 15)).lineLimit(2)
+          .accessibilityIdentifier("archive.preview")
+      }
+      HStack(spacing: 8) {
+        Button(L10n.text("common.copy")) {
+          Task {
+            do {
+              guard let result = try await coordinator.archiveEntry(id: entry.id) else {
+                failure = L10n.text("archive.read_failed")
+                return
+              }
+              NSPasteboard.general.clearContents()
+              NSPasteboard.general.setString(result.markdown, forType: .string)
+              failure = nil
+              feedback = L10n.text("archive.copied")
+            } catch { failure = L10n.text("archive.read_failed") }
+          }
+        }
+        Button(L10n.text("archive.export")) {
+          let date = entry.date.formatted(.iso8601.year().month().day().dateSeparator(.dash))
+          export(filename: "Pomelo-" + date, entryID: entry.id)
+        }
+        .disabled(exporting)
+        Spacer()
+        Menu(L10n.text("archive.actions")) {
+          Menu(L10n.text("archive.send_to")) {
+            ForEach(coordinator.availableArchiveDestinations, id: \.self) { destination in
+              Button(destination.title) {
+                failure = nil
+                feedback = nil
+                selection = ResendSelection(entry: entry, destination: destination)
+                confirmingSend = true
+              }
+            }
+          }
+          .disabled(!coordinator.canSendFromArchive)
+          Button(L10n.text("archive.restore")) {
+            Task { await coordinator.restoreCapture(entry) }
+          }
+          .disabled(!coordinator.canRestoreCapture)
+        }
+        .fixedSize()
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(16).modifier(SettingsGroupSurface())
+  }
+
+  private func export(filename: String, entryID: UUID? = nil) {
+    failure = nil
+    feedback = nil
+    let panel = NSSavePanel()
+    panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
+    panel.nameFieldStringValue = filename + ".md"
+    panel.canCreateDirectories = true
+#if POMELO_SMOKE
+    if let root = ProcessInfo.processInfo.environment["POMELO_SMOKE_ROOT"] {
+      panel.directoryURL = URL(fileURLWithPath: root, isDirectory: true)
+    }
+#endif
+    guard panel.runModal() == .OK, let url = panel.url else { return }
+    exporting = true
+    Task {
+      defer { exporting = false }
+      do { try await coordinator.exportArchive(to: url, entryID: entryID) }
+      catch { failure = L10n.format("archive.export_failed", error.localizedDescription) }
+    }
   }
 }
 
@@ -782,6 +1264,12 @@ private struct VoiceConnectionSettings: View {
         try await action()
         result = "voice.connection_passed"
       } catch {
+        guard !Task.isCancelled else { return }
+        if target != nil {
+          status = nil
+          self.error = VoiceCaptureService.verificationFailureMessage(error)
+          return
+        }
         result = "voice.connection_test_failed"
       }
       guard !Task.isCancelled else { return }
@@ -965,6 +1453,47 @@ private struct WordSettingsView: View {
   }
 }
 
+private struct SettingsHelpText: ViewModifier {
+  func body(content: Content) -> some View {
+    content.font(.system(size: 14)).foregroundStyle(.secondary)
+      .lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+  }
+}
+
+private struct SettingsGroupSurface: ViewModifier {
+  @Environment(\.accessibilityReduceTransparency) private var systemReduceTransparency
+  @Environment(\.settingsReduceTransparencyOverride) private var reduceTransparencyOverride
+  private var reduceTransparency: Bool { reduceTransparencyOverride ?? systemReduceTransparency }
+  @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.colorScheme) private var colorScheme
+  func body(content: Content) -> some View {
+    content
+      .background(reduceTransparency
+        ? AnyShapeStyle(Color(nsColor: .controlBackgroundColor))
+        : AnyShapeStyle(Color.white.opacity(colorScheme == .dark ? 0.045 : 0.7)),
+        in: RoundedRectangle(cornerRadius: 14))
+      .overlay {
+        RoundedRectangle(cornerRadius: 14)
+          .strokeBorder(Color.primary.opacity(contrast == .increased ? 0.45 : 0.06), lineWidth: 1)
+          .allowsHitTesting(false).accessibilityHidden(true)
+      }
+  }
+}
+
+
+// Allows isolated visual QA without changing the user's system accessibility settings.
+private struct SettingsReduceTransparencyOverride: EnvironmentKey {
+  static let defaultValue: Bool? = nil
+}
+
+extension EnvironmentValues {
+  var settingsReduceTransparencyOverride: Bool? {
+    get { self[SettingsReduceTransparencyOverride.self] }
+    set { self[SettingsReduceTransparencyOverride.self] = newValue }
+  }
+}
+
+
 /// Settings scenes keep a separate titlebar unless the underlying native window opts in.
 private struct SettingsWindowChrome: NSViewRepresentable {
   func makeNSView(context: Context) -> NSView { ChromeView() }
@@ -1023,6 +1552,8 @@ private struct SettingsWindowChrome: NSViewRepresentable {
       if !window.titlebarAppearsTransparent { window.titlebarAppearsTransparent = true }
       if window.titlebarSeparatorStyle != .none { window.titlebarSeparatorStyle = .none }
       if window.toolbar?.isVisible == true { window.toolbar?.isVisible = false }
+      if window.isOpaque { window.isOpaque = false }
+      if window.backgroundColor != .clear { window.backgroundColor = .clear }
       window.isMovableByWindowBackground = true
     }
 

@@ -6,10 +6,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+        B5A000000000000000000001 = {isa = PBXBuildFile; fileRef = B5A000000000000000000002; };
+        B5A000000000000000000003 = {isa = PBXBuildFile; fileRef = B5A000000000000000000004; };
         F40000000000000000000002 /* VolcStreamingASR.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000001; };
+        F50000000000000000000042 /* DeepgramStreamingASR.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50000000000000000000041; };
+        F50000000000000000000044 /* JSONRealtimeASR.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50000000000000000000043; };
         F40000000000000000000004 /* VoiceCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000003; };
         F40000000000000000000006 /* VoiceTextReplacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000005; };
-        F4000000000000000000000A /* JSONRealtimeASR.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000009; };
         F40000000000000000000008 /* ASRProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40000000000000000000007; };
         F4000000000000000000000C /* E3Correction.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4000000000000000000000B; };
         F10000000000000000000001 /* Markdown in Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000002; };
@@ -37,6 +40,7 @@
         0EAEB277414FBF16E5E45581 /* CaptureState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0036DA2D0708705F5094BF9C; };
         BB21ED53DB92A8E1D239400B /* MarkdownCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB425499A7951C759938AAED; };
         79D598162FB3B0DE1B1E9736 /* ShortcutGestureMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F839C270442ACC7E21DFD3A; };
+        F50000000000000000000046 /* CaptureArchiveStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50000000000000000000045; };
         1734DCAB4C587E39F035E87A /* CaptureDraftStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A2E09128C734069A9AA356; };
         C84298F8D853BDA5C4BC2658 /* ShortcutPreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AE685EEFDDF931B995888A7; };
         0ADF6B7E3E5E42EBD2B71FC6 /* CaptureDomainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B206FD8458840318EE4906C2; };
@@ -73,10 +77,13 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+        B5A000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = image.svg; path = ../docs/design/assets/brand/logo.svg; sourceTree = "<group>"; };
+        B5A000000000000000000004 = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Resources/Pomelo.icns; sourceTree = "<group>"; };
         F40000000000000000000001 /* VolcStreamingASR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/VolcStreamingASR.swift; sourceTree = "<group>"; };
+        F50000000000000000000041 /* DeepgramStreamingASR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/DeepgramStreamingASR.swift; sourceTree = "<group>"; };
+        F50000000000000000000043 /* JSONRealtimeASR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/JSONRealtimeASR.swift; sourceTree = "<group>"; };
         F40000000000000000000003 /* VoiceCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/VoiceCaptureService.swift; sourceTree = "<group>"; };
         F40000000000000000000005 /* VoiceTextReplacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/VoiceTextReplacement.swift; sourceTree = "<group>"; };
-        F40000000000000000000009 /* JSONRealtimeASR.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/JSONRealtimeASR.swift; sourceTree = "<group>"; };
         F40000000000000000000007 /* ASRProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/ASRProvider.swift; sourceTree = "<group>"; };
         F4000000000000000000000B /* E3Correction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Platform/ASR/E3Correction.swift; sourceTree = "<group>"; };
         000000000000000000000016 /* CaptureMarkdownPreview.swift */ = {
@@ -125,6 +132,7 @@
         0036DA2D0708705F5094BF9C /* CaptureState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Domain/Capture/CaptureState.swift"; sourceTree = "<group>"; };
         DB425499A7951C759938AAED /* MarkdownCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Domain/Capture/MarkdownCodec.swift"; sourceTree = "<group>"; };
         9F839C270442ACC7E21DFD3A /* ShortcutGestureMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Domain/Capture/ShortcutGestureMachine.swift"; sourceTree = "<group>"; };
+        F50000000000000000000045 /* CaptureArchiveStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Storage/CaptureArchiveStore.swift"; sourceTree = "<group>"; };
         A1A2E09128C734069A9AA356 /* CaptureDraftStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Storage/CaptureDraftStore.swift"; sourceTree = "<group>"; };
         0AE685EEFDDF931B995888A7 /* ShortcutPreferencesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Platform/Storage/ShortcutPreferencesStore.swift"; sourceTree = "<group>"; };
         B206FD8458840318EE4906C2 /* CaptureDomainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QuickCapture/CaptureDomainTests.swift"; sourceTree = "<group>"; };
@@ -186,13 +194,16 @@
 			isa = PBXGroup;
 			children = (
                 F20000000000000000000003 /* Localizable.xcstrings */,
+                B5A000000000000000000002 /* Canonical brand logo */,
+                B5A000000000000000000004 /* Pomelo.icns */,
                 F20000000000000000000001 /* L10n.swift */,
                 F30000000000000000000001 /* ObsidianDeliveryAdapter.swift */,
                 F50000000000000000000001 /* DestinationDelivery.swift */,
                 F40000000000000000000001 /* VolcStreamingASR.swift */,
+                F50000000000000000000041 /* DeepgramStreamingASR.swift */,
+                F50000000000000000000043 /* JSONRealtimeASR.swift */,
                 F40000000000000000000003 /* VoiceCaptureService.swift */,
                 F40000000000000000000005 /* VoiceTextReplacement.swift */,
-                F40000000000000000000009 /* JSONRealtimeASR.swift */,
                 F40000000000000000000007 /* ASRProvider.swift */,
                 F4000000000000000000000B /* E3Correction.swift */,
                 F10000000000000000000005 /* ThirdPartyNotices.txt */,
@@ -205,6 +216,7 @@
                 8311BAFDAB92D54B0782ACD8 /* GlobalShortcutService.swift */,
                 C4A4D9D97B564FB2D8163C49 /* CaptureEditor.swift */,
                 0AE685EEFDDF931B995888A7 /* ShortcutPreferencesStore.swift */,
+                F50000000000000000000045 /* CaptureArchiveStore.swift */,
                 A1A2E09128C734069A9AA356 /* CaptureDraftStore.swift */,
                 9F839C270442ACC7E21DFD3A /* ShortcutGestureMachine.swift */,
                 DB425499A7951C759938AAED /* MarkdownCodec.swift */,
@@ -331,9 +343,10 @@
                 F30000000000000000000002 /* ObsidianDeliveryAdapter.swift in Sources */,
                 F50000000000000000000002 /* DestinationDelivery.swift in Sources */,
                 F40000000000000000000002 /* VolcStreamingASR.swift in Sources */,
+                F50000000000000000000042 /* DeepgramStreamingASR.swift in Sources */,
+                F50000000000000000000044 /* JSONRealtimeASR.swift in Sources */,
                 F40000000000000000000004 /* VoiceCaptureService.swift in Sources */,
                 F40000000000000000000006 /* VoiceTextReplacement.swift in Sources */,
-                F4000000000000000000000A /* JSONRealtimeASR.swift in Sources */,
                 F40000000000000000000008 /* ASRProvider.swift in Sources */,
                 F4000000000000000000000C /* E3Correction.swift in Sources */,
                 593CBDBE42BA7409418D277C /* ShortcutStatusView.swift in Sources */,
@@ -345,6 +358,7 @@
                 AAC7E6B44319DBCD1557812E /* GlobalShortcutService.swift in Sources */,
                 2A5FBA763842DEA213E4CD26 /* CaptureEditor.swift in Sources */,
                 C84298F8D853BDA5C4BC2658 /* ShortcutPreferencesStore.swift in Sources */,
+                F50000000000000000000046 /* CaptureArchiveStore.swift in Sources */,
                 1734DCAB4C587E39F035E87A /* CaptureDraftStore.swift in Sources */,
                 79D598162FB3B0DE1B1E9736 /* ShortcutGestureMachine.swift in Sources */,
                 BB21ED53DB92A8E1D239400B /* MarkdownCodec.swift in Sources */,
@@ -391,7 +405,7 @@
 /* End XCSwiftPackageProductDependency section */
 
 /* Begin PBXResourcesBuildPhase section */
-        F10000000000000000000007 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (F10000000000000000000006, F20000000000000000000004,); runOnlyForDeploymentPostprocessing = 0; };
+        F10000000000000000000007 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (F10000000000000000000006, F20000000000000000000004, B5A000000000000000000001, B5A000000000000000000003,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
@@ -434,6 +448,7 @@
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Pomelo creates notes in the Apple Notes folder you choose.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Pomelo uses the microphone to transcribe your voice captures.";
 				PRODUCT_BUNDLE_IDENTIFIER = com.elaineyxu.Pomelo;
+                INFOPLIST_KEY_CFBundleIconFile = Pomelo.icns;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				MARKETING_VERSION = 0.1.0;
 				CURRENT_PROJECT_VERSION = 1;
@@ -448,6 +463,7 @@
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "Pomelo creates notes in the Apple Notes folder you choose.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Pomelo uses the microphone to transcribe your voice captures.";
 				PRODUCT_BUNDLE_IDENTIFIER = com.elaineyxu.Pomelo;
+                INFOPLIST_KEY_CFBundleIconFile = Pomelo.icns;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				MARKETING_VERSION = 0.1.0;
 				CURRENT_PROJECT_VERSION = 1;
@@ -517,6 +533,7 @@
 			buildSettings = {
 				GENERATE_INFOPLIST_FILE = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.elaineyxu.Pomelo.QA;
+                INFOPLIST_KEY_CFBundleIconFile = Pomelo.icns;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				MARKETING_VERSION = 0.1.0;
 				CURRENT_PROJECT_VERSION = 1;
