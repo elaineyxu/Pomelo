@@ -22,7 +22,9 @@ Click the microphone to dictate into the same editor, or type `@` to choose wher
 
 **Make the shortcut yours.** In Settings → General, choose a shortcut you can press from any app. Press it again to hide Quick Capture and keep your draft.
 
-![Settings and the global shortcut](docs/design/assets/ui/settings-demo.png)
+For voice, choose **Basic** for a fast transcript from one speech model, or **Full** to compare two recognizers and use a third model to correct the text. Add API keys for the services you selected, save the recording setup, and allow microphone access on your first recording. Typing works without any keys.
+
+![General settings with the global shortcut, Basic and Full recording modes, and API key setup](docs/design/assets/ui/settings-demo.png)
 
 **Choose where your notes land.** In Destinations, connect Apple Notes or pick an Obsidian vault. Use Test connection to check that Pomelo can reach it before sending.
 
@@ -31,6 +33,8 @@ Click the microphone to dictate into the same editor, or type `@` to choose wher
 **Find a capture later.** Archive keeps your captures on this Mac, including drafts and sent notes. Search by text, narrow the list by destination or status, and copy or export what you need.
 
 ![Archive with search, filters, and export](docs/design/assets/ui/archive-demo.png)
+
+**Reuse captures from your terminal.** Turn on read-only CLI access in Archive settings and [run a search from Terminal](#how-it-works). Local tools can use the same command to find original notes.
 
 ### What you can do
 
@@ -136,7 +140,9 @@ Pomelo 是一款 macOS 原生的快速记录工具。工作中突然想到一句
 
 **把快捷键改成顺手的。** 在「设置 → 通用」选择一个能在其他应用里用的快捷键。再按一次，小窗就会收起，草稿会留下。
 
-![通用设置与全局快捷键](docs/design/assets/ui/settings-demo.png)
+要用语音，在同一页选 **Basic** 用一个模型快速转录，或选 **Full** 用两路识别结果加一个模型纠错。给选中的服务填好 API 密钥，保存录音方案，首次录音时允许麦克风权限。只打字可以跳过这一步。
+
+![通用设置中的全局快捷键、Basic／Full 录音方案及 API 密钥配置](docs/design/assets/ui/settings-demo.png)
 
 **选好笔记要发到哪里。** 在「目的地」连接 Apple 备忘录，或选择一个 Obsidian 资料库。发送前可以先测试连接。
 
@@ -145,6 +151,8 @@ Pomelo 是一款 macOS 原生的快速记录工具。工作中突然想到一句
 **之后还能找回记录。** 草稿和已发送的内容都保存在这台 Mac 的「存档」里。可以搜正文、按目的地或状态筛选，也能复制或导出。
 
 ![支持搜索、筛选和导出的存档](docs/design/assets/ui/archive-demo.png)
+
+**在终端里查记录。** 在存档设置开启只读 CLI 后，可以[从终端搜索](#一条记录怎么流转)，也可以让本机工具用同一个命令找原文。
 
 ### 你可以用它做什么
 
