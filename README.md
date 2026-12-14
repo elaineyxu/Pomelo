@@ -14,26 +14,40 @@ Pomelo is a native macOS app for the ideas, reminders, and half-formed thoughts 
 
 Reading an article and think of a question to follow up on? Press **Control–Q**, type the question, then press **Return** to send it to your default destination. The capture panel closes after a successful send, so you can go back to reading. Later, find the same text in Archive.
 
-![alt text](image-2.png)
+![Quick Capture with a short typed reminder](docs/design/assets/ui/quick-capture-demo.png)
 
 Click the microphone to dictate into the same editor, or type `@` to choose where this note goes.
 
-**Setup and Archive**
+**Watch a transcript get corrected.** In Full mode, Pomelo shows the first transcript while it checks the wording against a second recognizer. The pencil lets you start editing the first transcript immediately.
+
+| Correcting the first transcript | Corrected transcript |
+| --- | --- |
+| ![The draft reads “Pick up. U.S.B.C.” while correction runs](docs/design/assets/ui/correction-in-progress-demo.png) | ![The corrected draft reads “Pick up USB-C”](docs/design/assets/ui/correction-complete-demo.png) |
 
 **Make the shortcut yours.** In Settings → General, choose a shortcut you can press from any app. Press it again to hide Quick Capture and keep your draft.
 
-For voice, choose **Basic** for a fast transcript from one speech model, or **Full** to compare two recognizers and use a third model to correct the text. Add API keys for the services you selected, save the recording setup, and allow microphone access on your first recording. Typing works without any keys.
+**Choose a recording setup.** In Settings → General, choose **Basic** for single-model transcription or **Full** to compare two recognizers and use a third model for correction.
 
-![alt text](image.png)
+![Recording setup with Basic and Full modes](docs/design/assets/ui/recording-setup-demo.png)
+
+**Add API keys for voice.** In Settings → General, scroll to API keys and add keys for the services you selected. Use a provider key for a direct connection, or enter your shared OpenRouter key if you chose an OpenRouter option. Save your recording setup and allow microphone access when you first record. Typing works without any keys.
+
+![API keys for speech recognition, transcript correction, and OpenRouter](docs/design/assets/ui/api-keys-demo.png)
 
 **Choose where your notes land.** In Destinations, connect Apple Notes or pick an Obsidian vault. Use Test connection to check that Pomelo can reach it before sending.
 
-![alt text](image-1.png)
+![Default destination and connection status for Apple Notes and Obsidian](image-1.png)
 
+<details>
+<summary>Apple Notes connection details</summary>
+
+![Apple Notes default folder and verified connection](docs/design/assets/ui/apple-notes-demo.png)
+
+</details>
 
 **Find a capture later.** Archive keeps your captures on this Mac, including drafts and sent notes. Search by text, narrow the list by destination or status, and copy or export what you need.
 
-![Archive with search, filters, and export](docs/design/assets/ui/archive-demo.png)
+![Archive with the local CLI setting, collapsed filters, and export controls](docs/design/assets/ui/archive-demo.png)
 
 **Reuse captures from your terminal.** Turn on read-only CLI access in Archive settings and [run a search from Terminal](#how-it-works). Local tools can use the same command to find original notes.
 
@@ -76,12 +90,23 @@ CLI access is shared by tools running under your macOS account. You can turn it 
 ### Architecture
 
 <table>
-  <thead><tr><th>Product layer</th><th>What it does</th></tr></thead>
+  <thead>
+    <tr><th colspan="2" align="center">Pomelo<br><sub>Capture, review, send, and find it again</sub></th></tr>
+  </thead>
   <tbody>
-    <tr><td><strong>Capture</strong></td><td>A global shortcut opens a native SwiftUI and AppKit panel for text and live speech.</td></tr>
-    <tr><td><strong>Review</strong></td><td>Streaming recognition produces an editable transcript. Optional correction can use a second transcript and keep the first if correction fails.</td></tr>
-    <tr><td><strong>Send</strong></td><td>Destination adapters write Markdown into an Obsidian vault or hand the note to Apple Notes through macOS automation.</td></tr>
-    <tr><td><strong>Find and reuse</strong></td><td>SQLite records captures and delivery status. Archive, exports, and the read-only local CLI expose the saved text.</td></tr>
+    <tr>
+      <td colspan="2"><strong>01 · Capture</strong><br>Type or dictate a thought<br><sub>Global shortcut · Native Quick Capture panel · Streaming speech recognition</sub></td>
+    </tr>
+    <tr>
+      <td colspan="2"><strong>02 · Enhance</strong><br>Review and correct the transcript<br><sub>Basic: single-model transcription · Full: two recognizers and a correction model · Edit or keep the first draft</sub></td>
+    </tr>
+    <tr>
+      <td width="50%" valign="top"><strong>↗ Direct Output</strong><br>Send it to the tools you already use<br><sub>Default or per-capture destination · Apple Notes · Obsidian</sub></td>
+      <td width="50%" valign="top"><strong>03 · Find &amp; Reuse</strong><br>Find and reuse what you saved on this Mac<br><sub>Local SQLite Archive · Search and filters · Copy or export to Markdown or CSV</sub></td>
+    </tr>
+    <tr>
+      <td colspan="2" align="center"><strong>Integration Layer</strong><br><sub>Destination adapters · Opt-in, read-only CLI for local tools and agents</sub></td>
+    </tr>
   </tbody>
 </table>
 
@@ -133,25 +158,40 @@ Pomelo 是一款 macOS 原生的快速记录工具。工作中突然想到一句
 
 读文章时冒出一个想跟进的问题？按 **Control–Q**，输入问题，再按 **Return** 发到默认目的地。发送成功后，小窗会收起，你可以接着读。之后也能在存档里找回同一段原文。
 
-![alt text](image-2.png)
+![快速记录气泡中的一条文字提醒](docs/design/assets/ui/quick-capture-demo.png)
 
 点麦克风可以把语音转成文字，直接在小窗里改。输入 `@` 可以单独选择这条记录要发到哪里。
 
-**设置与存档**
+**看看语音怎么纠错。** Full 模式会先显示第一份转录，再结合第二路识别结果检查措辞。点铅笔可以直接开始编辑初稿。
+
+| 正在纠错 | 纠错完成 |
+| --- | --- |
+| ![正在检查含有 Pick up. U.S.B.C. 的初稿](docs/design/assets/ui/correction-in-progress-demo.png) | ![纠错完成后显示 Pick up USB-C](docs/design/assets/ui/correction-complete-demo.png) |
 
 **把快捷键改成顺手的。** 在「设置 → 通用」选择一个能在其他应用里用的快捷键。再按一次，小窗就会收起，草稿会留下。
 
-要用语音，在同一页选 **Basic** 用一个模型快速转录，或选 **Full** 用两路识别结果加一个模型纠错。给选中的服务填好 API 密钥，保存录音方案，首次录音时允许麦克风权限。只打字可以跳过这一步。
+**选择录音方案。** 在「设置 → 通用」选择 **Basic** 做单模型转录，或选 **Full**，用两路识别结果加一个模型纠错。
 
-![alt text](image.png)
+![通用设置中的 Basic 和 Full 录音方案](docs/design/assets/ui/recording-setup-demo.png)
+
+**为语音配置 API 密钥。** 在「设置 → 通用」往下滚到 API keys，为选中的服务添加密钥。直连时填服务商密钥，选择 OpenRouter 选项时填共享的 OpenRouter 密钥。保存录音方案后，首次录音时允许访问麦克风。只打字无需密钥。
+
+![语音识别、转录纠错和 OpenRouter 的 API 密钥设置](docs/design/assets/ui/api-keys-demo.png)
 
 **选好笔记要发到哪里。** 在「目的地」连接 Apple 备忘录，或选择一个 Obsidian 资料库。发送前可以先测试连接。
 
-![alt text](image-1.png)
+![Apple 备忘录和 Obsidian 的连接状态与默认目的地](image-1.png)
+
+<details>
+<summary>展开 Apple 备忘录连接详情</summary>
+
+![Apple 备忘录的默认文件夹和已验证连接](docs/design/assets/ui/apple-notes-demo.png)
+
+</details>
 
 **之后还能找回记录。** 草稿和已发送的内容都保存在这台 Mac 的「存档」里。可以搜正文、按目的地或状态筛选，也能复制或导出。
 
-![支持搜索、筛选和导出的存档](docs/design/assets/ui/archive-demo.png)
+![存档中的本机 CLI 设置、折叠的筛选与导出按钮](docs/design/assets/ui/archive-demo.png)
 
 **在终端里查记录。** 在存档设置开启只读 CLI 后，可以[从终端搜索](#一条记录怎么流转)，也可以让本机工具用同一个命令找原文。
 
@@ -194,12 +234,23 @@ Pomelo 需要 **macOS 15 或更新版本**。预览包同时包含 Apple Silicon
 ### 产品架构
 
 <table>
-  <thead><tr><th>产品层</th><th>负责什么</th></tr></thead>
+  <thead>
+    <tr><th colspan="2" align="center">Pomelo<br><sub>随手记录、检查、发送，之后还能找回</sub></th></tr>
+  </thead>
   <tbody>
-    <tr><td><strong>捕捉</strong></td><td>全局快捷键打开 SwiftUI 和 AppKit 小窗，接收文字输入和实时语音。</td></tr>
-    <tr><td><strong>检查与编辑</strong></td><td>实时识别生成可编辑的转录。可选纠错参考第二份转录，失败时保留第一版原稿。</td></tr>
-    <tr><td><strong>发送</strong></td><td>目的地适配器将 Markdown 写入 Obsidian vault，或通过 macOS 自动化创建 Apple 备忘录。</td></tr>
-    <tr><td><strong>找回与复用</strong></td><td>SQLite 保存记录和交付状态，存档界面、导出和本机只读 CLI 提供访问入口。</td></tr>
+    <tr>
+      <td colspan="2"><strong>01 · 捕捉</strong><br>打字或开口记下一个想法<br><sub>全局快捷键 · 原生悬浮小窗 · 流式语音识别</sub></td>
+    </tr>
+    <tr>
+      <td colspan="2"><strong>02 · 检查与纠错</strong><br>检查并纠正转录<br><sub>Basic 单模型转录 · Full 双路识别与纠错 · 可编辑或保留第一稿</sub></td>
+    </tr>
+    <tr>
+      <td width="50%" valign="top"><strong>↗ 直接发送</strong><br>发到你已经在用的工具<br><sub>默认或单次选择目的地 · Apple 备忘录 · Obsidian</sub></td>
+      <td width="50%" valign="top"><strong>03 · 找回与复用</strong><br>回看保存在这台 Mac 上的记录<br><sub>本机 SQLite 存档 · 搜索与筛选 · 复制或导出 Markdown／CSV</sub></td>
+    </tr>
+    <tr>
+      <td colspan="2" align="center"><strong>集成层</strong><br><sub>目的地适配器 · 面向本机工具与 Agent 的可选只读 CLI</sub></td>
+    </tr>
   </tbody>
 </table>
 

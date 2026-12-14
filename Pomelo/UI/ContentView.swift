@@ -640,6 +640,8 @@ private struct CaptureArchiveSettingsView: View {
   @State private var exporting = false
   @State private var feedback: String?
   @State private var failure: String?
+  @State private var cliCommandCopied = false
+  @State private var filtersExpanded = false
 
   @State private var query = CaptureArchiveQuery()
   @State private var startDate = Date()
@@ -650,7 +652,15 @@ private struct CaptureArchiveSettingsView: View {
   @State private var selectionRequest = UUID()
   @State private var format: CaptureArchiveExportFormat = .markdown
 
-  private var filtered: Bool { query != CaptureArchiveQuery() }
+  private var activeFilterCount: Int {
+    [!query.text.isEmpty, query.destination != .any, query.status != nil,
+      query.from != nil || query.before != nil].filter { $0 }.count
+  }
+
+  private var filtered: Bool { activeFilterCount > 0 }
+  private var filterTitle: String {
+    filtered ? L10n.format("archive.filters_active", String(activeFilterCount)) : L10n.text("archive.filters")
+  }
   private var exportTitle: String {
     if selecting { return L10n.format("archive.export_selected", String(selectedIDs.count)) }
     return L10n.text(filtered ? "archive.export_results" : "archive.export_all")
@@ -659,52 +669,8 @@ private struct CaptureArchiveSettingsView: View {
   var body: some View {
     LazyVStack(alignment: .leading, spacing: 16) {
       Text(L10n.text("archive.description")).modifier(SettingsHelpText())
-      if coordinator.archiveCLIAvailable {
-        Toggle(L10n.text("archive.cli_access"), isOn: Binding(
-          get: { coordinator.archiveCLIEnabled },
-          set: { coordinator.setArchiveCLIEnabled($0) }
-        ))
-        Text(L10n.text("archive.cli_help")).modifier(SettingsHelpText())
-        if let error = coordinator.archiveCLIError {
-          Text(error).modifier(SettingsHelpText()).foregroundStyle(.red)
-        }
-        if let path = coordinator.archiveCLIPath, coordinator.archiveCLIEnabled {
-          Button(L10n.text("archive.cli_copy_command")) {
-            let quoted = "'" + path.replacingOccurrences(of: "'", with: "'\"'\"'") + "'"
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(quoted + " --help", forType: .string)
-            failure = nil
-            feedback = L10n.text("archive.cli_command_copied")
-          }
-        }
-      }
-      filters
-      HStack {
-        Button(L10n.text(selecting ? "archive.end_selection" : "archive.select")) {
-          selecting.toggle()
-          selectionRequest = UUID()
-          selectedIDs.removeAll()
-        }
-        .disabled(selectionLoading)
-        .accessibilityIdentifier("archive.selection_mode")
-        if selecting {
-          Button(L10n.text("archive.select_all_results")) { selectResults(replacing: true) }
-            .accessibilityIdentifier("archive.select_all_results")
-            .disabled(selectionLoading || coordinator.archiveLoading || coordinator.archiveEntries.isEmpty)
-        }
-        Spacer()
-        Picker(L10n.text("archive.format"), selection: $format) {
-          Text("Markdown").tag(CaptureArchiveExportFormat.markdown)
-          Text("CSV").tag(CaptureArchiveExportFormat.csv)
-        }
-        .fixedSize()
-        Button(exportTitle) { export(filename: "Pomelo-Archive") }
-          .fixedSize()
-          .disabled(exporting || selectionLoading || coordinator.archiveLoading
-            || coordinator.archiveError != nil
-            || (selecting ? selectedIDs.isEmpty : coordinator.archiveEntries.isEmpty))
-          .accessibilityIdentifier("archive.export_all")
-      }
+      if coordinator.archiveCLIAvailable { cliSection }
+      archiveControls
       if let archiveError = coordinator.archiveError {
         HStack {
           Text(archiveError).modifier(SettingsHelpText()).foregroundStyle(.red)
@@ -735,6 +701,8 @@ private struct CaptureArchiveSettingsView: View {
           .task(id: boundary) { await coordinator.loadOlderArchiveEntries() }
       }
     }
+    .font(.system(size: 14))
+    .controlSize(.regular)
     .padding(18)
     .frame(maxWidth: .infinity, alignment: .topLeading)
     .task(id: query) {
@@ -763,11 +731,97 @@ private struct CaptureArchiveSettingsView: View {
     }
   }
 
-  private var filters: some View {
+  private var cliSection: some View {
     VStack(alignment: .leading, spacing: 8) {
-      TextField(L10n.text("archive.search_body"), text: $query.text)
-        .accessibilityIdentifier("archive.search_body")
-      HStack {
+      Toggle(L10n.text("archive.cli_access"), isOn: Binding(
+        get: { coordinator.archiveCLIEnabled },
+        set: { coordinator.setArchiveCLIEnabled($0) }
+      ))
+      .toggleStyle(.switch)
+      .fontWeight(.semibold)
+      Text(L10n.text("archive.cli_help")).modifier(SettingsHelpText())
+      if let error = coordinator.archiveCLIError {
+        Text(error).modifier(SettingsHelpText()).foregroundStyle(.red)
+      }
+      if let path = coordinator.archiveCLIPath, coordinator.archiveCLIEnabled {
+        HStack(spacing: 10) {
+          Button(L10n.text("archive.cli_copy_command")) {
+            let quoted = "'" + path.replacingOccurrences(of: "'", with: "'\"'\"'") + "'"
+            NSPasteboard.general.clearContents()
+            cliCommandCopied = NSPasteboard.general.setString(quoted + " --help", forType: .string)
+            if cliCommandCopied {
+              AccessibilityNotification.Announcement(L10n.text("archive.cli_command_copied")).post()
+            }
+          }
+          if cliCommandCopied {
+            Label(L10n.text("archive.cli_command_copied"), systemImage: "checkmark")
+              .foregroundStyle(.secondary)
+          }
+        }
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(12)
+    .modifier(SettingsGroupSurface())
+    .onChange(of: coordinator.archiveCLIEnabled) { _, _ in cliCommandCopied = false }
+  }
+
+  private var archiveControls: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(spacing: 8) {
+        Button {
+          filtersExpanded.toggle()
+        } label: {
+          Label(filterTitle, systemImage: filtersExpanded ? "chevron.down" : "chevron.right")
+        }
+        .accessibilityIdentifier("archive.filters")
+
+        Button(L10n.text(selecting ? "archive.end_selection" : "archive.select")) {
+          selecting.toggle()
+          selectionRequest = UUID()
+          selectedIDs.removeAll()
+        }
+        .disabled(selectionLoading)
+        .accessibilityIdentifier("archive.selection_mode")
+
+        Spacer(minLength: 8)
+        Picker(L10n.text("archive.format"), selection: $format) {
+          Text("Markdown").tag(CaptureArchiveExportFormat.markdown)
+          Text("CSV").tag(CaptureArchiveExportFormat.csv)
+        }
+        .labelsHidden()
+        .fixedSize()
+        Button(exportTitle) { export(filename: "Pomelo-Archive") }
+          .fixedSize()
+          .disabled(exporting || selectionLoading || coordinator.archiveLoading
+            || coordinator.archiveError != nil
+            || (selecting ? selectedIDs.isEmpty : coordinator.archiveEntries.isEmpty))
+          .accessibilityIdentifier("archive.export_all")
+      }
+
+      if filtersExpanded {
+        filters
+      }
+
+      if selecting {
+        Button(L10n.text("archive.select_all_results")) { selectResults(replacing: true) }
+          .accessibilityIdentifier("archive.select_all_results")
+          .disabled(selectionLoading || coordinator.archiveLoading || coordinator.archiveEntries.isEmpty)
+      }
+    }
+  }
+
+  private var filters: some View {
+    Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
+      GridRow {
+        Text(L10n.text("archive.search_label"))
+          .accessibilityHidden(true)
+        TextField(L10n.text("archive.search_body"), text: $query.text)
+          .accessibilityIdentifier("archive.search_body")
+      }
+      GridRow {
+        Text(L10n.text("archive.destination_filter"))
+          .accessibilityHidden(true)
         Picker(L10n.text("archive.destination_filter"), selection: $query.destination) {
           Text(L10n.text("archive.filter_all")).tag(CaptureArchiveQuery.Destination.any)
           Text(L10n.text("archive.no_destination")).tag(CaptureArchiveQuery.Destination.none)
@@ -775,21 +829,40 @@ private struct CaptureArchiveSettingsView: View {
             Text(destination.title).tag(CaptureArchiveQuery.Destination.specific(destination))
           }
         }
+        .labelsHidden()
+        .accessibilityIdentifier("archive.destination_filter")
+      }
+      GridRow {
+        Text(L10n.text("archive.status_filter"))
+          .accessibilityHidden(true)
         Picker(L10n.text("archive.status_filter"), selection: $query.status) {
           Text(L10n.text("archive.filter_all")).tag(Optional<CaptureArchiveEntry.Status>.none)
           ForEach(CaptureArchiveEntry.Status.allCases, id: \.self) { status in
             Text(L10n.text("archive.status_" + status.rawValue)).tag(Optional(status))
           }
         }
+        .labelsHidden()
+        .accessibilityIdentifier("archive.status_filter")
       }
-      HStack {
-        dateFilter("archive.from_date", date: $startDate, boundary: $query.from, inclusiveEnd: false)
-        dateFilter("archive.to_date", date: $endDate, boundary: $query.before, inclusiveEnd: true)
-        if filtered {
-          Button(L10n.text("archive.clear_filters")) { query = .init() }
+      GridRow(alignment: .top) {
+        Text(L10n.text("archive.date_filter"))
+        HStack(alignment: .top, spacing: 16) {
+          dateFilter("archive.from_date", date: $startDate, boundary: $query.from, inclusiveEnd: false)
+          dateFilter("archive.to_date", date: $endDate, boundary: $query.before, inclusiveEnd: true)
         }
       }
+      if filtered {
+        HStack {
+          Spacer()
+          Button(L10n.text("archive.clear_filters")) { query = .init() }
+            .accessibilityIdentifier("archive.clear_filters")
+        }
+        .gridCellColumns(2)
+      }
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(12)
+    .modifier(SettingsGroupSurface())
   }
 
   private func dateFilter(_ key: String, date: Binding<Date>, boundary: Binding<Date?>,
@@ -800,14 +873,16 @@ private struct CaptureArchiveSettingsView: View {
       let day = calendar.startOfDay(for: value)
       return inclusiveEnd ? calendar.date(byAdding: .day, value: 1, to: day) : day
     }
-    return VStack(alignment: .leading) {
+    return VStack(alignment: .leading, spacing: 4) {
       Toggle(L10n.text(key), isOn: Binding(
         get: { boundary.wrappedValue != nil },
         set: { boundary.wrappedValue = $0 ? normalize(date.wrappedValue) : nil }
       ))
+      .accessibilityIdentifier(key)
       if boundary.wrappedValue != nil {
         DatePicker(L10n.text(key), selection: date, displayedComponents: .date)
           .labelsHidden()
+          .accessibilityIdentifier(key + ".picker")
           .onChange(of: date.wrappedValue) { _, value in boundary.wrappedValue = normalize(value) }
       }
     }
@@ -844,23 +919,23 @@ private struct CaptureArchiveSettingsView: View {
           .disabled(selectionLoading)
         }
         Text(entry.date, format: .dateTime.year().month().day().hour().minute())
-          .font(.system(size: 13, weight: .medium))
+          .fontWeight(.medium)
         Text(L10n.text("archive.status_" + entry.status.rawValue))
-          .modifier(SettingsHelpText())
+          .foregroundStyle(.secondary)
         if let destination = entry.destination {
-          Text(destination.title).modifier(SettingsHelpText())
+          Text(destination.title).foregroundStyle(.secondary)
         }
         Spacer()
       }
+      .font(.system(size: 13))
       DisclosureGroup {
         Text(entry.document.text)
-          .font(.system(size: 15))
           .textSelection(.enabled)
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(.vertical, 6)
       } label: {
         Text(entry.document.text)
-          .font(.system(size: 15)).lineLimit(2)
+          .lineLimit(2)
           .accessibilityIdentifier("archive.preview")
       }
       HStack(spacing: 8) {

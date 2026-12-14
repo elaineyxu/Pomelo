@@ -202,8 +202,26 @@ final class CaptureSmokeTests: XCTestCase {
         "Export not found. Directory contains \((try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? [])")
       XCTAssertTrue(try String(contentsOf: exported, encoding: .utf8).contains(final))
 
+      let filters = app.buttons["archive.filters"]
       let search = app.textFields["archive.search_body"]
-      try require(search, "Archive search missing")
+      try require(filters, "Archive filter entry missing")
+      XCTAssertFalse(search.exists, "Archive filters should start collapsed")
+      filters.click()
+      try require(search, "Archive search missing from the filter panel")
+      try require(app.popUpButtons["archive.destination_filter"], "Destination is missing from the filter panel")
+      try require(app.popUpButtons["archive.status_filter"], "Status is missing from the filter panel")
+      let from = app.checkBoxes["archive.from_date"]
+      let through = app.checkBoxes["archive.to_date"]
+      try require(from, "Start date is missing from the filter panel")
+      try require(through, "End date is missing from the filter panel")
+      from.click()
+      through.click()
+      let clear = app.buttons["archive.clear_filters"]
+      try require(clear, "Active date filter did not expose reset")
+      XCTAssertTrue(filters.label.contains("(1)"), "The date range counts as one filter")
+      screenshot(app.windows.firstMatch, "settings-archive-filters")
+      clear.click()
+      XCTAssertTrue(clear.waitForNonExistence(timeout: 5))
       search.click()
       search.typeText("no matching capture")
       let empty = app.descendants(matching: .any)["archive.empty"].firstMatch
@@ -213,6 +231,10 @@ final class CaptureSmokeTests: XCTestCase {
       search.typeKey("a", modifierFlags: .command)
       search.typeText("QA sample")
       try require(preview, "Matching archived record did not return")
+      filters.click()
+      XCTAssertTrue(search.waitForNonExistence(timeout: 5))
+      XCTAssertTrue(filters.label.contains("(1)"), "A collapsed filter should still show that it is active")
+      XCTAssertTrue(preview.exists)
       app.buttons["archive.selection_mode"].click()
       app.buttons["archive.select_all_results"].click()
       let selected = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
