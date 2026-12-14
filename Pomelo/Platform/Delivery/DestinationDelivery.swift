@@ -7,7 +7,12 @@ import Foundation
 struct DestinationDeliveryError: LocalizedError {
   let message: String
   var errorDescription: String? { message }
-  init(_ message: String) { self.message = message }
+  let outcomeUnconfirmed: Bool
+
+  init(_ message: String, outcomeUnconfirmed: Bool = false) {
+    self.message = message
+    self.outcomeUnconfirmed = outcomeUnconfirmed
+  }
 }
 
 struct AppleNotesFolder: Identifiable, Codable, Hashable, Sendable {
@@ -82,10 +87,17 @@ final class AppleNotesDelivery: CaptureDeliveryAdapter {
         return rows
       end folderRows
       """, failure: "destinations.notes_load_failed")
+    return Self.uniqueFolders(from: output)
+  }
+
+  static func uniqueFolders(from output: String) -> [AppleNotesFolder] {
+    var seen = Set<String>()
     return output.split(separator: "\n").compactMap { row in
       let fields = row.split(separator: "\t", maxSplits: 1)
       guard fields.count == 2 else { return nil }
-      return AppleNotesFolder(id: String(fields[0]), name: String(fields[1]))
+      let id = String(fields[0])
+      guard seen.insert(id).inserted else { return nil }
+      return AppleNotesFolder(id: id, name: String(fields[1]))
     }
   }
 
@@ -131,7 +143,8 @@ final class AppleNotesDelivery: CaptureDeliveryAdapter {
       end tell
       """)
     guard !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-      throw DestinationDeliveryError("Apple Notes did not confirm creation. Check Notes before retrying.")
+      throw DestinationDeliveryError(L10n.text("destinations.notes_unconfirmed"),
+        outcomeUnconfirmed: true)
     }
   }
 
@@ -196,7 +209,8 @@ final class AppleNotesDelivery: CaptureDeliveryAdapter {
       end significantLines
       """)
     guard !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-      throw DestinationDeliveryError("Apple Notes did not confirm import. Check Imported Notes before retrying.")
+      throw DestinationDeliveryError(L10n.text("destinations.notes_import_unconfirmed"),
+        outcomeUnconfirmed: true)
     }
   }
 
@@ -222,10 +236,11 @@ final class AppleNotesDelivery: CaptureDeliveryAdapter {
       let reply = String(decoding: data, as: UTF8.self)
       guard process.terminationStatus == 0 else {
         if reply.contains("(-1743)") {
-          throw DestinationDeliveryError("Allow Pomelo to control Notes in System Settings → Privacy & Security → Automation.")
+          throw DestinationDeliveryError(L10n.text("destinations.notes_automation_denied"))
         }
         throw DestinationDeliveryError(failure.map { L10n.text($0) }
-          ?? "Apple Notes did not confirm creation. Check the selected folder and Notes before retrying.")
+          ?? L10n.text("destinations.notes_unconfirmed"),
+          outcomeUnconfirmed: failure == nil)
       }
       return reply
     }.value
@@ -342,15 +357,24 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
     NSApp.keyWindow ?? NSApp.mainWindow ?? ASPresentationAnchor()
   }
 
-  func connect() async throws {
-    guard !authorizing, refresh == nil else { return }
-    authorizing = true
-    defer { authorizing = false }
+  var signInAvailable: Bool { oauthConfiguration != nil }
+
+  private var oauthConfiguration: (client: String, redirect: URL, host: String)? {
     guard let client = config("PomeloTodoistClientID"), let clientURL = URL(string: client),
       clientURL.scheme == "https", clientURL.host != nil,
       let redirect = config("PomeloTodoistRedirectURI"), let redirectURL = URL(string: redirect),
       redirectURL.scheme == "https", let host = redirectURL.host, !redirectURL.path.isEmpty
-    else { throw DestinationDeliveryError("Todoist sign-in has not been configured for this build.") }
+    else { return nil }
+    return (client, redirectURL, host)
+  }
+
+  func connect() async throws {
+    guard !authorizing, refresh == nil else { return }
+    authorizing = true
+    defer { authorizing = false }
+    guard let (client, redirectURL, host) = oauthConfiguration else {
+      throw DestinationDeliveryError(L10n.text("destinations.todoist_sign_in_unavailable"))
+    }
 
     func random() throws -> String {
       var bytes = [UInt8](repeating: 0, count: 32)
@@ -365,7 +389,7 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
     let challenge = Self.base64URL(Data(SHA256.hash(data: Data(verifier.utf8))))
     var authorization = URLComponents(string: "https://app.todoist.com/oauth/authorize")!
     authorization.queryItems = [
-      URLQueryItem(name: "client_id", value: client), URLQueryItem(name: "redirect_uri", value: redirect),
+      URLQueryItem(name: "client_id", value: client), URLQueryItem(name: "redirect_uri", value: redirectURL.absoluteString),
       URLQueryItem(name: "scope", value: "data:read_write"), URLQueryItem(name: "response_type", value: "code"),
       URLQueryItem(name: "state", value: state), URLQueryItem(name: "code_challenge", value: challenge),
       URLQueryItem(name: "code_challenge_method", value: "S256"),
@@ -390,7 +414,7 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
       let code = items.first(where: { $0.name == "code" })?.value, !code.isEmpty
     else { throw DestinationDeliveryError("Todoist did not grant access to Pomelo.") }
     let credential = try await exchange(["client_id": client, "grant_type": "authorization_code",
-      "redirect_uri": redirect, "code": code, "code_verifier": verifier])
+      "redirect_uri": redirectURL.absoluteString, "code": code, "code_verifier": verifier])
     try save(credential)
   }
 
@@ -425,8 +449,11 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
         return testToken
       }
     #endif
+    guard let (client, _, _) = oauthConfiguration else {
+      throw DestinationDeliveryError(L10n.text("destinations.todoist_sign_in_unavailable"))
+    }
     if let refresh { return try await refresh.value.token.access_token }
-    guard let credential = read(), let client = config("PomeloTodoistClientID") else {
+    guard let credential = read() else {
       throw DestinationDeliveryError("Connect Todoist in Pomelo settings before sending.")
     }
     if credential.expiration.timeIntervalSinceNow > 60 { return credential.token.access_token }
@@ -553,7 +580,8 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
     struct Created: Decodable { let id: String; let project_id: String? }
     let reply: (Data, Int)
     do { reply = try await transport(request) }
-    catch { throw DestinationDeliveryError("Todoist did not confirm creation. Check Todoist before retrying.") }
+    catch { throw DestinationDeliveryError(L10n.text("destinations.todoist_unconfirmed"),
+        outcomeUnconfirmed: true) }
     if reply.1 == 401 || reply.1 == 403 {
       throw DestinationDeliveryError("Todoist access was rejected. Reconnect in settings.")
     }
@@ -562,10 +590,12 @@ final class TodoistDelivery: NSObject, CaptureDeliveryAdapter, ASWebAuthenticati
     }
     guard reply.1 == 200, let created = try? JSONDecoder().decode(Created.self, from: reply.0),
       !created.id.isEmpty else {
-      throw DestinationDeliveryError("Todoist did not confirm creation. Check Todoist before retrying.")
+      throw DestinationDeliveryError(L10n.text("destinations.todoist_unconfirmed"),
+        outcomeUnconfirmed: true)
     }
     if let expectedProjectID, created.project_id != expectedProjectID {
-      throw DestinationDeliveryError("Todoist created the task but did not confirm the selected project. Check Todoist before retrying.")
+      throw DestinationDeliveryError(L10n.text("destinations.todoist_project_unconfirmed"),
+        outcomeUnconfirmed: true)
     }
   }
 }

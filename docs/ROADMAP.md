@@ -33,9 +33,9 @@
 | F5 | Settings & BYOK | 正式设置与多语言界面、模型与 API Key 配置、各 App 目的地设置、SQLite 文字存档及复制、导出和重发 | V1 | Done | [产品设计](features/settings-byok/product-design.md) · [开发验收](features/settings-byok/development-design.md#交付结论与发布验收) |
 | F6 | ASR Correction | Basic 单模型转录、Full 双路纠错定稿、立即编辑或发送原稿、失败回退 | V1 | Done | [产品设计](features/streaming-asr/product-design.md#e3-前台定稿扩展--主路径已验收) · [开发验收](features/streaming-asr/development-design.md#2026-12-13-e3-主路径验收结论) · [ASR 评测](../eval/asr/eval-dashboard.md) |
 | F7 | Advanced Export & CLI | 存档正文检索、日期、目的地和状态筛选、按筛选结果或勾选范围导出 Markdown／CSV、单条导出与快速复制，以及供外部 Agent 按需读取存档的 CLI | V1 | Done | [产品设计](features/advanced-export-cli/product-design.md) · [开发设计](features/advanced-export-cli/development-design.md) |
-| F8 | Reliability & Release | 完整异常恢复、正式 Todoist OAuth、签名与系统权限回归、辅助功能和发布打包 | V1 | Planned | 待创建 |
+| F8 | Reliability & Release | 完整异常恢复、系统权限与辅助功能回归、GitHub 预览打包 | V1 | Done | [产品设计](features/reliability-release/product-design.md) · [开发设计](features/reliability-release/development-design.md) |
 
-> F0–F5 已进入远端 `main`。F5 的 SQLite 存档及设置已完成开发验收，VoiceOver 实听、正式 Todoist OAuth 和签名包回归归入发布验收。
+> F0–F5 已进入远端 `main`。F5 的 SQLite 存档及设置已完成开发验收，系统权限归入预览发布验收，VoiceOver 实听延期至后续验证。正式 Todoist OAuth 留待签名与回调条件具备时验证。
 >
 > F6 收束于 Correction。原 Voice Polish、按目的地改写和自定义 Instructions 从 V1 交付范围移除。E3 直连主路径已在功能分支实机验收。OpenRouter 的 ElevenLabs Scribe 实时预览单独待验。
 >

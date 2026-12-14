@@ -59,6 +59,7 @@ with (args.output / "PomeloOAuth.entitlements").open("wb") as stream:
     plistlib.dump({
         "com.apple.developer.associated-domains": [f"webcredentials:{host}"],
         "com.apple.security.automation.apple-events": True,
+        "com.apple.security.device.audio-input": True,
     }, stream)
 write_json(args.output / "build-settings.json", {
     "POMELO_TODOIST_CLIENT_ID": client_id,

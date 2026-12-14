@@ -676,7 +676,9 @@ final class CaptureCoordinator: ObservableObject {
     do {
       try await adapter.send(request)
     } catch {
-      try? await recordDelivery(entry.id, destination: destination, status: .failed)
+      if (error as? DestinationDeliveryError)?.outcomeUnconfirmed != true {
+        try? await recordDelivery(entry.id, destination: destination, status: .failed)
+      }
       throw error
     }
     // A receipt failure may leave a pending entry. Preserve it for the user to verify.
@@ -801,12 +803,16 @@ final class CaptureCoordinator: ObservableObject {
         }
       } catch {
         guard self.activeSend?.id == request.id else { return }
-        try? await self.recordDelivery(archiveID, destination: destination, status: .failed)
+        let outcomeUnconfirmed = (error as? DestinationDeliveryError)?.outcomeUnconfirmed == true
+        if !outcomeUnconfirmed {
+          try? await self.recordDelivery(archiveID, destination: destination, status: .failed)
+        }
         self.activeSend = nil
         self.phase = .editing
         self.failedDestination = destination
-        self.sendFailed = true
-        self.feedback = L10n.format("send.failed", error.localizedDescription)
+        self.sendFailed = !outcomeUnconfirmed
+        self.feedback = outcomeUnconfirmed ? error.localizedDescription
+          : L10n.format("send.failed", error.localizedDescription)
       }
     }
   }

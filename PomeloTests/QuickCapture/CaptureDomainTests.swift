@@ -419,6 +419,59 @@ final class CaptureDomainTests: XCTestCase {
   }
 
   @MainActor
+  func testAppleNotesFolderListDeduplicatesIDsWithoutMergingNames() {
+    let folders = AppleNotesDelivery.uniqueFolders(from: "id1\tNotes\nid1\tNotes\nid2\tNotes")
+    XCTAssertEqual(folders, [
+      AppleNotesFolder(id: "id1", name: "Notes"),
+      AppleNotesFolder(id: "id2", name: "Notes"),
+    ])
+  }
+
+  @MainActor
+  func testTodoistWithoutOAuthConfigurationExplainsUnavailableSignIn() async throws {
+    let todoist = TodoistDelivery()
+    XCTAssertFalse(todoist.signInAvailable)
+    do {
+      try await todoist.connect()
+      XCTFail("An unconfigured build should refuse sign-in")
+    } catch let error as DestinationDeliveryError {
+      XCTAssertEqual(error.message, L10n.text("destinations.todoist_sign_in_unavailable"))
+    }
+  }
+
+  @MainActor
+  func testTodoistPostTimeoutDoesNotRetryOrReportDefiniteFailure() async throws {
+    var postCount = 0
+    do {
+      try await TodoistDelivery.submit("Task", defaults: TodoistDefaults(), token: "test") { request in
+        XCTAssertEqual(request.httpMethod, "POST")
+        postCount += 1
+        throw URLError(.timedOut)
+      }
+      XCTFail("A timed out POST should not confirm delivery")
+    } catch let error as DestinationDeliveryError {
+      XCTAssertEqual(error.message, L10n.text("destinations.todoist_unconfirmed"))
+      XCTAssertTrue(error.outcomeUnconfirmed)
+    }
+    XCTAssertEqual(postCount, 1)
+  }
+
+  @MainActor
+  func testTodoistRejectedPostHasDefiniteFailure() async throws {
+    for status in [401, 403, 400, 422] {
+      do {
+        try await TodoistDelivery.submit("Task", defaults: TodoistDefaults(), token: "test") { request in
+          XCTAssertEqual(request.httpMethod, "POST")
+          return (Data(), status)
+        }
+        XCTFail("A rejected POST should fail")
+      } catch let error as DestinationDeliveryError {
+        XCTAssertFalse(error.outcomeUnconfirmed, "HTTP \(status)")
+      }
+    }
+  }
+
+  @MainActor
   func testTodoistUnexpectedProjectReportsTaskMayExist() async throws {
     let defaults = TodoistDefaults(project: TodoistProject(id: "p", name: "Work"))
     do {
@@ -429,7 +482,8 @@ final class CaptureDomainTests: XCTestCase {
       }
       XCTFail("Unexpected project should not confirm delivery")
     } catch let error as DestinationDeliveryError {
-      XCTAssertTrue(error.message.contains("created the task"))
+      XCTAssertEqual(error.message, L10n.text("destinations.todoist_project_unconfirmed"))
+      XCTAssertTrue(error.outcomeUnconfirmed)
     }
   }
 
