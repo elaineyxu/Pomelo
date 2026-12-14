@@ -1753,6 +1753,27 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertEqual(coordinator.document.text, "draft @alice")
   }
 
+  func testUnconfiguredTodoistSendPreservesDraftAndOffersOtherDestinations() async throws {
+    let directory = try root()
+    let todoist = TodoistDelivery(testMode: false) { _ in
+      XCTFail("An unconfigured build must not send a Todoist request")
+      throw URLError(.badURL)
+    }
+    let coordinator = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: TestDelivery(), todoistDelivery: todoist, usesWindows: false)
+    defer { coordinator.shutdown() }
+    await coordinator.start()
+    try coordinator.configureDestination(.todoist, folder: nil)
+    coordinator.setDocument(MarkdownCodec.decode("Preview draft"))
+    coordinator.submit()
+    let message = L10n.text("destinations.todoist_sign_in_unavailable")
+    await waitUntil { coordinator.feedback?.contains(message) == true }
+    XCTAssertEqual(coordinator.document.text, "Preview draft")
+    XCTAssertEqual(coordinator.archiveEntries.first?.status, .failed)
+    let savedDraft = try await CaptureDraftStore(root: directory).load()
+    XCTAssertEqual(savedDraft.snapshot.document.text, "Preview draft")
+  }
+
   func testSendFailureKeepsDraftAndAllowsRetry() async throws {
     let delivery = TestDelivery()
     let coordinator = CaptureCoordinator(
@@ -1823,6 +1844,64 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertEqual(restored.archiveEntries, entries)
     let reopened = try await CaptureDraftStore(root: directory).load()
     XCTAssertEqual(reopened.snapshot.document, restored.document)
+  }
+
+  func testUnconfirmedSendKeepsPendingArchiveEntryAndDraft() async throws {
+    let directory = try root()
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: delivery, usesWindows: false)
+    defer { coordinator.shutdown() }
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("Check destination first"))
+    coordinator.submit()
+    await waitUntil { delivery.requests.count == 1 }
+    let warning = DestinationDeliveryError("Check the destination before retrying.", outcomeUnconfirmed: true)
+    delivery.finish(.failure(warning))
+    await waitUntil { coordinator.feedback == warning.localizedDescription }
+
+    XCTAssertEqual(coordinator.document.text, "Check destination first")
+    XCTAssertFalse(coordinator.showsSendFailureActions)
+    let entry = try XCTUnwrap(coordinator.archiveEntries.first)
+    let persisted = try await CaptureArchiveStore(root: directory).entry(id: entry.id)
+    XCTAssertEqual(persisted?.status, .pending)
+    XCTAssertEqual(delivery.requests.count, 1)
+
+    coordinator.shutdown()
+    let reopenedDelivery = TestDelivery()
+    let reopened = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: reopenedDelivery, usesWindows: false)
+    defer { reopened.shutdown() }
+    await reopened.start()
+    XCTAssertEqual(reopened.document.text, "Check destination first")
+    XCTAssertEqual(reopened.archiveEntries.first { $0.id == entry.id }?.status, .pending)
+    XCTAssertTrue(reopenedDelivery.requests.isEmpty)
+  }
+
+  func testUnconfirmedArchiveResendKeepsPendingStatusAndOpenDraft() async throws {
+    let directory = try root()
+    let store = CaptureArchiveStore(root: directory)
+    let entry = try await store.record(MarkdownCodec.decode("Archived capture"), generation: UUID(),
+      destination: .obsidian, status: .sent)
+    let delivery = TestDelivery()
+    let coordinator = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: delivery, usesWindows: false)
+    defer { coordinator.shutdown() }
+    await coordinator.start()
+    coordinator.setDocument(MarkdownCodec.decode("Open draft"))
+    let resend = Task { try await coordinator.resendCapture(entry, to: .obsidian) }
+    await waitUntil { delivery.requests.count == 1 }
+    delivery.finish(.failure(DestinationDeliveryError("Check destination first.", outcomeUnconfirmed: true)))
+    do {
+      try await resend.value
+      XCTFail("An unconfirmed resend should surface its warning")
+    } catch let error as DestinationDeliveryError {
+      XCTAssertTrue(error.outcomeUnconfirmed)
+    }
+
+    let persisted = try await store.entry(id: entry.id)
+    XCTAssertEqual(persisted?.status, .pending)
+    XCTAssertEqual(coordinator.document.text, "Open draft")
   }
 
   func testArchiveRetainsSuccessfulSendAcrossRestartAndResendsWithoutTouchingDraft() async throws {

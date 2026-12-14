@@ -247,6 +247,7 @@ struct DestinationSettingsView: View {
   @ObservedObject var coordinator: CaptureCoordinator
   @State private var route = Route.overview
   @State private var noteFolders: [AppleNotesFolder] = []
+  @State private var choosingNotesFolder = false
   @State private var todoistProjects: [TodoistProject] = []
   @State private var todoistConnected = false
   @State private var busy: Set<CaptureDestination> = []
@@ -396,7 +397,7 @@ struct DestinationSettingsView: View {
         case .todoist:
           if let adapter = coordinator.todoistDelivery { todoistSettings(adapter) }
         }
-        if let failure = failures[app] {
+        if let failure = failures[app], connectionChecks[app] != .failed(failure) {
           Text(failure).font(.system(size: 14)).foregroundStyle(.red)
         }
       }
@@ -423,24 +424,34 @@ struct DestinationSettingsView: View {
 
   private func notesSettings(_ adapter: AppleNotesDelivery) -> some View {
     Group {
-      Picker(L10n.text("settings.notes_folder"), selection: Binding(
-        get: { coordinator.notesFolder?.id },
-        set: setNotesFolder
-      )) {
-        Text(L10n.text("settings.notes_default_folder")).tag(nil as String?)
-        if let saved = coordinator.notesFolder, !noteFolders.contains(where: { $0.id == saved.id }) {
-          Text(saved.name).tag(Optional(saved.id))
+      HStack(spacing: 16) {
+        destinationLabel("settings.notes_folder", detail: coordinator.notesFolder?.name
+          ?? L10n.text("settings.notes_default_folder"))
+        Spacer(minLength: 8)
+        Button(L10n.text("settings.choose_notes_folder")) {
+          run(.notes) {
+            noteFolders = try await adapter.folders()
+            choosingNotesFolder = true
+          }
         }
-        ForEach(noteFolders) { folder in Text(folder.name).tag(Optional(folder.id)) }
+        .disabled(busy.contains(.notes))
+        .accessibilityIdentifier("destinations.notes.folder")
+        .popover(isPresented: $choosingNotesFolder) {
+          ScrollView {
+            VStack(alignment: .leading, spacing: 8) {
+              notesFolderChoice(nil)
+              ForEach(noteFolders) { folder in notesFolderChoice(folder) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+          }
+          .frame(width: 320)
+          .frame(maxHeight: 280)
+        }
       }
-      .disabled(busy.contains(.notes))
-      .accessibilityIdentifier("destinations.notes.folder")
-      Button(L10n.text("settings.load_folders")) {
-        run(.notes) { noteFolders = try await adapter.folders() }
-      }.disabled(busy.contains(.notes))
       Divider()
       connectionCheck(.notes, help: "destinations.notes_test_help") {
-        noteFolders = try await adapter.verifyDestination()
+        _ = try await adapter.verifyDestination()
       }
     }
   }
@@ -532,9 +543,11 @@ struct DestinationSettingsView: View {
   }
 
   private func todoistOAuthButton(_ todoist: TodoistDelivery) -> some View {
-    HStack(spacing: 16) {
+    let canManageConnection = todoistConnected || todoist.signInAvailable
+    return HStack(spacing: 16) {
       destinationLabel("destinations.account", detail: L10n.text(todoistConnected
-        ? "destinations.authorized" : "destinations.todoist_connect_help"))
+        ? "destinations.authorized" : canManageConnection ? "destinations.todoist_connect_help"
+          : "destinations.todoist_sign_in_unavailable"))
       Spacer(minLength: 8)
       Button(L10n.text(todoistConnected ? "settings.disconnect_todoist" : "settings.connect_todoist")) {
         run(.todoist) {
@@ -548,7 +561,7 @@ struct DestinationSettingsView: View {
             todoistProjects = try await todoist.projects()
           }
         }
-      }.disabled(busy.contains(.todoist))
+      }.disabled(!canManageConnection || busy.contains(.todoist))
     }
   }
 
@@ -577,13 +590,26 @@ struct DestinationSettingsView: View {
     } catch { defaultError = error.localizedDescription }
   }
 
-  private func setNotesFolder(_ id: String?) {
-    let selected = noteFolders.first { $0.id == id }
-      ?? coordinator.notesFolder.flatMap { $0.id == id ? $0 : nil }
-    do {
-      try coordinator.configureDestination(coordinator.defaultDestination, folder: selected)
-      failures[.notes] = nil
-    } catch { failures[.notes] = error.localizedDescription }
+  private func notesFolderChoice(_ folder: AppleNotesFolder?) -> some View {
+    Button {
+      do {
+        try coordinator.configureDestination(coordinator.defaultDestination, folder: folder)
+        failures[.notes] = nil
+      } catch {
+        failures[.notes] = error.localizedDescription
+      }
+      choosingNotesFolder = false
+    } label: {
+      HStack {
+        Text(folder?.name ?? L10n.text("settings.notes_default_folder"))
+          .frame(maxWidth: .infinity, alignment: .leading)
+        if coordinator.notesFolder?.id == folder?.id {
+          Image(systemName: "checkmark").accessibilityHidden(true)
+        }
+      }
+    }
+    .buttonStyle(.borderless)
+    .accessibilityAddTraits(coordinator.notesFolder?.id == folder?.id ? .isSelected : [])
   }
 
   private func setTodoistProject(_ id: String?) {

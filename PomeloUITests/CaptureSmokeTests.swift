@@ -322,9 +322,18 @@ final class CaptureSmokeTests: XCTestCase {
   }
 
   private func screenshot(_ element: XCUIElement, _ name: String) {
-    let attachment = XCTAttachment(screenshot: element.screenshot())
-    attachment.name = name
-    attachment.lifetime = .keepAlways
-    add(attachment)
+    // Screenshots aid diagnosis. Some desktop sessions deny image creation even
+    // when XCTest can still interact with the UI and verify its behavior.
+    let options = XCTExpectedFailure.Options()
+    options.isStrict = false
+    options.issueMatcher = { issue in
+      issue.compactDescription.contains("Failed to create screenshot. Image creation failed.")
+    }
+    XCTExpectFailure("Desktop screenshot unavailable for \(name)", options: options) {
+      let attachment = XCTAttachment(screenshot: element.screenshot())
+      attachment.name = name
+      attachment.lifetime = .keepAlways
+      add(attachment)
+    }
   }
 }
