@@ -36,7 +36,7 @@ Pomelo 是一款 macOS 原生的快速记录工具。工作中突然想到一句
 
 **选好笔记要发到哪里。** 在「目的地」连接 Apple 备忘录，或选择一个 Obsidian 资料库。发送前，可以用「[测试连接](docs/design/assets/ui/apple-notes-demo.png)」确认 Pomelo 能访问目的地。
 
-![Apple 备忘录和 Obsidian 的连接状态与默认目的地](image-1.png)
+![Apple 备忘录和 Obsidian 的连接状态与默认目的地](docs/design/assets/ui/readme-captures/image-1.png)
 
 **之后还能找回记录。** 草稿和已发送的内容都保存在这台 Mac 的「存档」里。可以搜正文、按目的地或状态筛选，也能复制或导出。
 
@@ -173,7 +173,7 @@ Click the microphone to dictate into the same editor, or type `@` to choose wher
 
 **Choose where your notes land.** In Destinations, connect Apple Notes or pick an Obsidian vault. Before sending, use [Test connection](docs/design/assets/ui/apple-notes-demo.png) to check that Pomelo can reach the destination.
 
-![Default destination and connection status for Apple Notes and Obsidian](image-1.png)
+![Default destination and connection status for Apple Notes and Obsidian](docs/design/assets/ui/readme-captures/image-1.png)
 
 **Find a capture later.** Archive keeps your captures on this Mac, including drafts and sent notes. Search by text, narrow the list by destination or status, and copy or export what you need.
 
