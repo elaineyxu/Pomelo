@@ -7,8 +7,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-DATASET = Path("/Users/elainexu/Desktop/Pomelo-asr-selection/eval/asr/local/datasets/asr-screening-v3")
-QWEN = Path("/Users/elainexu/Desktop/Pomelo-asr-selection/eval/asr/local/runs/2026-12-06-screening-v3-qwen-singapore/qwen")
+DATASET = (ROOT / "eval/asr/local/datasets/asr-screening-v3")
+QWEN = (ROOT / "eval/asr/local/runs/2026-12-06-screening-v3-qwen-singapore/qwen")
 OUTPUT = ROOT / "eval/asr/local/runs/2026-12-11-e2-screening20/input"
 CONFIG = ROOT / "eval/asr/runs/2026-12-11-e2-screening20-config.json"
 BASE = ROOT / "eval/asr/runs/2026-12-11-qwen-e2-end-to-end-config.json"

@@ -16,8 +16,8 @@ import wave
 
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = Path('/Users/elainexu/Desktop/Pomelo-asr-selection/eval/asr/local/datasets/asr-full100-v1')
-OLD = Path('/Users/elainexu/Desktop/Pomelo-asr-selection/eval/asr/local/runs/2026-12-07-asr-dictionary-paired')
+DATA = (ROOT / 'eval/asr/local/datasets/asr-full100-v1')
+OLD = (ROOT / 'eval/asr/local/runs/2026-12-07-asr-dictionary-paired')
 FRESH = ROOT / 'eval/asr/local/runs/2026-12-11-qwen-e2-end-to-end'
 E3 = ROOT / 'eval/asr/local/runs/2026-12-11-e3-end-to-end'
 OUT = ROOT / 'eval/asr/local/runs/2026-12-12-dictionary-correction-smoke'
@@ -89,9 +89,9 @@ def main():
     if args.dry_run:
         return
     OUT.mkdir(parents=True, exist_ok=True, mode=0o700)
-    qwen_key = (Path('/Users/elainexu/Desktop/Pomelo/.qwen-singapore.key')).read_bytes().strip()
-    google_key = (Path('/Users/elainexu/Desktop/Pomelo/.google.key')).read_text().strip()
-    anthropic_key = (Path('/Users/elainexu/Desktop/Pomelo/.anthropic.key')).read_text().strip()
+    qwen_key = ((ROOT / '.qwen-singapore.key')).read_bytes().strip()
+    google_key = ((ROOT / '.google.key')).read_text().strip()
+    anthropic_key = ((ROOT / '.anthropic.key')).read_text().strip()
     eleven_key = subprocess.run(['security', 'find-generic-password', '-s',
                                  'com.elaineyxu.Pomelo.ElevenLabs', '-a', 'api-key', '-w'],
                                 capture_output=True, check=True).stdout.strip()

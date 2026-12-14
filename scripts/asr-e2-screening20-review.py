@@ -9,7 +9,7 @@ import statistics
 
 
 ROOT = Path(__file__).resolve().parent.parent
-DATASET = Path("/Users/elainexu/Desktop/Pomelo-asr-selection/eval/asr/local/datasets/asr-screening-v3")
+DATASET = (ROOT / "eval/asr/local/datasets/asr-screening-v3")
 LOCAL = ROOT / "eval/asr/local/runs/2026-12-11-e2-screening20"
 
 
