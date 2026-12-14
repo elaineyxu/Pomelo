@@ -2,144 +2,7 @@
 
 # Pomelo
 
-[English](#english) · [简体中文](#简体中文) · [GitHub Releases](https://github.com/elaineyxu/Pomelo/releases)
-
-## English
-
-**Capture a thought. Get back to what you were doing.**
-
-Pomelo is a native macOS app for the ideas, reminders, and half-formed thoughts that show up while you're doing something else. Press a shortcut, type or speak, and send the result to Apple Notes or Obsidian. A searchable archive on your Mac keeps the original within reach.
-
-### See it in action
-
-Reading an article and think of a question to follow up on? Press **Control–Q**, type the question, then press **Return** to send it to your default destination. The capture panel closes after a successful send, so you can go back to reading. Later, find the same text in Archive.
-
-![Quick Capture with a short typed reminder](docs/design/assets/ui/quick-capture-demo.png)
-
-Click the microphone to dictate into the same editor, or type `@` to choose where this note goes.
-
-**Watch a transcript get corrected.** In Full mode, Pomelo shows the first transcript while it checks the wording against a second recognizer. The pencil lets you start editing the first transcript immediately.
-
-| Correcting the first transcript | Corrected transcript |
-| --- | --- |
-| ![The draft reads “Pick up. U.S.B.C.” while correction runs](docs/design/assets/ui/correction-in-progress-demo.png) | ![The corrected draft reads “Pick up USB-C”](docs/design/assets/ui/correction-complete-demo.png) |
-
-**Make the shortcut yours.** In Settings → General, choose a shortcut you can press from any app. Press it again to hide Quick Capture and keep your draft.
-
-**Choose a recording setup.** In Settings → General, choose **Basic** for single-model transcription or **Full** to compare two recognizers and use a third model for correction.
-
-![Recording setup with Basic and Full modes](docs/design/assets/ui/recording-setup-demo.png)
-
-**Add API keys for voice.** In Settings → General, scroll to API keys and add keys for the services you selected. Use a provider key for a direct connection, or enter your shared OpenRouter key if you chose an OpenRouter option. Save your recording setup and allow microphone access when you first record. Typing works without any keys.
-
-![API keys for speech recognition, transcript correction, and OpenRouter](docs/design/assets/ui/api-keys-demo.png)
-
-**Choose where your notes land.** In Destinations, connect Apple Notes or pick an Obsidian vault. Before sending, use [Test connection](docs/design/assets/ui/apple-notes-demo.png) to check that Pomelo can reach the destination.
-
-![Default destination and connection status for Apple Notes and Obsidian](image-1.png)
-
-**Find a capture later.** Archive keeps your captures on this Mac, including drafts and sent notes. Search by text, narrow the list by destination or status, and copy or export what you need.
-
-![Archive with the local CLI setting, collapsed filters, and export controls](docs/design/assets/ui/archive-demo.png)
-
-**Reuse captures from your terminal.** Turn on read-only CLI access in Archive settings and [run a search from Terminal](#how-it-works). Local tools can use the same command to find original notes.
-
-### What you can do
-
-- **Capture without leaving your work.** Open a small panel from another app. Type, paste Markdown, or dictate into the same editable space. Hide it and pick up your draft later.
-- **Send ideas where you already work.** Use Apple Notes or Obsidian as the default, or type `@` and choose a destination for just this capture.
-- **Get editable text from speech.** See a transcript as you speak. Use Basic for single-model transcription or Full for correction based on two transcripts. You can keep the first draft and edit it at any time.
-- **Find it again.** Search the text in your local Archive, filter by date, destination, or status, then copy, resend, or export to Markdown or CSV.
-- **Share context with your own tools.** Enable the optional read-only CLI so a local agent you trust can search and retrieve original captures.
-
-### Install
-
-Pomelo requires **macOS 15 or later**. The preview build includes Apple Silicon and Intel binaries.
-
-The preview ZIP is currently an unpublished release draft. Once it is public, download it from [GitHub Releases](https://github.com/elaineyxu/Pomelo/releases), unzip it, and move `Pomelo.app` to Applications. For now you can build from source by opening [Pomelo.xcodeproj](Pomelo.xcodeproj) in Xcode 27.2, selecting the **Pomelo** scheme, and pressing **Run**.
-
-The preview uses ad hoc signing and is not notarized by Apple. If macOS blocks the first launch, verify the ZIP against the checksum in the release notes, then look for **Open Anyway** under **System Settings → Privacy & Security**. [Apple's first-launch guidance](https://support.apple.com/en-us/102445)
-
-### Get started
-
-1. Open **Settings → Destinations** and choose a default. For Obsidian, select a folder inside your vault. Apple Notes uses its default folder unless you choose another and may ask for macOS automation permission on first use.
-2. Press **Control–Q** to capture. **Shift–Return** adds a line break. **Return** sends when your draft is ready.
-3. To record, add an API key for your selected provider in **Settings → General** and allow microphone access when macOS asks. Double-press **Control–Q** to start a recording, or hold it to record until you release it. Review and edit the transcript before sending.
-
-Text capture works without a provider key. Voice uses the providers you configure. Todoist sign-in is unavailable in this preview.
-
-### How it works
-
-**Capture → review → send → find it again.** Pomelo keeps a local copy of your text, including drafts. If a send fails, the draft stays available. If the destination might have received it, Archive can mark the result as unconfirmed so you know to check before retrying.
-
-To use Archive from another tool, open **Settings → Archive**, turn on CLI access, and copy the help command. Pomelo must be running. With the app installed in Applications, a query looks like this:
-
-```sh
-/Applications/Pomelo.app/Contents/Helpers/pomelo search --query "follow up" --limit 10
-```
-
-CLI access is shared by tools running under your macOS account. You can turn it off in Archive settings. [CLI and export design](docs/features/advanced-export-cli/product-design.md)
-
-### Architecture
-
-<table>
-  <thead>
-    <tr><th colspan="2" align="center">Pomelo<br><sub>Capture, review, send, and find it again</sub></th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td colspan="2"><strong>01 · Capture</strong><br>Type or dictate a thought<br><sub>Global shortcut · Native Quick Capture panel · Streaming speech recognition</sub></td>
-    </tr>
-    <tr>
-      <td colspan="2"><strong>02 · Enhance</strong><br>Review and correct the transcript<br><sub>Basic: single-model transcription · Full: two recognizers and a correction model · Edit or keep the first draft</sub></td>
-    </tr>
-    <tr>
-      <td width="50%" valign="top"><strong>↗ Direct Output</strong><br>Send it to the tools you already use<br><sub>Default or per-capture destination · Apple Notes · Obsidian</sub></td>
-      <td width="50%" valign="top"><strong>03 · Find &amp; Reuse</strong><br>Find and reuse what you saved on this Mac<br><sub>Local SQLite Archive · Search and filters · Copy or export to Markdown or CSV</sub></td>
-    </tr>
-    <tr>
-      <td colspan="2" align="center"><strong>Integration Layer</strong><br><sub>Destination adapters · Opt-in, read-only CLI for local tools and agents</sub></td>
-    </tr>
-  </tbody>
-</table>
-
-The app is written in Swift, stores provider credentials in Keychain, and uses XCTest and XCUITest for regression testing. [Engineering and QA](docs/QA_ARCHITECTURE.md)
-
-### AI evaluation
-
-**Two decisions shaped Pomelo’s voice experience: a fast first transcript and a more careful edit when you want it.**
-
-**Basic · Choose a fast, dependable first pass.** We reviewed 40 ASR models and API options. An automated evaluation pipeline used six dimensions of audio and language labels to track difficult cases, including Chinese–English code-switching and specialized vocabulary. We screened six streaming options on 20 human recordings, then ran three finalists against the same 100-clip benchmark. Qwen led the finalists on transcription errors and median time to finish after speaking, alongside checks for reliability and cost.
-
-**Full · Fix more errors while keeping what was right.** We used the 100-clip development benchmark to compare five correction architectures, including text-only editing, audio review, and cross-checking two live transcripts. After freezing the prompts and safeguards, we tested the selected dual-ASR + Claude Sonnet pipeline on **50 new, separate acceptance recordings**.
-
-| What you get | What the evaluation found |
-| --- | --- |
-| A fast first transcript in Basic | Qwen Singapore finished in **210 ms median** after audio ended in the offline selection benchmark. Error rates were **2.15% Chinese**, **2.78% English**, and **6.51% mixed-language**. |
-| Fewer corrections to make yourself in Full | **38% fewer edits** against the reference transcripts (58 → 36) on the separate acceptance set, versus the single-ASR baseline. Error rates fell **27.6% for Chinese**, **33.3% for English**, and **58.8% for mixed-language speech**. |
-| Correct text left alone | **0 of 21** already-correct baseline transcripts gained errors under that evaluation’s scoring criteria. |
-
-Full’s offline median time from stop to final text was **2.04 s**, down from **5.44 s** for the audio-review alternative, with estimated Claude processing cost falling from **$0.30 to $0.19 per 50 clips**. The preview app’s actual microphone-to-edit-to-Obsidian flow was verified separately. [Model comparison and datasets](eval/asr/eval-dashboard.md) · [Release acceptance](docs/features/streaming-asr/development-design.md#2026-12-13-e3-主路径验收结论)
-
-### Roadmap
-
-The next direction is to make past captures easier to use. Pomelo is exploring ways to surface related ideas and hand a task to an external agent with the relevant original notes attached. A built-in assistant and proactive Home suggestions are future work. [Product roadmap](docs/ROADMAP.md)
-
-### Documentation
-
-- [Product direction](PRODUCT.md)
-- [Quick Capture design](docs/features/quick-capture/product-design.md)
-- [Voice capture and correction](docs/features/streaming-asr/product-design.md)
-- [Release and reliability](docs/features/reliability-release/development-design.md)
-- [QA and local testing](docs/QA_ARCHITECTURE.md)
-
-### Contributing and license
-
-Feedback on the capture flow is welcome. For a bug report, include your macOS version, what you did, and what you expected to happen. Synthetic examples are enough. Please leave out private notes and API keys. [GitHub Issues](https://github.com/elaineyxu/Pomelo/issues)
-
-If you're working on the code locally, run `scripts/qa quick` for the core checks and see the QA guide for desktop tests. The repository does not currently include a project-level license.
-
----
+[简体中文](#简体中文) · [English](#english) · [GitHub Releases](https://github.com/elaineyxu/Pomelo/releases)
 
 ## 简体中文
 
@@ -191,11 +54,11 @@ Pomelo 是一款 macOS 原生的快速记录工具。工作中突然想到一句
 
 ### 安装
 
-Pomelo 需要 **macOS 15 或更新版本**。预览包同时包含 Apple Silicon 和 Intel 版本。
+Pomelo 需要 **macOS 15 或更新版本**。安装包同时包含 Apple Silicon 和 Intel 版本。
 
-预览 ZIP 目前还在未公开的发布草稿里。公开后，从 [GitHub Releases](https://github.com/elaineyxu/Pomelo/releases) 下载、解压，再把 `Pomelo.app` 拖进「应用程序」。现在也可以用 Xcode 27.2 打开 [Pomelo.xcodeproj](Pomelo.xcodeproj)，选 **Pomelo** scheme 并运行。
+从 [GitHub Releases](https://github.com/elaineyxu/Pomelo/releases) 下载 macOS 安装包，解压后把 `Pomelo.app` 拖进「应用程序」。也可以用 Xcode 27.2 打开 [Pomelo.xcodeproj](Pomelo.xcodeproj)，选 **Pomelo** scheme 并运行。
 
-预览包采用临时签名，未经 Apple 公证。如果 macOS 拦截首次打开，先核对发布说明里的校验值，再到「系统设置 → 隐私与安全性」查看是否可以选择「仍要打开」。[Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)
+安装包采用临时签名，未经 Apple 公证。如果 macOS 拦截首次打开，先核对发布说明里的校验值，再到「系统设置 → 隐私与安全性」查看是否可以选择「仍要打开」。[Apple 的首次打开说明](https://support.apple.com/zh-cn/102445)
 
 ### 快速上手
 
@@ -203,7 +66,7 @@ Pomelo 需要 **macOS 15 或更新版本**。预览包同时包含 Apple Silicon
 2. 按 **Control–Q** 打开小窗。**Shift–Return** 换行，写完后按 **Return** 发送。
 3. 要录音，先在「设置 → 通用」为当前模型添加 API Key，并在系统询问时允许使用麦克风。双按 **Control–Q** 开始录音，也可按住录、松手停。发送前可以检查和编辑转录。
 
-文字记录无需 API Key。语音使用你配置的服务商。此预览版暂不开放 Todoist 登录。
+文字记录无需 API Key。语音使用你配置的服务商。此版本暂不开放 Todoist 登录。
 
 ### 一条记录怎么流转
 
@@ -274,4 +137,141 @@ Pomelo 需要 **macOS 15 或更新版本**。预览包同时包含 Apple Silicon
 
 欢迎分享你在哪一步卡住，或者希望 Pomelo 怎样融入你的工作流。反馈问题时附上 macOS 版本、复现步骤和预期行为即可，用测试文字就好，请勿附上私人记录或 API Key。[GitHub Issues](https://github.com/elaineyxu/Pomelo/issues)
 
-本地开发可以先跑 `scripts/qa quick`，桌面测试见 QA 指南。仓库目前尚未添加项目级许可证。
+本地开发可以先跑 `scripts/qa quick`，桌面测试见 QA 指南。源码采用 [MIT 许可证](LICENSE)。
+
+---
+
+## English
+
+**Capture a thought. Get back to what you were doing.**
+
+Pomelo is a native macOS app for the ideas, reminders, and half-formed thoughts that show up while you're doing something else. Press a shortcut, type or speak, and send the result to Apple Notes or Obsidian. A searchable archive on your Mac keeps the original within reach.
+
+### See it in action
+
+Reading an article and think of a question to follow up on? Press **Control–Q**, type the question, then press **Return** to send it to your default destination. The capture panel closes after a successful send, so you can go back to reading. Later, find the same text in Archive.
+
+![Quick Capture with a short typed reminder](docs/design/assets/ui/quick-capture-demo.png)
+
+Click the microphone to dictate into the same editor, or type `@` to choose where this note goes.
+
+**Watch a transcript get corrected.** In Full mode, Pomelo shows the first transcript while it checks the wording against a second recognizer. The pencil lets you start editing the first transcript immediately.
+
+| Correcting the first transcript | Corrected transcript |
+| --- | --- |
+| ![The draft reads “Pick up. U.S.B.C.” while correction runs](docs/design/assets/ui/correction-in-progress-demo.png) | ![The corrected draft reads “Pick up USB-C”](docs/design/assets/ui/correction-complete-demo.png) |
+
+**Make the shortcut yours.** In Settings → General, choose a shortcut you can press from any app. Press it again to hide Quick Capture and keep your draft.
+
+**Choose a recording setup.** In Settings → General, choose **Basic** for single-model transcription or **Full** to compare two recognizers and use a third model for correction.
+
+![Recording setup with Basic and Full modes](docs/design/assets/ui/recording-setup-demo.png)
+
+**Add API keys for voice.** In Settings → General, scroll to API keys and add keys for the services you selected. Use a provider key for a direct connection, or enter your shared OpenRouter key if you chose an OpenRouter option. Save your recording setup and allow microphone access when you first record. Typing works without any keys.
+
+![API keys for speech recognition, transcript correction, and OpenRouter](docs/design/assets/ui/api-keys-demo.png)
+
+**Choose where your notes land.** In Destinations, connect Apple Notes or pick an Obsidian vault. Before sending, use [Test connection](docs/design/assets/ui/apple-notes-demo.png) to check that Pomelo can reach the destination.
+
+![Default destination and connection status for Apple Notes and Obsidian](image-1.png)
+
+**Find a capture later.** Archive keeps your captures on this Mac, including drafts and sent notes. Search by text, narrow the list by destination or status, and copy or export what you need.
+
+![Archive with the local CLI setting, collapsed filters, and export controls](docs/design/assets/ui/archive-demo.png)
+
+**Reuse captures from your terminal.** Turn on read-only CLI access in Archive settings and [run a search from Terminal](#how-it-works). Local tools can use the same command to find original notes.
+
+### What you can do
+
+- **Capture without leaving your work.** Open a small panel from another app. Type, paste Markdown, or dictate into the same editable space. Hide it and pick up your draft later.
+- **Send ideas where you already work.** Use Apple Notes or Obsidian as the default, or type `@` and choose a destination for just this capture.
+- **Get editable text from speech.** See a transcript as you speak. Use Basic for single-model transcription or Full for correction based on two transcripts. You can keep the first draft and edit it at any time.
+- **Find it again.** Search the text in your local Archive, filter by date, destination, or status, then copy, resend, or export to Markdown or CSV.
+- **Share context with your own tools.** Enable the optional read-only CLI so a local agent you trust can search and retrieve original captures.
+
+### Install
+
+Pomelo requires **macOS 15 or later**. The macOS build includes Apple Silicon and Intel binaries.
+
+Download the macOS ZIP from [GitHub Releases](https://github.com/elaineyxu/Pomelo/releases), unzip it, and move `Pomelo.app` to Applications. You can also build from source by opening [Pomelo.xcodeproj](Pomelo.xcodeproj) in Xcode 27.2, selecting the **Pomelo** scheme, and pressing **Run**.
+
+Pomelo uses ad hoc signing and is not notarized by Apple. If macOS blocks the first launch, verify the ZIP against the checksum in the release notes, then look for **Open Anyway** under **System Settings → Privacy & Security**. [Apple's first-launch guidance](https://support.apple.com/en-us/102445)
+
+### Get started
+
+1. Open **Settings → Destinations** and choose a default. For Obsidian, select a folder inside your vault. Apple Notes uses its default folder unless you choose another and may ask for macOS automation permission on first use.
+2. Press **Control–Q** to capture. **Shift–Return** adds a line break. **Return** sends when your draft is ready.
+3. To record, add an API key for your selected provider in **Settings → General** and allow microphone access when macOS asks. Double-press **Control–Q** to start a recording, or hold it to record until you release it. Review and edit the transcript before sending.
+
+Text capture works without a provider key. Voice uses the providers you configure. Todoist sign-in is unavailable in this release.
+
+### How it works
+
+**Capture → review → send → find it again.** Pomelo keeps a local copy of your text, including drafts. If a send fails, the draft stays available. If the destination might have received it, Archive can mark the result as unconfirmed so you know to check before retrying.
+
+To use Archive from another tool, open **Settings → Archive**, turn on CLI access, and copy the help command. Pomelo must be running. With the app installed in Applications, a query looks like this:
+
+```sh
+/Applications/Pomelo.app/Contents/Helpers/pomelo search --query "follow up" --limit 10
+```
+
+CLI access is shared by tools running under your macOS account. You can turn it off in Archive settings. [CLI and export design](docs/features/advanced-export-cli/product-design.md)
+
+### Architecture
+
+<table>
+  <thead>
+    <tr><th colspan="2" align="center">Pomelo<br><sub>Capture, review, send, and find it again</sub></th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td colspan="2"><strong>01 · Capture</strong><br>Type or dictate a thought<br><sub>Global shortcut · Native Quick Capture panel · Streaming speech recognition</sub></td>
+    </tr>
+    <tr>
+      <td colspan="2"><strong>02 · Enhance</strong><br>Review and correct the transcript<br><sub>Basic: single-model transcription · Full: two recognizers and a correction model · Edit or keep the first draft</sub></td>
+    </tr>
+    <tr>
+      <td width="50%" valign="top"><strong>↗ Direct Output</strong><br>Send it to the tools you already use<br><sub>Default or per-capture destination · Apple Notes · Obsidian</sub></td>
+      <td width="50%" valign="top"><strong>03 · Find &amp; Reuse</strong><br>Find and reuse what you saved on this Mac<br><sub>Local SQLite Archive · Search and filters · Copy or export to Markdown or CSV</sub></td>
+    </tr>
+    <tr>
+      <td colspan="2" align="center"><strong>Integration Layer</strong><br><sub>Destination adapters · Opt-in, read-only CLI for local tools and agents</sub></td>
+    </tr>
+  </tbody>
+</table>
+
+The app is written in Swift, stores provider credentials in Keychain, and uses XCTest and XCUITest for regression testing. [Engineering and QA](docs/QA_ARCHITECTURE.md)
+
+### AI evaluation
+
+**Two decisions shaped Pomelo’s voice experience: a fast first transcript and a more careful edit when you want it.**
+
+**Basic · Choose a fast, dependable first pass.** We reviewed 40 ASR models and API options. An automated evaluation pipeline used six dimensions of audio and language labels to track difficult cases, including Chinese–English code-switching and specialized vocabulary. We screened six streaming options on 20 human recordings, then ran three finalists against the same 100-clip benchmark. Qwen led the finalists on transcription errors and median time to finish after speaking, alongside checks for reliability and cost.
+
+**Full · Fix more errors while keeping what was right.** We used the 100-clip development benchmark to compare five correction architectures, including text-only editing, audio review, and cross-checking two live transcripts. After freezing the prompts and safeguards, we tested the selected dual-ASR + Claude Sonnet pipeline on **50 new, separate acceptance recordings**.
+
+| What you get | What the evaluation found |
+| --- | --- |
+| A fast first transcript in Basic | Qwen Singapore finished in **210 ms median** after audio ended in the offline selection benchmark. Error rates were **2.15% Chinese**, **2.78% English**, and **6.51% mixed-language**. |
+| Fewer corrections to make yourself in Full | **38% fewer edits** against the reference transcripts (58 → 36) on the separate acceptance set, versus the single-ASR baseline. Error rates fell **27.6% for Chinese**, **33.3% for English**, and **58.8% for mixed-language speech**. |
+| Correct text left alone | **0 of 21** already-correct baseline transcripts gained errors under that evaluation’s scoring criteria. |
+
+Full’s offline median time from stop to final text was **2.04 s**, down from **5.44 s** for the audio-review alternative, with estimated Claude processing cost falling from **$0.30 to $0.19 per 50 clips**. The preview app’s actual microphone-to-edit-to-Obsidian flow was verified separately. [Model comparison and datasets](eval/asr/eval-dashboard.md) · [Release acceptance](docs/features/streaming-asr/development-design.md#2026-12-13-e3-主路径验收结论)
+
+### Roadmap
+
+The next direction is to make past captures easier to use. Pomelo is exploring ways to surface related ideas and hand a task to an external agent with the relevant original notes attached. A built-in assistant and proactive Home suggestions are future work. [Product roadmap](docs/ROADMAP.md)
+
+### Documentation
+
+- [Product direction](PRODUCT.md)
+- [Quick Capture design](docs/features/quick-capture/product-design.md)
+- [Voice capture and correction](docs/features/streaming-asr/product-design.md)
+- [Release and reliability](docs/features/reliability-release/development-design.md)
+- [QA and local testing](docs/QA_ARCHITECTURE.md)
+
+### Contributing and license
+
+Feedback on the capture flow is welcome. For a bug report, include your macOS version, what you did, and what you expected to happen. Synthetic examples are enough. Please leave out private notes and API keys. [GitHub Issues](https://github.com/elaineyxu/Pomelo/issues)
+
+If you're working on the code locally, run `scripts/qa quick` for the core checks and see the QA guide for desktop tests. The source code is available under the [MIT License](LICENSE).
