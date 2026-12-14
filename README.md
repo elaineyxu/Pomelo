@@ -14,7 +14,7 @@ Pomelo is a native macOS app for the ideas, reminders, and half-formed thoughts 
 
 Reading an article and think of a question to follow up on? Press **Control–Q**, type the question, then press **Return** to send it to your default destination. The capture panel closes after a successful send, so you can go back to reading. Later, find the same text in Archive.
 
-![Quick Capture with an editable note, microphone, and send button](docs/design/assets/ui/quick-capture-demo.png)
+![alt text](image-2.png)
 
 Click the microphone to dictate into the same editor, or type `@` to choose where this note goes.
 
@@ -24,11 +24,12 @@ Click the microphone to dictate into the same editor, or type `@` to choose wher
 
 For voice, choose **Basic** for a fast transcript from one speech model, or **Full** to compare two recognizers and use a third model to correct the text. Add API keys for the services you selected, save the recording setup, and allow microphone access on your first recording. Typing works without any keys.
 
-![General settings with the global shortcut, Basic and Full recording modes, and API key setup](docs/design/assets/ui/settings-demo.png)
+![alt text](image.png)
 
 **Choose where your notes land.** In Destinations, connect Apple Notes or pick an Obsidian vault. Use Test connection to check that Pomelo can reach it before sending.
 
-![Obsidian folder and connection check](docs/design/assets/ui/destinations-demo.png)
+![alt text](image-1.png)
+
 
 **Find a capture later.** Archive keeps your captures on this Mac, including drafts and sent notes. Search by text, narrow the list by destination or status, and copy or export what you need.
 
@@ -132,7 +133,7 @@ Pomelo 是一款 macOS 原生的快速记录工具。工作中突然想到一句
 
 读文章时冒出一个想跟进的问题？按 **Control–Q**，输入问题，再按 **Return** 发到默认目的地。发送成功后，小窗会收起，你可以接着读。之后也能在存档里找回同一段原文。
 
-![快速捕捉小窗，含可编辑的文字、麦克风和发送按钮](docs/design/assets/ui/quick-capture-demo.png)
+![alt text](image-2.png)
 
 点麦克风可以把语音转成文字，直接在小窗里改。输入 `@` 可以单独选择这条记录要发到哪里。
 
@@ -142,11 +143,11 @@ Pomelo 是一款 macOS 原生的快速记录工具。工作中突然想到一句
 
 要用语音，在同一页选 **Basic** 用一个模型快速转录，或选 **Full** 用两路识别结果加一个模型纠错。给选中的服务填好 API 密钥，保存录音方案，首次录音时允许麦克风权限。只打字可以跳过这一步。
 
-![通用设置中的全局快捷键、Basic／Full 录音方案及 API 密钥配置](docs/design/assets/ui/settings-demo.png)
+![alt text](image.png)
 
 **选好笔记要发到哪里。** 在「目的地」连接 Apple 备忘录，或选择一个 Obsidian 资料库。发送前可以先测试连接。
 
-![Obsidian 目录与连接状态](docs/design/assets/ui/destinations-demo.png)
+![alt text](image-1.png)
 
 **之后还能找回记录。** 草稿和已发送的内容都保存在这台 Mac 的「存档」里。可以搜正文、按目的地或状态筛选，也能复制或导出。
 
