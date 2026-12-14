@@ -137,7 +137,7 @@ Pomelo 需要 **macOS 15 或更新版本**。安装包同时包含 Apple Silicon
 
 欢迎分享你在哪一步卡住，或者希望 Pomelo 怎样融入你的工作流。反馈问题时附上 macOS 版本、复现步骤和预期行为即可，用测试文字就好，请勿附上私人记录或 API Key。[GitHub Issues](https://github.com/elaineyxu/Pomelo/issues)
 
-本地开发可以先跑 `scripts/qa quick`，桌面测试见 QA 指南。源码采用 [MIT 许可证](LICENSE)。
+本地开发可以先跑 `scripts/qa quick`，桌面测试见 QA 指南。源码采用 [MIT 许可证](LICENSE)。 ASR 评测引用的第三方数据集适用各自的许可，见[评测语料来源](eval/asr/datasets/public-candidates-50.md)。
 
 ---
 
@@ -274,4 +274,4 @@ The next direction is to make past captures easier to use. Pomelo is exploring w
 
 Feedback on the capture flow is welcome. For a bug report, include your macOS version, what you did, and what you expected to happen. Synthetic examples are enough. Please leave out private notes and API keys. [GitHub Issues](https://github.com/elaineyxu/Pomelo/issues)
 
-If you're working on the code locally, run `scripts/qa quick` for the core checks and see the QA guide for desktop tests. The source code is available under the [MIT License](LICENSE).
+If you're working on the code locally, run `scripts/qa quick` for the core checks and see the QA guide for desktop tests. The source code is available under the [MIT License](LICENSE). Third-party datasets cited in the ASR evaluation are subject to their own licenses. See the [dataset sources](eval/asr/datasets/public-candidates-50.md).
