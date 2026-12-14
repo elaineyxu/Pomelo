@@ -40,7 +40,7 @@ Pomelo 是一款 macOS 原生的快速记录工具。工作中突然想到一句
 
 **之后还能找回记录。** 草稿和已发送的内容都保存在这台 Mac 的「存档」里。可以搜正文、按目的地或状态筛选，也能复制或导出。
 
-![存档中的本机 CLI 设置、折叠的筛选与导出按钮](docs/design/assets/ui/archive-demo.png)
+![存档中的测试记录、筛选和导出按钮](docs/design/assets/ui/archive-demo.png)
 
 **在终端里查记录。** 在存档设置开启只读 CLI 后，可以[从终端搜索](#一条记录怎么流转)，也可以让本机工具用同一个命令找原文。
 
@@ -177,7 +177,7 @@ Click the microphone to dictate into the same editor, or type `@` to choose wher
 
 **Find a capture later.** Archive keeps your captures on this Mac, including drafts and sent notes. Search by text, narrow the list by destination or status, and copy or export what you need.
 
-![Archive with the local CLI setting, collapsed filters, and export controls](docs/design/assets/ui/archive-demo.png)
+![Archive with a test capture, filters, and export controls](docs/design/assets/ui/archive-demo.png)
 
 **Reuse captures from your terminal.** Turn on read-only CLI access in Archive settings and [run a search from Terminal](#how-it-works). Local tools can use the same command to find original notes.
 
