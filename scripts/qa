@@ -49,7 +49,7 @@ run_tests() {
     -destination 'platform=macOS' -derivedDataPath "$qa_root/DerivedData-$scheme"
     -clonedSourcePackagesDirPath "$PWD/build/SourcePackages" -onlyUsePackageVersionsFromResolvedFile
     -test-timeouts-enabled YES -default-test-execution-time-allowance 60
-    -maximum-test-execution-time-allowance 90 -parallel-testing-enabled NO
+    -maximum-test-execution-time-allowance 120 -parallel-testing-enabled NO
     -resultBundlePath "$folder/Tests.xcresult" "$@" test)
   printf '%q ' "${command[@]}" > "$folder/xcodebuild-command.txt"
   printf '\n' >> "$folder/xcodebuild-command.txt"

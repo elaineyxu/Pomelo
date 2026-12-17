@@ -95,6 +95,33 @@ private final class WindowFocusTrace: NSObject {
 
 @MainActor
 final class CaptureCoordinatorTests: XCTestCase {
+  func testDestinationVerificationSurvivesSettingsReopenUntilConfigurationChanges() throws {
+    let directory = try root()
+    let coordinator = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: TestDelivery(), notesDelivery: AppleNotesDelivery(), usesWindows: false)
+    defer { coordinator.shutdown() }
+    coordinator.setConnectionCheck(.verified, for: .notes)
+    XCTAssertEqual(coordinator.connectionCheck(for: .notes), .verified)
+    let restarted = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: TestDelivery(), notesDelivery: AppleNotesDelivery(), usesWindows: false)
+    defer { restarted.shutdown() }
+    XCTAssertEqual(restarted.connectionCheck(for: .notes), .verified)
+    try coordinator.configureDestination(.notes, folder: AppleNotesFolder(id: "another", name: "Another"))
+    XCTAssertNil(coordinator.connectionCheck(for: .notes))
+    let changed = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: TestDelivery(), notesDelivery: AppleNotesDelivery(), usesWindows: false)
+    defer { changed.shutdown() }
+    XCTAssertNil(changed.connectionCheck(for: .notes))
+  }
+
+  func testArchivePreviewExpandsOnlyBeyondTwoRenderedLines() {
+    XCTAssertFalse(ArchivePreviewLayout.needsExpansion("Short note", width: 360))
+    XCTAssertFalse(ArchivePreviewLayout.needsExpansion("First line\nSecond line", width: 360))
+    XCTAssertTrue(ArchivePreviewLayout.needsExpansion("First line\nSecond line\nThird line", width: 360))
+    XCTAssertTrue(ArchivePreviewLayout.needsExpansion(String(repeating: "A longer capture sentence. ", count: 12),
+      width: 360))
+  }
+
   func testSettingsTitlebarStaysHiddenAfterNativeStyleRestoration() async throws {
     let coordinator = CaptureCoordinator(root: try root(), shortcutService: TestShortcutService())
     await coordinator.start()
@@ -127,6 +154,7 @@ final class CaptureCoordinatorTests: XCTestCase {
 
     // Page updates can restore chrome while the window stays active.
     window.titleVisibility = .visible
+    XCTAssertEqual(window.titleVisibility, .hidden, "The native title must be hidden before the next draw")
     window.titlebarAppearsTransparent = false
     window.styleMask.remove(.fullSizeContentView)
     await waitUntil { window.titleVisibility == .hidden && window.titlebarAppearsTransparent
@@ -1844,6 +1872,29 @@ final class CaptureCoordinatorTests: XCTestCase {
     XCTAssertEqual(restored.archiveEntries, entries)
     let reopened = try await CaptureDraftStore(root: directory).load()
     XCTAssertEqual(reopened.snapshot.document, restored.document)
+  }
+
+  func testSentArchiveEntryCopiesToEmptyCaptureWithoutChangingDelivery() async throws {
+    let directory = try root()
+    let store = CaptureArchiveStore(root: directory)
+    let entry = try await store.record(MarkdownCodec.decode("Already sent"), generation: UUID(),
+      destination: .obsidian, status: .sent)
+    let coordinator = CaptureCoordinator(root: directory, shortcutService: TestShortcutService(),
+      delivery: TestDelivery(), usesWindows: false)
+    defer { coordinator.shutdown() }
+    await coordinator.start()
+
+    coordinator.setDocument(MarkdownCodec.decode("Current capture"))
+    XCTAssertFalse(coordinator.canRestoreCapture)
+    await coordinator.restoreCapture(entry)
+    XCTAssertEqual(coordinator.document.text, "Current capture")
+
+    coordinator.setDocument(CaptureDocument(), resetHistory: true)
+    XCTAssertTrue(coordinator.canRestoreCapture)
+    await coordinator.restoreCapture(entry)
+    XCTAssertEqual(coordinator.document.text, "Already sent")
+    let retained = try await store.entry(id: entry.id)
+    XCTAssertEqual(retained?.status, .sent)
   }
 
   func testUnconfirmedSendKeepsPendingArchiveEntryAndDraft() async throws {

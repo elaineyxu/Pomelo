@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -251,7 +252,6 @@ struct DestinationSettingsView: View {
   @State private var todoistProjects: [TodoistProject] = []
   @State private var todoistConnected = false
   @State private var busy: Set<CaptureDestination> = []
-  @State private var connectionChecks: [CaptureDestination: SettingsConnectionCheck] = [:]
   @State private var failures: [CaptureDestination: String] = [:]
   @State private var defaultError: String?
   #if DEBUG && !POMELO_SMOKE
@@ -278,9 +278,6 @@ struct DestinationSettingsView: View {
     .padding(18)
     .frame(maxWidth: .infinity, alignment: .topLeading)
     .onAppear { todoistConnected = coordinator.todoistDelivery?.connected == true }
-    .onChange(of: coordinator.destinationPath) { _, _ in connectionChecks[.obsidian] = nil }
-    .onChange(of: coordinator.notesFolder?.id) { _, _ in connectionChecks[.notes] = nil }
-    .onChange(of: coordinator.todoistDefaults.project?.id) { _, _ in connectionChecks[.todoist] = nil }
   }
 
   private var overview: some View {
@@ -353,7 +350,7 @@ struct DestinationSettingsView: View {
 
   private func status(for app: CaptureDestination) -> SettingsStatus {
     guard isConfigured(app) else { return .unconfigured }
-    return connectionChecks[app]?.status ?? .untested
+    return coordinator.connectionCheck(for: app)?.status ?? .untested
   }
 
   private func summary(_ app: CaptureDestination) -> String {
@@ -397,7 +394,7 @@ struct DestinationSettingsView: View {
         case .todoist:
           if let adapter = coordinator.todoistDelivery { todoistSettings(adapter) }
         }
-        if let failure = failures[app], connectionChecks[app] != .failed(failure) {
+        if let failure = failures[app], coordinator.connectionCheck(for: app) != .failed(failure) {
           Text(failure).font(.system(size: 14)).foregroundStyle(.red)
         }
       }
@@ -509,11 +506,11 @@ struct DestinationSettingsView: View {
           .disabled(!enabled || busy.contains(app)).fixedSize()
           .accessibilityIdentifier("destinations.\(app.rawValue).test")
       }
-      if case .failed(let detail) = connectionChecks[app] {
+      if case .failed(let detail) = coordinator.connectionCheck(for: app) {
         Text(detail).modifier(SettingsHelpText()).textSelection(.enabled)
       }
     }
-    .onChange(of: connectionChecks[app]) { _, check in check?.announce() }
+    .onChange(of: coordinator.connectionCheck(for: app)) { _, check in check?.announce() }
   }
 
   @ViewBuilder
@@ -526,7 +523,7 @@ struct DestinationSettingsView: View {
           let token = todoistTestToken
           todoistTestToken = ""
           run(.todoist) {
-            connectionChecks[.todoist] = nil
+            coordinator.setConnectionCheck(nil, for: .todoist)
             todoistProjects = try await todoist.connectTestToken(token)
             todoistConnected = true
           }
@@ -552,7 +549,7 @@ struct DestinationSettingsView: View {
       Button(L10n.text(todoistConnected ? "settings.disconnect_todoist" : "settings.connect_todoist")) {
         run(.todoist) {
           defer { todoistConnected = todoist.connected }
-          connectionChecks[.todoist] = nil
+          coordinator.setConnectionCheck(nil, for: .todoist)
           if todoistConnected {
             try todoist.disconnect()
             todoistProjects = []
@@ -570,14 +567,14 @@ struct DestinationSettingsView: View {
   ) {
     guard busy.insert(app).inserted else { return }
     failures[app] = nil
-    if verify { connectionChecks[app] = .checking }
+    if verify { coordinator.setConnectionCheck(.checking, for: app) }
     Task {
       defer { busy.remove(app) }
       do {
         try await operation()
-        if verify { connectionChecks[app] = .verified }
+        if verify { coordinator.setConnectionCheck(.verified, for: app) }
       } catch {
-        if verify { connectionChecks[app] = .failed(error.localizedDescription) }
+        if verify { coordinator.setConnectionCheck(.failed(error.localizedDescription), for: app) }
         else { failures[app] = error.localizedDescription }
       }
     }
@@ -668,9 +665,9 @@ private struct CaptureArchiveSettingsView: View {
 
   var body: some View {
     LazyVStack(alignment: .leading, spacing: 16) {
-      Text(L10n.text("archive.description")).modifier(SettingsHelpText())
       if coordinator.archiveCLIAvailable { cliSection }
       archiveControls
+        .padding(.top, coordinator.archiveCLIAvailable ? 12 : 0)
       if let archiveError = coordinator.archiveError {
         HStack {
           Text(archiveError).modifier(SettingsHelpText()).foregroundStyle(.red)
@@ -732,13 +729,18 @@ private struct CaptureArchiveSettingsView: View {
   }
 
   private var cliSection: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      Toggle(L10n.text("archive.cli_access"), isOn: Binding(
-        get: { coordinator.archiveCLIEnabled },
-        set: { coordinator.setArchiveCLIEnabled($0) }
-      ))
-      .toggleStyle(.switch)
-      .fontWeight(.semibold)
+    VStack(alignment: .leading, spacing: 14) {
+      HStack(spacing: 10) {
+        Image(systemName: "terminal")
+          .foregroundStyle(.secondary)
+          .accessibilityHidden(true)
+        Toggle(L10n.text("archive.cli_access"), isOn: Binding(
+          get: { coordinator.archiveCLIEnabled },
+          set: { coordinator.setArchiveCLIEnabled($0) }
+        ))
+        .toggleStyle(.switch)
+        .fontWeight(.medium)
+      }
       Text(L10n.text("archive.cli_help")).modifier(SettingsHelpText())
       if let error = coordinator.archiveCLIError {
         Text(error).modifier(SettingsHelpText()).foregroundStyle(.red)
@@ -761,8 +763,10 @@ private struct CaptureArchiveSettingsView: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(12)
-    .modifier(SettingsGroupSurface())
+    .padding(.horizontal, 4)
+    .padding(.top, 4)
+    .padding(.bottom, 26)
+    .overlay(alignment: .bottom) { Divider() }
     .onChange(of: coordinator.archiveCLIEnabled) { _, _ in cliCommandCopied = false }
   }
 
@@ -928,16 +932,7 @@ private struct CaptureArchiveSettingsView: View {
         Spacer()
       }
       .font(.system(size: 13))
-      DisclosureGroup {
-        Text(entry.document.text)
-          .textSelection(.enabled)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding(.vertical, 6)
-      } label: {
-        Text(entry.document.text)
-          .lineLimit(2)
-          .accessibilityIdentifier("archive.preview")
-      }
+      ArchiveEntryPreview(text: entry.document.text)
       HStack(spacing: 8) {
         Button(L10n.text("common.copy")) {
           Task {
@@ -960,23 +955,17 @@ private struct CaptureArchiveSettingsView: View {
         .accessibilityIdentifier("archive.export_single")
         .disabled(exporting)
         Spacer()
-        Menu(L10n.text("archive.actions")) {
-          Menu(L10n.text("archive.send_to")) {
-            ForEach(coordinator.availableArchiveDestinations, id: \.self) { destination in
-              Button(destination.title) {
-                failure = nil
-                feedback = nil
-                selection = ResendSelection(entry: entry, destination: destination)
-                confirmingSend = true
-              }
+        Menu(L10n.text("archive.send_to")) {
+          ForEach(coordinator.availableArchiveDestinations, id: \.self) { destination in
+            Button(destination.title) {
+              failure = nil
+              feedback = nil
+              selection = ResendSelection(entry: entry, destination: destination)
+              confirmingSend = true
             }
           }
-          .disabled(!coordinator.canSendFromArchive)
-          Button(L10n.text("archive.restore")) {
-            Task { await coordinator.restoreCapture(entry) }
-          }
-          .disabled(!coordinator.canRestoreCapture)
         }
+        .disabled(!coordinator.canSendFromArchive)
         .fixedSize()
       }
     }
@@ -1010,6 +999,68 @@ private struct CaptureArchiveSettingsView: View {
     }
   }
 }
+
+private struct ArchiveEntryPreview: View {
+  let text: String
+  @State private var expanded = false
+  @State private var needsExpansion = false
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(text)
+        .lineLimit(expanded ? nil : 2)
+        .lineSpacing(3)
+        .textSelection(.enabled)
+        .accessibilityLabel(text)
+        .accessibilityValue(text)
+        .accessibilityIdentifier("archive.preview")
+      if needsExpansion {
+        Button(L10n.text(expanded ? "archive.show_less" : "archive.show_more")) {
+          expanded.toggle()
+        }
+        .buttonStyle(.plain)
+        .font(.system(size: 12))
+        .foregroundStyle(.secondary)
+        .accessibilityIdentifier("archive.expand")
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background {
+      GeometryReader { proxy in
+        Color.clear
+          .onAppear { needsExpansion = ArchivePreviewLayout.needsExpansion(text, width: proxy.size.width) }
+          .onChange(of: proxy.size.width) { _, width in
+            needsExpansion = ArchivePreviewLayout.needsExpansion(text, width: width)
+          }
+      }
+    }
+  }
+}
+
+enum ArchivePreviewLayout {
+  static func needsExpansion(_ text: String, width: CGFloat) -> Bool {
+    guard width > 0 else { return false }
+    let font = NSFont.systemFont(ofSize: 14)
+    let textStorage = NSTextStorage(string: text, attributes: [.font: font])
+    let layout = NSLayoutManager()
+    let container = NSTextContainer(size: CGSize(width: width, height: .greatestFiniteMagnitude))
+    container.lineFragmentPadding = 0
+    layout.addTextContainer(container)
+    textStorage.addLayoutManager(layout)
+    layout.ensureLayout(for: container)
+    var lines = 0
+    var glyph = 0
+    while glyph < layout.numberOfGlyphs {
+      var range = NSRange()
+      layout.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &range)
+      lines += 1
+      if lines > 2 { return true }
+      glyph = NSMaxRange(range)
+    }
+    return false
+  }
+}
+
 
 enum VoiceSetupTarget: Equatable {
   case recognition(ASRProviderID)
@@ -1540,6 +1591,8 @@ private struct WordSettingsView: View {
       replacementRules.padding(16).settingsCard()
       if let error { Text(error).font(.caption).foregroundStyle(.red) }
     }
+    .font(.system(size: 14))
+    .controlSize(.regular)
     .frame(maxWidth: .infinity, alignment: .leading)
     .onAppear(perform: reload)
   }
@@ -1547,14 +1600,14 @@ private struct WordSettingsView: View {
   private var dictionary: some View {
     VStack(alignment: .leading, spacing: 10) {
       Text(L10n.text("voice.dictionary"))
-        .font(.headline)
+        .font(.system(size: 15, weight: .semibold))
         .accessibilityAddTraits(.isHeader)
       Toggle(L10n.text("voice.use_dictionary"), isOn: Binding(
         get: { vocabulary.enabled },
         set: { enabled in update { try service.setVocabularyEnabled(enabled) } }
       ))
       Text(L10n.text("voice.dictionary_help"))
-        .font(.callout)
+        .font(.system(size: 13))
         .foregroundStyle(.secondary)
       HStack {
         TextField(L10n.text("voice.new_term"), text: $term,
@@ -1581,19 +1634,19 @@ private struct WordSettingsView: View {
   private var replacementRules: some View {
     VStack(alignment: .leading, spacing: 10) {
       Text(L10n.text("voice.replacement_rules"))
-        .font(.headline)
+        .font(.system(size: 15, weight: .semibold))
         .accessibilityAddTraits(.isHeader)
       Text(L10n.text("voice.replacement_help"))
-        .font(.callout)
+        .font(.system(size: 13))
         .foregroundStyle(.secondary)
       HStack(alignment: .bottom, spacing: 8) {
         VStack(alignment: .leading, spacing: 4) {
-          Text(L10n.text("voice.rule_heard")).font(.caption)
+          Text(L10n.text("voice.rule_heard")).font(.system(size: 13))
           TextField(L10n.text("voice.rule_heard"), text: $heard, prompt: Text("patch pilot"))
             .focused($focus, equals: .heard)
         }
         VStack(alignment: .leading, spacing: 4) {
-          Text(L10n.text("voice.rule_preferred")).font(.caption)
+          Text(L10n.text("voice.rule_preferred")).font(.system(size: 13))
           TextField(L10n.text("voice.rule_preferred"), text: $preferred, prompt: Text("PatchPilot"))
             .onSubmit(addRule)
         }
@@ -1625,7 +1678,7 @@ private struct WordSettingsView: View {
     Group {
       if count == 0 {
         Text(L10n.text(emptyMessage))
-          .font(.callout)
+          .font(.system(size: 13))
           .foregroundStyle(.secondary)
           .frame(maxWidth: .infinity)
           .padding(.vertical, 6)
@@ -1749,6 +1802,14 @@ private struct SettingsWindowChrome: NSViewRepresentable {
     private weak var observedWindow: NSWindow?
     private var styleObservations: [NSKeyValueObservation] = []
     private var refreshPending = false
+    private var hidingTitle = false
+
+    private func hideTitleImmediately() {
+      guard let window, !hidingTitle, window.titleVisibility != .hidden else { return }
+      hidingTitle = true
+      window.titleVisibility = .hidden
+      hidingTitle = false
+    }
 
     private func scheduleRefresh() {
       guard !refreshPending else { return }
@@ -1773,7 +1834,9 @@ private struct SettingsWindowChrome: NSViewRepresentable {
         name: NSWindow.didBecomeKeyNotification, object: window)
       // SwiftUI can reapply scene chrome while switching pages without a key-window event.
       styleObservations = [
-        window.observe(\.titleVisibility, options: [.new]) { [weak self] _, _ in self?.scheduleRefresh() },
+        window.observe(\.titleVisibility, options: [.new]) { [weak self] _, _ in
+          self?.hideTitleImmediately()
+        },
         window.observe(\.titlebarAppearsTransparent, options: [.new]) { [weak self] _, _ in self?.scheduleRefresh() },
         window.observe(\.styleMask, options: [.new]) { [weak self] _, _ in self?.scheduleRefresh() }
       ]
@@ -1792,7 +1855,7 @@ private struct SettingsWindowChrome: NSViewRepresentable {
       if !window.styleMask.contains(.fullSizeContentView) {
         window.styleMask.insert(.fullSizeContentView)
       }
-      if window.titleVisibility != .hidden { window.titleVisibility = .hidden }
+      hideTitleImmediately()
       if !window.titlebarAppearsTransparent { window.titlebarAppearsTransparent = true }
       if window.titlebarSeparatorStyle != .none { window.titlebarSeparatorStyle = .none }
       if window.toolbar?.isVisible == true { window.toolbar?.isVisible = false }

@@ -86,17 +86,21 @@ final class CaptureCoordinator: ObservableObject {
   }
 
   func configureDestination(_ destination: CaptureDestination, folder: AppleNotesFolder?) throws {
+    let folderChanged = notesFolder?.id != folder?.id
     try CaptureAtomicFile.write(DestinationSettings(destination: destination, notesFolder: folder, todoist: todoistDefaults),
       to: destinationSettingsURL)
     defaultDestination = destination
     notesFolder = folder
     notesDelivery?.folder = folder
+    if folderChanged { setConnectionCheck(nil, for: .notes) }
   }
 
   func configureTodoist(_ defaults: TodoistDefaults) throws {
+    let projectChanged = todoistDefaults.project?.id != defaults.project?.id
     try CaptureAtomicFile.write(DestinationSettings(destination: defaultDestination, notesFolder: notesFolder,
       todoist: defaults), to: destinationSettingsURL)
     todoistDefaults = defaults
+    if projectChanged { setConnectionCheck(nil, for: .todoist) }
   }
 
   let recording: (any CaptureRecordingAdapter)?
@@ -116,6 +120,37 @@ final class CaptureCoordinator: ObservableObject {
   @Published private(set) var isSavingShortcut = false
   @Published private(set) var isStarting = true
   @Published private(set) var destinationPath: String?
+  @Published private(set) var destinationConnectionChecks: [CaptureDestination: SettingsConnectionCheck] = [:]
+  private var destinationCheckConfigurations: [CaptureDestination: String] = [:]
+  private let destinationChecksURL: URL
+  private var verifiedDestinationConfigurations: [String: String] = [:]
+
+  func connectionCheck(for destination: CaptureDestination) -> SettingsConnectionCheck? {
+    let configuration = connectionConfiguration(for: destination)
+    if destinationCheckConfigurations[destination] == configuration {
+      return destinationConnectionChecks[destination]
+    }
+    return verifiedDestinationConfigurations[destination.rawValue] == configuration ? .verified : nil
+  }
+
+  func setConnectionCheck(_ check: SettingsConnectionCheck?, for destination: CaptureDestination) {
+    destinationConnectionChecks[destination] = check
+    destinationCheckConfigurations[destination] = check == nil ? nil : connectionConfiguration(for: destination)
+    if check == .verified {
+      verifiedDestinationConfigurations[destination.rawValue] = connectionConfiguration(for: destination)
+    } else {
+      verifiedDestinationConfigurations[destination.rawValue] = nil
+    }
+    try? CaptureAtomicFile.write(verifiedDestinationConfigurations, to: destinationChecksURL)
+  }
+
+  private func connectionConfiguration(for destination: CaptureDestination) -> String {
+    switch destination {
+    case .obsidian: destinationPath ?? ""
+    case .notes: notesFolder?.id ?? "default"
+    case .todoist: "\(todoistDelivery?.connected == true):\(todoistDefaults.project?.id ?? "inbox")"
+    }
+  }
   @Published private(set) var failedDestination: CaptureDestination?
   @Published private(set) var sendFailed = false
   var showsSendFailureActions: Bool { sendFailed && saveError == nil && !cleanupPending }
@@ -257,6 +292,12 @@ final class CaptureCoordinator: ObservableObject {
     self.todoistDelivery = todoistDelivery
     let settingsURL = root.appendingPathComponent("destinations.json")
     self.destinationSettingsURL = settingsURL
+    let checksURL = root.appendingPathComponent("destination-checks.json")
+    self.destinationChecksURL = checksURL
+    if let data = try? Data(contentsOf: checksURL),
+      let checks = try? JSONDecoder().decode([String: String].self, from: data) {
+      verifiedDestinationConfigurations = checks
+    }
     self.archiveStore = CaptureArchiveStore(root: root)
     if notesDelivery != nil, let data = try? Data(contentsOf: settingsURL),
       let settings = try? JSONDecoder().decode(DestinationSettings.self, from: data)
@@ -702,7 +743,9 @@ final class CaptureCoordinator: ObservableObject {
     guard let adapter = delivery as? ObsidianDeliveryAdapter else { return nil }
     do {
       if try adapter.chooseDestination() {
+        let previousPath = destinationPath
         destinationPath = adapter.destination?.path
+        if previousPath != destinationPath { setConnectionCheck(nil, for: .obsidian) }
         sendFailed = false
         feedback = nil
       }
