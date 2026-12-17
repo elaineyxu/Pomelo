@@ -1011,6 +1011,8 @@ private struct ArchiveEntryPreview: View {
         .lineLimit(expanded ? nil : 2)
         .lineSpacing(3)
         .textSelection(.enabled)
+        .accessibilityLabel(text)
+        .accessibilityValue(text)
         .accessibilityIdentifier("archive.preview")
       if needsExpansion {
         Button(L10n.text(expanded ? "archive.show_less" : "archive.show_more")) {
