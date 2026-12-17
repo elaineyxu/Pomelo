@@ -1,6 +1,20 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "archive.show_more" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show more" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "展开" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "展開" } }
+      }
+    },
+    "archive.show_less" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show less" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "收起" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "收起" } }
+      }
+    },
     "archive.date_filter": {
       "localizations": {
         "en": {
@@ -233,19 +247,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apps running as your macOS user can read the archive while Pomelo is running."
+            "value" : "When enabled, apps using the same Mac account as Pomelo can read your archive while Pomelo is open."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pomelo 运行时，以当前 macOS 用户身份运行的工具可读取存档。"
+            "value" : "开启后，与 Pomelo 使用同一 Mac 登录账户的应用可在 Pomelo 运行期间读取存档。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pomelo 執行時，以目前 macOS 使用者身分執行的工具可讀取存檔。"
+            "value" : "開啟後，與 Pomelo 使用同一 Mac 登入帳戶的 App 可在 Pomelo 執行期間讀取封存。"
           }
         }
       }
@@ -670,19 +684,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restore as Draft"
+            "value" : "Copy to Capture"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "恢复为草稿"
+            "value" : "复制到输入框"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "復原為草稿"
+            "value" : "複製到輸入框"
           }
         }
       }
@@ -5059,19 +5073,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add names or terms Pomelo should listen for. Changes apply to the next recording."
+            "value" : "Add names and terms to improve recognition."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "添加希望 Pomelo 准确识别的人名或术语。更改从下一次录音生效。"
+            "value" : "添加人名和术语，让识别更准确。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "加入希望 Pomelo 準確辨識的人名或術語。變更從下一次錄音生效。"
+            "value" : "加入人名和術語，讓辨識更準確。"
           }
         }
       }
@@ -6876,19 +6890,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add a rule when the same phrase repeatedly appears incorrectly in a transcript. Rules apply after transcription, starting with the next recording."
+            "value" : "Automatically fix recurring transcript mistakes."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同一个词反复识别错时，可以用实际出现的错词添加规则。规则从下一次录音起在转录完成后生效。"
+            "value" : "自动修正转录中反复出现的错词。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "同一個詞反覆辨識錯誤時，可以用實際出現的錯詞加入規則。規則從下一次錄音起在轉錄完成後生效。"
+            "value" : "自動修正轉錄中反覆出現的錯詞。"
           }
         }
       }
@@ -7543,19 +7557,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use personal dictionary"
+            "value" : "Use during transcription"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用个人词典"
+            "value" : "转录时使用"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用個人詞典"
+            "value" : "轉錄時使用"
           }
         }
       }

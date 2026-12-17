@@ -96,12 +96,12 @@ final class CaptureSmokeTests: XCTestCase {
     let archive = app.buttons["settings.archive"]
     try require(archive, "Archive sidebar entry missing")
     archive.click()
-    let previews = app.disclosureTriangles.matching(identifier: "archive.preview")
+    let previews = app.descendants(matching: .any).matching(identifier: "archive.preview")
     let newest = previews.matching(NSPredicate(format: "label == %@", "Archive page sample 51")).firstMatch
     let oldest = previews.matching(NSPredicate(format: "label == %@", "Archive page sample 0")).firstMatch
     try require(newest, "The newest migrated capture should be visible")
     XCTAssertFalse(oldest.exists, "History beyond the first page should load on demand")
-    let history = app.scrollViews.containing(.disclosureTriangle, identifier: "archive.preview").firstMatch
+    let history = app.scrollViews.containing(.any, identifier: "archive.preview").firstMatch
     try require(history, "Archive scroll view missing")
     for _ in 0..<4 {
       history.scroll(byDeltaX: 0, deltaY: -10_000)
@@ -184,7 +184,7 @@ final class CaptureSmokeTests: XCTestCase {
       let archive = app.buttons["settings.archive"]
       try require(archive, "Archive sidebar entry missing")
       archive.click()
-      let preview = app.disclosureTriangles["archive.preview"].firstMatch
+      let preview = app.descendants(matching: .any).matching(identifier: "archive.preview").firstMatch
       try require(preview, "Archive did not show the saved capture")
       XCTAssertEqual(preview.label, final)
       screenshot(app.windows.firstMatch, "settings-archive")

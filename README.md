@@ -34,13 +34,17 @@ Pomelo 是一款 macOS 原生的快速记录工具。工作中突然想到一句
 
 ![语音识别、转录纠错和 OpenRouter 的 API 密钥设置](docs/design/assets/ui/api-keys-demo.png)
 
-**选好笔记要发到哪里。** 在「目的地」连接 Apple 备忘录，或选择一个 Obsidian 资料库。发送前，可以用「[测试连接](docs/design/assets/ui/apple-notes-demo.png)」确认 Pomelo 能访问目的地。
+**让常用词识别得更准。** 在「词语」添加名字和术语，或为反复出现的转录错误设置替换规则。
+
+![个人词典和转录替换规则](docs/design/assets/ui/words-demo.png)
+
+**选好笔记要发到哪里。** 在「目的地」连接 Apple 备忘录，或选择一个 Obsidian 资料库。发送前，可以用「[测试连接](docs/design/assets/ui/apple-notes-demo.png)」确认 Pomelo 能访问目的地。测试通过后，只要目的地配置不变，重新打开设置仍会显示已验证。
 
 ![Obsidian 测试资料库的连接状态](docs/design/assets/ui/destinations-demo.png)
 
-**之后还能找回记录。** 草稿和已发送的内容都保存在这台 Mac 的「存档」里。可以搜正文、按目的地或状态筛选，也能复制或导出。
+**之后还能找回记录。** 草稿和已发送的内容都保存在这台 Mac 的「存档」里。可以搜正文、按目的地或状态筛选，也能复制、导出或从存档发送到目的地。长记录可以展开阅读全文。
 
-![存档中的测试记录、筛选和导出按钮](docs/design/assets/ui/archive-demo.png)
+![存档中的 CLI 访问设置、筛选与记录预览](docs/design/assets/ui/archive-demo.png)
 
 **在终端里查记录。** 在存档设置开启只读 CLI 后，可以[从终端搜索](#一条记录怎么流转)，也可以让本机工具用同一个命令找原文。
 
@@ -171,13 +175,17 @@ Click the microphone to dictate into the same editor, or type `@` to choose wher
 
 ![API keys for speech recognition, transcript correction, and OpenRouter](docs/design/assets/ui/api-keys-demo.png)
 
-**Choose where your notes land.** In Destinations, connect Apple Notes or pick an Obsidian vault. Before sending, use [Test connection](docs/design/assets/ui/apple-notes-demo.png) to check that Pomelo can reach the destination.
+**Help Pomelo recognize your words.** Add names and terms in Words, or create replacements for recurring transcript errors.
+
+![Personal Dictionary and transcript replacements](docs/design/assets/ui/words-demo.png)
+
+**Choose where your notes land.** In Destinations, connect Apple Notes or pick an Obsidian vault. Before sending, use [Test connection](docs/design/assets/ui/apple-notes-demo.png) to check that Pomelo can reach the destination. A successful check remains visible when you reopen Settings, as long as that destination's configuration has not changed.
 
 ![Connection check for an Obsidian test vault](docs/design/assets/ui/destinations-demo.png)
 
-**Find a capture later.** Archive keeps your captures on this Mac, including drafts and sent notes. Search by text, narrow the list by destination or status, and copy or export what you need.
+**Find a capture later.** Archive keeps your captures on this Mac, including drafts and sent notes. Search by text, narrow the list by destination or status, then copy, export, or send a saved capture to a destination. Expand long entries to read the full text.
 
-![Archive with a test capture, filters, and export controls](docs/design/assets/ui/archive-demo.png)
+![Archive CLI access, filters, and a capture preview](docs/design/assets/ui/archive-demo.png)
 
 **Reuse captures from your terminal.** Turn on read-only CLI access in Archive settings and [run a search from Terminal](#how-it-works). Local tools can use the same command to find original notes.
 
